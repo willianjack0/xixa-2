@@ -38,8 +38,8 @@ export function validarApelido(v) {
   return a;
 }
 
-// visual do perfil público (lista fechada; a mesma do CHECK da migração 045)
-export const LAYOUTS = Object.freeze(['homepage', 'icq', 'orkut', 'fotolog', 'msn', 'twitter', 'facebook', 'ask', 'whatsapp', 'vine', 'snapchat', 'instagram', 'tiktok', 'batepapo', 'winamp', 'kazaa', 'youtube']);
+// visual do perfil público (lista fechada; a mesma do CHECK da migração 053): só redes como eram antigamente
+export const LAYOUTS = Object.freeze(['homepage', 'icq', 'orkut', 'fotolog', 'msn', 'twitter', 'facebook', 'ask', 'whatsapp', 'vine', 'snapchat', 'instagram', 'batepapo', 'winamp', 'kazaa', 'flogao', 'myspace', 'blog', 'tumblr', 'pinterest']);
 const CARTA_ID = /^[a-z0-9_-]{1,60}$/i;
 
 const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas'];

@@ -1,4 +1,4 @@
-// Perfil: publicações (figurinha compartilhada do álbum e meme aprovado) nos 17 visuais; apagar só o dono; sem overflow, 44px, contraste.
+// Perfil: publicações (figurinha compartilhada do álbum e meme aprovado) nos 20 visuais; apagar só o dono; sem overflow, 44px, contraste.
 // Roda com arquivo explícito: node --test tests/front-perfil-publicacoes.test.js (precisa do Playwright; sem ele os testes são pulados).
 const test = require("node:test");
 const assert = require("node:assert");
@@ -100,12 +100,12 @@ async function contrastes(page, raiz = "#pf") {
   }, raiz);
 }
 
-const TODOS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "tiktok", "batepapo", "winamp", "kazaa", "youtube"];
+const TODOS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "batepapo", "winamp", "flogao", "myspace", "blog", "tumblr", "pinterest", "kazaa"];
 const VPS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 
 for (const vp of VPS) {
   for (const tema of ["light", "dark"]) {
-    test(`publicações nos 17 visuais ${vp.width}px (${tema}): aparecem, apagar 44px só do dono, sem overflow, contraste e sem erro`, opts, async () => {
+    test(`publicações nos 20 visuais ${vp.width}px (${tema}): aparecem, apagar 44px só do dono, sem overflow, contraste e sem erro`, opts, async () => {
       for (const layout of TODOS) {
         const { ctx, page, erros } = await abrir(layout, vp, { tema });
         await page.waitForSelector(".pf-tools");

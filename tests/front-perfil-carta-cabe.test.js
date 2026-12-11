@@ -69,7 +69,7 @@ async function abrir(layout, vp, { recados = [], tema = null } = {}) {
   return { ctx, page, st, erros };
 }
 
-const LAYOUTS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "tiktok"];
+const LAYOUTS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "batepapo", "winamp", "flogao", "myspace", "blog", "tumblr", "pinterest", "kazaa"];
 for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
   test(`figurinhas do perfil: nome e coleção cabem na carta em todos os visuais (${vp.width}px)`, opts, async () => {
     for (const lay of LAYOUTS) {

@@ -347,6 +347,7 @@ function memeDoServidor(m,s){
   if(s.autor)m.by=s.autor;else delete m.by;
   if(Number.isFinite(s.duracao))m.dur=s.duracao;
   if(s.adicionado_em)m.added=String(s.adicionado_em).slice(0,10);
+  if(s.publicado_em)m.addedTs=String(s.publicado_em);else delete m.addedTs; // hora exata: ordena os "últimos adicionados" do mesmo dia
   if(yt)m.yt=yt;else delete m.yt;
   if(yt&&Number.isInteger(s.inicio)&&s.inicio>0)m.ini=s.inicio;else delete m.ini;
   // vídeo fora do YouTube: Facebook usa o player do SDK (m.fb); X, Instagram e TikTok, o embed público (m.rede)

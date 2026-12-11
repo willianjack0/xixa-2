@@ -270,7 +270,7 @@
 .pf-whatsapp .pf-h{color:#1f7a5a;font-size:13px}
 
 /* ---------- redes de vídeo curto, fotos e stories (Vine, Snapchat, Instagram, TikTok, Kwai, Bluesky) ---------- */
-.pf-vine,.pf-snapchat,.pf-instagram,.pf-tiktok{font-family:-apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+.pf-vine,.pf-snapchat,.pf-instagram{font-family:-apple-system,"Segoe UI",Roboto,Inter,sans-serif}
 .pf .banner{height:110px}
 .pf .cab{display:flex;gap:18px;align-items:center;padding:0 20px;margin-top:-48px}
 .pf .cab .pf-gato{width:130px;flex:none;border-radius:50%;border:5px solid var(--fundo,#fff)}
@@ -285,20 +285,11 @@
 .pf-dest .d i{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 4px;border-radius:50%;font-style:normal;font-size:26px;background:var(--fundo2,#f2f2f2);box-shadow:0 0 0 2px var(--fundo,#fff),0 0 0 4px var(--cc)}
 .pf-dest .d b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-dest .d small{opacity:.85;font-size:12px}
-.pf-vine .pf-g,.pf-snapchat .pf-g,.pf-instagram .pf-g,.pf-tiktok .pf-g{grid-template-columns:minmax(0,1fr) 300px}
+.pf-vine .pf-g,.pf-snapchat .pf-g,.pf-instagram .pf-g{grid-template-columns:minmax(0,1fr) 300px}
 .pf .rcx .pf-rc{padding:8px 0;border-radius:0}
 
-.pf-instagram .pf-rc .rod,.pf-tiktok .pf-rc .rod,.pf-vine .pf-rc .rod{font-size:12px;opacity:.8;margin-top:3px;font-weight:600}
+.pf-instagram .pf-rc .rod,.pf-vine .pf-rc .rod{font-size:12px;opacity:.8;margin-top:3px;font-weight:600}
 
-.pf-tiktok{--fundo:#121212;--fundo2:#1f1f1f;background:#121212;color:#fff}
-.pf-tiktok .banner{background:radial-gradient(ellipse at 30% 120%,#fe2c5555,transparent 60%),radial-gradient(ellipse at 70% -20%,#25f4ee55,transparent 60%),#000}
-.pf-tiktok .cab .pf-nome{text-shadow:-2px -1px 0 #25f4ee,2px 1px 0 #fe2c55}
-.pf-tiktok .pf-figs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:3px}
-.pf-tiktok .pf-h{color:#fff}
-.pf-tiktok .pf-rc .qm a{color:#9ae8e6}
-.pf-tiktok .pf-form textarea{background:#2a2a2a;color:#fff;border-color:#444}
-.pf-tiktok .pf-form button{background:#e3204a;color:#fff}
-.pf-tiktok .pf-semfav{color:#ddd}
 
 
 .pf-vine{--fundo:#f2faf7;--fundo2:#fff;background:#f2faf7;color:#1e2a26}
@@ -412,12 +403,6 @@
 /* Snapchat */
 /* Instagram */
 /* TikTok */
-.mini-tiktok{background:#121212}
-.mini-tiktok .t{height:18px;background:radial-gradient(ellipse at 30% 140%,#fe2c5577,transparent 60%),radial-gradient(ellipse at 70% -40%,#25f4ee77,transparent 60%),#000}
-.mini-tiktok .av{border-radius:50%;top:10px;box-shadow:-2px -1px 0 #25f4ee,2px 1px 0 #fe2c55}
-.mini-tiktok .x1,.mini-tiktok .x2{background:#2a2a2a}
-.mini-tiktok .x1{top:24px}
-.mini-tiktok .x3{background:linear-gradient(90deg,#333 0 31%,transparent 31% 34.5%,#333 34.5% 65.5%,transparent 65.5% 69%,#fe2c55 69%);height:14px;top:56px;border-radius:0}
 /* Kwai */
 /* Bluesky */
 /* nome na letra típica de cada época (não é logo: só a fonte do período) */
@@ -429,7 +414,7 @@
 .l-ask .nm,.l-whatsapp .nm{font-family:"Helvetica Neue",Arial,sans-serif}
 .l-vine .nm{font-family:Georgia,"Times New Roman",serif;font-style:italic}
 .l-snapchat .nm{font-family:"Avenir Next","Trebuchet MS",sans-serif;font-weight:800}
-.l-instagram .nm,.l-tiktok .nm{font-family:-apple-system,"Segoe UI",Roboto,Inter,sans-serif;font-weight:800;letter-spacing:-.2px}
+.l-instagram .nm{font-family:-apple-system,"Segoe UI",Roboto,Inter,sans-serif;font-weight:800;letter-spacing:-.2px}
 :root[data-theme="dark"] .l-homepage .nm{color:#ff9cff}
 .pf-dlg select{width:100%;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font:600 14px Inter,sans-serif}
 .pf-dlg .rod{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:6px}
@@ -438,7 +423,7 @@
 
 @media(max-width:900px){
   .pf-g,.pf-facebook .pf-g{grid-template-columns:200px minmax(0,1fr)}
-  .pf-whatsapp .pf-g,.pf-vine .pf-g,.pf-snapchat .pf-g,.pf-instagram .pf-g,.pf-tiktok .pf-g{grid-template-columns:minmax(0,1fr)}
+  .pf-whatsapp .pf-g,.pf-vine .pf-g,.pf-snapchat .pf-g,.pf-instagram .pf-g{grid-template-columns:minmax(0,1fr)}
   .pf-homepage .pf-g,.pf-icq .pf-g,.pf-ask .pf-g{grid-template-columns:200px minmax(0,1fr)}
   .pf-g>.pf-c:last-child{grid-column:1/-1}
   .pf-fotolog .pf-g,.pf-msn .pf-g,.pf-twitter .pf-g{grid-template-columns:minmax(0,1fr)}
@@ -525,10 +510,8 @@
 .pf-dlg fieldset:first-of-type>legend{position:sticky;top:0;z-index:3;width:100%;background:var(--panel);padding:6px 0;margin:0}
 
 /* ---- redes modernas: barra de XP na cor da patente (--pc) e um detalhe típico de cada rede ---- */
-.pf-vine .pf-xp,.pf-snapchat .pf-xp,.pf-instagram .pf-xp,.pf-tiktok .pf-xp{--xp-tinta:#1d1d1d;height:14px;border:2px solid var(--xp-tinta);border-radius:999px;background:color-mix(in srgb,var(--pc,#0a6a9a) 10%,transparent);box-shadow:none}
-.pf-vine .pf-xp i,.pf-snapchat .pf-xp i,.pf-instagram .pf-xp i,.pf-tiktok .pf-xp i{background:color-mix(in srgb,var(--pc,#0a6a9a) 50%,#000);border-radius:999px;box-shadow:none}
-.pf-tiktok .pf-xp{--xp-tinta:#fff;background:color-mix(in srgb,var(--pc,#0a6a9a) 8%,transparent)}
-.pf-tiktok .pf-xp i{background:var(--pc,#0a6a9a)}
+.pf-vine .pf-xp,.pf-snapchat .pf-xp,.pf-instagram .pf-xp{--xp-tinta:#1d1d1d;height:14px;border:2px solid var(--xp-tinta);border-radius:999px;background:color-mix(in srgb,var(--pc,#0a6a9a) 10%,transparent);box-shadow:none}
+.pf-vine .pf-xp i,.pf-snapchat .pf-xp i,.pf-instagram .pf-xp i{background:color-mix(in srgb,var(--pc,#0a6a9a) 50%,#000);border-radius:999px;box-shadow:none}
 .pf .det{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:13px;font-weight:600;line-height:1.35}
 .pf .cab .det{justify-content:flex-start}
 .det-vine{color:#00704f}
@@ -538,14 +521,9 @@
 .det-snapchat .chama{display:inline-block}
 .det-instagram{color:#262626}
 .det-instagram .cora{color:#c4123f;font-size:16px}
-.det-tiktok{display:block!important;overflow:hidden;width:0;min-width:100%}
-.det-tiktok .som{display:block;overflow:hidden;white-space:nowrap;border-radius:999px;background:#2a2a2a;color:#fff;padding:6px 0;max-width:100%}
-.det-tiktok .trilho{display:inline-flex;padding-left:12px}
-.det-tiktok .trilho span{padding-right:48px}
 @media(prefers-reduced-motion:no-preference){
   .det-vine .loop i{transform:scaleX(0);animation:pf-loop 6s linear infinite;will-change:transform}
   .det-snapchat .chama{animation:pf-chama 1.4s ease-in-out infinite}
-  .det-tiktok .trilho{animation:pf-som 14s linear infinite}
   }
 @keyframes pf-loop{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes pf-chama{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.18) rotate(3deg)}}
@@ -574,7 +552,6 @@
 .t-vine{--tf:"Helvetica Neue",Arial;--tbg:#00805d;--tfg:#fff;--tbd:0;--trad:999px}
 .t-snapchat{--tf:"Avenir Next","Trebuchet MS";--tbg:#fffc00;--tfg:#111;--tbd:2px solid #111;--trad:999px;--tsh:0 3px 0 #111}
 .t-instagram{--tf:-apple-system,"Segoe UI";--tbg:#fff;--tfg:#262626;--tbd:1px solid #dbdbdb;--trad:8px}
-.t-tiktok{--tf:-apple-system,"Segoe UI";--tbg:#121212;--tfg:#fff;--tbd:1px solid #333;--trad:8px;--tsh:-2px -1px 0 #25f4ee,2px 1px 0 #fe2c55}
 /* lápis no cantinho (foto, carta favorita) */
 .pf-edw{position:relative;display:block}
 .pf-edw-av{flex:none}
@@ -629,7 +606,6 @@ button.pf-semfav:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .pf-homepage .pf-post{background:#fff;border:2px ridge #c0c0c0;border-radius:0}
 .pf-icq .pf-post{background:#fff;border-color:#7f9db9;border-radius:3px}
 .pf-ask .pf-post{background:#fff;border-color:#c6dce6}
-.pf-tiktok .pf-post{background:#1f1f1f;border-color:#333;color:#fff}
 .pf-vine .pf-post{background:#fff;border-color:#cfe9df}
 .pf-vine .pf-post .ph b{color:#00704f}
 
@@ -766,3 +742,10 @@ a.pf-tb{text-decoration:none}
 .pf-papel .ico,.pf-papel svg{width:12px;height:12px;flex:none}
 .pf-papel.mod{color:#5b1d8c;background:#f1e4fb;border-color:#c9a3ec}
 .pf-papel.adm{color:#7a2e00;background:#ffe9c7;border-color:#f0b35a}
+
+/* prévia do visual no cadastro (perfil.html?previa=… dentro de um iframe): só o perfil, sem cabeçalho, rodapé, avisos nem cliques */
+html.pf-previa body>*:not(main){display:none!important}
+html.pf-previa .pf-wrap{margin:0;padding:0;max-width:none}
+html.pf-previa #barra{display:none}
+html.pf-previa #pf{pointer-events:none;border-radius:0}
+html.pf-previa body{background:#fff}

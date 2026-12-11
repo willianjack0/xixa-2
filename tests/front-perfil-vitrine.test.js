@@ -1,4 +1,4 @@
-// Perfil: vitrine de trocas (as repetidas que a pessoa pode trocar) nos 17 visuais, "Quero essa" com a carta já escolhida,
+// Perfil: vitrine de trocas (as repetidas que a pessoa pode trocar) nos 20 visuais, "Quero essa" com a carta já escolhida,
 // "Você já tem" pelo álbum de quem visita, chave do dono (mostrar/esconder) e a escolha no diálogo de edição.
 // Roda com arquivo explícito: node --test tests/front-perfil-publicacoes.test.js (precisa do Playwright; sem ele os testes são pulados).
 const test = require("node:test");
@@ -61,7 +61,7 @@ const PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fb
 const RAR = ["Lendário", "Relíquia", "Raro", "Relevante", "Comum"];
 const CARTAS = Array.from({ length: 10 }, (_, i) => ({ id: `orkut-${i}`, colecao_id: "orkut", numero: i + 1, nome: `Carta ${i + 1}`, emoji: "🎀", raridade: RAR[i % 5], meme_id: null }));
 const VIT = [{ ...CARTAS[1], sobra: 2 }, { ...CARTAS[2], sobra: 1 }, { ...CARTAS[3], sobra: 3 }];
-const TODOS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "tiktok", "batepapo", "winamp", "kazaa", "youtube"];
+const TODOS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "batepapo", "winamp", "flogao", "myspace", "blog", "tumblr", "pinterest", "kazaa"];
 
 async function abrir(layout, vp, { meu = false, mostrar = true } = {}) {
   const st = { patches: [], mostrar, layout, trocas: [] };
@@ -100,7 +100,7 @@ async function abrir(layout, vp, { meu = false, mostrar = true } = {}) {
 }
 
 for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
-  test(`vitrine de trocas nos 17 visuais ${vp.width}px: repetidas com ×N, "Você já tem" pelo álbum de quem visita, sem overflow, 44px e contraste`, opts, async () => {
+  test(`vitrine de trocas nos 20 visuais ${vp.width}px: repetidas com ×N, "Você já tem" pelo álbum de quem visita, sem overflow, 44px e contraste`, opts, async () => {
     for (const layout of TODOS) {
       const { ctx, page, erros } = await abrir(layout, vp);
       await page.waitForSelector("#pf-vit .vit-tag"); // o álbum de quem visita chegou: marca a que já tem

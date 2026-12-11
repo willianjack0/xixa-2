@@ -1,6 +1,7 @@
 // Perfil público (layout, carta favorita, álbum, patente) e recados, contra Postgres descartável (pulado sem TEST_DB_NAME).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { limparTexto } from '../perfil/publico.js';
@@ -68,7 +69,7 @@ test('PATCH /api/eu: perfil_layout (lista fechada) e carta_favorita (só carta q
   assert.equal(r.status, 200); assert.equal(r.json.usuario.perfil_layout, 'fotolog'); assert.equal(r.json.usuario.carta_favorita, c1);
   const p = (await GET('/api/perfil/' + a.u, b.u)).json;
   assert.equal(p.perfil.layout, 'fotolog'); assert.equal(p.carta_favorita.id, c1);
-  r = await PATCH('/api/eu', { perfil_layout: 'myspace' }, a.u); assert.equal(r.status, 422); assert.equal(r.json.campo, 'perfil_layout');
+  r = await PATCH('/api/eu', { perfil_layout: 'friendster' }, a.u); assert.equal(r.status, 422); assert.equal(r.json.campo, 'perfil_layout');
   r = await PATCH('/api/eu', { perfil_layout: 3 }, a.u); assert.equal(r.status, 422);
   r = await PATCH('/api/eu', { carta_favorita: outra }, a.u); assert.equal(r.status, 422); assert.equal(r.json.campo, 'carta_favorita');
   r = await PATCH('/api/eu', { carta_favorita: '../x' }, a.u); assert.equal(r.status, 422);
@@ -118,7 +119,7 @@ test('visuais kwai e bluesky saíram (422); a migração 018 leva quem usava par
     const r = await PATCH('/api/eu', { perfil_layout: l }, a.u);
     assert.equal(r.status, 422); assert.equal(r.json.campo, 'perfil_layout');
   }
-  for (const l of ['tiktok', 'twitter', 'instagram', 'snapchat']) assert.equal((await PATCH('/api/eu', { perfil_layout: l }, a.u)).status, 200);
+  for (const l of ['twitter', 'instagram', 'snapchat']) assert.equal((await PATCH('/api/eu', { perfil_layout: l }, a.u)).status, 200);
   // o CHECK do banco também recusa
   await assert.rejects(q("UPDATE usuarios SET perfil_layout = 'kwai' WHERE id = $1", [a.id]));
 });
@@ -192,7 +193,7 @@ test('vitrine de trocas: só repetidas trocáveis (excedente sem reserva, sem ra
   assert.equal(p.trocas.mostrar, true); assert.equal(p.perfil.mostrar_trocas, true);
   assert.deepEqual(p.trocas.para_trocar.map((c) => c.id), [cs[0].id]);
   // novos visuais da linha do tempo
-  for (const lay of ['batepapo', 'winamp', 'kazaa', 'youtube']) assert.equal((await PATCH('/api/eu', { perfil_layout: lay }, a.u)).status, 200, lay);
+  for (const lay of ['batepapo', 'winamp', 'kazaa', 'flogao', 'myspace', 'blog', 'tumblr', 'pinterest']) assert.equal((await PATCH('/api/eu', { perfil_layout: lay }, a.u)).status, 200, lay);
 });
 
 test('perfil público mostra as ofertas abertas da pessoa no mural, com o que quem visita pode aceitar', { skip }, async () => {
@@ -217,4 +218,16 @@ test('perfil público mostra o selo da equipe: admin ou moderador (usuário comu
   assert.equal((await GET('/api/perfil/' + a.u)).json.perfil.papel, 'admin');
   await q("UPDATE usuarios SET papel = 'moderador' WHERE id = $1", [a.id]);
   assert.equal((await GET('/api/perfil/' + a.u)).json.perfil.papel, 'moderador');
+});
+
+test('só redes antigas: tiktok e youtube saíram (422 e CHECK do banco); quem usava foi para vine e orkut', { skip }, async () => {
+  const a = await novo();
+  for (const l of ['tiktok', 'youtube']) {
+    const r = await PATCH('/api/eu', { perfil_layout: l }, a.u);
+    assert.equal(r.status, 422, l); assert.equal(r.json.campo, 'perfil_layout');
+    await assert.rejects(q('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [a.id, l]));
+  }
+  const sql = readFileSync(new URL('../migrations/053_perfil_redes_antigas.sql', import.meta.url), 'utf8');
+  assert.match(sql, /SET perfil_layout = 'vine' WHERE perfil_layout = 'tiktok'/);
+  assert.match(sql, /SET perfil_layout = 'orkut' WHERE perfil_layout = 'youtube'/);
 });
