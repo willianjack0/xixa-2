@@ -6,57 +6,60 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zg"></script>
-<script src="cliente-economia.js?v=20261231zg"></script>
+<script src="gate.js?v=20261231zn"></script>
+<script src="cliente-economia.js?v=20261231zn"></script>
 <title>Trocas de figurinhas · NÃO SALVO</title>
 <meta name="description" content="Troque figurinhas repetidas com outros colecionadores do Não Salvo: mural de ofertas, propostas e limites do dia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zg">
-<link rel="stylesheet" href="trocas.css?v=20261231zg">
+<link rel="stylesheet" href="theme.css?v=20261231zn">
+<link rel="stylesheet" href="trocas.css?v=20261231zn">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
 <main class="tr" id="conteudo">
-  <div class="tr-top">
-    <h1>Trocas</h1>
-    <button type="button" class="tr-bt pri" id="btCriar">+ Montar trocas</button>
-  </div>
-  <p class="tr-lead">Troque figurinhas repetidas com outros colecionadores. A primeira cópia de cada carta nunca sai do seu álbum.</p>
+  <section class="tr-hero" aria-labelledby="trT">
+    <div class="tr-hero-tx">
+      <h1 id="trT">Trocas</h1>
+      <p class="tr-lead">Troque as figurinhas repetidas por outras da mesma raridade que faltam no seu álbum. A primeira cópia de cada carta nunca sai de lá.</p>
+    </div>
+    <div class="tr-hero-ac">
+      <button type="button" class="tr-bt pri tr-cta" id="btCriar"><i data-ic="convert"></i> Montar trocas</button>
+      <a class="tr-bt" href="album.html"><i data-ic="album"></i> Ver meu álbum</a>
+    </div>
+    <ol class="tr-passo3" aria-label="Como funciona">
+      <li><b aria-hidden="true">1</b><span><strong>Escolha uma repetida</strong>Só as cópias extras entram em troca.</span></li>
+      <li><b aria-hidden="true">2</b><span><strong>Peça uma que falta</strong>Sempre da mesma raridade, 1 por 1.</span></li>
+      <li><b aria-hidden="true">3</b><span><strong>Alguém aceita</strong>As duas figurinhas trocam de álbum na hora.</span></li>
+    </ol>
+  </section>
 
   <div id="aviso"></div>
   <div id="hoje"></div>
-  <details class="tr-ajuda" id="ajuda"><summary>Como funcionam as trocas</summary><div class="ai" id="ajudaCorpo"></div></details>
 
   <div class="tr-abas" role="tablist" aria-label="Trocas" id="abas">
-    <button type="button" role="tab" id="tab-montar" aria-controls="painel" aria-selected="false" data-aba="montar">Montar trocas</button>
-    <button type="button" role="tab" id="tab-mural" aria-controls="painel" aria-selected="true" data-aba="mural">Mural</button>
-    <button type="button" role="tab" id="tab-recebidas" aria-controls="painel" aria-selected="false" data-aba="recebidas">Recebidas <span class="n" id="nRec" hidden></span></button>
-    <button type="button" role="tab" id="tab-minhas" aria-controls="painel" aria-selected="false" data-aba="minhas">Minhas</button>
+    <button type="button" role="tab" id="tab-mural" aria-controls="painel" aria-selected="true" data-aba="mural"><i class="tr-ab-ic" data-ic="bookmark"></i>Mural <span class="c" id="nMur" hidden></span></button>
+    <button type="button" role="tab" id="tab-recebidas" aria-controls="painel" aria-selected="false" data-aba="recebidas"><i class="tr-ab-ic" data-ic="mail"></i>Recebidas <span class="n" id="nRec" hidden></span></button>
+    <button type="button" role="tab" id="tab-minhas" aria-controls="painel" aria-selected="false" data-aba="minhas"><i class="tr-ab-ic" data-ic="send"></i>Minhas ofertas <span class="c" id="nMin" hidden></span></button>
+    <button type="button" role="tab" id="tab-montar" aria-controls="painel" aria-selected="false" data-aba="montar"><i class="tr-ab-ic" data-ic="collections"></i>Montar trocas</button>
   </div>
   <div id="filtros" class="tr-filtros"></div>
   <section id="painel" role="tabpanel" aria-live="polite" aria-labelledby="tab-mural"><p class="tr-nota" role="status">Carregando as ofertas…</p></section>
+  <details class="tr-ajuda" id="ajuda"><summary>Dúvidas sobre as trocas</summary><div class="ai" id="ajudaCorpo"></div></details>
 </main>
 
-<script src="common.js?v=20261231zg"></script>
-<script src="data.js?v=20261231zg"></script>
-<script src="trocas.js?v=20261231zg"></script>
+<script src="common.js?v=20261231zn"></script>
+<script src="data.js?v=20261231zn"></script>
+<script src="trocas.js?v=20261231zn"></script>
 <script>
-renderHeader("trocas",{sub:[
-  {k:"inicio",ic:"home",label:"Início",href:"index.html"},
-  {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
-  {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
-  {k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"},
-  {sp:1},
-  {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
-]});
+renderHeader("trocas",{sub:menuSite([{k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"}])});
 setSubOn("trocas");
 renderWallet();
 const $=id=>document.getElementById(id);
 const esc=s=>escapeHtml(String(s==null?"":s));
 const T=window.Trocas;
+document.querySelectorAll("main [data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic,e.className));
 $("ajudaCorpo").innerHTML=T.ajudaHTML(false);
 
 let DADOS={mural:[],recebidas:[],minhas:[]},L=null,QTD={},DISP={},RES={},aba="mural",filtro="todas",raridade="",carregou=false;
@@ -98,9 +101,23 @@ function topo(){
   }
   $("aviso").innerHTML=aviso;
   const g=$("btGato");if(g)g.onclick=()=>{if(typeof openSignup==="function")openSignup()};
-  $("hoje").innerHTML=T.limitesHTML(L)+(L?`<p class="tr-nota">${esc(T.viraEm(L))} Criar oferta não conta como troca do dia. ${esc(T.restantesTexto(L))}</p>`:"")+T.sequenciaHTML(L);
+  $("hoje").innerHTML=hojeHTML(L);
   $("btCriar").disabled=!!ap;
-  const n=DADOS.recebidas.filter(o=>o.status==="aberta").length,b=$("nRec");b.hidden=!n;b.textContent=n;
+  const n=DADOS.recebidas.filter(o=>o.status==="aberta").length,b=$("nRec");b.hidden=!n;b.textContent=n;b.setAttribute("aria-label",n+" nova"+(n>1?"s":""));
+  const nm=DADOS.mural.filter(o=>o.status==="aberta"&&podeAceitar(o).ok).length,bm=$("nMur");bm.hidden=!nm;bm.textContent=nm;bm.title=nm+" que você pode aceitar";
+  const nn=DADOS.minhas.filter(o=>o.status==="aberta"&&o.minha).length,bn=$("nMin");bn.hidden=!nn;bn.textContent=nn;bn.title=nn+" aberta"+(nn>1?"s":"");
+}
+// faixa "Hoje": trocas, ofertas abertas, moedas e sequência num cartão só (os textos longos ficam no title e na ajuda)
+function hojeHTML(l){
+  if(!l)return "";
+  const med=(ic,rot,v,max,cls)=>`<div class="hj ${cls||""}"><span class="hj-ic" aria-hidden="true">${ic}</span><span class="hj-tx"><small>${esc(rot)}</small><b>${fmt(v)}${max?` <span>de ${fmt(max)}</span>`:""}</b>${max?`<span class="meter" role="progressbar" aria-label="${esc(rot)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${v}"><i style="width:${Math.max(0,Math.min(100,Math.round(v/max*100)))}%"></i></span>`:""}</span></div>`;
+  let h="";
+  if(num(l.trocas_hoje)&&num(l.trocas_max))h+=med(icon("convert"),"Trocas hoje",l.trocas_hoje,l.trocas_max);
+  if(num(l.ofertas_abertas)&&num(l.ofertas_max))h+=med(icon("send"),"Ofertas abertas",l.ofertas_abertas,l.ofertas_max);
+  if(num(l.moedas_hoje))h+=med(icon("coin"),"Moedas hoje",l.moedas_hoje,null,"gd");
+  if(num(l.sequencia_dias)&&l.sequencia_dias>0){const d=l.sequencia_dias,ch=((d-1)%7)+1,f=num(l.proxima_meta)?Math.max(0,l.proxima_meta-d):null;
+    h+=`<div class="hj seq2" title="Se faltar um dia, a sequência espera: perder 1 dia não zera."><span class="hj-ic" aria-hidden="true">${icon("flame")}</span><span class="hj-tx"><small>Sequência</small><b>${d} dia${d>1?"s":""}</b><span class="seq-t" aria-hidden="true">${[1,2,3,4,5,6,7].map(k=>`<i${k<=ch?' class="f"':""}></i>`).join("")}</span>${f?`<em>mais ${f} para +${num(l.proxima_recompensa)?l.proxima_recompensa:""} moedas</em>`:""}</span></div>`}
+  return h?`<div class="tr-hoje" role="group" aria-label="Seus números de hoje">${h}</div><p class="tr-nota">${esc(T.viraEm(l))} Criar oferta não conta como troca do dia. ${esc(T.restantesTexto(l))}</p>`:"";
 }
 function podeAceitar(o){
   // o servidor manda eu_posso_aceitar + motivo; sem isso, confere pelo álbum carregado (o servidor confere de novo)
@@ -115,28 +132,32 @@ function podeAceitar(o){
 function ofertaHTML(o,lado){
   const meu=lado==="minhas"&&o.minha;
   const dou=T.info(meu?o.oferecida:o.pedida),recebo=T.info(meu?o.pedida:o.oferecida);
-  const aberta=o.status==="aberta",qtDou=QTD[dou.id]>1?`×${QTD[dou.id]}`:"";
-  let quem,ac="",etq="";
+  const aberta=o.status==="aberta",qt=QTD[dou.id]||0,nova=!meu&&(QTD[recebo.id]||0)===0;
+  const ap=l=>`<a href="perfil.html?u=${encodeURIComponent(l)}">${esc(l)}</a>`,av=l=>`<span class="of-av" aria-hidden="true">${esc(String(l||"?").charAt(0).toUpperCase())}</span>`;
+  let quem,ac="",etq="",bloq="";
   if(lado==="minhas"){
-    const ap=l=>`<a href="perfil.html?u=${encodeURIComponent(l)}">${esc(l)}</a>`;
-    quem=o.minha?(o.para?`Para ${ap(o.para)}`:"No mural, para qualquer pessoa"):`Proposta de ${ap(o.quem)}`;
-    const S={aberta:["res",tempo(o.expira)||"aberta"],aceita:["ok","Aceita"],recusada:["no","Recusada"],cancelada:["","Cancelada"],expirada:["","Expirou"]}[o.status]||["",o.status];
+    quem=o.minha?(o.para?`${av(o.para)}<span>Para ${ap(o.para)}</span>`:`<span class="of-av mural" aria-hidden="true">${icon("bookmark")}</span><span>No mural, para qualquer pessoa</span>`):`${av(o.quem)}<span>Proposta de ${ap(o.quem)}</span>`;
+    const S={aberta:["res",tempo(o.expira)||"aberta"],aceita:["ok",o.aceitoPor?`Aceita por ${o.aceitoPor}`:"Aceita"],recusada:["no","Recusada"],cancelada:["","Cancelada"],expirada:["","Expirou"]}[o.status]||["",o.status];
     etq=`<span class="etq ${S[0]}">${esc(S[1])}</span>`;
     if(aberta&&o.minha)ac=`<button type="button" class="tr-bt no" data-cancelar="${esc(o.id)}">Cancelar oferta</button>`;
   }else{
     const pa=podeAceitar(o),ganho=num(o.moedas)?o.moedas:0;
-    quem=`<a href="perfil.html?u=${encodeURIComponent(o.quem)}">${esc(o.quem)}</a> ${lado==="recebidas"?"propôs uma troca":"quer trocar"}`;
+    quem=`${av(o.quem)}<span>${ap(o.quem)} ${lado==="recebidas"?"propôs uma troca pra você":"quer trocar"}</span>`;
     etq=`<span class="etq res">${esc(tempo(o.expira)||"aberta")}</span>`;
-    ac=`<button type="button" class="tr-bt pri" data-aceitar="${esc(o.id)}"${pa.ok?"":" disabled"}>Aceitar troca${pa.ok&&ganho&&(!L||!num(L.trocas_hoje)||L.trocas_hoje<L.trocas_max)?` · +${ganho} moedas`:""}</button>`;
+    if(pa.ok)ac=`<button type="button" class="tr-bt pri" data-aceitar="${esc(o.id)}">Aceitar troca${ganho&&(!L||!num(L.trocas_hoje)||L.trocas_hoje<L.trocas_max)?` <span class="of-gan">+${ganho} ${icon("coin")}</span>`:""}</button>`;
+    else bloq=`<p class="of-blq">${icon("lock")}${esc(pa.txt)}</p>`;
     if(lado==="recebidas")ac+=`<button type="button" class="tr-bt" data-recusar="${esc(o.id)}">Recusar</button>`;
-    if(!pa.ok)ac+=`<span class="why">${esc(pa.txt)}</span>`;
   }
-  const nomes=meu?`Você dá <b>${esc(dou.name)}</b>${qtDou?` (você tem ${qtDou})`:""} e quer <b>${esc(recebo.name)}</b>`
-    :`Você dá <b>${esc(dou.name)}</b>${qtDou?` (você tem ${qtDou})`:""} e recebe <b>${esc(recebo.name)}</b>`;
-  return `<article class="of" aria-label="Oferta: ${esc(dou.name)} por ${esc(recebo.name)}">
-    <div><span class="rot">Você dá</span>${T.mini(dou)}</div><span class="seta" aria-hidden="true">→</span><div><span class="rot">${meu?"Você quer":"Você recebe"}</span>${T.mini(recebo)}</div>
-    <div class="tx"><b>${nomes}</b><small>${quem} · ${esc(dou.r)}</small>${etq}</div>
-    ${ac?`<div class="ac">${ac}</div>`:""}</article>`;
+  const resumo=meu?`Você dá <b>${esc(dou.name)}</b> e quer <b>${esc(recebo.name)}</b>`:`Você dá <b>${esc(dou.name)}</b> e recebe <b>${esc(recebo.name)}</b>`;
+  return `<article class="of of2${bloq?" bloq":""}${aberta?"":" fechada"}" aria-label="Oferta: ${esc(dou.name)} por ${esc(recebo.name)}">
+    <header class="of-quem">${quem}${etq}</header>
+    <div class="of-troca">
+      <figure><figcaption>Você dá</figcaption>${T.mini(dou,qt>1?{qt:`×${qt}`}:{})}</figure>
+      <span class="of-sw" aria-hidden="true">⇄</span>
+      <figure><figcaption>${meu?"Você quer":"Você recebe"}</figcaption>${T.mini(recebo)}${nova&&!bloq?`<span class="of-nova">Nova!</span>`:""}</figure>
+    </div>
+    <p class="of-res">${resumo} <span class="of-rar" style="--rc:var(--${esc(dou.r)})">${esc(dou.r)}</span></p>
+    ${bloq}${ac?`<div class="ac">${ac}</div>`:""}</article>`;
 }
 function vazio(titulo,texto,btn){return `<div class="tr-vazio"><p><b>${esc(titulo)}</b><br>${esc(texto)}</p>${btn||""}</div>`}
 function filtrar(lista){
@@ -162,7 +183,7 @@ function desenhar(){
   if(aba==="montar"){const p=$("painel"),f=document.activeElement&&document.activeElement.closest("#painel")?(document.activeElement.id||document.activeElement.dataset.dar):null;
     p.innerHTML=montarHTML();ligarMontar(p);p.querySelectorAll("[data-aceitar]").forEach(b=>b.onclick=()=>confirmarAceite(b.dataset.aceitar));
     if(f){const e=document.getElementById(f)||p.querySelector(`[data-dar="${CSS.escape(f)}"]`);if(e&&!e.disabled)e.focus()}return}
-  const lista=aba==="mural"?filtrar(DADOS.mural):DADOS[aba],p=$("painel");
+  const lista=aba==="mural"?filtrar(DADOS.mural).sort((a,b)=>(podeAceitar(b).ok?1:0)-(podeAceitar(a).ok?1:0)):DADOS[aba],p=$("painel");
   if(!lista.length){
     const semRep=!Object.keys(DISP).some(k=>DISP[k]>0);
     p.innerHTML=aba==="mural"?(semRep?vazio("Você ainda não tem carta repetida para trocar.","Abra pacotes e volte aqui.",`<a class="tr-bt pri" href="album.html">Abrir pacote</a>`)
@@ -361,6 +382,6 @@ async function onEconomiaPronta(){
   if(dar&&/^[A-Za-z0-9_-]+-\d+$/.test(dar)){history.replaceState(null,"",location.pathname+location.hash);criar(dar)}
 }
 </script>
-<script src="/nav.js?v=20261231zg"></script>
+<script src="/nav.js?v=20261231zn"></script>
 </body>
 </html>
