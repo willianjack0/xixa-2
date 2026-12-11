@@ -104,7 +104,7 @@ export async function carregarAcervo(pool, { arquivo = ARQ_DATA, log = console.l
          ON CONFLICT (id) DO UPDATE SET titulo = EXCLUDED.titulo, ano = EXCLUDED.ano, data = EXCLUDED.data, categoria = EXCLUDED.categoria,
            tipo = EXCLUDED.tipo, raridade = EXCLUDED.raridade, emoji = EXCLUDED.emoji, descricao = EXCLUDED.descricao, autor = EXCLUDED.autor,
            duracao = EXCLUDED.duracao, youtube_id = EXCLUDED.youtube_id, adicionado_em = EXCLUDED.adicionado_em`,
-        [m.id, m.t, m.y, nulo(m.date), m.c, m.tipo === 'foto' ? 'foto' : 'video', m.r, nulo(m.e), nulo(m.d), nulo(m.by),
+        [m.id, m.t, m.y, nulo(m.date), m.c, m.tipo === 'foto' ? 'foto' : 'video', null, nulo(m.e), nulo(m.d), nulo(m.by),
           Number.isFinite(m.dur) ? m.dur : null, nulo(m.yt), nulo(m.added)]);
 
       // selo de cuidado (m.cuidado no data.js)

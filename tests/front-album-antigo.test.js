@@ -89,6 +89,8 @@ function criarApi(over = {}) {
         st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = []; st.abertos = (st.abertos || 0) + 1;
         return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: cartas.filter((c) => c.nova).length, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });
       }
+      if (p === "/api/trocas" && m === "POST") { (st.criadas = st.criadas || []).push(JSON.parse(req.postData() || "{}")); return json(route, 201, { ok: true, id: 9 }); }
+      if (p === "/api/trocas") return json(route, 200, { itens: [] });
       if (p === "/api/eventos") return json(route, 202, { ok: true });
       return json(route, 404, { erro: "não mockado" });
     });
@@ -201,7 +203,7 @@ test("expandir: abre na página atual, setas viram de 2 em 2, Esc fecha e o foco
   await ctx.close();
 });
 
-test("expandir: a folha vira molinha (tiras) e some no fim; clicar numa figurinha do livro seleciona e fecha", opts, async () => {
+test("expandir: a folha vira molinha (tiras) e some no fim; clicar numa figurinha do livro abre o detalhe ali mesmo (sem sair da mesa)", opts, async () => {
   const { ctx, page, erros } = await abrirAlbum();
   await page.click("#btExp");
   // relógio da animação controlado pelo teste (medir a animação "ao vivo" dependia do ritmo dos quadros e era instável)
@@ -223,9 +225,22 @@ test("expandir: a folha vira molinha (tiras) e some no fim; clicar numa figurinh
   assert.strictEqual(await page.evaluate(() => esq), 2);
   const id = await page.$eval("#ladoE .vaga .fig", (f) => f.closest(".vaga").getAttribute("onclick").match(/'([^']+)'/)[1]);
   await page.click("#ladoE .vaga:has(.fig)");
-  assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), true);
+  assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), false, "a mesa continua aberta");
+  assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), false, "o painel de detalhe abre em cima da mesa");
   assert.strictEqual(await page.evaluate(() => sel), id);
-  assert.ok(await page.$eval("#cards .vaga.sel", (b) => !!b));
+  assert.strictEqual(await page.$eval("#mzDetT", (h) => h.textContent), await page.evaluate((i) => byId[i].name, id));
+  assert.strictEqual(await page.evaluate(() => document.activeElement && document.activeElement.className), "mz-det-x", "foco no fechar");
+  // setas não viram a página com o painel aberto; Esc fecha o painel e devolve o foco para a vaga, sem fechar a mesa
+  await page.keyboard.press("ArrowRight");
+  assert.strictEqual(await page.evaluate(() => esq), 2);
+  await page.keyboard.press("Escape");
+  assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), true);
+  assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), false);
+  assert.strictEqual(await page.evaluate((i) => document.activeElement && document.activeElement.dataset.id, id), id);
+  // tocar fora do painel também fecha
+  await page.click("#ladoE .vaga:has(.fig)");
+  await page.mouse.click(5, 5);
+  assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), true);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -572,6 +587,49 @@ test("expandir: virar a página toca o som da folha; raridade do detalhe escrita
       assert.ok(k.cabe, r + " cabe no quadro");
     }
   }
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("raridades clicáveis: mostram só as figurinhas daquela raridade, de todas as coleções, e voltam para a coleção", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum();
+  await page.click('.tp-rar .rar-b:has-text("Raro")');
+  assert.strictEqual(await page.getAttribute('.tp-rar .rar-b:has-text("Raro")', "aria-pressed"), "true");
+  assert.strictEqual(await page.$eval("#fRar", (e) => e.hidden), false);
+  const ids = await page.$$eval("#cards .vaga", (l) => l.map((v) => v.dataset.id));
+  const rar = await page.evaluate((ids) => ids.map((i) => byId[i].r), ids);
+  assert.ok(ids.length > 0 && rar.every((r) => r === "Raro"), "só Raro");
+  assert.ok(new Set(await page.evaluate((ids) => ids.map((i) => byId[i].ci), ids)).size > 1, "de mais de uma coleção");
+  await page.click("#fRar .fr-x");
+  assert.strictEqual(await page.$eval("#fRar", (e) => e.hidden), true);
+  assert.ok((await page.evaluate(() => [...document.querySelectorAll("#cards .vaga")].every((v) => byId[v.dataset.id].ci === ci))));
+  // sem "Sobre a coleção"; o Expandir é o botão de destaque
+  assert.strictEqual(await page.$$eval(".a-bts .about:not(.exp)", (l) => l.length), 0);
+  assert.match(await page.textContent("#btExp"), /Expandir álbum/);
+  // detalhe: a carta não repete número e raridade dentro dela
+  assert.strictEqual(await page.$$eval("#det .det-palco .card .top", (l) => l.length), 0);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("álbum expandido: trocar uma repetida acontece num painel em cima da mesa (sem ir para a página de trocas)", opts, async () => {
+  const { ctx, page, api, erros } = await abrirAlbum();
+  await page.click("#btExp");
+  await page.click("#mesaRep");
+  assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), false);
+  const rep = await page.$eval("#mesaDet .mz-rep-op:not(.off)", (b) => b.getAttribute("onclick").match(/'([^']+)'/)[1]);
+  await page.click("#mesaDet .mz-rep-op:not(.off)");
+  await page.waitForSelector("#mesaDet input[name=mzq]");
+  const quero = await page.$eval("#mesaDet input[name=mzq]", (i) => i.value);
+  assert.strictEqual(await page.evaluate(([a, b]) => byId[a].r === byId[b].r && owned(byId[b]) === 0, [rep, quero]), true, "mesma raridade e que falta");
+  await page.click("#mesaDet label.tr-opt");
+  await page.click("#mzPub");
+  await page.waitForSelector('#mesaDet h2:has-text("Oferta publicada")');
+  assert.deepStrictEqual(api.st.criadas, [{ carta_oferecida: rep, carta_pedida: quero, destinatario: null }]);
+  assert.match(page.url(), /album\.html/, "continua no álbum");
+  assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), false);
+  await page.click('#mesaDet button:has-text("Voltar ao álbum")');
+  assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), true);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

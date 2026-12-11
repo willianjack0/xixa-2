@@ -20,7 +20,8 @@ test("admin.js: aba Memepédia para moderador e admin, API /api/mod/memepedia e 
   const bloco = js.slice(i, f);
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(bloco), "texto da API só por textContent");
   for (const rota of ["/api/mod/memepedia/memes", "/campos/", "/decidir", "/restaurar"]) assert.ok(bloco.includes(rota), rota);
-  assert.match(bloco, /MP_CAMPOS = \["origem", "porque", "usos", "rede", "hoje", "curiosidades"\]/);
+  assert.match(bloco, /MP_CAMPOS = \["origem", "porque", "hoje", "curiosidades"\]/);
+  assert.ok(!/MP_CAMPOS = \[[^\]]*"usos"/.test(bloco) && !/MP_CAMPOS = \[[^\]]*"rede"/.test(bloco), "Como é usado e Onde ficou famoso saíram");
 });
 
 test("seppzone: cache-bust do admin.js (7) e admin.css (6) e CSS da aba (44 px, fontes >= 12 px)", () => {
@@ -58,7 +59,7 @@ test.before(async () => {
 test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
 
 const XSS = '<img src=x onerror="window.__xss=1">';
-const CAMPOS = ["origem", "porque", "usos", "rede", "hoje", "curiosidades"];
+const CAMPOS = ["origem", "porque", "hoje", "curiosidades"];
 const ed = (id, campo, texto, status, extra = {}) => ({ id, campo, texto, fonte: null, autor: "Ana", status, criado_em: "2026-12-01T10:00:00Z", revisado_em: status === "pendente" ? null : "2026-12-01T11:00:00Z", ...extra });
 
 function dadosIniciais() {
@@ -66,15 +67,15 @@ function dadosIniciais() {
     memes: [
       { id: "nyan-cat", titulo: "Nyan Cat", ano: 2011, categoria: "Memes", status: "publicado", preenchidos: 2, campos: ["origem", "porque"], pendentes: 1 },
       { id: "xss-meme", titulo: XSS, ano: 2012, categoria: "Memes", status: "oculto", preenchidos: 0, campos: [], pendentes: 0 },
-      { id: "completo", titulo: "Meme Completo", ano: 2013, categoria: "Memes", status: "publicado", preenchidos: 6, campos: CAMPOS, pendentes: 0 }
+      { id: "completo", titulo: "Meme Completo", ano: 2013, categoria: "Memes", status: "publicado", preenchidos: 4, campos: CAMPOS, pendentes: 0 }
     ],
-    // histórico do nyan-cat: origem (v1 antiga recusada, v2 atual), porque (atual), usos com pendente
+    // histórico do nyan-cat: origem (v1 antiga recusada, v2 atual), porque (atual), hoje com pendente
     edicoes: [
       ed(1, "origem", "Primeira versão do texto da origem.", "aprovado", { revisado_em: "2026-12-01T09:00:00Z", fonte: "https://exemplo.com/v1", autor: "Bia" }),
       ed(2, "origem", "Segunda versão, a publicada agora.", "aprovado", { revisado_em: "2026-12-02T09:00:00Z", fonte: "https://exemplo.com/v2" }),
       ed(3, "origem", "Sugestão antiga recusada pela moderação.", "recusado"),
       ed(4, "porque", "Por que viralizou: texto atual do campo.", "aprovado"),
-      ed(5, "usos", XSS + " sugestão com html", "pendente", { autor: "Zé" })
+      ed(5, "hoje", XSS + " sugestão com html", "pendente", { autor: "Zé" })
     ]
   };
 }
@@ -103,10 +104,10 @@ function criarApi(over = {}) {
       if (p === "/api/mod/memepedia/memes" && m === "GET") {
         const b = (q.get("busca") || "").toLowerCase(), f = q.get("filtro") || "todos";
         let it = st.memes.filter((x) => !b || x.titulo.toLowerCase().includes(b) || x.id.includes(b));
-        if (f === "sem") it = it.filter((x) => x.preenchidos === 0); else if (f === "incompletos") it = it.filter((x) => x.preenchidos > 0 && x.preenchidos < 6);
-        else if (f === "completos") it = it.filter((x) => x.preenchidos === 6); else if (f === "pendentes") it = it.filter((x) => x.pendentes > 0);
+        if (f === "sem") it = it.filter((x) => x.preenchidos === 0); else if (f === "incompletos") it = it.filter((x) => x.preenchidos > 0 && x.preenchidos < 4);
+        else if (f === "completos") it = it.filter((x) => x.preenchidos === 4); else if (f === "pendentes") it = it.filter((x) => x.pendentes > 0);
         const todos = st.memes;
-        return json(route, 200, { total: it.length, pagina: 1, limite: 30, campos: CAMPOS, itens: it, resumo: { memes: todos.length, sem_nenhum: todos.filter((x) => x.preenchidos === 0).length, incompletos: todos.filter((x) => x.preenchidos > 0 && x.preenchidos < 6).length, completos: todos.filter((x) => x.preenchidos === 6).length, campos_preenchidos: todos.reduce((a, x) => a + x.preenchidos, 0), campos_total: todos.length * 6, pendentes: todos.reduce((a, x) => a + x.pendentes, 0) } });
+        return json(route, 200, { total: it.length, pagina: 1, limite: 30, campos: CAMPOS, itens: it, resumo: { memes: todos.length, sem_nenhum: todos.filter((x) => x.preenchidos === 0).length, incompletos: todos.filter((x) => x.preenchidos > 0 && x.preenchidos < 4).length, completos: todos.filter((x) => x.preenchidos === 4).length, campos_preenchidos: todos.reduce((a, x) => a + x.preenchidos, 0), campos_total: todos.length * 4, pendentes: todos.reduce((a, x) => a + x.pendentes, 0) } });
       }
       if (p === "/api/mod/memepedia/memes/nyan-cat" && m === "GET") return json(route, 200, editor());
       let x;
@@ -147,12 +148,12 @@ test("moderador vê a aba Memepédia (não vê as de admin); lista com resumo de
   const { ctx, page, erros } = await abrir();
   assert.deepStrictEqual(await page.$$eval('[role="tab"]', (n) => n.map((x) => x.textContent.trim())), ["Moderação", "Memepédia"]);
   const resumo = await page.textContent("#p-memepedia .mp-resumo");
-  assert.match(resumo, /8 de 18 campos com texto aprovado \(44%\) em 3 memes/); assert.match(resumo, /1 sem nenhum texto/); assert.match(resumo, /1 com texto incompleto/); assert.match(resumo, /1 completos/); assert.match(resumo, /1 edições esperando moderação/);
-  assert.match(await page.getAttribute("#p-memepedia .mp-resumo .mp-barra", "aria-label"), /Cobertura da Memepédia: 8 de 18 \(44%\)/);
+  assert.match(resumo, /6 de 12 campos com texto aprovado \(50%\) em 3 memes/); assert.match(resumo, /1 sem nenhum texto/); assert.match(resumo, /1 com texto incompleto/); assert.match(resumo, /1 completos/); assert.match(resumo, /1 edições esperando moderação/);
+  assert.match(await page.getAttribute("#p-memepedia .mp-resumo .mp-barra", "aria-label"), /Cobertura da Memepédia: 6 de 12 \(50%\)/);
   const nyan = await page.$eval('#p-memepedia .item:has-text("Nyan Cat")', (li) => ({ chips: [...li.querySelectorAll(".mp-campos .chip")].map((c) => [c.textContent, c.classList.contains("ok")]), n: li.querySelector(".item-h .chip:last-child").textContent }));
   assert.deepStrictEqual(nyan.chips.filter((c) => c[1]).map((c) => c[0]), ["✓ De onde surgiu", "✓ Por que viralizou"]);
-  assert.strictEqual(nyan.chips.length, 6); assert.ok(nyan.chips.filter((c) => !c[1]).every((c) => c[0].startsWith("✕ ")), "ausente marcado também por símbolo");
-  assert.match(await page.textContent('#p-memepedia .item:has-text("Nyan Cat")'), /2\/6/);
+  assert.strictEqual(nyan.chips.length, 4); assert.ok(nyan.chips.filter((c) => !c[1]).every((c) => c[0].startsWith("✕ ")), "ausente marcado também por símbolo");
+  assert.match(await page.textContent('#p-memepedia .item:has-text("Nyan Cat")'), /2\/4/);
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined, "HTML do título não executa");
   assert.ok((await page.textContent("#p-memepedia .mp")).includes(XSS), "o título aparece como texto");
   assert.deepStrictEqual(erros, []);
@@ -172,10 +173,10 @@ test("filtros e busca chamam a API: sem texto, incompletos, completos, com pende
   await ctx.close();
 });
 
-test("editor: 6 campos, texto atual, contagem de caracteres, publicar só com texto válido, POST com X-CSRF e fonte", opts, async () => {
+test("editor: 4 campos, texto atual, contagem de caracteres, publicar só com texto válido, POST com X-CSRF e fonte", opts, async () => {
   const { ctx, page, api, erros } = await abrir();
   await abrirEditor(page);
-  assert.strictEqual(await page.$$eval(".mp-campo", (n) => n.length), 6);
+  assert.strictEqual(await page.$$eval(".mp-campo", (n) => n.length), 4);
   assert.strictEqual(await page.inputValue("#mp-t-origem"), "Segunda versão, a publicada agora.");
   assert.strictEqual(await page.inputValue("#mp-f-origem"), "https://exemplo.com/v2");
   assert.strictEqual(await page.inputValue("#mp-t-hoje"), "", "campo sem texto vem vazio");
@@ -215,15 +216,15 @@ test("pendentes dentro do editor: aprovar e recusar com um clique (X-CSRF), text
   const { ctx, page, api, erros } = await abrir();
   await abrirEditor(page);
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
-  const bloco = '.mp-campo:has(#mp-t-usos) .mp-pend';
+  const bloco = '.mp-campo:has(#mp-t-hoje) .mp-pend';
   assert.ok((await page.textContent(bloco)).includes(XSS), "a sugestão com HTML aparece como texto");
-  assert.match(await page.textContent('.mp-campo:has(#mp-t-usos) .item-h'), /1 pendente/);
+  assert.match(await page.textContent('.mp-campo:has(#mp-t-hoje) .item-h'), /1 pendente/);
   await page.click(bloco + ' button:has-text("Aprovar e publicar")');
   await page.waitForFunction(() => /aprovado e publicado/.test(document.querySelector(".avisos").textContent));
   const post = api.n(/POST \/api\/mod\/memepedia\/edicoes\/5\/decidir/)[0];
   assert.ok(post); assert.strictEqual(post.csrf, "tok-csrf"); assert.deepStrictEqual(post.corpo, { status: "aprovado" });
   assert.strictEqual(await page.$$eval(".mp-pend", (n) => n.length), 0, "saiu da fila");
-  assert.ok((await page.inputValue("#mp-t-usos")).includes("sugestão com html"), "virou o texto publicado");
+  assert.ok((await page.inputValue("#mp-t-hoje")).includes("sugestão com html"), "virou o texto publicado");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -233,7 +234,7 @@ test("pendente: recusar chama decidir com recusado; conflito 409 recarrega o edi
   await abrirEditor(page);
   api.st.edicoes.find((e) => e.id === 5).status = "aprovado"; // outra pessoa decidiu antes
   api.st.edicoes.find((e) => e.id === 5).revisado_em = "2026-12-05T08:00:00Z";
-  await page.click('.mp-campo:has(#mp-t-usos) .mp-pend button:has-text("Recusar")');
+  await page.click('.mp-campo:has(#mp-t-hoje) .mp-pend button:has-text("Recusar")');
   await page.waitForFunction(() => /já foi decidida/.test(document.querySelector(".avisos").textContent));
   assert.deepStrictEqual(api.n(/decidir/)[0].corpo, { status: "recusado" });
   await page.waitForFunction(() => document.querySelectorAll(".mp-pend").length === 0);
@@ -320,13 +321,13 @@ for (const tema of ["light", "dark"]) {
   for (const w of [360, 768, 1280]) {
     test(`memepédia ${w}px ${tema}: anel de cobertura, grade de memes e editor sem rolagem lateral`, opts, async () => {
       const { ctx, page, erros } = await abrir({}, { largura: w, tema });
-      assert.strictEqual(await page.$eval("#p-memepedia .mp-anel", (e) => e.style.getPropertyValue("--pct")), "44");
-      assert.strictEqual(await page.textContent("#p-memepedia .mp-anel"), "44%");
+      assert.strictEqual(await page.$eval("#p-memepedia .mp-anel", (e) => e.style.getPropertyValue("--pct")), "50");
+      assert.strictEqual(await page.textContent("#p-memepedia .mp-anel"), "50%");
       const col = await page.$eval("#p-memepedia .mp-grade", (g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
       if (w === 360) assert.strictEqual(col, 1); else assert.ok(col >= 1);
       assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "lista: rolagem lateral");
       await abrirEditor(page);
-      assert.strictEqual(await page.$$eval("#p-memepedia .mp-campos-grade > .mp-campo", (n) => n.length), 6);
+      assert.strictEqual(await page.$$eval("#p-memepedia .mp-campos-grade > .mp-campo", (n) => n.length), 4);
       const cols = await page.$eval("#p-memepedia .mp-campos-grade", (g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
       assert.strictEqual(cols, w >= 1100 ? 2 : 1);
       assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "editor: rolagem lateral");
