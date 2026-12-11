@@ -5,7 +5,8 @@ import { VOTE_ID } from './votos.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { auditar } from '../lib/auditoria.js';
 
-export const CAMPOS_MEMEPEDIA = ['origem', 'porque', 'usos', 'rede', 'hoje', 'curiosidades'];
+// seções do verbete (as mesmas da memepedia.html). "usos" e "rede" saíram: os textos antigos ficam no banco, mas não aparecem nem recebem texto novo
+export const CAMPOS_MEMEPEDIA = ['origem', 'porque', 'hoje', 'curiosidades'];
 export const EDICOES_PENDENTES_POR_IP = 5; // por meme
 
 export default function registrar(r) {

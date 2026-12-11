@@ -6,15 +6,15 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zg"></script>
-<script src="cliente-economia.js?v=20261231zg"></script>
+<script src="gate.js?v=20261231zh"></script>
+<script src="cliente-economia.js?v=20261231zh"></script>
 <title>Trocas de figurinhas · NÃO SALVO</title>
 <meta name="description" content="Troque figurinhas repetidas com outros colecionadores do Não Salvo: mural de ofertas, propostas e limites do dia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zg">
-<link rel="stylesheet" href="trocas.css?v=20261231zg">
+<link rel="stylesheet" href="theme.css?v=20261231zh">
+<link rel="stylesheet" href="trocas.css?v=20261231zh">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -39,19 +39,11 @@
   <section id="painel" role="tabpanel" aria-live="polite" aria-labelledby="tab-mural"><p class="tr-nota" role="status">Carregando as ofertas…</p></section>
 </main>
 
-<script src="common.js?v=20261231zg"></script>
-<script src="data.js?v=20261231zg"></script>
-<script src="trocas.js?v=20261231zg"></script>
+<script src="common.js?v=20261231zh"></script>
+<script src="data.js?v=20261231zh"></script>
+<script src="trocas.js?v=20261231zh"></script>
 <script>
-renderHeader("trocas",{sub:[
-  {k:"inicio",ic:"home",label:"Início",href:"index.html"},
-  {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
-  {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
-  {k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"},
-  {sp:1},
-  {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
-]});
+renderHeader("trocas",{sub:menuSite([{k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"}])});
 setSubOn("trocas");
 renderWallet();
 const $=id=>document.getElementById(id);
@@ -361,6 +353,6 @@ async function onEconomiaPronta(){
   if(dar&&/^[A-Za-z0-9_-]+-\d+$/.test(dar)){history.replaceState(null,"",location.pathname+location.hash);criar(dar)}
 }
 </script>
-<script src="/nav.js?v=20261231zg"></script>
+<script src="/nav.js?v=20261231zh"></script>
 </body>
 </html>

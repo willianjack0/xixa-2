@@ -26,7 +26,6 @@ const quando = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.t
 const seguro = (u) => { try { const x = new URL(String(u)); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } };
 const PAPEL = { usuario: "Usuário", moderador: "Moderador", admin: "Admin" };
 const RARIDADES_CARTA = ["Comum", "Relevante", "Raro", "Relíquia", "Lendário", "Mítico"];
-const RARIDADES_MEME = [...RARIDADES_CARTA, "Clássico"];
 const STATUS_MEME = { publicado: "Publicado", oculto: "Oculto", removido: "Removido" };
 const norm = (v) => (v == null ? "" : String(v));
 
@@ -164,6 +163,16 @@ function campoDiaMes(v0, id, desc, anoRef) {
   return { el, ler: () => (mes.value && anoAtual() ? anoAtual() + "-" + mes.value + "-" + (dia.value || "01") : null), foco: mes };
 }
 
+/** Campo de slug: espaço vira hífen na hora; maiúscula vira minúscula e acento sai (ã → a). O cursor fica no lugar. */
+const slugar = (v) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-");
+function ligarSlug(el) {
+  el.setAttribute("autocapitalize", "none"); el.setAttribute("autocomplete", "off"); el.spellcheck = false;
+  el.addEventListener("input", () => {
+    const pos = el.selectionStart, antes = el.value.slice(0, pos), novo = slugar(el.value);
+    if (novo === el.value) return;
+    el.value = novo; const p = slugar(antes).length; el.setSelectionRange(p, p);
+  });
+}
 /** Formulário em diálogo. campos: [{n,r,t:'texto|area|num|data|sel|lista|midias',ops,max,dica,req,nulo,ro}] */
 function formulario({ titulo, intro, campos, valores, ok, salvar }) {
   valores = valores || {};
@@ -194,6 +203,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
+      if (c.slug && entrada.tagName === "INPUT") ligarSlug(entrada);
       if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
       const bloco = h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
@@ -1106,13 +1116,13 @@ function camposMeme(criando, tipo) {
     { n: "cuidado_nota", r: "Por que este meme tem o selo (opcional)", t: "area", nulo: true, max: 600,
       dica: "Uma ou duas frases sobre este meme. Ex.: \"A piada do vídeo é sobre a cor da pele de uma pessoa negra.\"" },
     { n: "_s5", t: "secao", r: "5. Acervo", dica: "Como o meme aparece no site." },
-    ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). Não dá para mudar depois." }] : []),
-    { n: "raridade", r: "Raridade", t: "sel", req: true, ops: RARIDADES_MEME, meia: true }, { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
-    { n: "emoji", r: "Emoji", t: "texto", nulo: true, max: 16, meia: true }, { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80, meia: true },
+    ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, slug: true, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). O espaço vira hífen sozinho. Não dá para mudar depois." }] : []),
+    { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true }, { n: "emoji", r: "Emoji", t: "texto", nulo: true, max: 16, meia: true },
+    { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80 },
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
 }
-const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
+const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
 // temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)
 const TEMAS_CUIDADO = [["", "Não tem"], ["racismo", "Racismo"], ["lgbtfobia", "LGBTQIAPN+fobia"], ["machismo", "Machismo"], ["capacitismo", "Capacitismo"],
   ["xenofobia", "Xenofobia (inclusive contra nordestinos e nortistas)"], ["intolerancia_religiosa", "Intolerância religiosa"], ["gordofobia", "Gordofobia"], ["etarismo", "Etarismo"], ["suicidio", "Suicídio (piada ou menção)"]];
@@ -1147,7 +1157,7 @@ async function abrirMeme(m, aoSalvar) {
   const campos = camposMeme(criando, tipo)(lista(orig && orig.categoria));
   const r = await formulario({
     titulo: criando ? "Novo meme" : "Editar meme: " + orig.titulo, campos, ok: criando ? "Criar meme" : "Salvar meme",
-    valores: criando ? { tipo, status: "publicado", categoria: (tipo === "foto" && cats.includes("Imagens") ? "Imagens" : cats[0]) || "", raridade: "Comum", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
+    valores: criando ? { tipo, status: "publicado", categoria: (tipo === "foto" && cats.includes("Imagens") ? "Imagens" : cats[0]) || "", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
     salvar: async (v) => {
       v.tipo = tipo;
       if (tipo === "foto") {
@@ -1203,7 +1213,7 @@ function abaMemes(p) {
   function linhaMeme(m) {
     const li = h("li", { class: "item meme-lin st-" + m.status + (m.status !== "publicado" ? " feito" : "") },
       h("div", { class: "item-h" }, h("h3", null, (m.emoji ? m.emoji + " " : "") + m.titulo), chip(STATUS_MEME[m.status] || m.status, m.status === "publicado" ? "ok" : m.status === "oculto" ? "warn" : "bad")),
-      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), chip(m.raridade), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, h("span", { class: "chip cod" }, m.id)),
+      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, h("span", { class: "chip cod" }, m.id)),
       h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme(m, (novo) => troca(novo)) } }, "Editar"),
         m.status !== "publicado" ? h("button", { class: "b ok", type: "button", on: { click: () => mudar("publicado") } }, "Publicar") : null,
         m.status === "publicado" ? h("button", { class: "b", type: "button", on: { click: () => mudar("oculto") } }, "Ocultar") : null,
@@ -1491,7 +1501,8 @@ const cfgMemepedia = () => ({
 // ---------- Memepédia: cobertura, editor por campo, histórico, restaurar e pendentes (aba própria; moderador e admin) ----------
 // API em /api/mod/memepedia/*. Nenhum HTML é montado com dado da API: todo texto entra como nó de texto (h()).
 const MP_FILTROS = [["todos", "Todos"], ["sem", "Sem nenhum texto"], ["incompletos", "Texto incompleto"], ["completos", "Completos"], ["pendentes", "Com edições pendentes"]];
-const MP_CAMPOS = ["origem", "porque", "usos", "rede", "hoje", "curiosidades"];
+// as mesmas seções da memepedia.html ("Como é usado" e "Onde ficou famoso" saíram do site)
+const MP_CAMPOS = ["origem", "porque", "hoje", "curiosidades"];
 const MP_COR = { aprovado: "ok", recusado: "bad", pendente: "warn" };
 const MP_ST = { aprovado: "Aprovada", recusado: "Recusada", pendente: "Pendente" };
 
@@ -1508,7 +1519,7 @@ function barraCobertura(feitos, total, rotulo) {
   return h("div", { class: "mp-barra", role: "img", "aria-label": rotulo + ": " + feitos + " de " + total + " (" + pct + "%)" }, i);
 }
 
-/** Os 6 campos de um meme: ✓ com texto aprovado, ✕ sem texto (não depende só de cor). */
+/** Os campos de um meme: ✓ com texto aprovado, ✕ sem texto (não depende só de cor). */
 function chipsCampos(tem) {
   return h("ul", { class: "mp-campos", "aria-label": "Campos com texto aprovado" },
     MP_CAMPOS.map((c) => h("li", { class: "chip" + (tem.includes(c) ? " ok" : "") }, (tem.includes(c) ? "✓ " : "✕ ") + CAMPOS_MP[c])));
@@ -1547,9 +1558,9 @@ function listaMemepedia(raiz) {
       h("div", { class: "item-h" }, h("h3", null, i.titulo),
         i.status !== "publicado" ? chip(STATUS_MEME[i.status] || i.status, "warn") : null,
         i.pendentes ? chip(i.pendentes + (i.pendentes === 1 ? " pendente" : " pendentes"), "warn") : null,
-        h("span", { class: "chip" + (i.preenchidos === 6 ? " ok" : "") }, i.preenchidos + "/6")),
+        h("span", { class: "chip" + (i.preenchidos === MP_CAMPOS.length ? " ok" : "") }, i.preenchidos + "/" + MP_CAMPOS.length)),
       h("div", { class: "meta" }, h("span", null, i.ano + " · " + i.categoria), h("span", { class: "mini" }, i.id)),
-      barraCobertura(i.preenchidos, 6, "Cobertura de " + i.titulo),
+      barraCobertura(i.preenchidos, MP_CAMPOS.length, "Cobertura de " + i.titulo),
       chipsCampos(i.campos),
       h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => editorMemepedia(raiz, i.id, () => listaMemepedia(raiz)) } }, "Editar textos")));
   }
@@ -1572,6 +1583,54 @@ function listaMemepedia(raiz) {
   inBusca.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { busca = inBusca.value.trim(); carregar(true); }, 300); });
   selF.addEventListener("change", () => { filtro = selF.value; carregar(true); });
   carregar(true);
+}
+
+/** Barra de formatação do texto da Memepédia (a mesma escrita do site): **negrito**, *itálico*, "- " lista e [texto](link). Ctrl+B/I/K. */
+function barraFormatacao(ta, idDica) {
+  const mudou = () => ta.dispatchEvent(new Event("input", { bubbles: true }));
+  function envolver(tipo) {
+    const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value, sel = v.slice(a, b);
+    if (tipo === "b" || tipo === "i") {
+      const k = tipo === "b" ? "**" : "*", x = sel || (tipo === "b" ? "negrito" : "itálico");
+      ta.setRangeText(k + x + k, a, b, "end"); ta.setSelectionRange(a + k.length, a + k.length + x.length);
+    } else if (tipo === "ul") {
+      const ini = v.lastIndexOf("\n", a - 1) + 1, linhas = v.slice(ini, b || a).split("\n");
+      const txt = linhas.map((l) => (/^- /.test(l) ? l : "- " + l)).join("\n");
+      ta.setRangeText(txt, ini, b || a, "end");
+    }
+    ta.focus(); mudou();
+  }
+  const idL = uid("mpl");
+  const link = h("input", { id: idL, type: "url", placeholder: "https://…", "aria-label": "Endereço do link" });
+  let guardada = [0, 0];
+  const caixa = h("div", { class: "mp-lk", hidden: true }, link,
+    h("button", { class: "b peq", type: "button", on: { click: inserirLink } }, "Inserir link"),
+    h("button", { class: "b peq", type: "button", on: { click: () => { caixa.hidden = true; ta.focus(); } } }, "Cancelar"));
+  function abrirLink() {
+    guardada = [ta.selectionStart, ta.selectionEnd]; const x = ta.value.slice(...guardada);
+    link.value = /^https?:\/\//.test(x) ? x : ""; caixa.hidden = false; link.focus();
+  }
+  function inserirLink() {
+    const u = link.value.trim();
+    if (!/^https?:\/\/\S+$/i.test(u)) { link.setCustomValidity("Use um link que começa com http"); link.reportValidity(); link.setCustomValidity(""); return; }
+    const [a, b] = guardada, x = ta.value.slice(a, b), txt = x && !/^https?:\/\//.test(x) ? x : "texto do link";
+    ta.setRangeText("[" + txt + "](" + u + ")", a, b, "end"); caixa.hidden = true; ta.focus();
+    if (txt === "texto do link") ta.setSelectionRange(a + 1, a + 1 + txt.length);
+    mudou();
+  }
+  link.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); inserirLink(); } if (e.key === "Escape") { caixa.hidden = true; ta.focus(); } });
+  ta.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase();
+    if (k === "b" || k === "i") { e.preventDefault(); envolver(k); } else if (k === "k") { e.preventDefault(); abrirLink(); }
+  });
+  const bt = (rot, tit, conteudo, fn) => h("button", { class: "mp-fmt-b", type: "button", title: tit, "aria-label": rot, on: { click: fn } }, conteudo);
+  const barra = h("div", { class: "mp-fmt", role: "toolbar", "aria-label": "Formatação do texto", "aria-controls": ta.id },
+    bt("Negrito", "Negrito (Ctrl+B)", h("b", null, "B"), () => envolver("b")),
+    bt("Itálico", "Itálico (Ctrl+I)", h("i", null, "I"), () => envolver("i")),
+    bt("Lista", "Lista", "• Lista", () => envolver("ul")),
+    bt("Link", "Link (Ctrl+K)", "🔗 Link", abrirLink),
+    h("span", { class: "mp-fmt-dica", id: idDica }, "**negrito** · *itálico* · - lista · [texto](link)"));
+  return h("div", { class: "mp-fmt-box" }, barra, caixa);
 }
 
 /** Editor de um meme: um bloco por campo (pendentes, texto atual, histórico). voltar() devolve à lista. */
@@ -1624,7 +1683,7 @@ function editorMemepedia(raiz, id, voltar) {
     const base = { texto: c.atual ? c.atual.texto : "", fonte: c.atual && c.atual.fonte ? c.atual.fonte : "" };
     const rasc = rascunho[c.campo] || base;
     const idT = "mp-t-" + c.campo, idF = "mp-f-" + c.campo, idC = "mp-c-" + c.campo, idE = "mp-e-" + c.campo;
-    const ta = h("textarea", { id: idT, rows: 6, maxLength: lim.texto_max, value: rasc.texto, "aria-describedby": idC + " " + idE });
+    const ta = h("textarea", { id: idT, rows: 6, maxLength: lim.texto_max, value: rasc.texto, "aria-describedby": idC + " " + idE + " mp-d-" + c.campo });
     const fo = h("input", { id: idF, type: "url", maxLength: lim.fonte_max, value: rasc.fonte, placeholder: "https://… (opcional)" });
     const cont = h("p", { class: "mini mp-cont", id: idC });
     const erro = h("p", { class: "erro", id: idE, role: "alert" });
@@ -1663,7 +1722,7 @@ function editorMemepedia(raiz, id, voltar) {
         c.atual ? chip("Publicado", "ok") : chip("Sem texto", "bad"), pend.length ? chip(pend.length + (pend.length === 1 ? " pendente" : " pendentes"), "warn") : null),
       c.atual ? h("p", { class: "mini" }, "Publicado por " + (c.atual.autor || "—") + " em " + quando(c.atual.revisado_em)) : null,
       pend.length ? h("div", null, h("h4", null, "Esperando moderação"), h("ul", { class: "lista" }, pend.map((e) => blocoPendente(e, c.campo)))) : null,
-      h("div", { class: "campo" }, h("label", { for: idT }, "Texto publicado"), ta, cont),
+      h("div", { class: "campo" }, h("label", { for: idT }, "Texto publicado"), barraFormatacao(ta, "mp-d-" + c.campo), ta, cont),
       h("div", { class: "campo" }, h("label", { for: idF }, "Fonte (link, opcional)"), fo, erro),
       h("div", { class: "acts" }, bt, rascunho[c.campo] ? h("button", { class: "b", type: "button", on: { click: () => { delete rascunho[c.campo]; desenhar(); } } }, "Desfazer o que digitei") : null),
       hist);
@@ -1690,8 +1749,8 @@ function editorMemepedia(raiz, id, voltar) {
     trocar(corpo,
       h("div", { class: "sec mp-cab" },
         h("h2", null, m.titulo, h("a", { class: "b peq", href: "/memepedia.html#" + encodeURIComponent(m.id), target: "_blank", rel: "noopener noreferrer" }, "Ver na Memepédia")),
-        h("div", { class: "meta" }, chip(m.ano + " · " + m.categoria), m.status !== "publicado" ? chip(STATUS_MEME[m.status] || m.status, "warn") : null, chip(feitos + "/6 campos com texto", feitos === 6 ? "ok" : ""), h("span", { class: "mini" }, m.id)),
-        barraCobertura(feitos, 6, "Cobertura deste meme")),
+        h("div", { class: "meta" }, chip(m.ano + " · " + m.categoria), m.status !== "publicado" ? chip(STATUS_MEME[m.status] || m.status, "warn") : null, chip(feitos + "/" + MP_CAMPOS.length + " campos com texto", feitos === MP_CAMPOS.length ? "ok" : ""), h("span", { class: "mini" }, m.id)),
+        barraCobertura(feitos, MP_CAMPOS.length, "Cobertura deste meme")),
       h("div", { class: "mp-campos-grade" }, dados.campos.map(blocoCampo)));
   }
   carregar(false);

@@ -44,7 +44,7 @@ test('memes: validação (campos, desconhecidos, id, categoria inexistente, míd
   const base = { id: 'v-teste', titulo: 'V', ano: 2010, categoria: 'Zoeira', raridade: 'Comum' };
   const r1 = await s.post('/api/admin/memes', { id: 'V Teste', titulo: 'x' }, T); assert.equal(r1.status, 422);
   const r2 = await s.post('/api/admin/memes', { ...base, ano: 1800, raridade: 'Épico', youtube_id: 'curto', tipo: 'audio', extra: 1 }, T);
-  assert.equal(r2.status, 422); assert.deepEqual(Object.keys(r2.json.campos).sort(), ['ano', 'raridade', 'tipo', 'youtube_id']); assert.deepEqual(r2.json.desconhecidos, ['extra']);
+  assert.equal(r2.status, 422); assert.deepEqual(Object.keys(r2.json.campos).sort(), ['ano', 'tipo', 'youtube_id']); assert.deepEqual(r2.json.desconhecidos, ['extra']);
   assert.equal((await s.post('/api/admin/memes', { ...base, categoria: 'Inexistente' }, T)).status, 422, 'FK da categoria');
   for (const caminho of ['../segredo.jpg', '/etc/passwd', 'memes//x.jpg', 'a b.jpg', 'javascript:alert(1)']) {
     assert.equal((await s.post('/api/admin/memes', { ...base, midias: [{ tipo: 'imagem', caminho }] }, T)).status, 422, caminho);
