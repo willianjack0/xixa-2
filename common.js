@@ -370,7 +370,8 @@ function openSignup(){
   sgO=gatoValido(u.avatar_gato)?{fur:u.avatar_gato.fur,pat:u.avatar_gato.pat,eye:u.avatar_gato.eye,acc:u.avatar_gato.acc,clo:u.avatar_gato.clo,bg:u.avatar_gato.bg}:{fur:0,pat:1,eye:0,acc:0,clo:0,bg:0};
   document.getElementById("sgU").value=u.apelido||"";
   document.getElementById("sgH").innerHTML=u.cadastro_completo===false?"Crie o seu <em>gatinho.</em>":"Edite o seu <em>gatinho.</em>";
-  document.getElementById("sgGoT").textContent=u.cadastro_completo===false?"Salvar meu gato":"Salvar";
+  document.getElementById("sgGoT").textContent=u.cadastro_completo===false?"Salvar e continuar":"Salvar";
+  document.querySelector("#sgm .sg-steps").innerHTML=u.cadastro_completo===false?`<span class="on"><b aria-hidden="true">1</b>Seu gatinho</span><i aria-hidden="true"></i><span><b aria-hidden="true">2</b>Seu perfil</span>`:`<span class="on">Seu perfil e seu gatinho</span>`;
   sgErros("","");document.getElementById("sgm").classList.add("open");sgRender();
   // foco no primeiro campo; em tela de toque vai para o próprio diálogo (focar o campo abriria o teclado e cobriria a prévia)
   const alvo=matchMedia("(pointer:coarse)").matches?document.querySelector("#sgm .sg-box"):document.getElementById("sgU");
@@ -378,6 +379,9 @@ function openSignup(){
 }
 function closeSignup(){
   const m=document.getElementById("sgm");if(!m||!m.classList.contains("open"))return;
+  const bx=m.querySelector(".sg-box");if(bx&&bx.classList.contains("p2")){bx.classList.remove("p2");sgFr=null;if(sgRO)sgRO.disconnect();const q2=document.getElementById("sgP2");if(q2)q2.innerHTML="";m.setAttribute("aria-labelledby","sgH");const r=sgR2;sgR2=null;m.classList.remove("open");
+    if(r&&r.pacote_boas_vindas){toast("Seu pacote de boas-vindas está esperando!",4200);atualizarCarteira().then(renderWallet,()=>{})}
+    if(typeof onAccountChange==="function")onAccountChange();return}
   m.classList.remove("open");
   // devolve o foco a quem abriu; se o avatar foi redesenhado (salvou), vai para o novo botão da conta
   const f=sgFoco;sgFoco=null;
@@ -397,6 +401,7 @@ async function submitSignup(){
   const corpo={avatar_gato:{fur:sgO.fur,pat:sgO.pat,eye:sgO.eye,acc:sgO.acc,clo:sgO.clo,bg:sgO.bg}};
   if(apelido!==u.apelido)corpo.apelido=apelido;
   const botao=document.getElementById("sgGo");sgSalvando=true;botao.disabled=true;
+  const primeiro=u.cadastro_completo===false; // cadastro novo: depois do gato vem a escolha do visual do perfil
   let r;
   try{r=await Api.perfil(corpo,{silencioso:true})}
   catch(e){
@@ -418,12 +423,89 @@ async function submitSignup(){
   }
   sgSalvando=false;botao.disabled=false;
   SESSAO.usuario=r.usuario;
+  if(primeiro){updateAccount();sgPasso2(r);return} // passo 2: o visual do perfil (o pacote de boas-vindas é avisado ao terminar)
   updateAccount();closeSignup(); // redesenha o avatar antes: closeSignup devolve o foco ao novo botão
   if(r.pacote_boas_vindas){
     toast("Seu pacote de boas-vindas está esperando!",4200);
     try{await atualizarCarteira()}catch(e){}
     renderWallet();
   }else toast("Perfil salvo!");
+  if(typeof onAccountChange==="function")onAccountChange();
+  if(r.pacote_boas_vindas&&typeof bumpFab==="function")bumpFab();
+}
+
+// ---- cadastro, passo 2: o visual do perfil, com prévia na rede escolhida (só redes como eram antigamente) ----
+// cada visual: nome, época, dica e as cores/letras da prévia (barra, fundo, caixa, texto, fonte e o que a rede chama de recado/figurinhas/troca)
+const PERFIL_VISUAIS=[
+  ["homepage","Home page","anos 90","livro de visitas",{bar:"linear-gradient(90deg,#000080,#1084d0)",bg:"#008080",box:"#ffffe0",ink:"#000",fonte:'"Comic Sans MS",cursive',tit:"Bem-vindo à minha home page!!!",rec:"Livro de visitas",fig:"Minhas figurinhas",tr:"Troco figurinhas!!!"}],
+  ["icq","ICQ","1998","uh-oh! mensagens",{bar:"linear-gradient(#0a54d6,#2a7af0)",bg:"#ece9d8",box:"#fff",ink:"#0a246a",fonte:"Tahoma,sans-serif",tit:"ICQ · Informações",rec:"Mensagens recebidas",fig:"Arquivos recebidos",tr:"Arquivos para troca"}],
+  ["batepapo","Bate-papo","2000","a sala de chat",{bar:"linear-gradient(90deg,#1d3c78,#2c5aa8)",bg:"#fff8d6",box:"#fff",ink:"#1d3c78",fonte:"Verdana,sans-serif",tit:"Bate-papo · Sala dos colecionadores",rec:"Conversa na sala",fig:"Fotos na sala",tr:"Sala: troca de figurinhas"}],
+  ["winamp","Winamp","2002","a playlist da coleção",{bar:"linear-gradient(#5b5b70,#33334a)",bg:"#22222e",box:"#000",ink:"#3cff3c",fonte:'"Courier New",monospace',tit:"WINAMP PLAYLIST",rec:"Pedidos de música",fig:"Playlist: figurinhas",tr:"Playlist: repetidas"}],
+  ["kazaa","Kazaa","2003","pasta compartilhada",{bar:"linear-gradient(#0a54d6,#3a7ae8)",bg:"#eaf1fb",box:"#fff",ink:"#0a246a",fonte:"Tahoma,sans-serif",tit:"Kazaa Media Desktop",rec:"Mensagens",fig:"Minha biblioteca",tr:"Pasta compartilhada"}],
+  ["orkut","Orkut","2004","scraps e comunidades",{bar:"linear-gradient(#bfd0ea,#e8eefa)",barInk:"#c4006a",bg:"#d4dded",box:"#fff",ink:"#2f4f8f",fonte:"Verdana,sans-serif",tit:"orkut",rec:"Scraps",fig:"Fotos",tr:"Comunidade: troco figurinhas"}],
+  ["fotolog","Fotolog","2004","uma foto por dia",{bar:"#262626",bg:"#f2f2f2",box:"#fff",ink:"#3e6610",fonte:"Verdana,sans-serif",tit:"fotolog",rec:"livro de visitas",fig:"flogs favoritos",tr:"troco! (repetidas)"}],
+  ["flogao","Flogão","2005","a foto do dia",{bar:"linear-gradient(90deg,#ff3c8e,#ffd400)",barInk:"#1a0010",bg:"#141414",box:"#1f1f1f",ink:"#ffd400",fonte:'"Trebuchet MS",Verdana,sans-serif',tit:"flogão",rec:"livro de visitas",fig:"fotos antigas",tr:"troco!!! (flog de troca)"}],
+  ["msn","MSN","2005","mensagens offline",{bar:"linear-gradient(90deg,#1a6fc2,#4caf2a)",bg:"#dfeefb",box:"#fff",ink:"#1b3a63",fonte:'"Segoe UI",Tahoma,sans-serif',tit:"Messenger · ~*~ você ~*~",rec:"Mensagens offline",fig:"Figurinhas",tr:"Compartilhando para troca"}],
+  ["myspace","MySpace","2007","top 8 e música",{bar:"linear-gradient(#003399,#002277)",bg:"#e5e5e5",box:"#fff",ink:"#003366",fonte:"Verdana,sans-serif",tit:"myspace · um lugar para colecionadores",rec:"Comentários dos amigos",fig:"Top 8 figurinhas",tr:"Bulletin: troco figurinhas"}],
+  ["facebook","Facebook antigo","2008","o mural azul",{bar:"#3b5998",bg:"#e9ebee",box:"#fff",ink:"#3b5998",fonte:'"Lucida Grande",Tahoma,sans-serif',tit:"facebook",rec:"Mural",fig:"Fotos",tr:"Grupo: troca de figurinhas"}],
+  ["twitter","Twitter antigo","2009","o do passarinho",{bar:"linear-gradient(#33ccff,#9ae4ff)",barInk:"#0a3a52",bg:"#c0deed",box:"#fff",ink:"#0a6e9c",fonte:'"Lucida Grande",Arial,sans-serif',tit:"twitter",rec:"Menções",fig:"Figurinhas",tr:"#TrocoFigurinha"}],
+  ["blog","Blog","2010","posts e marcadores",{bar:"linear-gradient(#f57d00,#c55f00)",bg:"#f4ead9",box:"#fff",ink:"#7a3b00",fonte:"Georgia,serif",tit:"O blog do colecionador",rec:"Comentários",fig:"Minha coleção",tr:"Post fixo: troco!"}],
+  ["tumblr","Tumblr","2011","reblogs e notas",{bar:"#2c4762",bg:"#2c4762",box:"#fff",ink:"#2c4762",fonte:"Georgia,serif",tit:"tumblr.",rec:"Perguntas",fig:"Photoset",tr:"#troco #figurinhas"}],
+  ["ask","Ask.fm","2011","perguntas e respostas",{bar:"linear-gradient(90deg,#1679a0,#d0353e)",bg:"#f2f2f2",box:"#fff",ink:"#1673a0",fonte:'"Helvetica Neue",Arial,sans-serif',tit:"ask.fm",rec:"Perguntas",fig:"Figurinhas",tr:"Pergunta fixada: troca?"}],
+  ["pinterest","Pinterest","2012","pins e pastas",{bar:"#fff",barInk:"#cb2027",bg:"#f2f0f0",box:"#fff",ink:"#211922",fonte:"Georgia,serif",tit:"Pinterest",rec:"Comentários",fig:"Pins",tr:"Pasta: Pra trocar"}],
+  ["instagram","Instagram antigo","2012","fotos quadradas",{bar:"linear-gradient(#517fa4,#2e5e86)",bg:"#f5f5f5",box:"#fff",ink:"#2e5e86",fonte:'"Helvetica Neue",Arial,sans-serif',tit:"Instagram",rec:"Comentários",fig:"Fotos",tr:"Destaque: troco"}],
+  ["vine","Vine","2013","6 segundos em loop",{bar:"#00805d",bg:"#e1f4ed",box:"#fff",ink:"#00704f",fonte:"Georgia,serif",tit:"vine",rec:"Comentários",fig:"Vines",tr:"Troco"}],
+];
+let sgLay="orkut",sgR2=null;
+const sgVis=id=>PERFIL_VISUAIS.find(v=>v[0]===id)||PERFIL_VISUAIS[5];
+// prévia real: o próprio perfil (perfil.html?previa=…) num iframe reduzido, como quem visita vai ver; trocar de rede só redesenha lá dentro
+let sgFr=null,sgFrPronto=false,sgRO=null;
+function sgPrevia(){
+  const box=document.getElementById("sgP2Pv");if(!box)return;
+  const u=SESSAO&&SESSAO.usuario||{},ap=encodeURIComponent(u.apelido||"");
+  if(!sgFr||!sgFr.isConnected){
+    sgFrPronto=false;
+    box.innerHTML=`<div class="sg-fr" id="sgFr"><iframe title="Prévia do seu perfil" tabindex="-1" src="perfil.html?u=${ap}&previa=${encodeURIComponent(sgLay)}"></iframe><p class="sg-fr-st" role="status">Montando a prévia…</p></div><p class="sg-fr-leg" id="sgFrLeg"></p>`;
+    sgFr=box.querySelector("iframe");
+    const ajusta=()=>{const w=document.getElementById("sgFr");if(!w||!sgFr)return;const W=w.clientWidth,H=w.clientHeight,base=W<560?390:1180,k=W/base;
+      sgFr.style.width=base+"px";sgFr.style.height=Math.ceil(H/k)+"px";sgFr.style.transform=`scale(${k})`};
+    if(sgRO)sgRO.disconnect();sgRO=new ResizeObserver(ajusta);sgRO.observe(document.getElementById("sgFr"));ajusta();
+  }else if(sgFrPronto){try{sgFr.contentWindow.postMessage({tipo:"previa",layout:sgLay},location.origin)}catch(e){}}
+  else sgFr.src=`perfil.html?u=${ap}&previa=${encodeURIComponent(sgLay)}`;
+  const v=sgVis(sgLay),l=document.getElementById("sgFrLeg");if(l)l.textContent=`Assim fica o seu perfil no visual ${v[1]} (${v[2]}). As figurinhas e as trocas aparecem quando você tiver.`;
+}
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.tipo!=="previa-pronta"||!sgFr||e.source!==sgFr.contentWindow)return;
+  sgFrPronto=true;const w=document.getElementById("sgFr");if(w)w.classList.add("ok");
+  if(e.data.layout!==sgLay)try{sgFr.contentWindow.postMessage({tipo:"previa",layout:sgLay},location.origin)}catch(x){}});
+function sgPasso2(r){
+  sgR2=r;const u=SESSAO.usuario;sgLay=PERFIL_VISUAIS.some(v=>v[0]===u.perfil_layout)?u.perfil_layout:"orkut";
+  const box=document.querySelector("#sgm .sg-box");box.classList.add("p2");
+  let p2=document.getElementById("sgP2");
+  if(!p2){box.insertAdjacentHTML("beforeend",`<section class="sg-p2" id="sgP2" aria-labelledby="sgP2H"></section>`);p2=document.getElementById("sgP2")}
+  document.getElementById("sgm").setAttribute("aria-labelledby","sgP2H");
+  p2.innerHTML=`<div class="sg-p2-tx"><div class="sg-steps"><span><b aria-hidden="true">✓</b>Seu gatinho</span><i aria-hidden="true"></i><span class="on"><b aria-hidden="true">2</b>Seu perfil</span></div>
+     <h2 id="sgP2H">Escolha o visual do seu <em>perfil.</em></h2>
+     <p class="s">Seu perfil fica igual a uma rede social de antigamente. Suas figurinhas e as trocas aparecem do jeito dela. Dá para mudar quando quiser.</p></div>
+    <div class="sg-p2-pv" id="sgP2Pv"></div>
+    <fieldset class="sg-p2-ops"><legend class="sr-only">Visual do perfil</legend><div class="sg-lays" id="sgLays">${PERFIL_VISUAIS.map(([id,nome,ano,dica,c])=>`<label class="sg-lay${id===sgLay?" on":""}" style="--lbar:${c.bar};--lbg:${c.bg}"><input type="radio" name="sglay" value="${id}"${id===sgLay?" checked":""}><span class="sg-lay-m" aria-hidden="true"><i></i></span><b>${escapeHtml(nome)}</b><small>${escapeHtml(ano)} · ${escapeHtml(dica)}</small></label>`).join("")}</div></fieldset>
+    <div class="sg-p2-bar"><div class="sg-err" id="sgErr2" role="alert"></div><button type="button" class="sg-pular" id="sgPular">Escolher depois</button><button type="button" class="sg-go" id="sgGo2">Salvar visual →</button></div>`;
+  const pinta=()=>{sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))};
+  p2.querySelectorAll("input[name=sglay]").forEach(i=>i.onchange=()=>{sgLay=i.value;pinta()});
+  document.getElementById("sgPular").onclick=()=>sgFim(false);
+  document.getElementById("sgGo2").onclick=()=>sgFim(true);
+  pinta();const ch=p2.querySelector("input:checked");ch&&ch.focus({preventScroll:true});box.scrollTop=0;
+}
+async function sgFim(salvar){
+  const b=document.getElementById("sgGo2"),r=sgR2||{};
+  if(salvar){b.disabled=true;
+    try{const x=await Api.perfil({perfil_layout:sgLay},{silencioso:true});if(x&&x.usuario)SESSAO.usuario=x.usuario}
+    catch(e){b.disabled=false;if(e.status===401)return;document.getElementById("sgErr2").textContent=e.erro||"Não foi possível salvar o visual agora.";return}
+    b.disabled=false}
+  const box=document.querySelector("#sgm .sg-box");box.classList.remove("p2");document.getElementById("sgm").setAttribute("aria-labelledby","sgH");
+  sgFr=null;if(sgRO)sgRO.disconnect();const p2=document.getElementById("sgP2");if(p2)p2.innerHTML="";
+  closeSignup();
+  if(r.pacote_boas_vindas){toast(salvar?`Visual ${sgVis(sgLay)[1]} salvo! Seu pacote de boas-vindas está esperando.`:"Seu pacote de boas-vindas está esperando!",4200);try{await atualizarCarteira()}catch(e){}renderWallet()}
+  else toast(salvar?`Perfil salvo com o visual ${sgVis(sgLay)[1]}!`:"Perfil salvo!");
   if(typeof onAccountChange==="function")onAccountChange();
   if(r.pacote_boas_vindas&&typeof bumpFab==="function")bumpFab();
 }
@@ -777,6 +859,21 @@ function renderHeader(page,opt={}){
   new ResizeObserver(()=>document.documentElement.style.setProperty("--hdh",hd.offsetHeight+"px")).observe(hd);
 }
 let SUB=[],subOn=null;
+// menu completo do site (o mesmo do início) para as outras páginas; só o álbum tem menu próprio.
+// Fora do início, Categorias, Aleatório, Ranking e Moderação abrem no início (index.html#...), que trata o endereço.
+function menuSite(extra){return[
+  {k:"inicio",ic:"home",label:"Início",href:"index.html"},
+  {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
+  {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
+  {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
+  {k:"rank",ic:"ranking",label:"Ranking",href:"index.html#rank"},
+  {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
+  {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
+  ...(extra||[]),
+  {k:"mod",ic:"moderation",label:"Moderação",href:"index.html#mod"},
+  {sp:1},
+  {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
+]}
 function renderSub(items){if(items)SUB=items;aplicarGates();const n=document.getElementById("sub");if(!n)return;
   // índice original (data-i) preservado; separador só entre dois itens visíveis
   const vis=SUB.map(x=>subVisivel(x));

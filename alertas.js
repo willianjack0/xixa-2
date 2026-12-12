@@ -135,7 +135,7 @@ const guardarVistos=()=>{try{sessionStorage.setItem("ns_alertas_vistos",JSON.str
 // estilos de celular/app (2013+): aparecem de cima, como notificação no celular
 const DE_CIMA=new Set(["zap","fb2","snap","poke","tt","pix","igs","meet","ios","tum"]);
 function alertasDaEpoca(m,isPhoto){
-  const y=parseInt(m.y)||2020,net=isPhoto?pEra(m.y):null;
+  const y=parseInt(m.y)||2020,net=isPhoto?(typeof redeFoto==="function"?redeFoto(m):pEra(m.y)):null;
   return ALERTAS.filter(a=>(isPhoto?(a.net?a.net.includes(net):(a.y&&y>=a.y[0]&&y<=a.y[1]&&a.v!=="dl")):(a.y&&y>=a.y[0]&&y<=a.y[1]))&&(!a.cond||a.cond(m)));
 }
 function sortearAlerta(m,isPhoto){

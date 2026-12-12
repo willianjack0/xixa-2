@@ -23,8 +23,8 @@ test("viewer.js: o cabeçalho não fala mais de Netlify", () => {
 });
 
 test("termos: perfil usa Patente (não Nível); álbum chama de carta o que o servidor chama de carta", () => {
-  const p = ler("perfil.html");
-  assert.ok(!/>Nível</.test(p) && !/aria-label="Nível"/.test(p), "perfil.html ainda diz Nível");
+  const p = ler("perfil.html") + ler("perfil-classicos.js"); // os visuais clássicos ficam em perfil-classicos.js
+  assert.ok(!/>Nível</.test(p) && !/aria-label="Nível"/.test(p), "perfil ainda diz Nível");
   assert.match(p, /<h2 class="pf-h">Patente<\/h2>/);
   const a = ler("album.html");
   assert.ok(!/Figurinha \$\{c\.num\}|A figurinha <b>|sobre essa figurinha/.test(a), "album.html ainda chama a carta de figurinha");
@@ -33,7 +33,7 @@ test("termos: perfil usa Patente (não Nível); álbum chama de carta o que o se
 test("cache-bust: index, perfil e álbum usam o mesmo ?v= e nenhum antigo", () => {
   for (const f of ["index.html", "perfil.html", "album.html"]) {
     const h = ler(f);
-    assert.ok(h.includes("?v=20261231zg"), `${f} sem o ?v= novo`);
-    assert.ok(!/\?v=2026\d{4}[a-z]/.test(h.replace(/\?v=20261231zg/g, "")), `${f} mistura ?v= de datas diferentes`);
+    assert.ok(h.includes("?v=20261231zu"), `${f} sem o ?v= novo`);
+    assert.ok(!/\?v=2026\d{4}[a-z]/.test(h.replace(/\?v=20261231zu/g, "")), `${f} mistura ?v= de datas diferentes`);
   }
 });

@@ -262,11 +262,24 @@ test("imersão 2016 (Snapchat): abrir o meme marca como visto de verdade e conti
   await ctx.close();
 });
 
-test("foto: cada época abre na rede de fotos da vez (Fotolog, Flogão, Orkut, Flickr, We Heart It, Tumblr, Instagram, Pinterest)", opts, async () => {
+test("foto: abre numa rede de fotos da época sorteada a cada vez (Fotolog, Flogão, Orkut, Flickr, We Heart It, Tumblr, Instagram, Pinterest)", opts, async () => {
   const { ctx, page, erros } = await abrir({ ano: "2012" });
   const r = await page.evaluate(() => [2004, 2005, 2007, 2009, 2011, 2013, 2015, 2017, 2019, 2021].map((y) => pEra(y)));
   assert.deepStrictEqual(r, ["fotolog", "flogao", "orkut", "flickr", "weheartit", "tumblr", "ig15", "ig", "pinterest", "ig"]);
+  // a mesma foto aberta várias vezes: troca de rede, nunca repete a da vez anterior e só usa redes do ano
+  const vistas = [];
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => openViewer({ id: "foto-sorteio", t: "Foto de teste", y: 2013, tipo: "foto", img: "/avatar-ns.png", d: "descrição", c: "Imagens" }, { related: MEMES.slice(0, 6) }));
+    vistas.push(await page.$eval(".vw .pg", (e) => [...e.classList].find((c) => c !== "pg")));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector(".vw"));
+  }
+  const pode = await page.evaluate(() => REDES_FOTO_DO_ANO(2013).map((r) => (r === "ig15" ? "ig" : r)));
+  assert.ok(vistas.every((v) => pode.includes(v)), "só redes de 2013: " + vistas);
+  assert.ok(vistas.every((v, i) => i === 0 || v !== vistas[i - 1]), "nunca a mesma duas vezes seguidas: " + vistas);
+  assert.ok(new Set(vistas).size >= 3, "varia: " + vistas);
   for (const [y, cls] of [[2005, "flogao"], [2009, "flickr"], [2011, "weheartit"], [2019, "pinterest"]]) {
+    await page.evaluate((c) => { window.sortear = () => c; }, cls);
     await page.evaluate((y) => openViewer({ id: "foto-" + y, t: "Foto de teste", y, tipo: "foto", img: "/avatar-ns.png", d: "descrição", c: "Imagens" }, { related: MEMES.slice(0, 6) }), y);
     await page.waitForSelector(`.vw .pg.${cls}`);
     const x = await page.evaluate(() => { const w = document.querySelector(".vw-win"); return { sw: w.scrollWidth, cw: w.clientWidth, curtir: !!document.querySelector(".vw [data-like-photo] .plk"), cmt: !!document.querySelector(".vw .cmt .cf") }; });

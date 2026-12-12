@@ -122,6 +122,11 @@ test("Reel do Instagram e vídeo do TikTok: sempre em pé, com o app de origem, 
   await page.goto(base + "/index.html");
   await page.waitForFunction(() => MEMES.length === 2);
   assert.deepStrictEqual(await page.evaluate(() => MEMES.map((m) => [!!m.vert, appCurto(m)])), [[true, "reels"], [true, "tiktok"]]);
+  // sem rede de origem: cada abertura sorteia um app da época, nunca o mesmo da vez anterior
+  const apps = await page.evaluate(() => Array.from({ length: 10 }, () => appCurto({ id: "curto-x", y: 2022 })));
+  const daEpoca = await page.evaluate(() => APPS_DO_ANO(2022));
+  assert.ok(apps.every((a, i) => daEpoca.includes(a) && (i === 0 || a !== apps[i - 1])), "sorteio do app: " + apps);
+  assert.ok(new Set(apps).size >= 3, "varia: " + apps);
   for (const [id, w, h, vw, vh] of [["reel", 400, 708, 281, 500], ["tk", 360, 1240, 360, 640]]) {
     await page.evaluate((i) => openM(i), id);
     await page.waitForSelector(".vp-screen");

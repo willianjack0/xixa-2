@@ -1,4 +1,4 @@
-// Perfil (PR #50 integrado): lápis de edição e Copiar link nos 17 visuais, por teclado e toque, 44px, aria-label e aria-live.
+// Perfil (PR #50 integrado): lápis de edição e Copiar link nos 18 visuais, por teclado e toque, 44px, aria-label e aria-live.
 // Roda com arquivo explícito: node --test tests/front-perfil-lapis.test.js (precisa do Playwright; sem ele os testes são pulados).
 const test = require("node:test");
 const assert = require("node:assert");
@@ -94,13 +94,13 @@ async function contrastes(page, raiz = "#pf") {
   }, raiz);
 }
 
-const TODOS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "whatsapp", "vine", "snapchat", "instagram", "tiktok", "batepapo", "winamp", "kazaa", "youtube"];
+const TODOS = ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "facebook", "ask", "vine", "instagram", "batepapo", "winamp", "flogao", "myspace", "blog", "tumblr", "pinterest", "kazaa"];
 const VPS = [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 1280, height: 900 }];
 const REC = [{ id: 1, texto: "oi, que perfil legal", em: "2026-11-20T10:00:00Z", autor: { apelido: "Caio", avatar_gato: GATO, avatar_url: null }, pode_apagar: false }];
 
 for (const vp of VPS) {
   for (const tema of ["light", "dark"]) {
-    test(`17 visuais ${vp.width}px (${tema}): lápis e copiar link presentes, 44px, aria-label, sem overflow e sem erro de console`, opts, async () => {
+    test(`20 visuais ${vp.width}px (${tema}): lápis e copiar link presentes, 44px, aria-label, sem overflow e sem erro de console`, opts, async () => {
       for (const layout of TODOS) {
         const { ctx, page, erros } = await abrir(layout, vp, { recados: REC, tema });
         await page.waitForSelector(".pf-tools");
@@ -166,7 +166,7 @@ test("toque (390px): tap no lápis do gatinho, na favorita e em Copiar link", op
 });
 
 test("copiar link: Enter pelo teclado copia, o botão anuncia (aria-live) e volta ao normal", opts, async () => {
-  const { ctx, page, erros } = await abrir("whatsapp", VPS[2]);
+  const { ctx, page, erros } = await abrir("vine", VPS[2]);
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
   await page.waitForSelector("#btCopiar");
   assert.strictEqual(await page.getAttribute("#btCopiar", "aria-live"), "polite");
@@ -194,7 +194,7 @@ test("copiar link sem a API de área de transferência: usa execCommand de reser
 
 // ---- ajustes do Vigia-PR: contraste dos botões (normal e "Link copiado!"), foco depois de salvar, anúncio na falha ----
 for (const tema of ["light", "dark"]) {
-  test(`contraste >= 4,5:1 dos botões (.pf-tb, normal e "Link copiado!") e do lápis nos 17 visuais (${tema})`, opts, async () => {
+  test(`contraste >= 4,5:1 dos botões (.pf-tb, normal e "Link copiado!") e do lápis nos 18 visuais (${tema})`, opts, async () => {
     for (const layout of TODOS) {
       const { ctx, page } = await abrir(layout, VPS[0], { recados: REC, tema });
       await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
@@ -209,13 +209,13 @@ for (const tema of ["light", "dark"]) {
   });
 }
 
-test("fundos dos botões do WhatsApp e do 'copiado' (cor sólida) com texto branco >= 4,5:1", opts, async () => {
-  const { ctx, page } = await abrir("whatsapp", VPS[0]);
+test("fundos dos botões do Vine e do 'copiado' (cor sólida) com texto branco >= 4,5:1", opts, async () => {
+  const { ctx, page } = await abrir("vine", VPS[0]);
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
   await page.waitForSelector("#btCopiar");
   const bg = await page.$eval("#btCopiar", (e) => getComputedStyle(e).backgroundColor);
   const m = bg.match(/[0-9.]+/g).slice(0, 3).map(Number);
-  assert.ok(razaoBranco(m) >= 4.5, "WhatsApp " + bg + " " + razaoBranco(m).toFixed(2));
+  assert.ok(razaoBranco(m) >= 4.5, "Vine " + bg + " " + razaoBranco(m).toFixed(2));
   await page.click("#btCopiar");
   await page.waitForFunction(() => /Link copiado!/.test(document.getElementById("btCopiar").textContent));
   const ok = (await page.$eval("#btCopiar", (e) => getComputedStyle(e).backgroundColor)).match(/[0-9.]+/g).slice(0, 3).map(Number);

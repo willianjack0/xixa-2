@@ -63,6 +63,12 @@ function sndClick(){if(!SND.on)return;const c=actx();if(!c)return;hiss(c,c.curre
 function vEra(y){y=parseInt(y)||2020;return y<=2004?0:y<=2007?1:y<=2009?2:y<=2012?3:y<=2016?4:5}
 // página da foto: a rede de fotos de cada época (Fotolog, Flogão, Orkut, Flickr, We Heart It, Tumblr, Instagram, Pinterest)
 function pEra(y){y=parseInt(y)||2020;return y<=2004?"fotolog":y<=2006?"flogao":y<=2008?"orkut":y<=2010?"flickr":y<=2012?"weheartit":y<=2014?"tumblr":y<=2015?"ig15":y<=2018||y>=2021?"ig":"pinterest"}
+// as redes de foto que existiam em cada ano: a foto abre numa delas sorteada a cada vez (nunca a mesma da vez anterior)
+const REDES_FOTO_DO_ANO=y=>{y=parseInt(y)||2020;return y<=2004?["fotolog","flogao","orkut"]:y<=2008?["fotolog","flogao","orkut","flickr"]:y<=2010?["flogao","orkut","flickr","weheartit"]:y<=2012?["orkut","flickr","weheartit","tumblr","ig15"]:y<=2014?["flickr","weheartit","tumblr","ig15","pinterest"]:y<=2016?["tumblr","ig15","pinterest","ig"]:y<=2020?["tumblr","pinterest","ig"]:["pinterest","ig"]};
+const ULT_SORTEIO={};
+function sortear(L,grupo){if(L.length<2){ULT_SORTEIO[grupo]=L[0];return L[0]}const c=L.filter(x=>x!==ULT_SORTEIO[grupo]);const k=c[Math.floor(Math.random()*c.length)];ULT_SORTEIO[grupo]=k;return k}
+// a rede sorteada vale enquanto a foto estiver aberta (comentários, curtir e alertas usam a mesma)
+function redeFoto(m){if(!m.__rede)m.__rede=sortear(REDES_FOTO_DO_ANO(m.y),"foto");return m.__rede}
 const discada=y=>(parseInt(y)||2020)<=2006, lanhouse=y=>{y=parseInt(y)||0;return y>=2004&&y<=2009};
 const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Fernandinha acabou de entrar.",s:sndChime}:y>=2010&&y<=2012?{t:"scrap",h:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop}:y>=2013&&y<=2016?{t:"zap",h:"Família ❤ · 47 mensagens novas",s:sndPop}:null};
 
@@ -175,8 +181,8 @@ const APPS_CURTOS={
   kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguindo",tag:"#kwai"}
 };
 const APPS_DO_ANO=y=>y<2014?["zap"]:y<2016?["snap"]:y<2018?["snap","musically","stories"]:y<2019?["tiktok","stories"]:y<2020?["tiktok","kwai","stories"]:y<2021?["tiktok","kwai","reels"]:["tiktok","reels","shorts","kwai"];
-// vídeo que veio do TikTok ou de um Reel abre com a cara do próprio app de onde ele saiu
-function appCurto(m){if(m.rede&&m.rede.tipo==="tiktok")return"tiktok";if(m.rede&&m.rede.tipo==="instagram")return"reels";const L=APPS_DO_ANO(parseInt(m.y)||2021);let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
+// vídeo que veio do TikTok ou de um Reel abre com a cara do próprio app de onde ele saiu; os outros sorteiam um app da época a cada vez
+function appCurto(m){if(m.rede&&m.rede.tipo==="tiktok")return"tiktok";if(m.rede&&m.rede.tipo==="instagram")return"reels";if(!m.__app)m.__app=sortear(APPS_DO_ANO(parseInt(m.y)||2021),"curto");return m.__app}
 function shortPage(m){
   const T=escapeHtml(m.t),pl=playerHTML(m,true),c=canal(m),h="@"+(("naosalvo").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9_.]+/g,""));
   const ak=appCurto(m),A=APPS_CURTOS[ak];
@@ -191,7 +197,7 @@ function shortPage(m){
 
 // ---- página da foto por rede social ----
 function photoPage(m,rel){
-  const k=pEra(m.y),T=escapeHtml(m.t);
+  const k=redeFoto(m),T=escapeHtml(m.t);
   const photoCredit=m=>m.credit?`<small class="pcred">Imagem: <a href="${escapeHtml(m.credit.url)}" target="_blank" rel="noopener">${escapeHtml(m.credit.by)}</a> · direitos dos autores originais</small>`:"";
   const img=m.img?`<img class="pimg" src="${escapeHtml(m.img)}" alt="${T}" referrerpolicy="no-referrer">${photoCredit(m)}`:`<div class="pimg ph" style="background:${vpGrad(m.t)}">${m.art||""}<small>foto do acervo</small></div>`;
   const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
@@ -258,7 +264,7 @@ async function loadCmts(id){const d=await apiGet("/api/comentarios?id="+encodeUR
 function initComments(el,m){
   const box=el.querySelector("[data-cmts]");if(!box)return;
   if(m.cuidado){box.innerHTML=`<div class="ce cdo-off-txt">${icon("care","in")}Comentários desativados neste meme (selo de cuidado).</div>`;return}
-  const k0=pEra(m.y),k=k0==="ig15"?"ig":k0,T=CMT_TXT[k];let list=localCmts(m.id).slice(),online=false;
+  const k0=redeFoto(m),k=k0==="ig15"?"ig":k0,T=CMT_TXT[k];let list=localCmts(m.id).slice(),online=false;
   const render=()=>{const ncm=el.querySelector("[data-ncm]");if(ncm)ncm.textContent=list.length?`(${list.length})`:"";
     const me=meuApelido();
     box.innerHTML=`<div class="cl">${list.length?list.map(c=>`<div class="ci">${T.li(c)}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
@@ -347,6 +353,7 @@ function memeDoServidor(m,s){
   if(s.autor)m.by=s.autor;else delete m.by;
   if(Number.isFinite(s.duracao))m.dur=s.duracao;
   if(s.adicionado_em)m.added=String(s.adicionado_em).slice(0,10);
+  if(s.publicado_em)m.addedTs=String(s.publicado_em);else delete m.addedTs; // hora exata: ordena os "últimos adicionados" do mesmo dia
   if(yt)m.yt=yt;else delete m.yt;
   if(yt&&Number.isInteger(s.inicio)&&s.inicio>0)m.ini=s.inicio;else delete m.ini;
   // vídeo fora do YouTube: Facebook usa o player do SDK (m.fb); X, Instagram e TikTok, o embed público (m.rede)
@@ -412,6 +419,8 @@ async function compartilharYT(m){if(m.cuidado){avisoCuidadoOff();return}
 let VW=null;
 function closeViewer(){if(!VW)return;removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
+  // abrir de novo o mesmo meme já aberto (ex.: virou Short) mantém o visual; abrir outra vez depois sorteia outro
+  if(!(VW&&VW.m===m)){delete m.__rede;delete m.__app}
   closeViewer();marcarVertical(m);
   // vídeo que ainda não sabemos se é Short: confere pela miniatura e, se for, reabre em pé (só se o vídeo ainda não começou)
   if(m.yt&&!m.vert&&!m.fb&&m.vertFixo===undefined&&m.tipo!=="foto"&&!(m.yt in VERT_CACHE))detectarVertical(m.yt).then(v=>{if(v!==true)return;m.vert=true;
@@ -446,7 +455,7 @@ function openViewer(m,opt={}){
   // notas e visualizações
   const e=isPhoto?null:vEra(m.y);let tot=localTotals(m.id);
   let paint=()=>{const mine=myVote(m.id);
-    if(isPhoto){const n=tot.up;el.querySelectorAll("[data-like-photo]").forEach(b=>b.innerHTML=`<button class="plk ${mine.v===1?"on":""}" data-like="1">${icon("heart")}${fotoCurtir(pEra(m.y),mine.v===1,n)}</button>`);
+    if(isPhoto){const n=tot.up;el.querySelectorAll("[data-like-photo]").forEach(b=>b.innerHTML=`<button class="plk ${mine.v===1?"on":""}" data-like="1">${icon("heart")}${fotoCurtir(redeFoto(m),mine.v===1,n)}</button>`);
       const l=el.querySelector("[data-likes]");if(l)l.textContent=`${fmt(n)} curtida${n===1?"":"s"}`;const no=el.querySelector("[data-notes]");if(no)no.textContent=`${fmt(n)} nota${n===1?"":"s"}`;return}
     const rt=el.querySelector("[data-rt]");if(rt)rt.innerHTML=m.vert?`<button class="tkl ${mine.v===1?"on":""}" data-like="1">${icon("heart")}<small>${short(tot.up)}</small></button>`:ratingHTML(e,tot,mine)};
   if(m.cuidado){el.classList.add("vw-cdo");const p0=paint;paint=()=>{p0();travarCuidado(el)};const xb=el.querySelector(".xrt>b");if(xb)xb.textContent="Avaliação e compartilhamento desativados neste meme (selo de cuidado)."}

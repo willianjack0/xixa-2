@@ -23,7 +23,7 @@
 }
 @media (max-width:640px){
   #p-memes .mem-filtros{padding:12px}
-  #p-memes .mem-filtros .campo,#p-memes .mem-filtros .campo.larg{flex:1 1 100%}
+  #p-memes .mem-filtros .campo{flex:1 1 calc(50% - 6px);min-width:0}#p-memes .mem-filtros .campo.larg{flex:1 1 100%}
   #p-memes .mem-filtros .b{flex:1 1 calc(50% - 6px)}
   #p-memes .meme-lin .acts .b{flex:1 1 calc(50% - 4px)}
 }

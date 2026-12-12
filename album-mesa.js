@@ -52,7 +52,7 @@
   document.querySelector(".mesa-top").insertAdjacentHTML("afterbegin",`<button class="mbt mf-bt" id="btFundo" type="button" aria-expanded="false" aria-controls="mesaFundos" onclick="mesaPainel()">${icon("categories")}Fundo</button>`);
   M.insertAdjacentHTML("afterbegin",`<div class="mz-pilha" id="mesaPilha" aria-hidden="true"></div>`);
   M.insertAdjacentHTML("beforeend",`<div class="mz-fundos" id="mesaFundos" hidden></div>
-   <button class="mz-rep" id="mesaRep" type="button" hidden onclick="location.href='trocas.html'"></button>
+   <button class="mz-rep" id="mesaRep" type="button" hidden onclick="mesaRepetidas()"></button>
    <button class="mz-monte" id="mesaMonte" type="button" hidden onclick="mesaAbrirPacote()"></button>
    <div class="mz-band" id="mesaBand" hidden></div>
    <p class="mz-aviso" id="mesaAviso" aria-live="polite" hidden></p>`);
@@ -87,7 +87,7 @@
   function pintaRep(pula){const b=$("mesaRep");if(!b)return;
     const reps=CARDS.filter(c=>owned(c)>1).sort((x,y)=>RARITIES.indexOf(y.r)-RARITIES.indexOf(x.r)),n=reps.reduce((s,c)=>s+owned(c)-1,0);
     b.hidden=!n||ECO.convidado;if(!n)return;
-    b.setAttribute("aria-label",`${n} repetida${n>1?"s":""}: abrir as trocas`);
+    b.setAttribute("aria-label",`${n} repetida${n>1?"s":""}: escolher uma para trocar`);
     b.innerHTML=`<span class="mz-rp-pilha" aria-hidden="true">${reps.slice(0,3).map(c=>figDe(c)).join("")}<i class="mz-elas"></i><span class="mz-n">${n}</span></span><span class="mz-rp-tx">Repetidas · trocar ›</span>`;
     if(pula&&!reduz()){b.classList.remove("pula");void b.offsetWidth;b.classList.add("pula")}}
 
@@ -189,9 +189,95 @@
     const C=CORES[ri]||CORES[0];for(let i=0;i<[6,10,10,16,24,36][ri];i++){const s=document.createElement("i");s.className="mz-br"+(ri>=4&&i%3===0?" est":"");const a=Math.random()*6.28,d=(40+Math.random()*80)*(ri>=4?1.5:1);
       s.style.cssText=`left:${cx}px;top:${cy}px;--x:${(Math.cos(a)*d).toFixed(1)}px;--y:${(Math.sin(a)*d).toFixed(1)}px;background:${C[i%C.length]}`;document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
 
+  // ---------- painel em cima da mesa: detalhe da figurinha, repetidas e troca (nada sai do álbum expandido) ----------
+  // Fecha tocando fora, no ✕ ou com Esc; o foco fica preso no painel e volta para a vaga tocada.
+  M.insertAdjacentHTML("beforeend",`<div class="mz-det" id="mesaDet" hidden><div class="mz-det-fundo" onclick="mesaDetFechar()"></div>
+   <section class="mz-det-cx" role="dialog" aria-modal="true" aria-labelledby="mzDetT"><button type="button" class="mz-det-x" onclick="mesaDetFechar()" aria-label="Fechar e voltar ao álbum">✕</button><div class="mz-det-c" id="mesaDetC"></div></section></div>`);
+  const T=window.Trocas,D=$("mesaDet"),DC=$("mesaDetC");
+  let VIS=null,volta=null; // VIS: {v:"det",id} | {v:"rep"} | {v:"troca",id,...}
+  const esc=s=>escapeHtml(String(s==null?"":s));
+  const aberto=()=>!D.hidden;
+  function abrir(v,foco){if(!aberto()){volta=document.activeElement;D.hidden=false;M.classList.add("com-det");if(mao)soltar();painel(false)}
+    VIS=v;pinta();const f=foco&&DC.querySelector(foco)||D.querySelector(".mz-det-x");f&&f.focus({preventScroll:true});DC.scrollTop=0}
+  window.mesaDetFechar=function(semFoco){if(!aberto())return;D.hidden=true;M.classList.remove("com-det");VIS=null;DC.innerHTML="";
+    if(!semFoco&&volta&&volta.isConnected)volta.focus({preventScroll:true});else if(!semFoco)$("btFechar").focus();volta=null};
+  window.mesaDetalhe=function(id){if(!byId[id])return;sel=id;SOM.pega&&SOM.pega();abrir({v:"det",id})};
+  window.mesaRepetidas=function(){if(ECO.convidado)return avisoLogin("trocar figurinhas");abrir({v:"rep"})};
+  window.mesaTroca=function(id,de){if(ECO.convidado)return avisoLogin("trocar figurinhas");
+    abrir({v:"troca",id,de:de||"det",quero:"",para:"mural",apelido:"",erro:"",feito:null,enviando:false,mural:null},".mz-tr-volta");carregaMural()};
+  // o álbum foi redesenhado (favorita, carteira…): o painel acompanha
+  window.mesaDetRepinta=function(){if(aberto()&&VIS&&VIS.v==="det")pinta()};
+  // teclado com o painel aberto: Esc fecha (ou volta um passo), Tab não sai do painel, setas não viram a página
+  window.mesaDetTecla=function(e){if(!aberto())return false;
+    if(e.key==="Escape"){e.preventDefault();if(VIS.v==="troca"&&!VIS.feito)voltar();else mesaDetFechar();return true}
+    if(e.key==="Tab"){const f=[...D.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),select,textarea")].filter(b=>b.offsetParent);if(f.length){const i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return true}
+    return ["ArrowLeft","ArrowRight"].includes(e.key)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName)};
+  function voltar(){if(VIS.de==="rep")abrir({v:"rep"});else abrir({v:"det",id:VIS.id})}
+  window.mesaVoltar=voltar;
+
+  function pinta(){if(!VIS)return;
+    D.querySelector(".mz-det-cx").className="mz-det-cx v-"+VIS.v;
+    if(VIS.v==="det"){DC.innerHTML=`<div class="det mz-det-in">${detHTML(byId[VIS.id],{mesa:true})}</div>`;return}
+    if(VIS.v==="rep")return pintaRep2();
+    pintaTroca()}
+
+  // lista das repetidas: escolher qual trocar
+  function pintaRep2(){
+    const trava=c=>c.r==="Mítico"||disponivel(c)<1?1:0; // as que dá para trocar vêm primeiro
+    const reps=CARDS.filter(c=>owned(c)>1).sort((x,y)=>trava(x)-trava(y)||RARITIES.indexOf(y.r)-RARITIES.indexOf(x.r)||x.ci-y.ci||x.i-y.i);
+    DC.innerHTML=`<h2 class="mz-tr-t" id="mzDetT">Suas repetidas</h2><p class="mz-tr-sub">Toque numa para trocar por outra da mesma raridade que você ainda não tem.</p>
+     ${reps.length?`<div class="tr-grade mz-rep-grade">${reps.map(c=>{const d=disponivel(c),m=c.r==="Mítico"?"Mítico não troca":d<1?"Já está em oferta":"";
+       return `<button type="button" class="tr-opt mz-rep-op${m?" off":""}" ${m?"aria-disabled=\"true\"":""} onclick="${m?"":`mesaTroca('${c.id}','rep')`}" aria-label="${esc(c.name)}, ${esc(c.r)}, ${owned(c)} cópias${m?": "+m:""}">${T.mini(c.id,{dim:!!m,qt:"×"+owned(c)})}${m?`<small>${esc(m)}</small>`:`<small>${d} pra trocar</small>`}</button>`}).join("")}</div>`
+     :`<p class="mz-tr-vazio">Você não tem figurinha repetida agora. Abra pacotes: as repetidas caem aqui.</p>`}`}
+
+  // ofertas do mural: quem já oferece o que me falta em troca da minha repetida (aceitar na hora)
+  async function carregaMural(){const v=VIS;try{const r=await Api.trocas("mural",{silencioso:true});if(VIS!==v)return;v.mural=((r&&r.itens)||[]).filter(o=>(o.status||"aberta")==="aberta")}catch(e){if(VIS===v)v.mural=[]}if(VIS===v)pintaTroca()}
+  const casaNoMural=(dar,quero)=>(VIS.mural||[]).find(o=>T.info(o.oferecida).id===quero&&T.info(o.pedida).id===dar&&o.pode_aceitar!==false);
+  const noMural=id=>(VIS.mural||[]).some(o=>T.info(o.oferecida).id===id);
+
+  function pintaTroca(){const v=VIS,dar=byId[v.id];if(!dar)return mesaDetFechar();
+    if(v.feito){DC.innerHTML=`<h2 class="mz-tr-t" id="mzDetT">${v.feito.aceita?"Troca feita!":"Oferta publicada!"}</h2>
+      <div class="tr-conf tr-novo mz-tr-fim">${T.mini(v.feito.aceita?v.quero:v.id)}</div>
+      <p class="mz-tr-sub">${v.feito.aceita?`<b>${esc(byId[v.quero].name)}</b> já está no seu álbum. Procure a vaga nº ${esc(byId[v.quero].num)}.${v.feito.moedas?` +${v.feito.moedas} moedas`:""}`
+        :`Sua <b>${esc(dar.name)}</b> fica reservada por 48 h ${v.para==="pessoa"?`para <b>${esc(v.apelido)}</b>`:"no mural"}. Se ninguém aceitar, ela volta sozinha.`}</p>
+      <div class="mz-tr-rod"><button type="button" class="tr-bt" onclick="mesaRepetidas()">Trocar outra</button><button type="button" class="tr-bt pri" onclick="mesaDetFechar()">Voltar ao álbum</button></div>`;
+      const b=DC.querySelector(".tr-bt.pri");b&&b.focus();return}
+    const cand=CARDS.filter(x=>x.r===dar.r&&x.id!==dar.id&&!owned(x)).map(x=>({c:x,ja:!!casaNoMural(dar.id,x.id),mural:noMural(x.id)}))
+      .sort((a,b)=>(b.ja-a.ja)||(b.mural-a.mural)||a.c.ci-b.c.ci||a.c.i-b.c.i);
+    const q=v.quero&&byId[v.quero],ja=q&&casaNoMural(dar.id,q.id),okPara=v.para==="mural"||APELIDO_OK.test(v.apelido);
+    const motivo=dar.r==="Mítico"?T.textoMotivo(null,"raridade_bloqueada"):disponivel(dar)<1?(owned(dar)<2?T.textoMotivo(null,"carta_unica"):T.textoMotivo(null,"carta_reservada")):"";
+    DC.innerHTML=`<div class="mz-tr-cab"><button type="button" class="tr-bt mz-tr-volta" onclick="mesaVoltar()">‹ Voltar</button><h2 class="mz-tr-t" id="mzDetT">Trocar ${esc(dar.name)}</h2></div>
+     <div class="mz-tr-par"><div><span class="rot">Você dá</span>${T.mini(dar.id,{qt:"×"+owned(dar)})}</div><span class="seta" aria-hidden="true">⇄</span>
+       <div><span class="rot">Você quer</span>${q?T.mini(q.id):`<span class="tc mt-vago" aria-hidden="true"><b>?</b><small>Escolha</small></span>`}</div></div>
+     ${motivo?`<p class="mz-tr-vazio">${esc(motivo)}</p>`:`
+     <fieldset class="mz-tr-esc"><legend>Escolha a figurinha ${esc(dar.r)} que você quer <small>${cand.length} que faltam pra você${v.mural===null?" · procurando ofertas no mural…":""}</small></legend>
+      ${cand.length?`<div class="tr-grade mz-tr-grade" role="radiogroup" aria-label="Figurinha que você quer">${cand.map(k=>`<label class="tr-opt${k.c.id===v.quero?" on":""}"><input type="radio" name="mzq" value="${esc(k.c.id)}"${k.c.id===v.quero?" checked":""}${v.enviando?" disabled":""}>${T.mini(k.c.id)}${k.ja?`<small class="mz-ja">★ Já oferecem</small>`:k.mural?`<small>No mural</small>`:""}</label>`).join("")}</div>`
+        :`<p class="mz-tr-vazio">Você já tem todas as ${esc(dar.r)}. Não há o que pedir em troca.</p>`}</fieldset>
+     ${ja?`<div class="mt-agora mz-tr-agora"><span><b>${esc(ja.proponente||"Alguém")}</b> já oferece essa troca no mural.</span><button type="button" class="tr-bt pri" onclick="mesaAceitar('${esc(ja.id)}')"${v.enviando?" disabled":""}>Aceitar agora</button></div>`:""}
+     ${q&&!ja?`<fieldset class="mt-para mz-tr-para"><legend>Para quem</legend><div class="mt-seg" role="radiogroup" aria-label="Para quem">
+        <label class="${v.para==="mural"?"on":""}"><input type="radio" name="mzpara" value="mural"${v.para==="mural"?" checked":""}><b>Mural</b><small>qualquer pessoa aceita</small></label>
+        <label class="${v.para==="pessoa"?"on":""}"><input type="radio" name="mzpara" value="pessoa"${v.para==="pessoa"?" checked":""}><b>Uma pessoa</b><small>só ela vê</small></label></div>
+        ${v.para==="pessoa"?`<label class="sr-only" for="mzAp">Apelido de quem vai receber</label><input type="text" id="mzAp" maxlength="20" autocomplete="off" placeholder="Apelido da pessoa" value="${esc(v.apelido)}">`:""}</fieldset>`:""}
+     <p class="tr-erro" role="alert">${esc(v.erro)}</p>
+     ${q&&!ja?`<div class="mz-tr-rod"><p class="mz-tr-nota">A sua carta fica reservada por 48 h. Criar oferta não conta como troca do dia.</p><button type="button" class="tr-bt pri" id="mzPub"${okPara&&!v.enviando?"":" disabled"} onclick="mesaPublicar()">${v.enviando?"Publicando…":"Publicar oferta"}</button></div>`:""}`}`;
+    DC.querySelectorAll("input[name=mzq]").forEach(r=>r.onchange=()=>{v.quero=r.value;v.erro="";pintaTroca();const n=DC.querySelector(`input[name=mzq][value="${CSS.escape(r.value)}"]`);n&&n.focus({preventScroll:true})});
+    DC.querySelectorAll("input[name=mzpara]").forEach(r=>r.onchange=()=>{v.para=r.value;pintaTroca();const a=$("mzAp");if(a)a.focus()});
+    const ap=$("mzAp");if(ap)ap.oninput=()=>{v.apelido=ap.value.trim();const b=$("mzPub");if(b)b.disabled=!APELIDO_OK.test(v.apelido)||v.enviando};
+  }
+  async function depoisDaTroca(){try{await Promise.all([carregarAlbum(),holdWallet(false)])}catch(e){}renderAll();if(!M.hidden){abertura();pintaRep()}}
+  window.mesaPublicar=async function(){const v=VIS;if(!v||v.v!=="troca"||!v.quero||v.enviando)return;v.enviando=true;v.erro="";pintaTroca();
+    try{await Api.trocaCriar({carta_oferecida:v.id,carta_pedida:v.quero,destinatario:v.para==="pessoa"?v.apelido:null},{silencioso:true});v.feito={aceita:false};SOM.cola&&SOM.cola(RARITIES.indexOf(byId[v.id].r))}
+    catch(e){if(e&&e.status===401)return;v.erro=T.textoMotivo(e)}
+    v.enviando=false;if(VIS===v)pintaTroca();if(v.feito)depoisDaTroca()};
+  window.mesaAceitar=async function(oid){const v=VIS;if(!v||v.enviando)return;v.enviando=true;v.erro="";pintaTroca();
+    try{const r=await Api.trocaAceitar(oid,{silencioso:true});v.feito={aceita:true,moedas:r&&typeof r.moedas_ganhas==="number"?r.moedas_ganhas:0};const ri=RARITIES.indexOf(byId[v.quero].r);SOM.cola&&SOM.cola(ri)}
+    catch(e){if(e&&e.status===401)return;v.erro=T.textoMotivo(e);if(e&&T.OFERTA_SUMIU[e.codigo])carregaMural()}
+    v.enviando=false;if(VIS===v)pintaTroca();if(v.feito)depoisDaTroca()};
+
   // ---------- ganchos do álbum ----------
   window.mesaAbriu=function(){setFundo(cfg.fundo||"madeira");painel(false);pintaPilha();pintaRep();pintaMonte();pintaBand()};
-  window.mesaFechou=function(){sessao++;soltar();painel(false);document.querySelectorAll(".mz-mao,.mz-abre,.mz-onda,.mz-br").forEach(e=>e.remove());
+  window.mesaFechou=function(){sessao++;soltar();painel(false);mesaDetFechar(true);document.querySelectorAll(".mz-mao,.mz-abre,.mz-onda,.mz-br").forEach(e=>e.remove());
     // o que ficou na bandeja já está no álbum (o servidor guardou ao abrir): fecha colando tudo
     PEND.clear();BAND=[];pintaBand();aviso("")};
   addEventListener("resize",()=>{if(M.hidden)return;pintaPilha();
