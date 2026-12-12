@@ -268,7 +268,11 @@ test("memes: meme com HTML no título é texto; criar com slug inválido mostra 
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
   await page.click('#p-memes button:has-text("Novo meme")');
   await page.click('dialog .tipo-op:has-text("Vídeo")');
-  await page.fill('dialog input[id^="f-id-"]', "Slug Ruim");
+  // digitando: espaço vira hífen, maiúscula vira minúscula e acento sai na hora
+  await page.fill('dialog input[id^="f-id-"]', "Slug Ação Ruim");
+  assert.strictEqual(await page.inputValue('dialog input[id^="f-id-"]'), "slug-acao-ruim");
+  // valor que não passou pelo campo (ex.: colado por script): o erro do servidor aparece junto do campo
+  await page.$eval('dialog input[id^="f-id-"]', (el) => { el.value = "Slug Ruim"; });
   await page.fill('dialog input[id^="f-titulo-"]', "Teste");
   await page.fill('dialog input[id^="f-ano-"]', "2020");
   await page.click('dialog button:has-text("Criar meme")');

@@ -777,6 +777,21 @@ function renderHeader(page,opt={}){
   new ResizeObserver(()=>document.documentElement.style.setProperty("--hdh",hd.offsetHeight+"px")).observe(hd);
 }
 let SUB=[],subOn=null;
+// menu completo do site (o mesmo do início) para as outras páginas; só o álbum tem menu próprio.
+// Fora do início, Categorias, Aleatório, Ranking e Moderação abrem no início (index.html#...), que trata o endereço.
+function menuSite(extra){return[
+  {k:"inicio",ic:"home",label:"Início",href:"index.html"},
+  {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
+  {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
+  {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
+  {k:"rank",ic:"ranking",label:"Ranking",href:"index.html#rank"},
+  {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
+  {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
+  ...(extra||[]),
+  {k:"mod",ic:"moderation",label:"Moderação",href:"index.html#mod"},
+  {sp:1},
+  {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
+]}
 function renderSub(items){if(items)SUB=items;aplicarGates();const n=document.getElementById("sub");if(!n)return;
   // índice original (data-i) preservado; separador só entre dois itens visíveis
   const vis=SUB.map(x=>subVisivel(x));

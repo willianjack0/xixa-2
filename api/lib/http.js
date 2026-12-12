@@ -49,6 +49,15 @@ export const lerJson = async (req) => {
 
 export const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
+/** Como clean, mas mantém as quebras de linha (texto da Memepédia: listas "- item" e parágrafos). \r\n vira \n,
+ *  espaço antes da quebra sai e 3+ quebras seguidas viram 2. Os outros caracteres de controle viram espaço. */
+export const cleanTexto = (v, max) => String(v ?? '')
+  .replace(/\r\n?/g, '\n')
+  .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ')
+  .replace(/[ \t]+\n/g, '\n')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim().slice(0, max);
+
 // rate limit simples em memória: janela de 10 min por chave (ex.: "f:<ip>")
 const hits = new Map();
 export const limited = (chave, max = 8) => {

@@ -1,11 +1,12 @@
 // Memepédia: textos de cada meme escritos pela comunidade (a moderação aprova antes de publicar).
 import { hashIp } from '../lib/ip.js';
-import { send, lerJson, clean, limited } from '../lib/http.js';
+import { send, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { auditar } from '../lib/auditoria.js';
 
-export const CAMPOS_MEMEPEDIA = ['origem', 'porque', 'usos', 'rede', 'hoje', 'curiosidades'];
+// seções do verbete (as mesmas da memepedia.html). "usos" e "rede" saíram: os textos antigos ficam no banco, mas não aparecem nem recebem texto novo
+export const CAMPOS_MEMEPEDIA = ['origem', 'porque', 'hoje', 'curiosidades'];
 export const EDICOES_PENDENTES_POR_IP = 5; // por meme
 
 export default function registrar(r) {
@@ -27,7 +28,7 @@ export default function registrar(r) {
     const b = await lerJson(req);
     if (b === undefined) return send(res, 400, { erro: 'json inválido' });
     if (b['bot-field']) return send(res, 201, { ok: true });
-    const id = String(b.id || ''), campo = String(b.campo || ''), texto = clean(b.texto, 2000), autor = clean(b.autor, 20);
+    const id = String(b.id || ''), campo = String(b.campo || ''), texto = cleanTexto(b.texto, 2000), autor = clean(b.autor, 20);
     let fonte = clean(b.fonte, 300);
     if (!VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
     if (!CAMPOS_MEMEPEDIA.includes(campo)) return send(res, 422, { erro: 'Campo inválido.' });
@@ -55,7 +56,7 @@ export default function registrar(r) {
     if (limited('mpd:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitos envios seguidos. Aguarde um pouco.' });
     const b = await lerJson(req);
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
-    const id = String(b.id || ''), campo = String(b.campo || ''), texto = clean(b.texto, 2000);
+    const id = String(b.id || ''), campo = String(b.campo || ''), texto = cleanTexto(b.texto, 2000);
     let fonte = clean(b.fonte, 300);
     if (!VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
     if (!CAMPOS_MEMEPEDIA.includes(campo)) return send(res, 422, { erro: 'Campo inválido.' });

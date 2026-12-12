@@ -113,7 +113,6 @@ export const ESQUEMA_MEME = {
   data: dataOuNula,
   categoria: (v) => categoriaCanonica(texto(1, 40)(v)),
   tipo: um(TIPOS_MEME),
-  raridade: um(RARIDADES_MEME),
   emoji: textoOuNulo(16),
   descricao: textoOuNulo(2000),
   autor: textoOuNulo(80),
@@ -127,7 +126,8 @@ export const ESQUEMA_MEME = {
   status: um(STATUS)
 };
 
-export const OBRIGATORIOS_MEME = ['titulo', 'ano', 'categoria', 'raridade'];
+// memes não têm mais raridade (só as cartas do álbum têm): o campo é ignorado se vier
+export const OBRIGATORIOS_MEME = ['titulo', 'ano', 'categoria'];
 
 export const ESQUEMA_CARTA = {
   nome: texto(1, 80),

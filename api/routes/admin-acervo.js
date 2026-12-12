@@ -89,12 +89,12 @@ export default function registrar(r) {
     return m ? send(res, 200, m) : send(res, 404, { erro: 'meme não encontrado' });
   });
 
-  // cria: { id, titulo, ano, categoria, raridade, ...opcionais, midias?: [...] }
+  // cria: { id, titulo, ano, categoria, ...opcionais, midias?: [...] }
   r.post('/api/admin/memes', async (ctx) => {
     const { req, res, pool } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
     if (!ID_MEME.test(String(b.id || ''))) return send(res, 422, { erro: 'campos inválidos', campos: { id: 'slug a-z, 0-9 e hífen, até 80' }, desconhecidos: [] });
-    const { id, midias: midiasBrutas, categorias: _c, ...resto } = b;
+    const { id, midias: midiasBrutas, categorias: _c, raridade: _r, ...resto } = b; // raridade: memes não têm mais
     const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME, OBRIGATORIOS_MEME);
     const ex = lerExtras(b); if (ex.erro) lido.erros.categorias = ex.erro;
     if (rejeitar(res, lido)) return;
@@ -118,7 +118,7 @@ export default function registrar(r) {
   r.patch(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async (ctx) => {
     const { req, res, pool, params } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
-    const { midias: midiasBrutas, categorias: _c, ...resto } = b;
+    const { midias: midiasBrutas, categorias: _c, raridade: _r, ...resto } = b;
     const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME);
     const ex = lerExtras(b); if (ex.erro) lido.erros.categorias = ex.erro;
     if (rejeitar(res, lido)) return;

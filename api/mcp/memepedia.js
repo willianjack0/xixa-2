@@ -5,10 +5,11 @@
 // - moderar_memepedia (publicar): aprova, recusa ou devolve à fila uma edição pendente
 import { auditar } from '../lib/auditoria.js';
 import { ID_MEME } from '../lib/acervo-validacao.js';
-import { clean } from '../lib/http.js';
+import { clean, cleanTexto } from '../lib/http.js';
 import { ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 
-export const CAMPOS_MEMEPEDIA = ['origem', 'porque', 'usos', 'rede', 'hoje', 'curiosidades'];
+export { CAMPOS_MEMEPEDIA } from '../routes/memepedia.js';
+import { CAMPOS_MEMEPEDIA } from '../routes/memepedia.js';
 export const STATUS_MODERACAO = ['aprovado', 'recusado', 'pendente'];
 const AUTOR = /^[\w.\-]{3,20}$/;
 
@@ -53,7 +54,7 @@ export async function escrever_memepedia(pool, args = {}, ctx = {}) {
     throw new ErroArgumento(`campo "campo" inválido: use ${CAMPOS_MEMEPEDIA.join(', ')}`);
   }
   if (typeof args.texto !== 'string') throw new ErroArgumento('campo "texto" obrigatório');
-  const texto = clean(args.texto, 2000);
+  const texto = cleanTexto(args.texto, 2000);
   if (texto.length < 10) throw new ErroArgumento('campo "texto" precisa de pelo menos 10 caracteres (máximo 2000)');
   if (args.texto.trim().length > 2000) throw new ErroArgumento('campo "texto" passa de 2000 caracteres');
 

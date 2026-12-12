@@ -40,3 +40,14 @@
   .mp-anel{width:96px;height:96px}
   .mp .mp-cab>h2{font-size:22px}
 }
+
+/* barra de formatação do texto (a mesma escrita do site: **negrito**, *itálico*, - lista, [texto](link)) */
+.mp .mp-fmt-box{margin-bottom:6px}
+.mp .mp-fmt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel)}
+.mp .mp-fmt-b{min-width:44px;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font:600 14px Inter,sans-serif;cursor:pointer}
+.mp .mp-fmt-b:hover,.mp .mp-fmt-b:focus-visible{border-color:var(--brand);outline:none;box-shadow:0 0 0 2px var(--brand-soft)}
+.mp .mp-fmt-dica{margin-left:auto;font-size:12px;color:var(--mut-strong)}
+.mp .mp-lk{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--line);border-top:0;background:var(--panel)}
+.mp .mp-lk input{flex:1 1 220px;min-width:0}
+.mp .mp-fmt-box+textarea{border-top-left-radius:0;border-top-right-radius:0}
+@media (max-width:640px){.mp .mp-fmt-dica{flex-basis:100%;margin-left:0}}
