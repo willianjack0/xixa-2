@@ -17,7 +17,8 @@ test('textos do acervo: meme existe, campo válido, 10 a 2000 caracteres, fonte 
   assert.ok(TEXTOS_ACERVO.length >= 20);
   for (const [meme, campo, texto, fonte] of TEXTOS_ACERVO) {
     assert.ok(ids.has(meme), 'meme inexistente: ' + meme);
-    assert.ok(CAMPOS_MEMEPEDIA.includes(campo), campo);
+    // usos e rede saíram do site, mas os textos antigos continuam válidos no banco
+    assert.ok([...CAMPOS_MEMEPEDIA, 'usos', 'rede'].includes(campo), campo);
     assert.ok(texto.length >= 10 && texto.length <= 2000, meme + '/' + campo);
     assert.match(fonte, /^https:\/\/\S+$/, meme + '/' + campo);
     assert.ok(!vistos.has(meme + '/' + campo), 'repetido: ' + meme + '/' + campo); vistos.add(meme + '/' + campo);

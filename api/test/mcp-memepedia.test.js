@@ -132,10 +132,13 @@ test('escrever_memepedia: validações e limite de pendentes', { skip }, async (
   await falha({ id: MEME, campo: 'origem', texto: TEXTO, extra: 1 }, /campo desconhecido/);
   await falha({ id: 'meme-que-nao-existe', campo: 'origem', texto: TEXTO }, /não encontrado/);
 
-  for (let i = 0; i < 2; i++) assert.equal((await chamar(CHAVE_ESCREVER, 'escrever_memepedia', { id: MEME, campo: 'rede', texto: TEXTO + i })).erro, false);
-  const antes = (await q("SELECT count(*)::int AS n FROM memepedia_edicoes WHERE meme_id = $1 AND campo = 'rede' AND status = 'pendente'", [MEME]))[0].n;
-  for (let i = antes; i < 3; i++) await chamar(CHAVE_ESCREVER, 'escrever_memepedia', { id: MEME, campo: 'rede', texto: TEXTO + 'z' + i });
-  await falha({ id: MEME, campo: 'rede', texto: TEXTO + 'excedente' }, /pendentes/);
+  for (let i = 0; i < 2; i++) assert.equal((await chamar(CHAVE_ESCREVER, 'escrever_memepedia', { id: MEME, campo: 'origem', texto: TEXTO + i })).erro, false);
+  const antes = (await q("SELECT count(*)::int AS n FROM memepedia_edicoes WHERE meme_id = $1 AND campo = 'origem' AND status = 'pendente'", [MEME]))[0].n;
+  for (let i = antes; i < 3; i++) await chamar(CHAVE_ESCREVER, 'escrever_memepedia', { id: MEME, campo: 'origem', texto: TEXTO + 'z' + i });
+  await falha({ id: MEME, campo: 'origem', texto: TEXTO + 'excedente' }, /pendentes/);
+  // "Como é usado" e "Onde ficou famoso" saíram do site
+  await falha({ id: MEME, campo: 'usos', texto: TEXTO }, /"campo"/);
+  await falha({ id: MEME, campo: 'rede', texto: TEXTO }, /"campo"/);
 });
 
 test('obter_memepedia: meme inexistente e chave sem escopo ler não existe (ler é o mínimo)', { skip }, async () => {

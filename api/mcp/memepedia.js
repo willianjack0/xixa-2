@@ -8,7 +8,8 @@ import { ID_MEME } from '../lib/acervo-validacao.js';
 import { clean } from '../lib/http.js';
 import { ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 
-export const CAMPOS_MEMEPEDIA = ['origem', 'porque', 'usos', 'rede', 'hoje', 'curiosidades'];
+export { CAMPOS_MEMEPEDIA } from '../routes/memepedia.js';
+import { CAMPOS_MEMEPEDIA } from '../routes/memepedia.js';
 export const STATUS_MODERACAO = ['aprovado', 'recusado', 'pendente'];
 const AUTOR = /^[\w.\-]{3,20}$/;
 

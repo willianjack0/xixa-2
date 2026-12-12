@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zg"></script>
-<script src="cliente-economia.js?v=20261231zg"></script>
+<script src="gate.js?v=20261231zt"></script>
+<script src="cliente-economia.js?v=20261231zt"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,11 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zg">
-<link rel="stylesheet" href="viewer.css?v=20261231zg">
-<link rel="stylesheet" href="perfil.css?v=20261231zg">
-<link rel="stylesheet" href="trocas.css?v=20261231zg">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zg">
+<link rel="stylesheet" href="theme.css?v=20261231zt">
+<link rel="stylesheet" href="viewer.css?v=20261231zt">
+<link rel="stylesheet" href="perfil.css?v=20261231zt">
+<link rel="stylesheet" href="trocas.css?v=20261231zt">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zt">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zt">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -56,21 +57,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zg"></script>
-<script src="data.js?v=20261231zg"></script>
-<script src="player.js?v=20261231zg"></script>
-<script src="viewer.js?v=20261231zg"></script>
-<script src="alertas.js?v=20261231zg"></script>
-<script src="trocas.js?v=20261231zg"></script>
+<script src="common.js?v=20261231zt"></script>
+<script src="data.js?v=20261231zt"></script>
+<script src="player.js?v=20261231zt"></script>
+<script src="viewer.js?v=20261231zt"></script>
+<script src="alertas.js?v=20261231zt"></script>
+<script src="trocas.js?v=20261231zt"></script>
+<script src="perfil-classicos.js?v=20261231zt"></script>
 <script>
-renderHeader("perfil",{sub:[
-  {k:"inicio",ic:"home",label:"Início",href:"index.html"},
-  {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
-  {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
-  {sp:1},
-  {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
-]});
+renderHeader("perfil",{sub:menuSite()});
 renderWallet();
 
 // ---- visuais do perfil: nomes e textos de cada rede (a interação é sempre um recado; o nome muda) ----
@@ -83,19 +78,20 @@ const LAYOUTS={
   twitter:{nome:"Twitter antigo",dica:"o do passarinho",cor:"linear-gradient(90deg,#33ccff,#c0deed)",recados:"Menções",acao:"Tweetar",ph:a=>`@${a} `,vazio:"Ninguém mencionou ainda.",ok:"Tweet enviado!"},
   facebook:{nome:"Facebook antigo",dica:"o mural azul",cor:"linear-gradient(90deg,#3b5998,#e9ebee)",recados:"Mural",acao:"Publicar",ph:a=>`Escreva algo para ${a}…`,vazio:"O mural está vazio. Escreva algo!",ok:"Publicado no mural!"},
   ask:{nome:"Ask.fm",dica:"perguntas e respostas",cor:"linear-gradient(90deg,#1679a0,#d0353e)",recados:"Perguntas",acao:"Perguntar",ph:a=>`Pergunte algo para ${a}…`,vazio:"Ninguém perguntou nada ainda.",ok:"Pergunta enviada!"},
-  whatsapp:{nome:"WhatsApp",dica:"conversa no zap",cor:"linear-gradient(90deg,#075e54,#dcf8c6)",recados:"Conversa",acao:"Enviar",ph:()=>"Mensagem",vazio:"Nenhuma mensagem ainda. Mande um oi!",ok:"Mensagem enviada ✔✔"},
   vine:{nome:"Vine",dica:"6 segundos em loop",cor:"linear-gradient(90deg,#00805d,#e1f4ed)",recados:"Comentários",acao:"Comentar",ph:()=>"Adicione um comentário…",vazio:"Nenhum comentário ainda.",ok:"Comentário enviado!",mod:1,st:["figurinhas","coleções","loops"]},
-  snapchat:{nome:"Snapchat",dica:"stories e filtros",cor:"linear-gradient(90deg,#fffc00,#9b4dca)",recados:"Chat",acao:"Enviar",ph:()=>"Enviar um chat",vazio:"Nenhum chat ainda.",ok:"Chat enviado!",mod:1,st:["figurinhas","coleções","snapscore"]},
   instagram:{nome:"Instagram antigo",dica:"o das fotos quadradas",cor:"linear-gradient(90deg,#f09433,#dc2743,#bc1888)",recados:"Comentários",acao:"Publicar",ph:()=>"Adicione um comentário…",vazio:"Nenhum comentário ainda.",ok:"Comentário publicado!",mod:1,st:["publicações","coleções","XP"]},
-  tiktok:{nome:"TikTok",dica:"vídeo curto",cor:"linear-gradient(90deg,#25f4ee,#000,#fe2c55)",recados:"Comentários",acao:"Postar",ph:()=>"Adicionar comentário…",vazio:"Seja o primeiro a comentar!",ok:"Comentário postado!",mod:1,st:["figurinhas","coleções","curtidas"]},
   batepapo:{nome:"Bate-papo",dica:"a sala de chat",cor:"linear-gradient(90deg,#1d3c78,#ffe066)",recados:"Conversa na sala",acao:"Enviar",ph:a=>`fala para ${a}…`,vazio:"Ninguém falou nada na sala ainda. Puxe assunto!",ok:"Mensagem enviada na sala!"},
   winamp:{nome:"Winamp",dica:"a playlist da coleção",cor:"linear-gradient(90deg,#22222e,#00e600)",recados:"Pedidos de música",acao:"Pedir",ph:a=>`Peça uma música para ${a}…`,vazio:"Nenhum pedido ainda.",ok:"Pedido enviado!"},
+  flogao:{nome:"Flogão",dica:"a foto do dia",cor:"linear-gradient(90deg,#ff3c8e,#ffd400)",recados:"Livro de visitas",acao:"assinar o flog",ph:a=>`deixe um recado no flog de ${a}…`,vazio:"Ninguém assinou o flog hoje. Seja o 1º!!!",ok:"Flog assinado!"},
+  myspace:{nome:"MySpace",dica:"top 8 e música",cor:"linear-gradient(90deg,#003399,#6699cc)",recados:"Comentários dos amigos",acao:"Postar comentário",ph:a=>`Deixe um comentário para ${a}…`,vazio:"Nenhum comentário ainda. Seja o primeiro amigo!",ok:"Comentário postado!"},
+  blog:{nome:"Blog",dica:"posts e marcadores",cor:"linear-gradient(90deg,#f57d00,#fdf2e3)",recados:"Comentários",acao:"Publicar comentário",ph:()=>"Deixe seu comentário…",vazio:"0 comentários. Comente primeiro!",ok:"Comentário publicado!"},
+  tumblr:{nome:"Tumblr",dica:"reblogs e notas",cor:"linear-gradient(90deg,#2c4762,#529ecc)",recados:"Perguntas",acao:"Perguntar",ph:a=>`Pergunte algo para ${a}…`,vazio:"Nenhuma pergunta na caixinha ainda.",ok:"Pergunta enviada!"},
+  pinterest:{nome:"Pinterest",dica:"pins e pastas",cor:"linear-gradient(90deg,#cb2027,#f2f0f0)",recados:"Comentários",acao:"Comentar",ph:()=>"Adicione um comentário…",vazio:"Nenhum comentário nos pins ainda.",ok:"Comentário adicionado!"},
   kazaa:{nome:"Kazaa",dica:"pasta compartilhada",cor:"linear-gradient(90deg,#0a54d6,#3bb53b)",recados:"Mensagens",acao:"Enviar",ph:a=>`Mande uma mensagem para ${a}…`,vazio:"Nenhuma mensagem ainda.",ok:"Mensagem enviada!"},
-  youtube:{nome:"YouTube",dica:"o canal dos youtubers",cor:"linear-gradient(90deg,#c00,#282828)",recados:"Comentários",acao:"Comentar",ph:()=>"Adicione um comentário público…",vazio:"Nenhum comentário ainda. Seja o primeiro!",ok:"Comentário publicado!"}
 };
 // como as publicações (figurinha compartilhada do álbum, meme aprovado) aparecem em cada rede
-const PUB_NOVAS={batepapo:["Fotos na sala","foto"],winamp:["Faixas adicionadas","faixa"],kazaa:["Arquivos compartilhados","arquivo"],youtube:["Vídeos","vídeo"]};
-const PUB={homepage:["Minhas fotos","foto"],icq:["Arquivos enviados","arquivo"],orkut:["Fotos","foto"],fotolog:["fotos postadas","foto"],msn:["Compartilhados","compartilhamento"],twitter:["Tweets","tweet"],facebook:["Publicações","publicação"],ask:["Respostas","resposta"],whatsapp:["Status","status"],vine:["Vines","vine"],snapchat:["Minha story","story"],instagram:["Fotos","foto"],tiktok:["Vídeos","vídeo"]};
+const PUB_NOVAS={batepapo:["Fotos na sala","foto"],winamp:["Faixas adicionadas","faixa"],kazaa:["Arquivos compartilhados","arquivo"],flogao:["fotos postadas","foto"],myspace:["Blog do perfil","post"],blog:["Postagens","postagem"],tumblr:["Posts","post"],pinterest:["Pins","pin"]};
+const PUB={homepage:["Minhas fotos","foto"],icq:["Arquivos enviados","arquivo"],orkut:["Fotos","foto"],fotolog:["fotos postadas","foto"],msn:["Compartilhados","compartilhamento"],twitter:["Tweets","tweet"],facebook:["Publicações","publicação"],ask:["Respostas","resposta"],vine:["Vines","vine"],instagram:["Fotos","foto"]};
 const MAX=300;
 const $=id=>document.getElementById(id);
 const esc=v=>escapeHtml(String(v??""));
@@ -104,6 +100,9 @@ let P=null,REC=[],ALVO="",MOSTRAR_TODAS=false;
 
 const params=new URLSearchParams(location.search);
 const pedido=(params.get("u")||"").trim();
+// prévia do visual (usada no cadastro, dentro de um iframe): o próprio perfil, como quem visita vê, no visual pedido; sem cabeçalho, rodapé nem cliques
+const PREVIA=(params.get("previa")||"").trim();
+if(PREVIA)document.documentElement.classList.add("pf-previa");
 
 function avisar(t){const a=$("aviso");a.textContent="";setTimeout(()=>a.textContent=t,30)}
 // a foto do perfil é sempre o gatinho (se o gato não for válido, a inicial)
@@ -164,19 +163,17 @@ function recadosHTML(L){
 
 // rodapé de cada recado, no jeito da rede
 function rodRec(r){const l=P.perfil.layout,q=esc(quando(r.em));
-  return {facebook:`<div class="rod">Curtir · Comentar · ${q}</div>`,whatsapp:`<div class="rod">${esc(new Date(r.em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))} ✔✔</div>`,
-   instagram:`<div class="rod">Curtir · Responder</div>`,tiktok:`<div class="rod">Responder · ♡</div>`,vine:`<div class="rod">🔁 revine</div>`,
+  return {facebook:`<div class="rod">Curtir · Comentar · ${q}</div>`,
+   instagram:`<div class="rod">Curtir · Responder</div>`,flogao:`<div class="rod">assinado no flog · ${q}</div>`,myspace:`<div class="rod">${q} · responder</div>`,blog:`<div class="rod">${q} · Responder</div>`,tumblr:`<div class="rod">respondida · ${q}</div>`,pinterest:`<div class="rod">${q}</div>`,vine:`<div class="rod">🔁 revine</div>`,
    ask:`<div class="rod">👍 Curtir</div>`,icq:`<div class="rod">uh-oh!</div>`,batepapo:`<div class="rod">fala para ${esc(P.perfil.apelido)}</div>`,
-   youtube:`<div class="rod">👍 · 👎 · RESPONDER</div>`,winamp:`<div class="rod">♫ pedido na playlist</div>`,kazaa:`<div class="rod">mensagem recebida</div>`}[l]||""}
+   winamp:`<div class="rod">♫ pedido na playlist</div>`,kazaa:`<div class="rod">mensagem recebida</div>`}[l]||""}
 // um detalhe típico de cada rede moderna (sem logos, sem som, humor do site); a animação é só CSS e some com prefers-reduced-motion
 function detalheHTML(p,a,nRec){
   const ap=esc(p.apelido),L=p.layout,autor=REC.length?esc(REC[0].autor.apelido):"alguém";
   const dias=Math.max(1,Math.floor((Date.now()-new Date(p.membro_desde))/864e5)+1||1);
   const f={
     vine:()=>`<span class="loop" aria-hidden="true"><i></i></span><span>↻ 6 segundos em loop. Pode repetir à vontade.</span>`,
-    snapchat:()=>`<span class="chama" aria-hidden="true">🔥</span><span>${dias} dia${dias===1?"":"s"} de sequência. Não deixe a chama apagar!</span>`,
     instagram:()=>`<span class="cora" aria-hidden="true">♥</span><span>Curtido por <b>${autor}</b> e outras <b>${a.tenho*3+nRec}</b> pessoas que só olharam</span>`,
-    tiktok:()=>`<span class="som"><span class="trilho"><span>♫ som original · ${ap} · com chiado de conexão discada</span><span aria-hidden="true">♫ som original · ${ap} · com chiado de conexão discada</span></span></span>`
   }[L];
   return f?`<div class="det det-${L}">${f()}</div>`:"";
 }
@@ -190,8 +187,8 @@ function quadro(x,cls){
   return `<span class="${cls} r-${esc(c.raridade)}" style="--qbg:linear-gradient(150deg,${esc(bg[0])},${esc(bg[1])});--rc:var(--${esc(c.raridade)})" role="img" aria-label="Figurinha ${esc(c.nome)}, ${esc(c.raridade)}">${(ua=>ua?`<img src="${esc(ua)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:"")(urlArte(c.imagem,mm))}<span class="em" aria-hidden="true">${esc(c.emoji||"⭐")}</span><span class="lg"><b>${esc(c.nome)}</b></span></span>`
 }
 // rodapé de cada publicação, no jeito da rede (texto decorativo, sem botões falsos)
-const RODPUB_NOVAS={batepapo:"reservadamente · sorri para",winamp:"▶ tocar · + playlist",kazaa:"100% · baixado por 238 usuários",youtube:"👍 · 👎 · compartilhar"};
-const RODPUB={orkut:"comentários (0)",fotolog:"0 comentários · livro de visitas",twitter:"↩ Responder · ⟲ Retweetar · ★ Favoritar",facebook:"Curtir · Comentar · Compartilhar",instagram:"♥ curtir · 💬 comentar",whatsapp:"✔✔ visualizado",vine:"🔁 loops · revine",snapchat:"👀 vista",tiktok:"♡ · 💬 · ↗",msn:"(Y) curtiu",icq:"uh-oh! arquivo recebido",ask:"👍 Curtir",homepage:"✨ NOVO! ✨"};
+const RODPUB_NOVAS={batepapo:"reservadamente · sorri para",winamp:"▶ tocar · + playlist",kazaa:"100% · baixado por 238 usuários",flogao:"0 comentários · visitas de hoje",myspace:"Comentar · Kudos",blog:"Marcadores: figurinhas · 0 comentários",tumblr:"♥ · ⟲ reblog · notas",pinterest:"Repin · Curtir"};
+const RODPUB={orkut:"comentários (0)",fotolog:"0 comentários · livro de visitas",twitter:"↩ Responder · ⟲ Retweetar · ★ Favoritar",facebook:"Curtir · Comentar · Compartilhar",instagram:"♥ curtir · 💬 comentar",vine:"🔁 loops · revine",msn:"(Y) curtiu",icq:"uh-oh! arquivo recebido",ask:"👍 Curtir",homepage:"✨ NOVO! ✨"};
 function postHTML(x,lay){
   const ap=esc(P.perfil.apelido),q=esc(quando(x.em)),fig=x.tipo==="figurinha",c=fig?x.carta:null,m=x.meme||{};
   const txt=x.legenda?esc(x.legenda):fig?`Consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum!`:`Meu meme <b>${esc(m.titulo||"")}</b>${m.ano?` (${esc(m.ano)})`:""} foi aprovado no acervo!`;
@@ -210,8 +207,8 @@ function destaquesHTML(){return `<div class="pf-dest">${P.album.colecoes.map(k=>
 // A lista vem do servidor com as regras da troca (só excedente livre, sem Mítico). Quem visita vê se falta pra ela/ele
 // (com o álbum dela/dele) e propõe a troca daquela figurinha; o servidor confere tudo de novo.
 const VIT={homepage:"Troco figurinhas!!!",icq:"Arquivos para troca",orkut:"Comunidade: Troco figurinhas",fotolog:"troco! (repetidas)",msn:"Compartilhando para troca",
-  twitter:"#TrocoFigurinha",facebook:"Grupo: Troca de figurinhas",ask:"Pergunta fixada: troca?",whatsapp:"Grupo: Troca de figurinhas",vine:"Troco",snapchat:"Troco (somem depois da troca)",
-  instagram:"Destaque: troco",tiktok:"#trocadefigurinhas",batepapo:"Sala: Troca de figurinhas",winamp:"Playlist: repetidas",kazaa:"Pasta compartilhada: repetidas",youtube:"Playlist: repetidas para troca"};
+  twitter:"#TrocoFigurinha",facebook:"Grupo: Troca de figurinhas",ask:"Pergunta fixada: troca?",vine:"Troco",
+  instagram:"Destaque: troco",flogao:"troco!!! (flog de troca)",myspace:"Bulletin: troco figurinhas",blog:"Post fixo: troco figurinhas!",tumblr:"#troco #figurinhas",pinterest:"Pasta: Pra trocar",batepapo:"Sala: Troca de figurinhas",winamp:"Playlist: repetidas",kazaa:"Pasta compartilhada: repetidas"};
 const vitL=()=>(P&&P.trocas&&Array.isArray(P.trocas.para_trocar)?P.trocas.para_trocar:[]);
 function vitrineHTML(){
   const p=P.perfil,eu=p.eh_meu,mostrar=!!(P.trocas&&P.trocas.mostrar),l=vitL(),tit=VIT[p.layout]||VIT.orkut,ap=esc(p.apelido);
@@ -274,103 +271,63 @@ function montar(){
   // grade/story de publicações (Instagram, Snapchat): quadradinhos, com "apagar" para o dono
   const grade=(cls,vazio)=>{const l=PUBS();if(!l.length)return p.eh_meu?`<p class="pf-vazio">${vazio}</p>`:"";
     return `<div class="${cls}">${l.map(x=>`<div class="qw">${quadro(x,"q")}<time datetime="${esc(x.em)}">${esc(quando(x.em))}</time>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</div>`).join("")}</div>`};
-  let T={
-    orkut:()=>`<div class="pf-top"><b>orkut</b><nav aria-hidden="true"><span>Início</span><span>Perfil</span><span>Scraps</span><span>Comunidades</span></nav><span class="ok-busca" aria-hidden="true">pesquisa do orkut</span></div>
-     <div class="pf-g"><div class="pf-c"><div class="pf-card">${fotoPerfil(p)}<div class="pf-nome">${ap}</div><div class="pf-cap">Brasil · no Não Salvo desde ${esc(desde)}</div>
-       <div class="lk" aria-hidden="true"><span>scraps (${nRec})</span><span>figurinhas (${a.tenho})</span><span>comunidades (${a.colecoes.length})</span></div></div></div>
-      <div class="pf-c"><div class="pf-card pf-box"><h1 class="ola">${ap}</h1><div class="sorte"><b>Sorte do dia:</b> ${esc(sorte(p.apelido))}</div>
-        <table><tr><td>patente:</td><td>${pat}</td></tr><tr><td>figurinhas:</td><td>${a.tenho} de ${a.total}</td></tr><tr><td>coleções completas:</td><td>${a.colecoes_completas}</td></tr><tr><td>no Não Salvo desde:</td><td>${esc(desde)}</td></tr></table>
-        <div class="ok-qual" aria-hidden="true"><span><b>fãs</b><i class="ok-f">★</i> ${a.colecoes_completas*7+nRec}</span><span><b>confiável</b><i class="ok-c"></i><i class="ok-c"></i><i class="ok-c"></i></span><span><b>legal</b><i class="ok-l"></i><i class="ok-l"></i><i class="ok-l"></i></span><span><b>sexy</b><i class="ok-s"></i><i class="ok-s off"></i><i class="ok-s off"></i></span></div></div>
-       <div class="pf-card pf-box"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div>${caixa("pf-card",posts)}
-       ${caixa("pf-card",vit)}<div class="pf-card"><h2 class="pf-h">Figurinhas (${a.tenho})</h2>${figs}</div></div>
-      <div class="pf-c"><div class="pf-card pf-box"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="pf-card"><h2 class="pf-h">Comunidades (coleções)</h2>${cols}</div></div></div>`,
-    fotolog:()=>`<div class="pf-top"><b>${ap}</b><span class="fl-gold" aria-hidden="true">★ Gold Camera</span><span>flog · no Não Salvo desde ${esc(desde)}</span></div>
-     <div class="pf-g"><div class="pf-c"><div class="post">${fav}<h1 class="pf-h" style="border:0;text-transform:none;font-size:16px;color:#222;margin-top:14px">${P.carta_favorita?esc(P.carta_favorita.nome):"minha figurinha favorita"}</h1><p>postada por ${ap} · ${a.tenho} figurinhas no álbum</p>
-       <div class="livro"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div>${caixa("post",vit)}${caixa("post",posts)}</div>
-      <div class="pf-c"><div class="side pf-box">${fotoPerfil(p)}${pat}</div><div class="side pf-box"><h2 class="pf-h">flogs favoritos (figurinhas)</h2>${figs}</div><div class="side"><h2 class="pf-h">coleções</h2>${cols}</div></div></div>`,
-    msn:()=>`<div class="win"><div class="tit"><span>Não Salvo Messenger · ${ap}</span><i aria-hidden="true"><span></span><span></span><span></span></i></div>
-      <div class="eu">${fotoPerfil(p)}<div><h1 class="pf-nome" style="margin:0">~*~ ${ap} ~*~</h1><div class="pm">${P.carta_favorita?`♫ ouvindo: ${esc(P.carta_favorita.nome)}`:"(sem mensagem pessoal)"}</div><span class="st">Online</span></div></div>
-      <div class="pf-g"><div class="pf-c"><div class="conversa"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div>${caixa("conversa",vit)}${caixa("conversa",posts)}</div>
-       <div class="pf-c"><div class="lado pf-box"><h2 class="pf-h">Patente</h2>${pat}</div><div class="lado pf-box"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="lado pf-box"><h2 class="pf-h">Contatos (coleções)</h2>${cols}</div><div class="lado"><h2 class="pf-h">Figurinhas (${a.tenho})</h2>${figs}</div></div></div>
-      <div class="msn-ad" aria-hidden="true"><b>Dica do Messenger:</b> mande um “chamar a atenção” e a janela de ${ap} vai tremer. (Aqui não, que isso é um museu.)</div></div>`,
-    twitter:()=>`<div class="pf-g"><div class="pf-c main"><div class="tcab">${fotoPerfil(p)}<div class="tx"><h1 class="pf-nome">${ap}</h1><div class="arroba">@${ap}</div><div class="bio">Colecionando figurinhas da internet brasileira desde ${esc(desde)}.</div><div class="loc">Brasil · naosalvo</div></div></div>
-       <div class="tw-abas" aria-hidden="true"><span class="on">Tweets</span><span>Menções</span><span>Favoritos</span></div>
-       ${posts}${vit}<div class="pf-box tw-men"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div>
-      <div class="pf-c lado"><div class="nums"><span><b>${a.tenho}</b><span>figurinhas</span></span><span><b>${a.colecoes_completas}</b><span>coleções</span></span><span><b>${fmt(P.xp)}</b><span>XP</span></span></div>
-       <div class="pf-box">${pat}</div><div class="pf-box"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="pf-box"><h2 class="pf-h">Coleções</h2>${cols}</div><div class="pf-box tw-tt" aria-hidden="true"><h2 class="pf-h">Trending Topics</h2><span>#naosalvo</span><span>#TrocoFigurinha</span><span>#${esc(String(p.apelido).replace(/[^A-Za-z0-9_]/g,""))}NoTwitter</span></div><h2 class="pf-h">Figurinhas</h2>${figs}</div></div>`,
-    facebook:()=>`<div class="pf-top"><b>facebook</b><nav aria-hidden="true"><span>Início</span><span>Perfil</span><span>Encontrar amigos</span></nav></div>
-     <div class="pf-g"><div class="pf-c">${fotoPerfil(p)}<div class="info" id="fb-info"><span><b>Patente:</b> ${P.patente?esc(P.patente.nome):"-"}</span><span><b>Membro desde:</b> ${esc(desde)}</span><span><b>Figurinhas:</b> ${a.tenho} de ${a.total}</span></div></div>
-      <div class="pf-c"><h1 class="pf-nome">${ap}</h1><nav class="abas" aria-label="Seções do perfil"><a href="#fb-mural" aria-current="location" data-ir="fb-mural">Mural</a><a href="#fb-info" data-ir="fb-info">Informações</a><a href="#fb-fotos" data-ir="fb-fotos">Fotos</a></nav>
-       ${caixa("caixa",posts)}<div class="caixa" id="fb-mural"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div>${caixa("caixa",vit)}<div class="caixa" id="fb-fotos"><h2 class="pf-h">Fotos (figurinhas)</h2>${figs}</div></div>
-      <div class="pf-c"><div class="caixa"><h2 class="pf-h">Patente</h2>${pat}</div><div class="caixa"><h2 class="pf-h">Curtiu (carta favorita)</h2>${fav}</div><div class="caixa"><h2 class="pf-h">Grupos (coleções)</h2>${cols}</div></div></div>`
-  };
-  // redes novas (vídeo curto, fotos, stories): mesmo esqueleto, cada uma com seu visual no CSS
-  const mod=()=>{const st=L.st||["figurinhas","coleções","XP"];
-    return `<div class="banner" aria-hidden="true"></div><div class="cab">${fotoPerfil(p)}<div class="tx"><h1 class="pf-nome">${ap}</h1><div class="arroba">@${ap.toLowerCase()}</div>
-      <div class="nums"><span><b>${a.tenho}</b>${esc(st[0])}</span><span><b>${a.colecoes_completas}/${a.colecoes.length}</b>${esc(st[1])}</span><span><b>${esc(short(P.xp))}</b>${esc(st[2])}</span></div>
-      <div class="bio">Colecionando a internet brasileira desde ${esc(desde)}.</div>${detalheHTML(p,a,nRec)}${pat}</div></div>
-     ${destaquesHTML()}
-     <div class="pf-g"><div class="pf-c">${posts}${vit}<h2 class="pf-h">Figurinhas</h2>${figs}</div>
-      <div class="pf-c"><div class="pf-box fav"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="pf-box rcx"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>`};
+  // ---------- 15 redes clássicas (perfil-classicos.js) e as 5 que vieram da linha do tempo (abaixo) ----------
+  const ordem=P.album.cartas.slice().sort((x,y)=>RORD.indexOf(x.raridade)-RORD.indexOf(y.raridade)||String(x.id).localeCompare(String(y.id)));
+  const visitas=String(120+a.tenho*7+nRec*3);
+  const topN=n=>ordem.slice(0,n);
+  const T={};
+  // pin/foto/post: a figurinha como foto (quadradinho com a arte), com a legenda da rede
+  const fotoFig=(c,cls,leg)=>`<figure class="${cls}">${quadro(c,"q")}${leg?`<figcaption>${leg}</figcaption>`:""}</figure>`;
   Object.assign(T,{
-    homepage:()=>`<div class="win"><div class="tit">Minha Home Page - Netscape Navigator</div><div class="pg">
-      <div class="hp-mq" aria-hidden="true"><span>*** Seja bem-vindo!!! Assine meu livro de visitas e volte sempre!!! *** Troco figurinhas!!! ***</span></div>
-      <h1 class="pf-nome"><span>✨ Bem-vindo à home page de ${ap}!!! ✨</span></h1><p class="cont">Você é o visitante nº <b>${String(7000+a.tenho*13+nRec).padStart(9,"0")}</b> · 🚧 Página em construção 🚧</p>
-      <div class="pf-g"><div class="pf-c"><div class="moldura">${fotoPerfil(p)}</div><p class="eu">Este sou eu!!! :)</p>${pat}<p class="eu">No Não Salvo desde ${esc(desde)}</p></div>
-       <div class="pf-c"><h2 class="pf-h">📖 ${esc(L.recados)} (${nRec})</h2>${rec}<hr>${posts?posts+"<hr>":""}${vit?vit+"<hr>":""}<h2 class="pf-h">🖼️ Minhas figurinhas</h2>${figs}</div>
-       <div class="pf-c"><h2 class="pf-h">⭐ Minha carta favorita</h2>${fav}<h2 class="pf-h">🔗 Meus links (coleções)</h2>${cols}<p class="melhor">Melhor visualizado em 800x600</p></div></div>
-      <div class="hp-ring" aria-hidden="true"><span>« anterior</span><b>WebRing dos Colecionadores</b><span>próximo »</span></div></div></div>`,
-    icq:()=>`<div class="win"><div class="tit"><span>ICQ · Informações de ${ap}</span><i aria-hidden="true">_ □ ✕</i></div>
-      <div class="pf-g"><div class="pf-c lado"><div class="pf-box">${fotoPerfil(p)}</div><h1 class="pf-nome">${ap}</h1><div class="uin">UIN: ${esc(String(10000000+a.tenho*991+nRec*7))}</div><span class="on">🌼 Disponível</span><div class="icq-st" aria-hidden="true"><span class="on">Geral</span><span>Contato</span><span>Interesses</span></div></div>
-       <div class="pf-c"><div class="caixa"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div>${caixa("caixa",posts)}${caixa("caixa",vit)}<div class="caixa"><h2 class="pf-h">Arquivos recebidos (figurinhas)</h2>${figs}</div></div>
-       <div class="pf-c"><div class="caixa"><h2 class="pf-h">Patente</h2>${pat}</div><div class="caixa"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="caixa"><h2 class="pf-h">Grupos (coleções)</h2>${cols}</div></div></div></div>`,
-    ask:()=>`<div class="pf-top"><b>ask.fm</b><span class="ask-lema" aria-hidden="true">Pergunte qualquer coisa para ${ap}</span></div><div class="pf-g"><div class="pf-c"><div class="caixa">${fotoPerfil(p)}<h1 class="pf-nome">${ap}</h1><div class="pf-cap">@${ap.toLowerCase()} · desde ${esc(desde)}</div><div class="nums"><span><b>${nRec}</b>respostas</span><span><b>${a.tenho}</b>figurinhas</span></div>${pat}</div></div>
-       <div class="pf-c"><div class="caixa"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div>${caixa("caixa",posts)}${caixa("caixa",vit)}<div class="caixa"><h2 class="pf-h">Figurinhas</h2>${figs}</div></div>
-       <div class="pf-c"><div class="caixa"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="caixa"><h2 class="pf-h">Coleções</h2>${cols}</div></div></div>`,
-    whatsapp:()=>`<div class="pf-g"><div class="pf-c chat${REC.length?"":" vazio"}"><div class="topo">${gato(p.avatar_gato,p.apelido,"pf-mini")}<div><h1 class="pf-nome">${ap}</h1><small>online</small></div><span class="zp-ic" aria-hidden="true">${icon("search")}${icon("more")}</span></div>
-       <div class="msgs">${rec}</div></div>
-      <div class="pf-c info"><div class="caixa cen">${fotoPerfil(p)}<h2 class="pf-nome">${ap}</h2><div class="pf-cap">Recado: “${P.patente?esc(P.patente.nome):"Disponível"}” 🙂</div>${pat}</div>
-       ${caixa("caixa",vit)}${caixa("caixa",posts)}<div class="caixa"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="caixa"><h2 class="pf-h">Mídia (figurinhas)</h2>${figsHTML(4)}</div><div class="caixa"><h2 class="pf-h">Grupos em comum (coleções)</h2>${cols}</div></div></div>`,
-    vine:mod,tiktok:mod,
-    // Instagram dos primeiros anos (2012-2015): barra azul, foto, números em caixinhas, grade de fotos quadradas
-    instagram:()=>`<div class="ig-bar"><span>${ap}</span></div>
-     <div class="pf-g"><div class="pf-c"><div class="ig-cab">${fotoPerfil(p)}<div class="ig-num"><span><b>${PUBS().length+a.tenho}</b>fotos</span><span><b>${a.colecoes_completas}/${a.colecoes.length}</b>coleções</span><span><b>${esc(short(P.xp))}</b>XP</span></div></div>
-       <div class="ig-bio"><h1 class="pf-nome">${ap}</h1><div class="bio">Colecionando a internet brasileira desde ${esc(desde)}. <span class="tag">#naosalvo</span></div>${detalheHTML(p,a,nRec)}${pat}</div>
-       <div class="ig-abas" aria-hidden="true"><span class="on">▦</span><span>☰</span><span>♥</span><span>⌖</span></div>
-       ${PUBS().length||p.eh_meu?`<h2 class="pf-h">Fotos</h2>${grade("ig-grade","Compartilhe uma figurinha no <a href=\"album.html\">álbum</a> e ela aparece aqui como uma foto no seu feed.")}`:""}
-       <h2 class="pf-h">Figurinhas (${a.tenho})</h2>${figsHTML(12,c=>quadro(c,"q ig-fig"))}</div>
-      <div class="pf-c">${vit}<div class="pf-box fav"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="pf-box rcx"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>`,
-    // Snapchat dos primeiros anos (2013-2016): tela amarela, foto num quadro pontilhado, story, chat e amigos
-    snapchat:()=>`<div class="sn-top"><div class="sn-code">${fotoPerfil(p)}</div><h1 class="pf-nome">${ap}</h1><div class="sn-sub">@${ap.toLowerCase()} · <b>${fmt(P.xp)}</b> snapscore</div>${detalheHTML(p,a,nRec)}${pat}</div>
-     <div class="pf-g"><div class="pf-c"><div class="sn-card"><h2 class="pf-h">Minha story</h2>${grade("sn-story","Compartilhe uma figurinha no <a href=\"album.html\">álbum</a> e ela vira uma story aqui.")||`<p class="pf-vazio">Nenhuma story por enquanto.</p>`}</div>
-       ${caixa("sn-card",vit)}<div class="sn-card"><h2 class="pf-h">Memórias (figurinhas)</h2>${figs}</div></div>
-      <div class="pf-c"><div class="sn-card sn-chat"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div><div class="sn-card"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="sn-card"><h2 class="pf-h">Amigos (coleções)</h2>${destaquesHTML()}</div></div></div>`,
-    // bate-papo (2000): a sala é o perfil; a pessoa "fala para Todos", quem visita fala para ela; ao lado, quem está na sala
-    batepapo:()=>`<div class="bp-top"><span>Bate-papo · Sala: Colecionadores de ${ap} (${a.colecoes.length}) · ${nRec+12} pessoas</span><b aria-hidden="true">SAIR</b></div>
-     <div class="pf-g"><div class="pf-c"><div class="bp-sala"><div class="bp-eu">${fotoPerfil(p)}<div><h1 class="pf-nome">${ap}</h1><p class="bp-ent"><b>${ap}</b> entrou na sala… · no Não Salvo desde ${esc(desde)}</p>${pat}</div></div>
-       <h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div>${caixa("bp-sala",posts)}${caixa("bp-sala",vit)}<div class="bp-sala"><h2 class="pf-h">Fotos que ${ap} mostrou na sala (figurinhas)</h2>${figs}</div></div>
-      <div class="pf-c"><div class="bp-lado"><h2 class="pf-h">Perfil de ${ap}</h2>${fav}</div><div class="bp-lado"><h2 class="pf-h">Pessoas na sala (coleções)</h2>${cols}</div><div class="bp-lado bp-av" aria-hidden="true"><b>Aviso:</b> não passe seus dados pessoais na sala. Nem a senha do Kazaa.</div></div></div>`,
-    // Winamp (2002): a janela principal com o visor, a playlist com as figurinhas e o equalizador com as coleções
-    winamp:()=>`<div class="pf-g"><div class="pf-c"><div class="wa-main"><div class="wa-t" aria-hidden="true">WINAMP</div><div class="wa-lcd"><div class="wa-vis">${fotoPerfil(p)}</div><div class="wa-inf"><div class="wa-mq"><h1 class="pf-nome"><span>${ap} - Coleção completa (${a.tenho}/${a.total}) ***</span></h1></div><div class="wa-kb">${fmt(P.xp)} XP · 44 kHz · estéreo</div>${pat}</div></div>
-       <div class="wa-bt" aria-hidden="true"><b>⏮</b><b>▶</b><b>▮▮</b><b>■</b><b>⏭</b><span>no Não Salvo desde ${esc(desde)}</span></div></div>
-       <div class="wa-eq"><div class="wa-t">WINAMP EQUALIZER · coleções</div>${cols}</div><div class="wa-eq"><div class="wa-t">FAIXA FAVORITA</div>${fav}</div></div>
-      <div class="pf-c"><div class="wa-pl"><div class="wa-t">WINAMP PLAYLIST EDITOR · figurinhas (${a.tenho})</div>${figs}</div>${caixa("wa-pl",vit)}${caixa("wa-pl",posts)}</div>
-      <div class="pf-c"><div class="wa-br"><div class="wa-t">MINIBROWSER · ${esc(L.recados)} (${nRec})</div>${rec}</div></div></div>`,
-    // Kazaa (2003): a pasta compartilhada é o perfil; a biblioteca são as figurinhas; as repetidas ficam na pasta de troca
-    kazaa:()=>`<div class="kz-win"><div class="kz-tit"><span>Kazaa Media Desktop · ${ap}</span><i aria-hidden="true">_ □ ✕</i></div>
-      <nav class="kz-abas" aria-hidden="true"><span>Página inicial</span><span>Pesquisar</span><span class="on">Minha Kazaa</span><span>Tráfego</span><span>Teatro</span></nav>
-      <div class="pf-g"><div class="pf-c"><div class="kz-box kz-eu">${fotoPerfil(p)}<h1 class="pf-nome">${ap}</h1><div class="pf-cap">Usuário desde ${esc(desde)}</div><div class="kz-nv" aria-hidden="true">Nível de participação: <b>${a.colecoes_completas>2?"Supernó":a.tenho>50?"Alto":"Médio"}</b></div>${pat}</div>
-        <div class="kz-box"><h2 class="pf-h">Pastas (coleções)</h2>${cols}</div></div>
-       <div class="pf-c">${caixa("kz-box",vit)}<div class="kz-box"><h2 class="pf-h">Minha biblioteca: figurinhas (${a.tenho})</h2>${figs}</div>${caixa("kz-box",posts)}</div>
-       <div class="pf-c"><div class="kz-box"><h2 class="pf-h">Arquivo em destaque</h2>${fav}</div><div class="kz-box"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>
-      <div class="kz-st" aria-hidden="true">Conectado · compartilhando ${vitL().reduce((n,c)=>n+c.sobra,0)} arquivo(s) · ${a.tenho} na biblioteca</div></div>`,
-    // YouTube (era dos youtubers): o canal, com banner, inscritos, abas, vídeos (publicações), playlists (coleções) e comentários
-    youtube:()=>`<div class="yt-ban" aria-hidden="true"></div><div class="yt-cab">${fotoPerfil(p)}<div class="tx"><h1 class="pf-nome">${ap} <i class="yt-vf" aria-hidden="true">✔</i></h1><div class="yt-ins">${esc(short(P.xp*13+a.tenho))} inscritos · ${a.tenho} figurinhas</div>${pat}</div><span class="yt-sub" aria-hidden="true">INSCRITO</span><span class="yt-sino" aria-hidden="true">${icon("bell")}</span></div>
-     <nav class="yt-abas" aria-hidden="true"><span class="on">Início</span><span>Vídeos</span><span>Playlists</span><span>Comunidade</span><span>Sobre</span></nav>
-     <div class="pf-g"><div class="pf-c"><div class="yt-dest"><h2 class="pf-h">Vídeo em destaque</h2>${fav}<p class="yt-bio">Colecionando a internet brasileira desde ${esc(desde)}. Deixa o like e ativa o sininho!</p></div>
-       ${posts}${vit}<h2 class="pf-h">Envios (figurinhas)</h2>${figs}</div>
-      <div class="pf-c"><div class="pf-box"><h2 class="pf-h">Playlists (coleções)</h2>${cols}</div><div class="pf-box yt-cm"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>`
+    // Flogão (2005): a foto do dia é a figurinha favorita; as outras ficam na tirinha de fotos antigas
+    flogao:()=>`<div class="fg-top"><b class="fg-logo" aria-hidden="true">flog<i>ão</i></b><span class="fg-url" aria-hidden="true">flogao.com.br/${ap.toLowerCase()}</span></div>
+     <div class="pf-g"><div class="pf-c"><div class="fg-foto"><div class="fg-cab">${gato(p.avatar_gato,p.apelido,"pf-mini")}<h1 class="pf-nome">${ap}</h1><span class="fg-vis" aria-hidden="true">visitas hoje: <b>${visitas}</b></span></div>
+        <div class="fg-dia">${fav}</div><p class="fg-leg">${P.carta_favorita?`<b>${esc(P.carta_favorita.nome)}</b> ~ a foto do dia!!! comentem :D`:"ainda sem foto do dia... escolhe uma figurinha favorita!"}</p>
+        <div class="fg-livro"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div>
+       ${caixa("fg-box fg-troco",vit)}${caixa("fg-box",posts)}</div>
+      <div class="pf-c"><div class="fg-box fg-eu">${fotoPerfil(p)}<p class="fg-bio">${ap} · no Não Salvo desde ${esc(desde)}</p>${pat}</div>
+       <div class="fg-box"><h2 class="pf-h">fotos antigas (${a.tenho})</h2>${ordem.length?`<div class="fg-tira">${topN(MOSTRAR_TODAS?ordem.length:12).map(c=>fotoFig(c,"fg-th")).join("")}</div>${ordem.length>12&&!MOSTRAR_TODAS?`<button type="button" class="pf-bt pf-mais" data-todas>ver todas as ${ordem.length}</button>`:""}`:`<p class="pf-vazio">nenhuma foto ainda</p>`}</div>
+       <div class="fg-box"><h2 class="pf-h">flogs amigos (coleções)</h2>${cols}</div></div></div>`,
+    // MySpace (2007): Top 8 com as figurinhas mais raras, tabelas de interesses e comentários dos amigos
+    myspace:()=>`<div class="ms-top"><b class="ms-logo" aria-hidden="true">myspace<i>.</i></b><span aria-hidden="true">um lugar para colecionadores</span><nav aria-hidden="true"><span>Início</span><span>Navegar</span><span>Procurar</span><span>Música</span><span>Blog</span></nav></div>
+     <div class="ms-player" aria-hidden="true"><b>▶</b><span class="ms-faixa">${ap} — ${P.carta_favorita?esc(P.carta_favorita.nome):"Sem música no perfil"} (remix)</span><span class="ms-tempo">0:42 / 3:15</span></div>
+     <div class="pf-g"><div class="pf-c"><div class="ms-box ms-eu"><h1 class="pf-nome">${ap}</h1><div class="ms-foto">${fotoPerfil(p)}<div><p>"colecionando a internet"</p><p>Brasil</p><p class="ms-on">Online agora!</p></div></div>${pat}
+        <div class="ms-cont" aria-hidden="true"><span>Adicionar aos amigos</span><span>Enviar mensagem</span><span>Ranking</span><span>Bloquear</span></div></div>
+       <div class="ms-box ms-fav"><h2 class="pf-h">Figurinha favorita</h2>${fav}</div>
+       <div class="ms-box"><h2 class="pf-h">Interesses de ${ap}</h2><table class="ms-tab"><tr><th>Coleções</th><td>${cols}</td></tr><tr><th>Figurinhas</th><td>${a.tenho} de ${a.total}</td></tr><tr><th>Membro desde</th><td>${esc(desde)}</td></tr></table></div></div>
+      <div class="pf-c"><div class="ms-box"><h2 class="pf-h">Blurbs de ${ap}</h2><p class="ms-blurb"><b>Sobre mim:</b> Colecionando figurinhas da internet brasileira. ${a.colecoes_completas} coleç${a.colecoes_completas===1?"ão completa":"ões completas"} e contando. Se quiser trocar, deixa um comentário!</p></div>
+       <div class="ms-box ms-top8"><h2 class="pf-h">Top 8 figurinhas de ${ap}</h2>${ordem.length?`<div class="ms-8">${topN(8).map(c=>`<div class="ms-amigo">${quadro(c,"q")}<span>${esc(c.nome)}</span></div>`).join("")}</div><p class="ms-n">${ap} tem <b>${a.tenho}</b> figurinhas.</p>${figsHTML(0)}`:`<p class="pf-vazio">Ainda sem figurinhas no Top 8.</p>`}</div>
+       ${caixa("ms-box",vit)}${caixa("ms-box",posts)}<div class="ms-box"><h2 class="pf-h">${esc(L.recados)} de ${ap}</h2><p class="ms-n">Mostrando ${nRec} de ${nRec} comentários</p>${rec}</div></div></div>`,
+    // Blog de humor (2010): cada coisa vira um post; coleções são os marcadores da lateral
+    blog:()=>`<div class="bl-cab"><h1 class="pf-nome">O blog d${/a$/i.test(p.apelido)?"a":"o"} ${ap}</h1><p class="bl-sub">memes, figurinhas e outras coisas da internet · desde ${esc(desde)}</p><nav class="bl-nav" aria-hidden="true"><span>Página inicial</span><span>Figurinhas</span><span>Trocas</span><span>Contato</span></nav></div>
+     <div class="pf-g"><div class="pf-c">
+       <article class="bl-post"><time class="bl-data">${esc(new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</time><h2 class="bl-tit">Minha figurinha favorita</h2>${fav}<p class="bl-rod" aria-hidden="true">Postado por ${ap} · Marcadores: figurinhas, favorita</p></article>
+       ${vit?`<article class="bl-post bl-fixo"><span class="bl-fx" aria-hidden="true">📌 Post fixo</span>${vit}</article>`:""}
+       ${posts?`<article class="bl-post">${posts}</article>`:""}
+       <article class="bl-post"><h2 class="bl-tit">Minha coleção (${a.tenho} figurinhas)</h2>${figs}<p class="bl-rod" aria-hidden="true">Postado por ${ap} · Marcadores: álbum, coleção</p>
+        <div class="bl-com"><h3 class="pf-h">${nRec} comentário${nRec===1?"":"s"}:</h3>${rec}</div></article></div>
+      <div class="pf-c"><div class="bl-side"><h2 class="pf-h">Quem sou eu</h2>${fotoPerfil(p)}<p><b>${ap}</b><br>Colecionador de memes nas horas vagas.</p>${pat}</div>
+       <div class="bl-side"><h2 class="pf-h">Marcadores</h2><ul class="bl-tags">${P.album.colecoes.map(k=>`<li><span>${esc(k.nome)}</span> (${k.tenho})</li>`).join("")}</ul></div>
+       <div class="bl-side" aria-hidden="true"><h2 class="pf-h">Arquivo do blog</h2><p class="bl-arq">▼ ${new Date().getFullYear()} (${PUBS().length+3})<br>&nbsp;&nbsp;► dezembro (${PUBS().length+1})<br>► ${new Date().getFullYear()-1} (12)</p></div></div></div>`,
+    // Tumblr (2011): painel azul; as figurinhas viram um photoset com notas, a troca é um post com tags
+    tumblr:()=>`<div class="tb-top"><b class="tb-logo" aria-hidden="true">tumblr<i>.</i></b><span class="tb-dash" aria-hidden="true">Painel · Mensagens · Preferências</span></div>
+     <div class="pf-g"><div class="pf-c">
+       <article class="tb-post">${gato(p.avatar_gato,p.apelido,"tb-av")}<div class="tb-cx"><h2 class="tb-who">${ap}</h2><div class="tb-photoset">${ordem.length?topN(MOSTRAR_TODAS?ordem.length:9).map(c=>quadro(c,"q")).join(""):`<p class="pf-vazio">photoset vazio</p>`}</div>
+         ${ordem.length>9&&!MOSTRAR_TODAS?`<button type="button" class="pf-bt pf-mais" data-todas>Ver todas as ${ordem.length}</button>`:""}<p class="tb-txt">minha coleção até agora (${a.tenho} de ${a.total}) 💾</p><p class="tb-tags" aria-hidden="true">#figurinhas #naosalvo #internet brasileira</p><p class="tb-notas" aria-hidden="true">${fmt(a.tenho*17+nRec)} notas · ⟲ reblog · ♥</p></div></article>
+       ${vit?`<article class="tb-post">${gato(p.avatar_gato,p.apelido,"tb-av")}<div class="tb-cx">${vit}<p class="tb-tags" aria-hidden="true">#troco #figurinhas #repetidas</p></div></article>`:""}
+       ${posts?`<article class="tb-post">${gato(p.avatar_gato,p.apelido,"tb-av")}<div class="tb-cx">${posts}</div></article>`:""}
+       <article class="tb-post tb-ask">${gato(p.avatar_gato,p.apelido,"tb-av")}<div class="tb-cx"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></article></div>
+      <div class="pf-c"><div class="tb-blog"><div class="tb-capa" aria-hidden="true"></div>${fotoPerfil(p)}<h1 class="pf-nome">${ap}</h1><p class="tb-desc">reblogando a internet brasileira desde ${esc(desde)}</p>${pat}</div>
+       <div class="tb-side"><h2 class="pf-h">Radar</h2>${fav}</div><div class="tb-side"><h2 class="pf-h">Seguindo (coleções)</h2>${cols}</div></div></div>`,
+    // Pinterest (2012): pastas com capa (coleções), pins em colunas (figurinhas) e a pasta "Pra trocar"
+    pinterest:()=>`<div class="pi-top"><b class="pi-logo" aria-hidden="true">Pinterest</b><span class="pi-busca" aria-hidden="true">Buscar</span><span class="pi-menu" aria-hidden="true">Adicionar + · Sobre · ${ap}</span></div>
+     <div class="pi-cab">${fotoPerfil(p)}<div><h1 class="pf-nome">${ap}</h1><p class="pi-bio">Colecionando a internet brasileira desde ${esc(desde)}.</p><p class="pi-nums"><b>${a.colecoes.length}</b> pastas · <b>${a.tenho}</b> pins · <b>${fmt(P.xp)}</b> XP</p>${pat}</div></div>
+     <div class="pi-pastas">${P.album.colecoes.map(k=>{const cs=ordem.filter(c=>c.colecao_id===k.id).slice(0,4),c0=colecao(k.id);return `<div class="pi-pasta"><h2 class="pi-pt">${esc(k.nome)}</h2><div class="pi-capa">${cs.length?cs.map((c,i)=>quadro(c,i?"q pi-mini":"q pi-g")).join(""):`<span class="pi-vazia" style="--cc:${esc(c0?c0.c:"#ccc")}" aria-hidden="true">${esc(c0?c0.ic:"📌")}</span>`}</div><small>${k.tenho} pins</small></div>`}).join("")}</div>
+     <div class="pf-g"><div class="pf-c"><h2 class="pf-h">Pins (${a.tenho})</h2>${ordem.length?`<div class="pi-pins">${topN(MOSTRAR_TODAS?ordem.length:15).map((c,i)=>`<div class="pi-pin">${quadro(c,"q h"+(i%3))}<p><b>${esc(c.nome)}</b></p><small>${esc(c.raridade)} · Repin · Curtir</small></div>`).join("")}</div>${ordem.length>15&&!MOSTRAR_TODAS?`<button type="button" class="pf-bt pf-mais" data-todas>Ver todos os ${ordem.length} pins</button>`:""}`:`<p class="pf-vazio">Ainda sem pins.</p>`}${posts}</div>
+      <div class="pf-c">${caixa("pi-box pi-troca",vit)}<div class="pi-box"><h2 class="pf-h">Pin favorito</h2>${fav}</div><div class="pi-box"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>`
   });
+  // os visuais refeitos (perfil-classicos.js) valem por cima dos antigos
+  Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,posts,vit,caixa,grade,ordem,visitas}));
   const el=$("pf");el.className="pf pf-"+(LAYOUTS[p.layout]?p.layout:"orkut");el.innerHTML=(T[p.layout]||T.orkut)();
   ligar(L);
   carregarMeuAlbum();
@@ -382,7 +339,7 @@ function sorte(ap){let h=new Date().toDateString().length;for(const c of String(
 function ligar(L){
   const el=$("pf");
   el.querySelectorAll(".abas a").forEach(t=>t.onclick=ev=>{ev.preventDefault();el.querySelectorAll(".abas a").forEach(o=>o.removeAttribute("aria-current"));t.setAttribute("aria-current","location");const x=$(t.dataset.ir);if(x)x.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
-  const b=el.querySelector("[data-todas]");if(b)b.onclick=()=>{MOSTRAR_TODAS=true;montar();avisar("Mostrando todas as figurinhas")};
+  el.querySelectorAll("[data-todas]").forEach(b=>b.onclick=()=>{MOSTRAR_TODAS=true;montar();avisar("Mostrando todas as figurinhas")});
   el.querySelectorAll("[data-apagar]").forEach(x=>x.onclick=()=>apagar(x.dataset.apagar));
   el.querySelectorAll("[data-apub]").forEach(x=>x.onclick=()=>apagarPub(x.dataset.apub));
   el.querySelectorAll("[data-quero]").forEach(x=>x.onclick=()=>proporTroca(x.dataset.quero));
@@ -570,6 +527,7 @@ async function carregar(ap){
   try{
     const [p,r]=await Promise.all([Api.perfilDe(ap,{silencioso:true}),Api.recados(ap,{silencioso:true})]);
     P=p;REC=(r&&r.itens)||[];
+    if(PREVIA){P.perfil.layout=LAYOUTS[PREVIA]?PREVIA:P.perfil.layout;P.perfil.eh_meu=false;VIT_PEDIDO=true;montar();avisarPrevia();return}
     document.title=`${P.perfil.apelido} · Perfil · NÃO SALVO`;
     barra();montar();
   }catch(e){
@@ -579,6 +537,10 @@ async function carregar(ap){
     const t=$("tentar");if(t)t.onclick=()=>carregar(ap);
   }
 }
+// cadastro → prévia: troca o visual sem recarregar (mesma origem); avisa quando o perfil está desenhado
+function avisarPrevia(){try{if(parent!==window)parent.postMessage({tipo:"previa-pronta",layout:P&&P.perfil.layout},location.origin)}catch(e){}}
+if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.tipo!=="previa"||!P||!LAYOUTS[e.data.layout])return;
+  P.perfil.layout=e.data.layout;montar();scrollTo(0,0);avisarPrevia()});
 (async()=>{
   if(pedido){if(!/^[A-Za-z0-9_.\-]{3,20}$/.test(pedido))return estado("Perfil não encontrado","Esse nome não existe por aqui.","");return carregar(pedido)}
   // sem ?u= : o próprio perfil
@@ -586,6 +548,6 @@ async function carregar(ap){
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zg"></script>
+<script src="/nav.js?v=20261231zt"></script>
 </body>
 </html>

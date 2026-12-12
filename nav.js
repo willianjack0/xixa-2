@@ -4,6 +4,7 @@
   try { if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return; } catch (e) { /* segue */ }
   var P = location.pathname;
   if (/^\/(seppzone|admin|dashboard|docs)(\/|$)/.test(P)) return;
+  if (/[?&]previa=/.test(location.search)) return; // prévia do perfil no cadastro (iframe): não conta visita
   var nova = true, ref = "";
   try {
     var S = window.sessionStorage;

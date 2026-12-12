@@ -2,7 +2,7 @@
 //  - quem envia: patente Banda larga ou mais (permissão envio.criar); no máximo 5 envios abertos por pessoa;
 //  - quem modera: papel moderador ou admin (não vota no próprio envio); o voto dos outros fica oculto (voto cego);
 //  - 2 votos iguais fecham o envio; votos divididos esperam o desempate de um admin;
-//  - aprovado: o meme entra no acervo (raridade Clássico), o autor ganha XP e moedas e quem votou com o resultado ganha XP;
+//  - aprovado: o meme entra no acervo, o autor ganha XP e moedas e quem votou com o resultado ganha XP;
 //  - tudo grava em log_auditoria; XP e moedas só pelo razão (economia/servico.js), valores vindos de regras_economia.
 import { send, lerJson, limited, readBodyBuffer } from '../lib/http.js';
 import { guardarImagem, guardarImagemDoLink, MAX_UPLOAD } from './admin-uploads.js';
@@ -47,8 +47,8 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (envio.tipo === 'imagem') {
       // meme por imagem: vira foto, com a imagem otimizada e a fonte (crédito) do envio
       await cli.query(
-        `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, raridade, descricao, autor, cuidado_tipo, status)
-         VALUES ($1,$2,$3,$4,$5,'foto','Clássico',$6,$7,$8,'publicado')`,
+        `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, cuidado_tipo, status)
+         VALUES ($1,$2,$3,$4,$5,'foto',$6,$7,$8,'publicado')`,
         [memeId, envio.titulo, envio.ano, dataTxt0, envio.categoria, envio.descricao, autor?.apelido || null, envio.cuidado_tipo || null]);
       await cli.query(
         `INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,0)`,
@@ -59,8 +59,8 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     const yt = envio.tipo === 'imagem' ? null : youtubeId(envio.url), rede = yt || envio.tipo === 'imagem' ? null : videoDeRede(envio.url);
     const dataTxt = envio.data ? (envio.data instanceof Date ? envio.data.toISOString().slice(0, 10) : String(envio.data).slice(0, 10)) : null;
     if (envio.tipo !== 'imagem') await cli.query(
-      `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, raridade, descricao, autor, youtube_id, inicio, vertical, video_url, cuidado_tipo, status)
-       VALUES ($1,$2,$3,$4,$5,'video','Clássico',$6,$7,$8,$9,$10,$11,$12,'publicado')`,
+      `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, youtube_id, inicio, vertical, video_url, cuidado_tipo, status)
+       VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,'publicado')`,
       [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
         yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, envio.cuidado_tipo || null]);
     if (envio.tipo !== 'imagem' && Array.isArray(envio.categorias) && envio.categorias.length) await gravarCategorias(cli, memeId, envio.categorias);

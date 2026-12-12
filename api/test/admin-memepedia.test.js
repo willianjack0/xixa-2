@@ -6,7 +6,7 @@ import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { lerTextoEFonte, TEXTO_MAX } from '../routes/admin-memepedia.js';
 
-const CAMPOS = ['origem', 'porque', 'usos', 'rede', 'hoje', 'curiosidades'];
+const CAMPOS = ['origem', 'porque', 'hoje', 'curiosidades']; // "usos" e "rede" saíram do site
 
 // ---- partes puras ----
 test('lerTextoEFonte: limites do texto (10 a 2000) e fonte http/https de até 300 caracteres', () => {
@@ -68,7 +68,7 @@ test('permissão: sem login 401; usuário comum 403 em todas as rotas; moderador
   }
   assert.equal((await s.get('/api/mod/memepedia/memes', como(mod.u))).status, 200);
   assert.equal((await s.get('/api/mod/memepedia/memes', como(adm.u))).status, 200);
-  assert.equal((await publicar(mod.u, id, 'usos', { texto: 'Moderador publica direto sem fila.' })).status, 201);
+  assert.equal((await publicar(mod.u, id, 'curiosidades', { texto: 'Moderador publica direto sem fila.' })).status, 201);
   assert.equal((await q('SELECT status FROM memepedia_edicoes WHERE id = $1', [ed]))[0].status, 'pendente', 'comum não mexeu');
 });
 
@@ -76,7 +76,7 @@ test('lista: cobertura por campo, filtros (sem, incompletos, completos, pendente
   const mod = await pessoa('moderador');
   const antes = (await lista(mod.u)).resumo;
   const sem = await meme('Zqxv Sem Texto'), inc = await meme('Zqxv Incompleto'), comp = await meme('Zqxv Completo'), pen = await meme('Zqxv Com Pendente');
-  assert.equal(antes.campos_total, antes.memes * 6);
+  assert.equal(antes.campos_total, antes.memes * CAMPOS.length);
   assert.equal(antes.sem_nenhum + antes.incompletos + antes.completos, antes.memes);
   for (const c of ['origem', 'porque']) assert.equal((await publicar(mod.u, inc, c, { texto: 'Texto aprovado de ' + c + ' ok' })).status, 201);
   for (const c of CAMPOS) assert.equal((await publicar(mod.u, comp, c, { texto: 'Texto aprovado de ' + c + ' ok' })).status, 201);
@@ -90,11 +90,11 @@ test('lista: cobertura por campo, filtros (sem, incompletos, completos, pendente
   assert.deepEqual(await por('pendentes'), [pen]);
   const it = (await get('?busca=Zqxv+Incompleto')).itens[0];
   assert.equal(it.id, inc); assert.equal(it.preenchidos, 2); assert.deepEqual([...it.campos].sort(), ['origem', 'porque']); assert.equal(it.pendentes, 0);
-  const itc = (await get('?busca=Zqxv+Completo')).itens[0]; assert.equal(itc.preenchidos, 6);
+  const itc = (await get('?busca=Zqxv+Completo')).itens[0]; assert.equal(itc.preenchidos, CAMPOS.length);
   assert.equal((await get('?busca=Zqxv+Com+Pendente')).itens[0].pendentes, 1);
   const depois = (await get()).resumo;
   assert.equal(depois.memes, antes.memes + 4);
-  assert.equal(depois.campos_preenchidos, antes.campos_preenchidos + 8);
+  assert.equal(depois.campos_preenchidos, antes.campos_preenchidos + 2 + CAMPOS.length);
   assert.equal(depois.completos, antes.completos + 1); assert.equal(depois.incompletos, antes.incompletos + 1); assert.equal(depois.sem_nenhum, antes.sem_nenhum + 2);
   assert.equal(depois.pendentes, antes.pendentes + 1);
   assert.equal((await get('?busca=%25&limite=100')).total, 0, '% não vira curinga');
@@ -106,7 +106,7 @@ test('lista: cobertura por campo, filtros (sem, incompletos, completos, pendente
   assert.ok(!(await por('todos')).includes(sem), 'meme removido não entra');
 });
 
-test('meme: 6 campos com texto atual, histórico completo (aprovadas, recusadas, pendentes) e sem dado sensível', { skip }, async () => {
+test('meme: 4 campos com texto atual, histórico completo (aprovadas, recusadas, pendentes) e sem dado sensível', { skip }, async () => {
   const mod = await pessoa('moderador'); const id = await meme('Meme Histórico');
   assert.equal((await s.get('/api/mod/memepedia/memes/nao-existe', como(mod.u))).status, 404);
   const v = await ver(mod.u, id);
@@ -140,16 +140,17 @@ test('publicar direto: vira o texto atual, autor = apelido, auditoria, sem mudan
   assert.equal((await q('SELECT count(*)::int AS n FROM memepedia_edicoes WHERE meme_id = $1', [id]))[0].n, 1, 'igual não cria linha');
   for (const [corpo, re] of [[{ texto: 'curto' }, /10/], [{ texto: 'x'.repeat(2001) }, /2000/], [{}, /obrigatório/], [{ texto: 5 }, /obrigatório/],
     [{ texto: 'texto valido aqui', fonte: 'javascript:alert(1)' }, /fonte/], [{ texto: 'texto valido aqui', fonte: 'x'.repeat(301) }, /fonte/]]) {
-    const x = await publicar(mod.u, id, 'usos', corpo); assert.equal(x.status, 422, JSON.stringify(corpo).slice(0, 40)); assert.match(x.json.erro, re);
+    const x = await publicar(mod.u, id, 'curiosidades', corpo); assert.equal(x.status, 422, JSON.stringify(corpo).slice(0, 40)); assert.match(x.json.erro, re);
   }
-  assert.equal((await publicar(mod.u, id, 'usos', { texto: 'x'.repeat(2000) })).status, 201, 'exatamente 2000 passa');
+  assert.equal((await publicar(mod.u, id, 'curiosidades', { texto: 'x'.repeat(2000) })).status, 201, 'exatamente 2000 passa');
+  for (const velho of ['usos', 'rede']) assert.equal((await publicar(mod.u, id, velho, { texto: 'texto valido aqui' })).status, 404, velho + ' saiu');
   assert.equal((await publicar(mod.u, id, 'campo-que-nao-existe', { texto: 'texto valido aqui' })).status, 404);
-  assert.equal((await publicar(mod.u, 'nao-existe-9', 'usos', { texto: 'texto valido aqui' })).status, 404);
-  assert.equal((await publicar(mod.u, 'Maiuscula', 'usos', { texto: 'texto valido aqui' })).status, 404);
+  assert.equal((await publicar(mod.u, 'nao-existe-9', 'curiosidades', { texto: 'texto valido aqui' })).status, 404);
+  assert.equal((await publicar(mod.u, 'Maiuscula', 'curiosidades', { texto: 'texto valido aqui' })).status, 404);
   const rem = await meme(); await q("UPDATE memes SET status = 'removido' WHERE id = $1", [rem]);
-  assert.equal((await publicar(mod.u, rem, 'usos', { texto: 'texto valido aqui' })).status, 404);
-  const xss = await publicar(mod.u, id, 'rede', { texto: '<img src=x onerror=alert(1)> texto guardado como texto' });
-  assert.equal(xss.status, 201); assert.match((await ver(mod.u, id)).campos.find((c) => c.campo === 'rede').atual.texto, /^<img src=x/);
+  assert.equal((await publicar(mod.u, rem, 'curiosidades', { texto: 'texto valido aqui' })).status, 404);
+  const xss = await publicar(mod.u, id, 'hoje', { texto: '<img src=x onerror=alert(1)> texto guardado como texto' });
+  assert.equal(xss.status, 201); assert.match((await ver(mod.u, id)).campos.find((c) => c.campo === 'hoje').atual.texto, /^<img src=x/);
 });
 
 test('pendentes: aprovar vira o texto atual, recusar não; só pendente; segunda decisão 409; auditoria; concorrência', { skip }, async () => {
