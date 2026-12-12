@@ -2,7 +2,7 @@
 // Prefixo /api/mod/ (papel moderador ou admin, lido do banco): /api/admin/* exige papel admin antes de casar a rota.
 //  - GET  /api/mod/memepedia/memes?busca=&filtro=todos|sem|incompletos|completos|pendentes&limite=&pagina=
 //         lista de memes (publicado/oculto) com os campos que têm texto aprovado + resumo de cobertura
-//  - GET  /api/mod/memepedia/memes/:id                      os 6 campos: texto atual, histórico (aprovadas, recusadas, pendentes)
+//  - GET  /api/mod/memepedia/memes/:id                      os 4 campos: texto atual, histórico (aprovadas, recusadas, pendentes)
 //  - POST /api/mod/memepedia/memes/:id/campos/:campo        { texto, fonte? } publica direto (como /api/memepedia/direto)
 //  - POST /api/mod/memepedia/edicoes/:id/decidir            { status: 'aprovado' | 'recusado' } só em edição pendente
 //  - POST /api/mod/memepedia/edicoes/:id/restaurar          nova edição aprovada com o texto de uma versão anterior (nunca apaga histórico)
@@ -39,6 +39,8 @@ export function lerTextoEFonte(b) {
   return { texto, fonte };
 }
 
+const CAMPOS_SQL = CAMPOS_MEMEPEDIA.map((c) => `'${c}'`).join(', '); // lista fixa do código, nunca do usuário
+
 export default function registrar(r) {
   // ---------- lista com cobertura ----------
   r.get('/api/mod/memepedia/memes', async ({ res, url, pool }) => {
@@ -52,8 +54,8 @@ export default function registrar(r) {
 
     const base = `WITH cov AS (
         SELECT meme_id, count(DISTINCT campo)::int AS n, array_agg(DISTINCT campo) AS campos
-          FROM memepedia_edicoes WHERE status = 'aprovado' GROUP BY meme_id),
-      pend AS (SELECT meme_id, count(*)::int AS n FROM memepedia_edicoes WHERE status = 'pendente' GROUP BY meme_id),
+          FROM memepedia_edicoes WHERE status = 'aprovado' AND campo IN (${CAMPOS_SQL}) GROUP BY meme_id),
+      pend AS (SELECT meme_id, count(*)::int AS n FROM memepedia_edicoes WHERE status = 'pendente' AND campo IN (${CAMPOS_SQL}) GROUP BY meme_id),
       lista AS (
         SELECT m.id, m.titulo, m.ano, m.categoria, m.status, COALESCE(cov.n, 0) AS preenchidos,
                COALESCE(cov.campos, ARRAY[]::text[]) AS campos, COALESCE(pend.n, 0) AS pendentes
@@ -101,7 +103,7 @@ export default function registrar(r) {
   }, { papel: 'moderador' });
 
   // ---------- publicar direto ----------
-  r.post(/^\/api\/mod\/memepedia\/memes\/([a-z0-9-]{1,80})\/campos\/(origem|porque|usos|rede|hoje|curiosidades)$/, async (ctx) => {
+  r.post(/^\/api\/mod\/memepedia\/memes\/([a-z0-9-]{1,80})\/campos\/(origem|porque|hoje|curiosidades)$/, async (ctx) => {
     const { req, res, pool, params, usuario } = ctx;
     if (limited('mpa:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitas ações seguidas. Aguarde um pouco.' });
     const b = await lerJson(req);

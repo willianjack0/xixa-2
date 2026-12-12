@@ -37,7 +37,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
     throw new ErroArgumento('campo "id" obrigatório: slug a-z, 0-9 e hífen, até 80 caracteres');
   }
 
-  const { id, publicar = false, forcar = false, ...resto } = args;
+  const { id, publicar = false, forcar = false, raridade: _r, ...resto } = args; // raridade: memes não têm mais (aceita e ignora)
 
   if (typeof publicar !== 'boolean') {
     throw new ErroArgumento('campo "publicar" deve ser booleano');
@@ -126,7 +126,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
     throw new ErroArgumento('campo "id" obrigatório: slug a-z, 0-9 e hífen, até 80 caracteres');
   }
 
-  const { id, ...resto } = args;
+  const { id, raridade: _r, ...resto } = args; // raridade: memes não têm mais (aceita e ignora)
   const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME);
   if (Object.keys(lido.erros).length > 0) {
     const primeiroCampo = Object.keys(lido.erros)[0];

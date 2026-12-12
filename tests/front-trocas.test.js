@@ -116,10 +116,14 @@ test("trocas: contador do dia, mural com Aceitar e aba Recebidas com número", o
   const { ctx, page, erros } = await abrir("/trocas.html");
   await page.waitForSelector(".of");
   const hoje = await page.$eval("#hoje", (e) => e.innerText.replace(/\s+/g, " "));
-  assert.match(hoje, /Trocas hoje 2 de 3/);
-  assert.match(hoje, /Moedas hoje 18/);
-  assert.match(hoje, /Ofertas abertas 1 de 5/);
-  assert.match(hoje, /5 dias seguidos/);
+  assert.match(hoje, /Trocas hoje 2 de 3/i);
+  assert.match(hoje, /Moedas hoje 18/i);
+  assert.match(hoje, /Ofertas abertas 1 de 5/i);
+  assert.match(hoje, /Sequência 5 dias/i);
+  assert.match(hoje, /mais 2 para \+15 moedas/);
+  // cabeçalho novo: os 3 passos e o atalho para o álbum
+  assert.strictEqual(await page.$$eval(".tr-passo3 li", (l) => l.length), 3);
+  assert.ok(await page.$('.tr-hero a[href="album.html"]'));
   assert.strictEqual(await page.$$eval(".of", (l) => l.length), 1);
   assert.match(await page.$eval(".of", (e) => e.textContent), /ana_flogueira/);
   assert.strictEqual(await page.$eval("#nRec", (e) => e.textContent), "1");

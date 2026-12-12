@@ -174,6 +174,9 @@ test("salvar manda PATCH com X-CSRF e as 6 chaves do gato; boas-vindas só quand
   await page.click('#sgOpts [onclick="sgSet(\'fur\',3)"]');
   const cart0 = api.n(/GET \/api\/carteira/);
   await page.click("#sgGo");
+  // conta nova: depois do gato vem o passo 2 (visual do perfil); "Escolher depois" termina o cadastro
+  await page.waitForSelector("#sgP2 .sg-lay");
+  await page.click("#sgPular");
   await page.waitForFunction(() => /boas-vindas/.test(document.getElementById("toast")?.textContent || ""));
   assert.strictEqual(api.st.patches.length, 1);
   const { corpo, csrf } = api.st.patches[0];
