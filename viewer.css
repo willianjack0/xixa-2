@@ -106,9 +106,9 @@ body.vw-open{overflow:hidden}
 .e1 .yc{max-width:900px;grid-template-columns:minmax(0,1fr) 330px}
 .e1 h1{font:bold 18px Arial;margin-bottom:8px}
 .e1 .vp-e1 .vp-screen{aspect-ratio:4/3}
-.ub1{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:12px}
+.ub1{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:center;padding:8px 0;font-size:12px}
 .vw1 b{font-weight:bold}
-.tabs1{display:flex;gap:2px;font-size:12px}.tabs1 a{padding:5px 10px;background:#e5ecf9;color:#03c;text-decoration:underline;border:1px solid #c6d6ee}
+.tabs1{display:flex;flex-wrap:wrap;gap:2px;font-size:12px}.tabs1 a{padding:5px 10px;background:#e5ecf9;color:#03c;text-decoration:underline;border:1px solid #c6d6ee}
 .cb1{border:1px solid #ccc;background:#eee;padding:10px;font-size:12px;margin-bottom:12px}
 .cb1>img{float:left;width:48px;height:48px;margin-right:8px;border:1px solid #999}
 .cb1 a{color:#03c;font-weight:bold}.cb1 small{color:#666}
@@ -157,7 +157,7 @@ body.vw-open{overflow:hidden}
 .ub3 .cr{display:flex;align-items:center;gap:8px}.ub3 img{width:32px;height:32px}.ub3 a{font-weight:bold;color:#333;font-size:13px}
 .vs3{padding:3px 8px;font-size:12px;font-weight:bold;color:#555;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px}
 .vw3{font-size:19px;font-weight:bold;color:#333}
-.ac3{display:flex;gap:10px;align-items:center;padding:10px 0}.ac3 .a{font-size:12px;color:#555;padding:4px 8px;border:1px solid #ddd;border-radius:2px;background:#f8f8f8}
+.ac3{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0}.ac3 .a{font-size:12px;color:#555;padding:4px 8px;border:1px solid #ddd;border-radius:2px;background:#f8f8f8}
 .lk3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .lk3 button{display:flex;align-items:center;gap:4px;padding:4px 10px;font:bold 12px Arial;color:#333;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px;cursor:pointer}
 .lk3 button .ico{width:15px;height:15px}
@@ -792,3 +792,16 @@ body.vw-open{overflow:hidden}
   .fgu{display:none}
 }
 .pinterest .vbs{display:flex;flex-wrap:wrap;gap:8px}.pinterest .vbs .vb{white-space:nowrap}
+@media(max-width:420px){.yh1 nav a{padding:6px 9px}}
+/* celular: as colunas das fotos (Flogão, Flickr, Orkut…) e dos vídeos não podem ficar mais largas que a janela;
+   botões e abas descem de linha em vez de sair da tela */
+.fgw>*,.fkw>*,.whw>*,.pnw article>*{min-width:0}
+.vbs{flex-wrap:wrap}
+@media(max-width:420px){.vw-win .vbs>*{flex:1 1 auto}.vw-win input,.vw-win textarea{min-width:0;max-width:100%}}
+/* fotos: o <main> de cada rede também não herda o "main{margin:0 auto;padding}" da página (no celular ele ficava mais largo que a janela) */
+.vw-win.vw-photo main{margin:0;max-width:none;min-width:0;width:auto;justify-self:stretch;box-sizing:border-box}
+.vw-win.vw-photo main *{min-width:0;max-width:100%;box-sizing:border-box}
+.vw-win.vw-photo main img{height:auto}
+.fka{flex-wrap:wrap}
+@media(max-width:420px){.vw-win .pg.orkut header nav{min-width:0;overflow:hidden}.vw-win .pg.orkut header nav a:nth-child(n+3){display:none}}
+@media(max-width:420px){.vw-win .vbs>*{white-space:normal;min-width:0;text-align:center}}

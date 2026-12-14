@@ -96,6 +96,9 @@ async function abrir(layout, vp, { meu = false, mostrar = true } = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|fonts\.g/.test(m.text())) erros.push("console: " + m.text()); });
   await page.goto(base + "/perfil.html?u=" + (meu ? "Ana" : "Beto"));
   await page.waitForSelector(".pf-tools");
+  // sem destaque escolhido, as repetidas ficam guardadas atrás de "Mostrar todas as repetidas"
+  // (o perfil é redesenhado quando o álbum de quem visita chega: clica pelo seletor, de novo se precisar)
+  await page.waitForFunction(() => { const b = document.querySelector("#pf-vit [data-vittodas]"); if (!b) return true; if (b.getAttribute("aria-expanded") === "true") return true; b.click(); return false; }, null, { polling: 200 });
   return { ctx, page, st, erros };
 }
 

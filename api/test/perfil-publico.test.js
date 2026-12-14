@@ -243,3 +243,29 @@ test('whatsapp e snapchat saíram (422 e CHECK do banco); quem usava foi para ms
   assert.match(sql, /SET perfil_layout = 'msn' WHERE perfil_layout = 'whatsapp'/);
   assert.match(sql, /SET perfil_layout = 'instagram' WHERE perfil_layout = 'snapchat'/);
 });
+
+test('PATCH /api/eu: figurinhas_destaque e trocas_destaque (até 5, só o que tem; troca só repetida)', { skip }, async () => {
+  const a = await novo(), b = await novo();
+  const cs = await darCartas(a.id, 7);
+  let r = await PATCH('/api/eu', { figurinhas_destaque: cs.slice(0, 5) }, a.u);
+  assert.equal(r.status, 200); assert.deepEqual(r.json.usuario.figurinhas_destaque, cs.slice(0, 5));
+  let p = (await GET('/api/perfil/' + a.u, b.u)).json;
+  assert.deepEqual(p.perfil.figurinhas_destaque, cs.slice(0, 5));
+  r = await PATCH('/api/eu', { figurinhas_destaque: cs.slice(0, 6) }, a.u); assert.equal(r.status, 422); assert.equal(r.json.campo, 'figurinhas_destaque');
+  r = await PATCH('/api/eu', { figurinhas_destaque: 'x' }, a.u); assert.equal(r.status, 422);
+  r = await PATCH('/api/eu', { figurinhas_destaque: ['../x'] }, a.u); assert.equal(r.status, 422);
+  const outra = (await q('SELECT id FROM cartas WHERE id <> ALL($1) ORDER BY id DESC LIMIT 1', [cs]))[0].id;
+  r = await PATCH('/api/eu', { figurinhas_destaque: [outra] }, a.u); assert.equal(r.status, 422, 'carta que não tem');
+  // troca: só repetida (quantidade >= 2)
+  r = await PATCH('/api/eu', { trocas_destaque: [cs[0]] }, a.u); assert.equal(r.status, 422); assert.equal(r.json.campo, 'trocas_destaque');
+  await q('UPDATE inventario_cartas SET quantidade = 3 WHERE usuario_id = $1 AND carta_id = $2', [a.id, cs[0]]);
+  r = await PATCH('/api/eu', { trocas_destaque: [cs[0]], mostrar_trocas: true }, a.u); assert.equal(r.status, 200); assert.deepEqual(r.json.usuario.trocas_destaque, [cs[0]]);
+  p = (await GET('/api/perfil/' + a.u, b.u)).json;
+  const livre = p.trocas.para_trocar.some((c) => c.id === cs[0]);
+  assert.deepEqual(p.trocas.destaque, livre ? [cs[0]] : []);
+  // a que deixou de ter some do destaque
+  await q('UPDATE inventario_cartas SET quantidade = 0 WHERE usuario_id = $1 AND carta_id = $2', [a.id, cs[1]]);
+  p = (await GET('/api/perfil/' + a.u, b.u)).json;
+  assert.ok(!p.perfil.figurinhas_destaque.includes(cs[1]));
+  r = await PATCH('/api/eu', { figurinhas_destaque: [], trocas_destaque: [] }, a.u); assert.equal(r.status, 200); assert.deepEqual(r.json.usuario.figurinhas_destaque, []);
+});

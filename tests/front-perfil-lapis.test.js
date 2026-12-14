@@ -104,6 +104,10 @@ for (const vp of VPS) {
       for (const layout of TODOS) {
         const { ctx, page, erros } = await abrir(layout, vp, { recados: REC, tema });
         await page.waitForSelector(".pf-tools");
+        // o lápis do gatinho fica escondido até tocar na foto
+        assert.strictEqual(await page.$eval(".pf-lapis[data-ed=gato]", (e) => getComputedStyle(e).visibility), "hidden", layout + ": lápis do gatinho escondido de início");
+        await page.click(".pf-edw-av");
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".pf-lapis[data-ed=gato]")).visibility === "visible" && getComputedStyle(document.querySelector(".pf-lapis[data-ed=gato]")).transform === "none");
         assert.strictEqual(await page.$(".pf-barra"), null, layout + ": sem tarja");
         assert.strictEqual(await page.$$eval(".pf-lapis[data-ed=gato]", (l) => l.length), 1, layout + ": 1 lápis no gatinho");
         assert.strictEqual(await page.$$eval("[data-ed=fav]", (l) => l.length), 1, layout + ": 1 lápis/quadro da favorita");
@@ -119,19 +123,25 @@ for (const vp of VPS) {
   }
 }
 
-test("teclado: Tab chega ao lápis, Enter abre o criador de gato; Espaço no lápis/quadro da favorita abre a edição já na favorita", opts, async () => {
+test("teclado: Tab chega à foto, Enter mostra o lápis e foca nele, Enter abre o criador de gato; Espaço no lápis/quadro da favorita abre a edição já na favorita", opts, async () => {
   const { ctx, page, erros } = await abrir("orkut", VPS[2]);
-  await page.waitForSelector(".pf-lapis");
+  await page.waitForSelector(".pf-edw-av");
   const paradas = [];
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab");
-    const a = await page.evaluate(() => { const e = document.activeElement; return e ? (e.dataset && e.dataset.ed ? "ed:" + e.dataset.ed : e.id || e.tagName) : "?"; });
+    const a = await page.evaluate(() => { const e = document.activeElement; return e ? (e.classList.contains("pf-edw-av") ? "foto" : e.dataset && e.dataset.ed ? "ed:" + e.dataset.ed : e.id || e.tagName) : "?"; });
     paradas.push(a);
+    if (a === "foto") { await page.keyboard.press("Enter"); paradas.push(await page.evaluate(() => document.activeElement.dataset.ed ? "ed:" + document.activeElement.dataset.ed : "?")); }
     if (["ed:gato", "ed:fav", "ed:visual", "btCopiar"].every((k) => paradas.includes(k))) break;
   }
   console.log("Tab até os botões de edição:", paradas.filter((x) => /^ed:|btCopiar/.test(x)).join(" > "));
   for (const k of ["ed:gato", "ed:fav", "ed:visual", "btCopiar"]) assert.ok(paradas.includes(k), k + " alcançável por Tab: " + paradas);
-  await page.focus(".pf-lapis[data-ed=gato]");
+  await page.keyboard.press("Escape"); // fecha o lápis aberto no Tab acima (volta o foco para a foto)
+  await page.focus(".pf-edw-av");
+  assert.ok(await page.$eval(".pf-edw-av", (e) => { const o = getComputedStyle(e); return o.outlineStyle !== "none" && parseFloat(o.outlineWidth) >= 2; }), "foco visível na foto");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.dataset.ed === "gato");
+  assert.strictEqual(await page.$eval(".pf-edw-av", (e) => e.getAttribute("aria-expanded")), "true");
   assert.ok(await page.$eval(".pf-lapis[data-ed=gato]", (e) => { const o = getComputedStyle(e); return o.outlineStyle !== "none" && parseFloat(o.outlineWidth) >= 2; }), "foco visível no lápis");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.getElementById("sgm") && document.getElementById("sgm").classList.contains("open"));
@@ -152,7 +162,9 @@ test("teclado: Tab chega ao lápis, Enter abre o criador de gato; Espaço no lá
 test("toque (390px): tap no lápis do gatinho, na favorita e em Copiar link", opts, async () => {
   const { ctx, page, erros } = await abrir("instagram", VPS[0]);
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
-  await page.waitForSelector(".pf-lapis");
+  await page.waitForSelector(".pf-edw-av");
+  await page.tap(".pf-edw-av");
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".pf-lapis[data-ed=gato]")).transform === "none");
   await page.tap(".pf-lapis[data-ed=gato]");
   await page.waitForFunction(() => document.getElementById("sgm") && document.getElementById("sgm").classList.contains("open"));
   await page.evaluate(() => closeSignup());
@@ -224,12 +236,12 @@ test("fundos dos botões do Vine e do 'copiado' (cor sólida) com texto branco >
 });
 function razaoBranco([r, g, b]) { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 1.05 / (0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) + 0.05); }
 
-test("depois de salvar gatinho/apelido o perfil recarrega e o foco vai para o lápis do gatinho (não para o body)", opts, async () => {
+test("depois de salvar gatinho/apelido o perfil recarrega e o foco vai para a foto (não para o body)", opts, async () => {
   const { ctx, page, erros } = await abrir("orkut", VPS[2]);
-  await page.waitForSelector(".pf-lapis");
+  await page.waitForSelector(".pf-edw-av");
   await page.focus("[data-ed=visual]");
   await page.evaluate(() => onAccountChange());
-  await page.waitForFunction(() => document.activeElement && document.activeElement.dataset && document.activeElement.dataset.ed === "gato");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.classList.contains("pf-edw-av"));
   assert.notStrictEqual(await page.evaluate(() => document.activeElement.tagName), "BODY");
   assert.deepStrictEqual(erros, []);
   await ctx.close();

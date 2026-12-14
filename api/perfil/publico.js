@@ -13,7 +13,7 @@ export const MAX_TEXTO_RECADO = 300;
 export async function acharPorApelido(db, apelido) {
   if (typeof apelido !== 'string' || !APELIDO_URL.test(apelido)) throw new ErroNegocio(404, 'perfil não encontrado');
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas, u.papel
+    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas, u.papel, u.figurinhas_destaque, u.trocas_destaque
        FROM usuarios u
       WHERE lower(u.apelido) = lower($1) LIMIT 1`, [apelido]);
   const u = rows[0];
@@ -50,15 +50,19 @@ export async function perfilPublico(pool, apelido, visitante) {
   });
   const minhas = cartas.filter((c) => c.tem).map(({ tem, ...c }) => c);
   const fav = u.carta_favorita ? minhas.find((c) => c.id === u.carta_favorita) || null : null;
+  // vitrines enxutas: só as escolhidas que a pessoa ainda tem (e, na troca, que ainda dá para trocar)
+  const tenho = new Set(minhas.map((c) => c.id)), livres = new Set(para_trocar.map((c) => c.id));
+  const figurinhas_destaque = (u.figurinhas_destaque || []).filter((id) => tenho.has(id)).slice(0, 5);
+  const trocas_destaque = (u.trocas_destaque || []).filter((id) => livres.has(id)).slice(0, 5);
   return {
     perfil: {
       apelido: u.apelido, avatar_gato: u.avatar_gato || {},
       layout: u.perfil_layout || 'orkut', membro_desde: u.criado_em,
-      eh_meu, mostrar_trocas: mostrar,
+      eh_meu, mostrar_trocas: mostrar, figurinhas_destaque,
       // selo da equipe no perfil (admin ou moderador), como no ranking
       papel: u.papel === 'admin' || u.papel === 'moderador' ? u.papel : null
     },
-    trocas: { mostrar, para_trocar, ofertas },
+    trocas: { mostrar, para_trocar, ofertas, destaque: trocas_destaque },
     patente: atual && { id: atual.id, nome: atual.nome, cor: atual.cor },
     proxima_patente: proxima && { nome: proxima.nome, faltam: proxima.xp_minimo - xp },
     xp,

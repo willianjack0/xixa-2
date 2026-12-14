@@ -65,7 +65,7 @@ export async function excluirConta(ctx, confirmar) {
     await cli.query('UPDATE memepedia_edicoes SET autor = $2, ip_hash = NULL WHERE lower(autor) = lower($1)', [u.apelido, novo]);
 
     await cli.query(
-      `UPDATE usuarios SET apelido = $2, avatar_gato = '{}', usar_foto = false, perfil_layout = 'orkut', carta_favorita = NULL, mostrar_trocas = false, conquistas_destaque = '{}', sons_epoca = NULL, alertas_epoca = NULL, linha_imersiva = NULL,
+      `UPDATE usuarios SET apelido = $2, avatar_gato = '{}', usar_foto = false, perfil_layout = 'orkut', carta_favorita = NULL, mostrar_trocas = false, conquistas_destaque = '{}', figurinhas_destaque = '{}', trocas_destaque = '{}', sons_epoca = NULL, alertas_epoca = NULL, linha_imersiva = NULL,
               cadastro_completo_em = NULL, apelido_alterado_em = NULL, ultimo_acesso = NULL, removida_em = now()
         WHERE id = $1`, [id, novo]);
 

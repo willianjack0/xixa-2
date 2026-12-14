@@ -137,14 +137,14 @@ function videoPage(m,rel){
     <div class="tabs2"><a>${icon("heart","in")}Favorito</a><a href="#" data-act="share">${icon("share","in")}Compartilhar</a><a>Listas de reprodução</a><a>Sinalizar</a></div>${chan(2)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
   if(e===3)return`<div class="ytp e3">${headBar(3,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub3"><div class="cr"><img src="${avSrc(m)}" alt=""><a>${canal(m)}</a><span class="vs3">${icon("check","in")}Inscrito</span></div><div class="vw3">${vw}</div></div>
-    <div class="ac3"><div data-rt></div><span class="a">Adicionar a</span><span class="a" data-act="share">Compartilhar</span></div>
+    <div class="ac3"><div data-rt></div><span class="a">Adicionar a</span><span class="a" data-act="share" role="button" tabindex="0">Compartilhar</span></div>
     <div class="ds3"><b>Enviado em ${dExt(m.date)}</b><p>${descTxt(m)}</p><small>Categoria: <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
   if(e===4)return`<div class="ytp e4">${headBar(4,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub4"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a></div><span class="vs4">${icon("check","in")}Inscrito</span></div><div class="vw4">${vw}</div></div>
-    <div class="ac4"><span data-act="share">${icon("share","in")}Compartilhar</span><span>${icon("more","in")}Mais</span><div data-rt></div></div>
+    <div class="ac4"><span data-act="share" role="button" tabindex="0">${icon("share","in")}Compartilhar</span><span>${icon("more","in")}Mais</span><div data-rt></div></div>
     <div class="ds4"><b>Publicado em ${dExt(m.date)}</b><p>${descTxt(m)}</p><small>Categoria <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
   return`<div class="ytp e5">${headBar(5,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
-    <div class="ub5"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)} ${icon("check","vf")}</a></div><span class="vs5">${icon("bell","in")}Inscrito</span></div><div class="ac5"><div data-rt></div><span class="p" data-act="share">${icon("share","in")}Compartilhar</span><span class="p">${icon("more","in")}</span></div></div>
+    <div class="ub5"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)} ${icon("check","vf")}</a></div><span class="vs5">${icon("bell","in")}Inscrito</span></div><div class="ac5"><div data-rt></div><span class="p" data-act="share" role="button" tabindex="0">${icon("share","in")}Compartilhar</span><span class="p">${icon("more","in")}</span></div></div>
     <div class="ds5"><b>${vw} ${ago(m.y)}</b> <span class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y}</span><p>${descTxt(m)}</p></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
 }
 
@@ -190,7 +190,7 @@ function shortPage(m){
   return`<div class="tkp tk-${ak}"><header class="tkh">${A.top}<div class="lk">${snd}${x}</div></header>
     <div class="tkw"><div class="tkv">${pl}
       <div class="tko"><b>${escapeHtml(h)}</b><p>${T}</p><small>♫ som original · ${c}</small></div>
-      <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><span class="tki">${icon("comment")}<small>${short(Math.round((m.saves||100)*1.3))}</small></span><span class="tki" data-act="share">${icon("share")}<small>Compartilhar</small></span></div></div>
+      <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><span class="tki">${icon("comment")}<small>${short(Math.round((m.saves||100)*1.3))}</small></span><span class="tki" data-act="share" role="button" tabindex="0">${icon("share")}<small>Compartilhar</small></span></div></div>
       <div class="tkd"><div class="tkc"><img src="${avSrc(m)}" alt=""><div><b>${c}</b><small>${escapeHtml(h)} · ${dNum(m.date)}</small></div><span class="tkf">${A.seguir}</span></div>
         <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${btns(m.y)}</div></div></div>`;
 }
@@ -436,6 +436,8 @@ function openViewer(m,opt={}){
   el.querySelectorAll("img").forEach(i=>i.complete||i.addEventListener("load",()=>VW&&VW.fit&&VW.fit(),{once:true}));
   VW={el,m,onClose:opt.onClose};VW.fit=()=>encaixarJanela(el);VW.rs=()=>VW&&VW.fit();addEventListener("resize",VW.rs);requestAnimationFrame(VW.fit);[250,800,1600].forEach(t=>setTimeout(()=>VW&&VW.el===el&&VW.fit(),t));
   VW.key=ev=>{if(ev.key==="Escape"&&!el.querySelector(".dial"))closeViewer()};document.addEventListener("keydown",VW.key);
+  // ações que são <span> (visual de cada época) também funcionam pelo teclado
+  el.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches&&ev.target.matches("[role=button][data-act]")){ev.preventDefault();ev.target.click()}});
   el.addEventListener("click",ev=>{if(ev.target===el){closeViewer();return}const a=ev.target.closest("[data-act],[data-id],[data-like],[data-star]");if(!a)return;
     if(m.cuidado&&(a.dataset.like||a.dataset.star||a.dataset.act==="share")){ev.preventDefault();avisoCuidadoOff();return}
     if(a.dataset.id){ev.preventDefault();sndClick();opt.onPick&&opt.onPick(a.dataset.id);return}

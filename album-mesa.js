@@ -288,7 +288,15 @@
   const _ow=window.onWalletRendered;window.onWalletRendered=function(){if(_ow)_ow.apply(this,arguments);if(!M.hidden){pintaMonte();pintaRep()}};
 
   // botão "i" do Expandir: passa o mouse (ou foca) e a explicação aparece; no celular, toca para abrir e fechar
-  window.expInfo=function(){const b=$("btExpI"),on=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",on);b.parentNode.classList.toggle("on",on)};
+  window.expInfo=function(){const b=$("btExpI"),on=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",on);b.parentNode.classList.toggle("on",on);if(on)encaixarDica()};
+  // a dica abre alinhada à direita do botão; no celular isso a jogava para fora da página (texto cortado).
+  // Mede e empurra para dentro da folha do álbum e da tela, mantendo a setinha apontando para o "i".
+  function encaixarDica(){const t=$("expInfo");if(!t)return;t.style.setProperty("--dx","0px");
+    const r=t.getBoundingClientRect(),cx=t.closest(".pg")||document.body,c=cx.getBoundingClientRect(),m=10;
+    const esq=Math.max(m,c.left+m),dir=Math.min(innerWidth-m,c.right-m);let dx=0;
+    if(r.left<esq)dx=esq-r.left;else if(r.right>dir)dx=dir-r.right;
+    t.style.setProperty("--dx",Math.round(dx)+"px")}
+  addEventListener("resize",()=>{const b=$("btExpI");if(b&&b.getAttribute("aria-expanded")==="true")encaixarDica()});
   document.addEventListener("click",e=>{const b=$("btExpI");if(b&&b.getAttribute("aria-expanded")==="true"&&!e.target.closest(".exp-g")){b.setAttribute("aria-expanded","false");b.parentNode.classList.remove("on")}});
   document.addEventListener("keydown",e=>{const b=$("btExpI");if(e.key==="Escape"&&b&&b.getAttribute("aria-expanded")==="true"){b.setAttribute("aria-expanded","false");b.parentNode.classList.remove("on")}});
 })();

@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231zy"></script>
+<script src="cliente-economia.js?v=20261231zzf"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memepédia · NÃO SALVO</title>
 <meta name="description" content="Memepédia: a enciclopédia dos memes brasileiros, escrita pela comunidade do Não Salvo. De onde vieram, por que viralizaram, como são usados e onde estão hoje.">
@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zy">
-<link rel="stylesheet" href="conquistas.css?v=20261231zy">
-<link rel="stylesheet" href="viewer.css?v=20261231zy">
+<link rel="stylesheet" href="theme.css?v=20261231zzf">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzf">
+<link rel="stylesheet" href="viewer.css?v=20261231zzf">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 .wk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:22px 22px 60px}
@@ -153,13 +153,13 @@
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231zy"></script>
-<script src="sons-pacote.js?v=20261231zy"></script>
-<script src="conquistas.js?v=20261231zy"></script>
+<script src="common.js?v=20261231zzf"></script>
+<script src="sons-pacote.js?v=20261231zzf"></script>
+<script src="conquistas.js?v=20261231zzf"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zy"></script>
-<script src="viewer.js?v=20261231zy"></script>
-<script src="alertas.js?v=20261231zy"></script>
+<script src="player.js?v=20261231zzf"></script>
+<script src="viewer.js?v=20261231zzf"></script>
+<script src="alertas.js?v=20261231zzf"></script>
 <script>
 renderHeader("memepedia",{sub:menuSite()});
 setSubOn("wiki");renderWallet();
@@ -182,7 +182,7 @@ const fotoDe=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:
 function texto(m,c){
   const s=(WK.srv[m.id]||{})[c];if(s)return{t:s.texto,by:s.autor,fonte:s.fonte};
   const l=((NS.wiki||{})[m.id]||{})[c];if(l)return{t:l.texto,by:l.autor,fonte:l.fonte,local:1};
-  if(c==="origem")return{t:m.d,by:"acervo do Não Salvo"};
+  if(c==="origem")return{t:m.d,by:"acervo do Não Salvo",acervo:1};
   return null}
 
 // verbetes em árvore: década › ano › memes. Busca abre tudo o que achou; sem busca, abre a década/ano do verbete aberto.
@@ -245,14 +245,14 @@ function verbete(m){
   document.title=m.t+" · Memepédia";
   const k=yKey(m.y),irmaos=MEMES.filter(x=>x.id!==m.id&&yKey(x.y)===k).slice(0,6);
   const sec=([c,h,dica])=>{const t=texto(m,c);
-    return`<section class="wk-sec" id="s-${c}"><h2>${h}<button class="ed" onclick="editar('${c}')">${icon("edit")}${t&&!t.est&&c!=="origem"?"Editar":"Escrever"}</button></h2>
+    return`<section class="wk-sec" id="s-${c}"><h2>${h}<button class="ed" onclick="editar('${c}')">${icon("edit")}${t&&!t.est&&!t.acervo?"Editar":"Escrever"}</button></h2>
       ${t?`<div class="wk-txt">${mdHTML(t.t)}${t.est?`<span class="est">estimativa pela época · ajude a confirmar</span>`:""}</div>${t.by?`<div class="cr">Escrito por ${escapeHtml(t.by)}${t.fonte?` · <a href="${escapeHtml(t.fonte)}" target="_blank" rel="noopener nofollow">fonte</a>`:""}${t.local?" · esperando moderação (só você vê)":""}</div>`:""}`:`<p class="vz">Ninguém escreveu esta parte ainda. ${dica}</p>`}
       <form class="wk-form" id="f-${c}" onsubmit="enviar(event,'${c}')"><div class="wk-tb" role="toolbar" aria-label="Formatação" aria-controls="ta-${c}">
           <button type="button" data-fmt="b" title="Negrito (Ctrl+B)" aria-label="Negrito"><b>B</b></button><button type="button" data-fmt="i" title="Itálico (Ctrl+I)" aria-label="Itálico"><i>I</i></button>
           <button type="button" data-fmt="ul" title="Lista" aria-label="Lista"><svg class="ico in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button><button type="button" data-fmt="a" title="Link (Ctrl+K)" aria-label="Link">${icon("link","in")}</button>
           <span class="wk-tbd">**negrito** · *itálico* · - lista · [texto](link)</span></div>
         <div class="wk-lk" hidden><input type="url" placeholder="Cole o link (https://…)" aria-label="Endereço do link"><button type="button" class="wk-btn" data-fmt="ok">Inserir link</button><button type="button" class="wk-btn gh" data-fmt="x">Cancelar</button></div>
-        <textarea id="ta-${c}" name="t" maxlength="2000" placeholder="${dica}" required minlength="10">${t&&!t.est&&!t.local&&c!=="origem"?escapeHtml(t.t):""}</textarea>
+        <textarea id="ta-${c}" name="t" maxlength="2000" placeholder="${dica}" required minlength="10">${t&&!t.est&&!t.local&&!t.acervo?escapeHtml(t.t):""}</textarea>
         <input name="fonte" type="url" placeholder="Fonte (link de notícia, vídeo original…), opcional"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true" style="display:none">
         <div class="r"><button class="wk-btn" type="submit">Enviar para a moderação</button><button class="wk-btn gh" type="button" onclick="editar('${c}')">Cancelar</button><small>${temConta()?`como <b>${escapeHtml(meuApelido())}</b>`:"precisa de conta"}</small></div><div class="msg"></div></form></section>`};
   $("wm").innerHTML=`<div class="wk-bc"><a href="memepedia.html">Memepédia</a> › <a href="#ano/${encodeURIComponent(k)}">${yLab(k)}</a> › ${escapeHtml(m.t)}</div>

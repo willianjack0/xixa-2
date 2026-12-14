@@ -157,6 +157,8 @@ for (const vp of VPS) {
   test(`cartas do perfil: textos >= 11px (${vp.width}px)`, opts, async () => {
     // o Orkut agora mostra as figurinhas como "amigos" (fotos quadradas); o MSN mantém a grade de cartas
     const { ctx, page, erros } = await abrir("msn", vp);
+    // as figurinhas ficam guardadas: abre a grade no botão "Mostrar todas"
+    await page.click("[data-todas]");
     await page.waitForSelector(".pf-carta .ft");
     const menores = await page.$$eval(".pf-carta .tp, .pf-carta .tp em, .pf-carta .nm, .pf-carta .ft", (l) => l.map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((n) => n < 11));
     assert.deepStrictEqual(menores, []);

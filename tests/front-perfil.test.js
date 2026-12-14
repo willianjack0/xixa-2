@@ -201,7 +201,9 @@ test("copiar link do perfil: copia o endereço completo e o botão confirma", op
 
 test("lápis: gatinho abre o criador de gato; carta favorita abre a edição com a favorita em foco", opts, async () => {
   const { ctx, page, erros } = await abrir("/perfil.html");
-  await page.waitForSelector('.pf-lapis[data-ed="gato"]');
+  await page.waitForSelector(".pf-edw-av");
+  await page.click(".pf-edw-av");
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.pf-lapis[data-ed="gato"]')).transform === "none");
   await page.click('.pf-lapis[data-ed="gato"]');
   await page.waitForFunction(() => document.getElementById("sgm") && document.getElementById("sgm").classList.contains("open"));
   await page.keyboard.press("Escape");

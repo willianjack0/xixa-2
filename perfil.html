@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zy"></script>
-<script src="cliente-economia.js?v=20261231zy"></script>
+<script src="gate.js?v=20261231zzf"></script>
+<script src="cliente-economia.js?v=20261231zzf"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zy">
-<link rel="stylesheet" href="conquistas.css?v=20261231zy">
-<link rel="stylesheet" href="viewer.css?v=20261231zy">
-<link rel="stylesheet" href="perfil.css?v=20261231zy">
-<link rel="stylesheet" href="trocas.css?v=20261231zy">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zy">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zy">
+<link rel="stylesheet" href="theme.css?v=20261231zzf">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzf">
+<link rel="stylesheet" href="viewer.css?v=20261231zzf">
+<link rel="stylesheet" href="perfil.css?v=20261231zzf">
+<link rel="stylesheet" href="trocas.css?v=20261231zzf">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzf">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzf">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -58,15 +58,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zy"></script>
-<script src="sons-pacote.js?v=20261231zy"></script>
-<script src="conquistas.js?v=20261231zy"></script>
-<script src="data.js?v=20261231zy"></script>
-<script src="player.js?v=20261231zy"></script>
-<script src="viewer.js?v=20261231zy"></script>
-<script src="alertas.js?v=20261231zy"></script>
-<script src="trocas.js?v=20261231zy"></script>
-<script src="perfil-classicos.js?v=20261231zy"></script>
+<script src="common.js?v=20261231zzf"></script>
+<script src="sons-pacote.js?v=20261231zzf"></script>
+<script src="conquistas.js?v=20261231zzf"></script>
+<script src="data.js?v=20261231zzf"></script>
+<script src="player.js?v=20261231zzf"></script>
+<script src="viewer.js?v=20261231zzf"></script>
+<script src="alertas.js?v=20261231zzf"></script>
+<script src="trocas.js?v=20261231zzf"></script>
+<script src="perfil-classicos.js?v=20261231zzf"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -99,7 +99,7 @@ const MAX=300;
 const $=id=>document.getElementById(id);
 const esc=v=>escapeHtml(String(v??""));
 const RORD=["Mítico","Lendário","Relíquia","Raro","Relevante","Comum"];
-let P=null,REC=[],ALVO="",MOSTRAR_TODAS=false;
+let P=null,REC=[],ALVO="",MOSTRAR_TODAS=false,VIT_TODAS=false;
 
 const params=new URLSearchParams(location.search);
 const pedido=(params.get("u")||"").trim();
@@ -137,7 +137,7 @@ function favHTML(){
 // lápis de edição (só para o dono do perfil)
 const lapis=(k,t)=>`<button type="button" class="pf-lapis" data-ed="${k}" title="${esc(t)}" aria-label="${esc(t)}">${icon("edit")}</button>`;
 // foto do perfil (gatinho) com o lápis no cantinho para o dono
-function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<span class="pf-edw pf-edw-av">${g}${lapis("gato","Editar gatinho e apelido")}</span>`:g}
+function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<span class="pf-edw pf-edw-av" role="button" tabindex="0" aria-expanded="false" aria-label="Sua foto de perfil: toque para mostrar o botão de editar o gatinho" title="Editar o gatinho">${g}${lapis("gato","Editar gatinho e apelido")}</span>`:g}
 function patHTML(){
   const p=P.patente,cor=p&&/^#[0-9a-f]{3,8}$/i.test(p.cor||"")?p.cor:"#0a6a9a",prox=P.proxima_patente;
   const pct=prox?Math.max(4,Math.min(100,Math.round(P.xp/(P.xp+prox.faltam)*100))):100;
@@ -156,12 +156,54 @@ window.abrirMinhasConquistas=()=>{if(P&&P.perfil&&P.perfil.eh_meu)carregar(P.per
 document.addEventListener("click",e=>{if(e.target.closest("[data-cq-todas]"))abrirConquistas()});
 function colsHTML(){return `<div class="pf-cols">${P.album.colecoes.map(k=>{const c=colecao(k.id),pct=k.total?Math.round(k.tenho/k.total*100):0;
   return `<div class="pf-col" style="--cc:${esc(c?c.c:"#0a6a9a")}"><span class="ic" aria-hidden="true">${esc(c?c.ic:"📒")}</span><span><b>${esc(k.nome)}${k.completa?" ✔":""}</b><span class="br"><i style="width:${pct}%"></i></span></span><small>${k.tenho}/${k.total}</small></div>`}).join("")}</div>`}
+// ---- figurinhas guardadas: de cara só aparecem as até 5 escolhidas (e a favorita, na caixa dela); o resto abre num clique ----
+const FIG_MAX=5,RORD_FIG=["Mítico","Lendário","Épico","Raro","Comum"];
+const figsOrdem=()=>(P.album.cartas||[]).slice().sort((a,b)=>RORD.indexOf(a.raridade)-RORD.indexOf(b.raridade)||String(a.id).localeCompare(String(b.id)));
+function figsDestaque(){const m=new Map((P.album.cartas||[]).map(c=>[c.id,c]));return (P.perfil.figurinhas_destaque||[]).map(id=>m.get(id)).filter(Boolean).slice(0,FIG_MAX)}
+// botões de baixo da vitrine: mostrar/ocultar todas e, para o dono, escolher as de destaque
+function figsBotoes(t){const n=(P.album.cartas||[]).length,v=figsDestaque().length,eu=P.perfil.eh_meu;
+  const mos=n>v||MOSTRAR_TODAS?`<button type="button" class="pf-bt pf-mais" data-todas aria-expanded="${MOSTRAR_TODAS}">${MOSTRAR_TODAS?"Ocultar figurinhas":`${esc(t||"Mostrar todas as figurinhas")} (${n})`}</button>`:"";
+  const esc5=eu&&n?`<button type="button" class="pf-bt pf-esc" data-escfigs>★ Escolher as de destaque</button>`:"";
+  return mos||esc5?`<div class="pf-figbt">${mos}${esc5}</div>`:""}
+// quando nenhuma está à mostra: aviso curto de quantas estão guardadas
+function figsGuardadas(){const n=(P.album.cartas||[]).length,eu=P.perfil.eh_meu;
+  return `<div class="pf-guard"><p><span aria-hidden="true">🗂️</span> ${n} figurinha${n===1?"":"s"} guardada${n===1?"":"s"} no álbum.${eu?` Escolha até ${FIG_MAX} para aparecerem aqui de cara.`:""}</p>${figsBotoes()}</div>`}
 function figsHTML(max,fn){fn=fn||(c=>carta(c));
-  const l=P.album.cartas.slice().sort((a,b)=>RORD.indexOf(a.raridade)-RORD.indexOf(b.raridade)||String(a.id).localeCompare(String(b.id)));
+  const l=figsOrdem();
   if(!l.length)return `<p class="pf-vazio">${P.perfil.eh_meu?"Você ainda não tem figurinhas. Abra um pacote no álbum!":"Ainda sem figurinhas."}</p>`;
-  const n=MOSTRAR_TODAS?l.length:Math.min(max,l.length);
-  return `<div class="pf-figs">${l.slice(0,n).map(fn).join("")}</div>${l.length>n?`<button type="button" class="pf-bt pf-mais" data-todas>Ver todas as ${l.length} figurinhas</button>`:""}`;
+  const v=MOSTRAR_TODAS?l:figsDestaque();
+  if(!v.length)return figsGuardadas();
+  return `<div class="pf-figs">${v.map(fn).join("")}</div>${figsBotoes()}`;
 }
+// escolher até 5 (figurinhas do perfil ou repetidas da troca): janela simples com as miniaturas para marcar
+function escolherDestaque(tipo){
+  const troca=tipo==="trocas",lista=troca?vitL():figsOrdem(),campo=troca?"trocas_destaque":"figurinhas_destaque";
+  let sel=(troca?(P.trocas&&P.trocas.destaque)||[]:P.perfil.figurinhas_destaque||[]).filter(id=>lista.some(c=>c.id===id));
+  let d=document.getElementById("pfEsc");if(d)d.remove();
+  d=document.createElement("dialog");d.id="pfEsc";d.className="pf-esc-dlg";d.setAttribute("aria-labelledby","pfEscT");
+  const item=c=>`<button type="button" class="pf-esc-it" data-id="${esc(c.id)}" aria-pressed="${sel.includes(c.id)}" title="${esc(c.nome)} (${esc(c.raridade)})">${carta(c)}<i aria-hidden="true">✓</i></button>`;
+  d.innerHTML=`<form method="dialog" class="pf-esc-in"><header><h2 id="pfEscT">${troca?"Repetidas em destaque":"Figurinhas em destaque"}</h2>
+    <p>Escolha até ${FIG_MAX}. ${troca?"Elas aparecem de cara na vitrine de trocas; as outras repetidas ficam num botão.":"Elas aparecem de cara no seu perfil; as outras ficam guardadas num botão. A favorita continua na caixa dela."}</p>
+    <p class="pf-esc-n" role="status" aria-live="polite"><b id="pfEscN">${sel.length}</b> de ${FIG_MAX} escolhidas</p>
+    <button type="button" class="pf-esc-x" value="x" data-fechar aria-label="Fechar">✕</button></header>
+    <div class="pf-esc-gr">${lista.map(item).join("")}</div>
+    <footer><span class="pf-esc-msg" role="alert"></span><button type="button" class="pf-bt" data-limpar>Limpar</button><button type="button" class="pf-bt pri" data-salvar>Salvar</button></footer></form>`;
+  document.body.appendChild(d);
+  const nEl=d.querySelector("#pfEscN"),msg=d.querySelector(".pf-esc-msg");
+  const pintar=()=>{nEl.textContent=sel.length;d.querySelectorAll(".pf-esc-it").forEach(b=>b.setAttribute("aria-pressed",String(sel.includes(b.dataset.id))))};
+  d.addEventListener("click",async e=>{
+    if(e.target===d||e.target.closest("[data-fechar]")){d.close();return}
+    const it=e.target.closest(".pf-esc-it");
+    if(it){const id=it.dataset.id;if(sel.includes(id))sel=sel.filter(x=>x!==id);else if(sel.length>=FIG_MAX){msg.textContent=`Já são ${FIG_MAX}. Desmarque uma antes.`;return}else sel=sel.concat(id);msg.textContent="";pintar();return}
+    if(e.target.closest("[data-limpar]")){sel=[];msg.textContent="";pintar();return}
+    const sv=e.target.closest("[data-salvar]");
+    if(sv){sv.disabled=true;msg.textContent="Salvando…";
+      try{const r=await Api.perfil({[campo]:sel});
+        if(troca)P.trocas=Object.assign({},P.trocas,{destaque:(r&&r.usuario&&r.usuario.trocas_destaque)||sel});else P.perfil.figurinhas_destaque=(r&&r.usuario&&r.usuario.figurinhas_destaque)||sel;
+        d.close();montar();const t=sel.length?`Pronto: ${sel.length} em destaque.`:"Pronto: nenhuma em destaque, todas guardadas.";toast(t);avisar(t)}
+      catch(err){sv.disabled=false;msg.textContent=(err&&err.erro)||"Não consegui salvar agora."}}});
+  d.addEventListener("close",()=>setTimeout(()=>d.remove(),50));
+  d.showModal();const f=d.querySelector(".pf-esc-it");(f||d.querySelector("[data-salvar]")).focus()}
 function recadosHTML(L){
   const ap=P.perfil.apelido,eu=P.perfil.eh_meu,tw=P.perfil.layout==="twitter";
   const form=eu?"":`<form class="pf-form" id="rcF" novalidate>${tw?`<label class="tw-q" for="rcT">O que você quer dizer para @${esc(ap)}?</label>`:`<label class="sr-only" for="rcT">${esc(L.ph(ap))}</label>`}
@@ -191,12 +233,12 @@ function detalheHTML(p,a,nRec){
 }
 // ---- publicações: figurinhas compartilhadas do álbum e memes aprovados, no jeito de cada rede ----
 const PUBS=()=>(P&&Array.isArray(P.publicacoes)?P.publicacoes:[]);
-function midia(m){const g=m&&m.id&&typeof MEMES!=="undefined"?(MEMES_TODOS||MEMES).find(z=>z.id===m.id):null,u=m?urlArte(m.imagem,g,m.youtube_id):"";return u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
+function midia(m){const g=m&&m.id&&typeof MEMES!=="undefined"?(MEMES_TODOS||MEMES).find(z=>z.id===m.id):null,u=m?urlArte(m.imagem,g,m.youtube_id):"";return u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var e=this.parentNode&&this.parentNode.querySelector('.em');if(e)e.hidden=false;this.remove()">`:""}
 // quadradinho (grade do Instagram, story do Snapchat): figurinha ou meme como foto
 function quadro(x,cls){
-  if(x.tipo==="meme"){const m=x.meme||{};return `<a class="${cls}" ${m.id?`href="memepedia.html#${encodeURIComponent(m.id)}"`:""} style="--qbg:linear-gradient(150deg,#3f729b,#1c3f5e)">${midia(m)}<span class="em" aria-hidden="true">${esc(m.emoji||"🎬")}</span><span class="lg"><b>${esc(m.titulo||"Meme")}</b>${m.ano?` · ${esc(m.ano)}`:""}</span></a>`}
+  if(x.tipo==="meme"){const m=x.meme||{};return `<a class="${cls}" ${m.id?`href="memepedia.html#${encodeURIComponent(m.id)}"`:""} style="--qbg:linear-gradient(150deg,#3f729b,#1c3f5e)">${(h=>`${h}<span class="em" aria-hidden="true"${h?" hidden":""}>${esc(m.emoji||"🎬")}</span>`)(midia(m))}<span class="lg"><b>${esc(m.titulo||"Meme")}</b>${m.ano?` · ${esc(m.ano)}`:""}</span></a>`}
   const c=x.carta||x,col=colecao(c.colecao_id),bg=col?col.bg:["#334","#112"],mm=c.meme_id&&typeof MEMES!=="undefined"&&(MEMES_TODOS||MEMES).find(z=>z.id===c.meme_id);
-  return `<span class="${cls} r-${esc(c.raridade)}" style="--qbg:linear-gradient(150deg,${esc(bg[0])},${esc(bg[1])});--rc:var(--${esc(c.raridade)})" role="img" aria-label="Figurinha ${esc(c.nome)}, ${esc(c.raridade)}">${(ua=>ua?`<img src="${esc(ua)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:"")(urlArte(c.imagem,mm))}<span class="em" aria-hidden="true">${esc(c.emoji||"⭐")}</span><span class="lg"><b>${esc(c.nome)}</b></span></span>`
+  return `<span class="${cls} r-${esc(c.raridade)}" style="--qbg:linear-gradient(150deg,${esc(bg[0])},${esc(bg[1])});--rc:var(--${esc(c.raridade)})" role="img" aria-label="Figurinha ${esc(c.nome)}, ${esc(c.raridade)}">${(ua=>ua?`<img src="${esc(ua)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var e=this.nextElementSibling;if(e)e.hidden=false;this.remove()"><span class="em" aria-hidden="true" hidden>${esc(c.emoji||"⭐")}</span>`:`<span class="em" aria-hidden="true">${esc(c.emoji||"⭐")}</span>`)(urlArte(c.imagem,mm))}<span class="lg"><b>${esc(c.nome)}</b></span></span>`
 }
 // rodapé de cada publicação, no jeito da rede (texto decorativo, sem botões falsos)
 const RODPUB_NOVAS={batepapo:"reservadamente · sorri para",winamp:"▶ tocar · + playlist",kazaa:"100% · baixado por 238 usuários",flogao:"0 comentários · visitas de hoje",myspace:"Comentar · Kudos",blog:"Marcadores: figurinhas · 0 comentários",tumblr:"♥ · ⟲ reblog · notas",pinterest:"Repin · Curtir"};
@@ -228,7 +270,8 @@ function vitrineHTML(){
   if(!P.trocas||(!mostrar&&(!eu||!l.length)&&!ofs.length))return ""; // sem vitrine e sem oferta no mural: nada a mostrar (a chave fica no "Trocar visual")
   if(soMural)return `<div class="pf-box pf-vit" id="pf-vit"><h2 class="pf-h">${esc(tit)}</h2>${ofertasHTML(ofs,eu,ap)}</div>`;
   const falta=id=>MEU_ALBUM?!(MEU_ALBUM[id]&&MEU_ALBUM[id].n>0):null; // null = ainda não sei (álbum de quem visita não carregou)
-  const cards=l.map(c=>{const f=eu?null:falta(c.id);
+  const dIds=(P.trocas.destaque||[]).filter(id=>l.some(c=>c.id===id)),vis=VIT_TODAS?l:dIds.map(id=>l.find(c=>c.id===id));
+  const cards=vis.map(c=>{const f=eu?null:falta(c.id);
     return `<div class="vit-it${f===false?" tem":""}">${carta(c)}<span class="vit-n" title="${c.sobra} repetida${c.sobra===1?"":"s"} para troca">×${c.sobra}</span>
      ${eu?"":f===false?`<span class="vit-tag">Você já tem</span>`:nsLogado()?`<button type="button" class="vit-q" data-quero="${esc(c.id)}" aria-label="Quero a figurinha ${esc(c.nome)}">${f?"Falta pra você · ":""}Quero essa</button>`:`<button type="button" class="vit-q" data-quero="${esc(c.id)}">Entre para trocar</button>`}</div>`}).join("");
   const resumo=!eu&&MEU_ALBUM?(()=>{const ela=new Set((P.album.cartas||[]).map(c=>c.id)),n=Object.keys(MEU_ALBUM).filter(id=>MEU_ALBUM[id].n-1-MEU_ALBUM[id].res>0&&!ela.has(id)).length;
@@ -238,7 +281,9 @@ function vitrineHTML(){
   return `<div class="pf-box pf-vit" id="pf-vit"><h2 class="pf-h">${esc(tit)}${ofs.length?"":` (${l.length})`}</h2>
     <p class="vit-sub">Troca 1 por 1, da mesma raridade. A proposta vale por 48 h${eu?"":` e ${ap} decide se aceita`}.</p>${resumo}
     ${ofertasHTML(ofs,eu,ap)}${ofs.length&&(l.length||eu)?`<h3 class="vit-h3">Repetidas para troca (${l.length})</h3>`:""}
-    ${l.length?`<div class="vit-grade">${cards}</div>`:`<p class="pf-vazio">${eu?"Você não tem repetida livre agora. Quando tiver, ela aparece aqui.":`${ap} não tem repetida livre agora.`}</p>`}${dono}</div>`;
+    ${l.length?`${vis.length?`<div class="vit-grade">${cards}</div>`:`<p class="pf-guard-t"><span aria-hidden="true">🗂️</span> ${l.length} repetida${l.length===1?"":"s"} guardada${l.length===1?"":"s"}.${eu?` Escolha até ${FIG_MAX} para aparecerem aqui de cara.`:""}</p>`}
+      <div class="pf-figbt">${l.length>vis.length||VIT_TODAS?`<button type="button" class="pf-bt pf-mais" data-vittodas aria-expanded="${VIT_TODAS}">${VIT_TODAS?"Ocultar repetidas":`Mostrar todas as repetidas (${l.length})`}</button>`:""}${eu?`<button type="button" class="pf-bt pf-esc" data-esctrocas>★ Escolher as de destaque</button>`:""}</div>`
+      :`<p class="pf-vazio">${eu?"Você não tem repetida livre agora. Quando tiver, ela aparece aqui.":`${ap} não tem repetida livre agora.`}</p>`}${dono}</div>`;
 }
 // ofertas abertas da pessoa no mural: dá X, quer Y. Quem visita aceita dali mesmo (o servidor confere de novo)
 const tempoOf=d=>{const ms=new Date(d)-Date.now();if(!(ms>0))return"";const h=Math.floor(ms/36e5);return h>=1?`expira em ${h} h`:`expira em ${Math.max(1,Math.round(ms/6e4))} min`};
@@ -351,7 +396,12 @@ function sorte(ap){let h=new Date().toDateString().length;for(const c of String(
 function ligar(L){
   const el=$("pf");
   el.querySelectorAll(".abas a").forEach(t=>t.onclick=ev=>{ev.preventDefault();el.querySelectorAll(".abas a").forEach(o=>o.removeAttribute("aria-current"));t.setAttribute("aria-current","location");const x=$(t.dataset.ir);if(x)x.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
-  el.querySelectorAll("[data-todas]").forEach(b=>b.onclick=()=>{MOSTRAR_TODAS=true;montar();avisar("Mostrando todas as figurinhas")});
+  // mostrar/ocultar volta o foco para o mesmo botão (o perfil é montado de novo)
+  const refocar=sel=>{const b=document.querySelector(sel);b&&b.focus({preventScroll:true})};
+  el.querySelectorAll("[data-todas]").forEach(b=>b.onclick=()=>{MOSTRAR_TODAS=!MOSTRAR_TODAS;montar();refocar("[data-todas]");avisar(MOSTRAR_TODAS?"Mostrando todas as figurinhas":"Figurinhas guardadas de novo")});
+  el.querySelectorAll("[data-vittodas]").forEach(b=>b.onclick=()=>{VIT_TODAS=!VIT_TODAS;montar();refocar("[data-vittodas]");avisar(VIT_TODAS?"Mostrando todas as repetidas":"Repetidas guardadas de novo")});
+  el.querySelectorAll("[data-escfigs]").forEach(b=>b.onclick=()=>escolherDestaque("figs"));
+  el.querySelectorAll("[data-esctrocas]").forEach(b=>b.onclick=()=>escolherDestaque("trocas"));
   el.querySelectorAll("[data-apagar]").forEach(x=>x.onclick=()=>apagar(x.dataset.apagar));
   el.querySelectorAll("[data-apub]").forEach(x=>x.onclick=()=>apagarPub(x.dataset.apub));
   el.querySelectorAll("[data-quero]").forEach(x=>x.onclick=()=>proporTroca(x.dataset.quero));
@@ -495,11 +545,18 @@ async function copiarLink(){
   else{toast("Não deu para copiar sozinho. Copie o link: "+u,8000);avisar("Não deu para copiar. O link está na tela.")}
 }
 // lápis e botões de edição (delegação: o perfil é redesenhado a cada mudança)
+// foto de perfil (só no meu perfil): o lápis do gatinho fica escondido e aparece ao tocar/clicar na foto
+function lapisFoto(w,abrir){if(!w)return;w.classList.toggle("aberto",abrir);w.setAttribute("aria-expanded",abrir?"true":"false")}
+document.addEventListener("click",ev=>{const w=ev.target.closest(".pf-edw-av");document.querySelectorAll(".pf-edw-av.aberto").forEach(x=>{if(x!==w)lapisFoto(x,false)});
+  if(!w||ev.target.closest(".pf-lapis"))return;const abrir=!w.classList.contains("aberto");lapisFoto(w,abrir);if(abrir&&ev.detail===0){const l=w.querySelector(".pf-lapis");if(l)l.focus()}});
+document.addEventListener("keydown",ev=>{const w=ev.target.closest&&ev.target.closest(".pf-edw-av");
+  if(ev.key==="Escape"){const a=document.querySelector(".pf-edw-av.aberto");if(a){lapisFoto(a,false);a.focus()}return}
+  if(w&&ev.target===w&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();w.click()}});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ed]");if(!b||!P||!P.perfil.eh_meu)return;
   const k=b.dataset.ed;if(k==="gato"){if(typeof openSignup==="function")openSignup()}else abrirEdicao(k==="fav"?"fav":"")});
 // depois de salvar o gatinho/apelido no criador, o perfil é recarregado (o apelido pode ter mudado)
 function onAccountChange(){if(!P||!P.perfil.eh_meu||!SESSAO||!SESSAO.usuario)return;const ap=SESSAO.usuario.apelido;history.replaceState(null,"","perfil.html?u="+encodeURIComponent(ap));carregar(ap).then(()=>{ // o perfil é redesenhado: devolve o foco ao lápis do gatinho (ou ao título), não ao body
-    const l=document.querySelector(".pf-lapis[data-ed=gato]")||document.querySelector("#pf h1");if(l){if(!l.matches("button"))l.tabIndex=-1;l.focus()}})}
+    const l=document.querySelector(".pf-edw-av")||document.querySelector("#pf h1");if(l){if(!l.matches("button"))l.tabIndex=-1;l.focus()}})}
 function abrirEdicao(foco){
   const p=P.perfil;
   // cada opção: miniatura do perfil naquela rede (com o seu gatinho) e o nome na letra típica da época (sem logo)
@@ -561,6 +618,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zy"></script>
+<script src="/nav.js?v=20261231zzf"></script>
 </body>
 </html>

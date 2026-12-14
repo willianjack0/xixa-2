@@ -699,3 +699,16 @@ body.ala .hero p{color:var(--mut-strong)}
 
 /* <small> sem tamanho próprio encolhe para ~83% do pai; nunca fica abaixo de 12px (legibilidade) */
 small{font-size:max(12px,.83em)}
+/* celular/tablet: campo com letra menor que 16px faz o iPhone dar zoom na página ao tocar (e não desfaz). */
+@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:max(16px,1em)!important}}
+
+/* busca no desktop: botão com cara de campo (mais visível) e campo aberto mais largo; menu da conta com "Sair" */
+.search-toggle .st-tx{display:none}
+@media(min-width:1200px){
+  .hd .search-toggle{width:auto;min-width:168px;display:flex;align-items:center;gap:8px;padding:0 14px 0 12px;border:1px solid var(--line2);background:var(--sunk);color:var(--mut-strong);font:500 13.5px Inter,sans-serif;justify-content:flex-start}
+  .hd .search-toggle:hover,.hd .search-toggle[aria-expanded="true"]{border-color:var(--brand);background:var(--panel)}
+  .hd .search-toggle .ico{width:18px;height:18px}
+  .search-toggle .st-tx{display:inline}
+  .hd .srch{width:min(460px,calc(100% - 24px))}
+}
+.acct-menu .acct-sair{border-top:1px solid var(--line)!important;border-radius:0 0 10px 10px;margin-top:4px;color:var(--mut-strong)}

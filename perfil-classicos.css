@@ -1057,3 +1057,4 @@
 }
 @media(max-width:900px) and (min-width:641px){.ig2-pg{grid-template-columns:minmax(0,600px)}}
 @media(max-width:640px){.ig2-fone{border:0;border-radius:0;box-shadow:none}.ig2-sb{display:none}}
+.pf-blog .pf-esc{background:none;color:#a84e00;border:1px solid #ccc;border-radius:0;font:13px Georgia,serif}
