@@ -60,7 +60,7 @@ const visivel = (page, sel) => page.$$eval(sel, (l) => l.some((e) => e.getClient
 test("Moderação (mecanismo do dev: papel + data-gate): escondida para usuário comum, o atalho avisa; aparece para moderador e admin", opts, async () => {
   let { ctx, page, erros } = await abrir("/index.html");
   await page.waitForSelector("#sub button");
-  const itens = async () => page.$$eval("#sub a, #sub button", (n) => n.map((x) => x.textContent.trim()));
+  const itens = async () => page.$$eval("#sub a, #sub button, #acct-menu [role=menuitem]", (n) => n.map((x) => x.textContent.trim()));
   assert.ok(!(await itens()).some((t) => t.includes("Moderação")), "menu sem Moderação");
   assert.strictEqual(await visivel(page, '[data-gate="moderador"]'), false, "Fila → escondido");
   await page.evaluate(() => openMod());

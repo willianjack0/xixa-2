@@ -99,7 +99,8 @@ for (const pg of ["/index.html", "/memepedia.html", "/linha-do-tempo.html"]) {
   });
 }
 
-const itensDoMenu = (page) => page.$$eval("#sub a, #sub button", (n) => n.map((x) => x.textContent.trim()));
+// o menu do site (#sub) mais o menu da conta (clicar no gatinho), onde ficam a Moderação e o Sair
+const itensDoMenu = (page) => page.$$eval("#sub a, #sub button, #acct-menu [role=menuitem]", (n) => n.map((x) => x.textContent.trim()));
 const GATED = ["Ranking", "Álbum de figurinhas", "Moderação", "Enviar meme"];
 
 test("convidado em /album.html: volta para o início sem laço (o álbum só aparece com conta)", opts, async () => {

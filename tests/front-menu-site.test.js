@@ -8,12 +8,12 @@ const vm = require("node:vm");
 const RAIZ = path.join(__dirname, "..");
 const ler = (f) => fs.readFileSync(path.join(RAIZ, f), "utf8");
 
-test("menuSite: os mesmos itens do início (Categorias, Aleatório, Ranking, Moderação) com endereços que o início entende", () => {
+test("menuSite: os mesmos itens do início (Categorias, Aleatório, Ranking; a Moderação fica no menu do gatinho) com endereços que o início entende", () => {
   const js = ler("common.js"), i = js.indexOf("function menuSite("), f = js.indexOf("\n]}", i) + 3;
   assert.ok(i > 0, "menuSite existe");
   const ctx = vm.createContext({}); vm.runInContext(js.slice(i, f) + ";this.m=menuSite;", ctx);
   const itens = ctx.m([{ k: "trocas", label: "Trocas", href: "trocas.html" }]).filter((x) => !x.sp);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(itens.map((x) => x.k))), ["inicio", "tl", "cat", "rand", "rank", "wiki", "album", "trocas", "mod", "send"]);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(itens.map((x) => x.k))), ["inicio", "tl", "cat", "rand", "rank", "wiki", "album", "trocas", "send"]);
   const idx = ler("index.html");
   for (const x of itens.filter((y) => /^index\.html#/.test(y.href))) {
     const h = x.href.split("#")[1];
