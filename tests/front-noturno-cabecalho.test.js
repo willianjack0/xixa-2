@@ -104,3 +104,24 @@ test("home, imersão no escuro: anos 90 não mudaram e anos 2010 com textos >= 7
     await ctx.close();
   }
 });
+
+test("home, imersão: anos 90 iguais no claro e no escuro (fundo, janela, cartões, abas, setas e chave)", opts, async () => {
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const estilos = {};
+    for (const tema of ["light", "dark"]) {
+      const { ctx, page, erros } = await nova(vp, { tema, sessao: false });
+      await page.goto(base + "/index.html");
+      await page.waitForSelector("#tl[data-dec]");
+      await page.evaluate(() => go("1995–1999"));
+      await page.waitForTimeout(700); // o fundo tem transição de 0,4 s
+      estilos[tema] = await page.evaluate(() => { const st = (s, p) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const c = getComputedStyle(e, p || null); return [c.backgroundColor, c.backgroundImage, c.color, c.borderTopColor, c.textShadow].join("|"); };
+        const o = {};
+        for (const s of ["#tl", "#tl .cur", "#tl .cur h2", "#tl .cur p", "#tl .cur .lema", "#tl .cur .btn", "#tl .mini .card", "#tl .mini .card h3", "#tl .decs", "#tl .decs button.on", "#tl .decs button:not(.on)", "#tl .imv", "#tl .side .arw", "#tl .sec-title span", "#tl .y.on", "#tl a.vt-bottom", "#tl .mnav"]) o[s] = st(s);
+        o["#tl::after"] = st("#tl", "::after"); o["#tl .cur::before"] = st("#tl .cur", "::before");
+        return o; });
+      assert.deepStrictEqual(erros, []);
+      await ctx.close();
+    }
+    for (const k of Object.keys(estilos.light)) assert.equal(estilos.dark[k], estilos.light[k], `${vp.width}px: ${k} igual ao claro`);
+  }
+});

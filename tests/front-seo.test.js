@@ -79,5 +79,5 @@ test("criador de gato: 'Moletom' corrigido em SG.clo mantendo ordem e índices",
   const SG = new Function(bloco + '; return SG;')();
   assert.equal(SG.clo[3][0], "Moletom", "índice 3 deve ser Moletom");
   assert.equal(SG.clo[3][1], "#cfc7b4", "cor do moletom mantida");
-  assert.equal(SG.clo.length, 14, "tamanho de clo mantido");
+  assert.ok(SG.clo.length >= 14, "roupas novas só entram no fim (os índices salvos não mudam)");
 });

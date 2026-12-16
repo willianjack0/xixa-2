@@ -57,7 +57,7 @@ async function abrir(pagina, { papel = "usuario", direto = false, vp = { width: 
 }
 const visivel = (page, sel) => page.$$eval(sel, (l) => l.some((e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== "none"));
 
-test("Moderação (mecanismo do dev: papel + data-gate): escondida para usuário comum, o atalho avisa; aparece para moderador e admin", opts, async () => {
+test("Moderação (mecanismo do dev: papel + data-gate): escondida para usuário comum, o atalho avisa; aparece para moderador (e a Área Admin para admin)", opts, async () => {
   let { ctx, page, erros } = await abrir("/index.html");
   await page.waitForSelector("#sub button");
   const itens = async () => page.$$eval("#sub a, #sub button, #acct-menu [role=menuitem]", (n) => n.map((x) => x.textContent.trim()));
@@ -70,7 +70,8 @@ test("Moderação (mecanismo do dev: papel + data-gate): escondida para usuário
   for (const papel of ["moderador", "admin"]) {
     ({ ctx, page, erros } = await abrir("/index.html", { papel }));
     await page.waitForFunction(() => document.documentElement.dataset.papel && /moderador/.test(document.documentElement.dataset.papel));
-    assert.ok((await itens()).some((t) => t.includes("Moderação")), papel + ": menu com Moderação");
+    const botao = papel === "admin" ? "Área Admin" : "Moderação"; // um botão só, conforme a função
+    assert.ok((await itens()).some((t) => t.includes(botao)), papel + ": menu com " + botao);
     assert.strictEqual(await visivel(page, '[data-gate="moderador"]'), true, papel + ": Fila → visível");
     assert.deepStrictEqual(erros, []);
     await ctx.close();

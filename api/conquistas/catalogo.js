@@ -58,12 +58,32 @@ export const CONQUISTAS = [
   c('dias-50', 'Graças a Deus Hoje É Sexta-Feira', 'Visitou o museu em 50 dias diferentes.', '☀️', 'rara', 'frequencia', 'chico-pinheiro-sexta-feira', 'dias', 50),
   c('sequencia-30', 'Vai, Filhão!', 'Entrou no museu 30 dias seguidos.', '🏃', 'epica', 'frequencia', 'vai-filhao', 'sequencia', 30),
   c('sequencia-100', 'Não É Feitiçaria, É Tecnologia', 'Entrou no museu 100 dias seguidos.', '🔮', 'mitica', 'frequencia', 'nao-e-feiticaria-e-tecnologia', 'sequencia', 100),
+  // ---- mais conquistas (dez/2026): o site todo ----
+  c('pacotes-250', 'Que Show da Xuxa É Esse?!', 'Abriu 250 pacotes de figurinhas.', '🎪', 'lendaria', 'album', 'que-show-da-xuxa-e-esse', 'pacotes', 250),
+  c('figurinhas-250', 'Tá Tranquilo, Tá Favorável', 'Juntou 250 figurinhas diferentes.', '😌', 'rara', 'album', 'ta-tranquilo-ta-favoravel', 'distintas', 250),
+  c('moedas-5000', 'Chico Moedas', 'Teve 5.000 moedas guardadas ao mesmo tempo.', '🪙', 'lendaria', 'album', 'chico-moedas', 'moedas', 5000),
+  c('mesa', 'Festa no Apê', 'Abriu o álbum expandido na mesa.', '🛋️', 'comum', 'album', 'festa-no-ape', 'mesa', 1),
+  c('trocas-100', 'Pedala, Robinho!', 'Fez 100 trocas de figurinhas.', '⚽', 'lendaria', 'trocas', 'pedala-robinho', 'trocas', 100),
+  c('publicou-10', 'Beijinho no Ombro', 'Fez 10 compartilhamentos no perfil.', '💋', 'rara', 'comunidade', 'beijinho-no-ombro', 'publicacoes', 10),
+  c('recados-50', 'Senta Lá, Cláudia!', 'Deixou 50 recados em perfis de outras pessoas.', '🪑', 'rara', 'comunidade', 'senta-la-claudia', 'recados', 50),
+  c('comentarios-50', 'É Complicado Isso Aí, Cara', 'Fez 50 comentários nos memes.', '🗨️', 'rara', 'comunidade', 'e-complicado-isso-ai-cara', 'comentarios', 50),
+  c('votos-100', 'Não Gostei, Amei', 'Avaliou 100 memes.', '😍', 'rara', 'comunidade', 'nao-gostei-amei', 'votos', 100),
+  c('perfis-50', 'Senhora? Senhora!', 'Visitou o perfil de 50 colecionadores.', '🚪', 'rara', 'comunidade', 'senhora-senhora', 'perfis', 50),
+  c('links-5', 'Caneta Azul', 'Sugeriu 5 links de vídeo que foram aprovados.', '🖊️', 'epica', 'comunidade', 'caneta-azul', 'links', 5),
+  c('anos-10', 'Indo Ali', 'Passou por 10 anos da linha do tempo.', '🚶', 'comum', 'exploracao', 'indo-ali', 'anos', 10),
+  c('decadas', 'Toguro: Em Pleno 2022...', 'Visitou as quatro décadas da Memepédia.', '🕰️', 'rara', 'exploracao', 'toguro-em-pleno-2022', 'decadas', 4),
+  c('aleatorio-20', 'A Vida É uma Caixinha de Surpresas', 'Jogou o dado do meme aleatório e caiu em 20 memes diferentes.', '🎲', 'rara', 'exploracao', 'joseph-climber', 'aleatorio', 20),
+  c('sobre', 'Quem Não Tem Dinheiro Conta História', 'Leu a história do Não Salvo em Sobre o projeto.', '📜', 'comum', 'exploracao', 'paulinho-gogo-conta-historia', 'sobre', 1),
+  c('dias-100', 'Aguardem Mais 72 Horas', 'Visitou o museu em 100 dias diferentes.', '⏳', 'epica', 'frequencia', 'aguardem-72-horas', 'dias', 100),
+  c('dias-365', 'Hoje É Dia de Rock, Bebê!', 'Visitou o museu em 365 dias diferentes.', '🎸', 'mitica', 'frequencia', 'hoje-e-dia-de-rock-bebe', 'dias', 365),
   // ---- secretas ----
   c('pagina-404', 'Cadê o Chinelo?', 'Achou a página que não existe (erro 404).', '🩴', 'rara', 'secretas', 'cade-o-chinelo', 'pagina404', 1, S),
   c('madrugada', 'Que Viagem É Essa, Véi?', 'Começou o dia no museu entre meia-noite e 5 da manhã.', '🌙', 'rara', 'secretas', 'que-viagem-e-essa-vei', 'madrugada', 1, S),
   c('jujubas-10', 'Cadê a Teté? Sumiu!', 'Achou a jujuba escondida 10 vezes.', '🍬', 'epica', 'secretas', 'sumiu-cade-cadeatete-tete', 'jujubas', 10, S),
   c('konami', 'PlayStation!', 'Digitou o código secreto dos videogames.', '🎮', 'epica', 'secretas', 'yudi-playstation', 'konami', 1, S),
   c('todas-raridades', 'Eu Vou Matar o Picomon', 'Tem ao mesmo tempo figurinhas das 6 raridades.', '🐉', 'lendaria', 'secretas', 'eu-vou-matar-o-pokemon', 'raridades', 6, S),
+  c('jujuba-1', 'Morango do Amor', 'Achou a jujuba escondida pela primeira vez.', '🍓', 'comum', 'secretas', 'morango-do-amor', 'jujubas', 1, S),
+  c('noturno', 'O Lobisomem de Joanópolis', 'Apagou a luz: ligou o modo noturno.', '🐺', 'comum', 'secretas', 'lobisomem-de-joanopolis', 'noturno', 1, S),
   // ---- o topo: todas as outras ----
   c('platina', 'Ednaldo Pereira', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'ednaldo-pereira', 'outras', 0)
 ];

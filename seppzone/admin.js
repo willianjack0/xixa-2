@@ -442,6 +442,7 @@ const ABAS = [
   { id: "memes", nome: "Memes", grupo: "Acervo", papeis: ["admin"], montar: abaMemes },
   { id: "cartas", nome: "Cartas e coleções", grupo: "Acervo", papeis: ["admin"], montar: abaCartas },
   { id: "eras", nome: "Eras", grupo: "Acervo", papeis: ["admin"], montar: abaEras },
+  { id: "sobre", nome: "Sobre o projeto", grupo: "Acervo", papeis: ["admin"], montar: abaSobre },
   { id: "usuarios", nome: "Usuários", grupo: "Pessoas", papeis: ["admin"], montar: abaUsuarios },
   { id: "comunidade", nome: "Comunidade", grupo: "Pessoas", papeis: ["admin"], montar: abaComunidade },
   { id: "log", nome: "Log", grupo: "Sistema", papeis: ["admin"], montar: abaLog },
@@ -455,6 +456,7 @@ const ICONES = {
   memes: "M3 6h18v13H3zM3 6l3-3h12l3 3M8 12l3 2-3 2z",
   cartas: "M7 4h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6",
   eras: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+  sobre: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.6v.4",
   usuarios: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6",
   comunidade: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
@@ -1349,6 +1351,75 @@ function abaEras(p) {
         if (!Object.keys(corpo).length) return { ok: true, data: { semMudanca: true } }; return api("PATCH", "/api/admin/eras/" + encodeURIComponent(e.ano), corpo); } });
     if (!r) return; if (r.data.semMudanca) return aviso("Nada mudou.", "ok");
     aviso("Era salva.", "ok"); carregar();
+  }
+  trocar(p, box); carregar();
+}
+
+// ---------- Sobre o projeto (sobre.html): texto da equipe, com versões ----------
+// Sem versão salva, a página mostra este texto (o mesmo que está no sobre.html).
+const SOBRE_PADRAO = {
+  chapeu: "Sobre o projeto",
+  titulo: "Um museu da *internet brasileira*.",
+  chamada: "O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.",
+  ideia_titulo: "De onde veio a ideia",
+  ideia: "Este site é feito por fãs do Cid, da comunidade Xet, sem fins lucrativos. Mas a ideia não é nossa: foi o próprio Cid que, em uma de suas lives na Twitch, falou de um novo site do Não Salvo que fosse um **museu da internet brasileira**, um lugar para guardar a memória dos memes que marcaram o país.\n\nA gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.",
+  historia_titulo: "A história do Não Salvo",
+  historia_sub: "O blog de humor que virou vitrine dos virais brasileiros, contado a partir do verbete da Memepédia.",
+  fim: "Quer ajudar a contar essa história? Escreva ou corrija verbetes na Memepédia e envie os memes que ainda não estão no acervo."
+};
+const CAMPOS_SOBRE = [
+  { t: "secao", r: "Topo da página" },
+  { n: "chapeu", r: "Chapéu (texto pequeno acima do título)", t: "texto", max: 40 },
+  { n: "titulo", r: "Título", t: "texto", req: true, max: 90, dica: "O trecho entre *asteriscos* aparece em azul." },
+  { n: "chamada", r: "Chamada", t: "area", req: true, max: 400 },
+  { t: "secao", r: "De onde veio a ideia" },
+  { n: "ideia_titulo", r: "Título do quadro", t: "texto", req: true, max: 60 },
+  { n: "ideia", r: "Texto", t: "area", req: true, max: 2000, dica: "Parágrafos separados por uma linha em branco. O trecho entre **dois asteriscos** fica em negrito." },
+  { t: "secao", r: "História e fim da página", dica: "As quatro partes da história vêm do verbete \"Cid Não Salvo e o Império do Humor\" da Memepédia." },
+  { n: "historia_titulo", r: "Título da história", t: "texto", req: true, max: 60 },
+  { n: "historia_sub", r: "Subtítulo da história", t: "texto", max: 200 },
+  { n: "fim", r: "Convite do fim da página", t: "area", max: 300 }
+];
+function abaSobre(p) {
+  const box = h("div", { class: "sobre-adm" });
+  let dados = null;
+  async function carregar() {
+    trocar(box, carregando("Carregando o Sobre…"));
+    const r = await api("GET", "/api/admin/sobre");
+    if (!r.ok) return trocar(box, erroEstado(msgErro(r), carregar));
+    dados = r.data;
+    const c = (dados.atual && dados.atual.conteudo) || SOBRE_PADRAO;
+    const linha = (rot, v) => v ? h("div", { class: "sobre-l" }, h("span", { class: "mini" }, rot), h("p", { class: "txt" }, v)) : null;
+    trocar(box,
+      h("div", { class: "item" },
+        h("div", { class: "item-h" }, h("h3", null, "Texto da página"), chip(dados.atual ? "editado por " + (dados.atual.autor || "admin") + " · " + quando(dados.atual.em) : "texto padrão")),
+        linha("Chapéu", c.chapeu), linha("Título", c.titulo), linha("Chamada", c.chamada), linha("De onde veio a ideia: título", c.ideia_titulo),
+        linha("De onde veio a ideia: texto", c.ideia), linha("Título da história", c.historia_titulo), linha("Subtítulo da história", c.historia_sub), linha("Convite do fim", c.fim),
+        h("div", { class: "acts" },
+          h("button", { class: "b pri", type: "button", on: { click: editar } }, "Editar texto"),
+          h("a", { class: "b", href: "/sobre.html", target: "_blank", rel: "noopener" }, "Ver a página"),
+          h("a", { class: "b", href: "/memepedia.html#cid-naosalvo", target: "_blank", rel: "noopener" }, "Editar a história (verbete)"))),
+      h("h3", { class: "secao" }, "Versões"),
+      dados.versoes.length
+        ? h("ul", { class: "lista" }, dados.versoes.map((v, i) => h("li", { class: "item" },
+            h("div", { class: "item-h" }, h("h3", null, (i === 0 ? "Atual · " : "") + quando(v.criado_em)), chip(v.autor || "admin")),
+            i === 0 ? null : h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => restaurar(v) } }, "Restaurar esta versão")))))
+        : vazio("Nenhuma versão salva ainda: a página mostra o texto padrão."));
+  }
+  async function editar() {
+    const valores = Object.assign({}, SOBRE_PADRAO, (dados.atual && dados.atual.conteudo) || {});
+    const r = await formulario({ titulo: "Editar o Sobre o projeto", ok: "Salvar e publicar", valores, campos: CAMPOS_SOBRE,
+      intro: "O texto entra no ar assim que você salvar. Cada salvamento vira uma versão; dá para voltar a uma antiga.",
+      salvar: async (v) => { const conteudo = {}; for (const c of CAMPOS_SOBRE) if (c.n && v[c.n]) conteudo[c.n] = v[c.n]; return api("POST", "/api/admin/sobre", { conteudo }); } });
+    if (!r) return;
+    aviso("Sobre o projeto atualizado.", "ok"); carregar();
+  }
+  async function restaurar(v) {
+    const ok = await confirmar({ titulo: "Restaurar esta versão?", texto: "O texto de " + quando(v.criado_em) + " volta para o ar. A versão atual continua guardada.", ok: "Restaurar" });
+    if (!ok) return;
+    const r = await api("POST", "/api/admin/sobre/versoes/" + encodeURIComponent(v.id) + "/restaurar", {});
+    if (!r.ok) return aviso(msgErro(r), "erro");
+    aviso("Versão restaurada.", "ok"); carregar();
   }
   trocar(p, box); carregar();
 }

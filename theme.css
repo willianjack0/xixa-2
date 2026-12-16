@@ -209,11 +209,15 @@ a{color:inherit}
 [data-theme="dark"] .sg-o .sg-ic{filter:drop-shadow(0 0 .6px #ffffffb0) drop-shadow(0 0 .6px #ffffff80)}
 .sg-o.sq{border-radius:12px;padding:6px 10px}
 /* acessórios e roupas: quadros todos do mesmo tamanho (antes cada um crescia com o nome) */
-.sg-row.sg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.sg-row.sg-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sg-grade .sg-o.sq{width:100%;min-width:0;height:88px;padding:6px 6px;align-content:center;gap:2px;overflow:hidden}
 .sg-grade .sg-o.sq{display:grid;grid-template-rows:34px auto;place-items:center}
 .sg-grade .sg-o.sq .sg-ic,.sg-grade .sg-o.sq i{margin:0 auto}
-.sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:break-word;hyphens:manual}
+/* bandeiras do orgulho: cada uma com o nome embaixo (legenda), todos os quadros do mesmo tamanho */
+.sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 4px;justify-items:center}
+.sg-band{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.sg-band .sg-band-n{display:block;max-width:76px;font-size:12px;line-height:1.2;font-weight:600;text-align:center;color:var(--txt);cursor:pointer;overflow-wrap:normal;word-break:normal;hyphens:manual}
 /* tablet e celular (<=980px): folha de tela cheia. Prévia compacta e sticky no topo (sempre visível ao rolar até as cores),
    Salvar numa barra sticky embaixo (fora do bloco do formulário, com safe-area). overflow:clip (e não hidden) para o sticky funcionar. */
 @media(max-width:980px){

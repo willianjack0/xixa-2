@@ -142,11 +142,13 @@ test("usuário comum logado: vê Ranking, Álbum e Enviar meme, mas NÃO a Moder
 });
 
 for (const papel of ["moderador", "admin"]) {
-  test(`${papel}: vê a Moderação no menu e o botão da fila`, opts, async () => {
+  test(`${papel}: vê ${papel === "admin" ? "a Área Admin" : "a Moderação"} no menu e o botão da fila`, opts, async () => {
     const { ctx, page, erros } = await abrir("/index.html", { logado: true, convidado: false, papel });
     await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true);
     const itens = await itensDoMenu(page);
-    for (const g of GATED) assert.ok(itens.some((t) => t.includes(g)), papel + " deveria ver " + g);
+    // admin vê "Área Admin" no lugar de "Moderação" (um botão só, conforme a função)
+    for (const g of GATED.map((x) => (x === "Moderação" && papel === "admin" ? "Área Admin" : x))) assert.ok(itens.some((t) => t.includes(g)), papel + " deveria ver " + g);
+    if (papel === "admin") assert.ok(!itens.some((t) => t.includes("Moderação")), "admin não vê os dois botões");
     assert.strictEqual(await page.evaluate(() => document.documentElement.dataset.papel), "logado moderador");
     assert.notStrictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('[data-gate="moderador"]')).display), "none");
     assert.deepStrictEqual(erros, []);

@@ -29,38 +29,147 @@
   const plural=(p,n)=>n===1?p:p==="comum"?"comuns":p+"s";
   let uid=0;
 
-  // ---------- o emblema (SVG próprio): hexágono lapidado; quanto mais rara, mais adornos ----------
+  // ---------- o emblema (SVG próprio): hexágono lapidado com o ícone da conquista; quanto mais rara, mais adornos e mais vida ----------
   const estrela=(cx,cy,R,r)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(1)+" "+(cy+q*Math.sin(a)).toFixed(1)}return d+"Z"};
+  // ---------- ícones próprios de cada conquista (traço desenhado para o site, caixa 48×48) ----------
+  // p = traço, f = preenchido (usa a cor do grupo: branco no ícone, escuro na sombra)
+  const p=d=>`<path d="${d}"/>`,f=d=>`<path d="${d}" fill="currentColor" stroke="none"/>`;
+  const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,cf=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
+  const est=(x,y,R,r)=>f(estrela(x,y,R,r));
+  const brilho4=(x,y,R)=>f(`M${x} ${y-R}Q${x} ${y} ${x+R} ${y}Q${x} ${y} ${x} ${y+R}Q${x} ${y} ${x-R} ${y}Q${x} ${y} ${x} ${y-R}Z`);
+  const G={
+    pacote:p("M12 13L16 9L20 13L24 9L28 13L32 9L36 13V39H12Z")+est(24,27,7.5,3.2),
+    fogo:p("M24 6C30 14 36 18 36 28A12 12 0 0 1 12 28C12 22 16 19 18 15C19 20 21 22 23 22C22 16 22 11 24 6Z")+f("M24 26C27 29 29 31 29 34A5 5 0 0 1 19 34C19 31 22 29 24 26Z"),
+    caca:p("M10 14H34V38H10Z")+p("M34 20H38V30")+c(38,17,2.4)+p("M14 20H30V30H14Z")+p("M19.3 20V30M24.7 20V30")+f("M12 34H32V36H12Z"),
+    tenda:p("M8 38L24 9L40 38Z")+p("M24 9V5L30 7L24 9")+p("M24 9L18 38M24 9L30 38")+f("M21 38Q24 30 27 38Z"),
+    halter:p("M14 24H34")+f("M9 15H15V33H9Z")+f("M33 15H39V33H33Z")+f("M5 19H9V29H5Z")+f("M39 19H43V29H39Z"),
+    chapeu:p("M6 30C14 36 34 36 42 30")+p("M14 30C14 22 16 14 20 14C22 14 23 16 24 16C25 16 26 14 28 14C32 14 34 22 34 30")+f("M15 26H33V29H15Z"),
+    cartas:p("M9 15L25 11L30 35L14 39Z")+p("M21 12L36 9L41 33L31 35")+est(20,26,4.5,2),
+    garrafa:p("M21 6H27V14C31 16 32 19 32 23V41H16V23C16 19 17 16 21 14Z")+f("M16 26H32V34H16Z")+p("M30 4L34 1M33 7L38 6M18 3L15 0"),
+    urso:c(24,27,12)+c(13,15,4.5)+c(35,15,4.5)+cf(19.5,24,1.8)+cf(28.5,24,1.8)+p("M20 31Q24 34 28 31")+cf(24,28.5,2.2),
+    alvo:c(22,26,15)+c(22,26,9)+cf(22,26,3.4)+p("M22 26L40 8")+p("M34 8H40V14"),
+    taca:p("M14 8H34V18A10 10 0 0 1 14 18Z")+p("M14 11H8V14A6 6 0 0 0 14 20M34 11H40V14A6 6 0 0 1 34 20")+p("M24 28V35")+f("M16 35H32V41H16Z"),
+    estrelao:est(24,25,15,6.4)+p("M24 3V6M43 18L40 19M37 41L35 38M11 41L13 38M5 18L8 19"),
+    brilhos:brilho4(19,27,13)+brilho4(35,13,7)+brilho4(36,36,5),
+    chifre:p("M24 5L31 41H17Z")+p("M19.6 30L29.3 27M21.2 22.4L27.7 20M22.6 15L26.2 13.6")+brilho4(39,12,5)+brilho4(9,20,4),
+    saco:p("M18 13C14 18 9 23 9 31C9 38 15 41 24 41C33 41 39 38 39 31C39 23 34 18 30 13Z")+p("M18 13L15 7H33L30 13")+p("M27 23C25 21 20 22 21 25C22 28 27 27 27 31C27 34 22 35 20 33M24 20V36"),
+    moedas:p("M10 37A11 3.5 0 0 0 32 37V33")+p("M10 37V33A11 3.5 0 0 0 32 33")+p("M10 33V29A11 3.5 0 0 0 32 29V33M10 29V25A11 3.5 0 0 1 32 25V29M10 25A11 3.5 0 0 0 32 25")+c(34,16,8)+p("M34 12V20"),
+    sofa:p("M8 22V35H40V22")+p("M12 22V18A4 4 0 0 1 16 14H32A4 4 0 0 1 36 18V22")+p("M8 22A3 3 0 0 1 14 22V29H34V22A3 3 0 0 1 40 22")+p("M11 35V39M37 35V39"),
+    troca:p("M8 17H36L30 11")+p("M40 31H12L18 37"),
+    caixa:p("M8 17L24 10L40 17V33L24 40L8 33Z")+p("M8 17L24 24L40 17M24 24V40")+p("M16 13.5L32 20.5V26"),
+    oculos:p("M5 18H43")+f("M8 18H21L20 25A5 5 0 0 1 15 29H13A5 5 0 0 1 8 24Z")+f("M27 18H40V24A5 5 0 0 1 35 29H33A5 5 0 0 1 28 25Z")+p("M21 20Q24 18 27 20"),
+    bola:c(24,24,16)+f("M24 17L30.7 21.9L28.1 29.7H19.9L17.3 21.9Z")+p("M24 17V8M30.7 21.9L38 18.6M28.1 29.7L33 37M19.9 29.7L15 37M17.3 21.9L10 18.6"),
+    camera:p("M6 16H15L18 11H30L33 16H42V38H6Z")+c(24,26,7.5)+cf(24,26,3)+cf(36,20.5,1.6),
+    fotos:p("M14 13H40V35H14Z")+p("M9 18V40H35")+p("M14 31L22 23L29 30L33 26L40 33")+cf(33,19,2.4),
+    labios:p("M5 24C11 16 18 15 24 19C30 15 37 16 43 24C37 34 11 34 5 24Z")+p("M5 24C17 27 31 27 43 24")+f("M7.5 25C16 33 32 33 40.5 25C31 27.5 17 27.5 7.5 25Z"),
+    tesoura:c(13,35,5.5)+c(35,35,5.5)+p("M17 31L35 7M31 31L13 7")+cf(24,19.5,1.8),
+    olho:p("M4 24C10 13 38 13 44 24C38 35 10 35 4 24Z")+c(24,24,7.5)+cf(24,24,3.2)+cf(27,21,1.3),
+    porta:p("M12 41V7H34V41")+p("M7 41H41")+p("M12 7L28 11V41")+cf(24,26,1.8),
+    megafone:p("M8 20H14L34 10V38L14 28H8Z")+p("M14 20V28")+p("M16 29L19 39H24L22 31")+p("M38 19Q41 24 38 29"),
+    cadeira:p("M14 6V41M34 6V41")+p("M14 9H34M14 15H34")+p("M14 25H34")+p("M14 25L11 30M34 25L37 30"),
+    balao:p("M8 11H40V31H22L14 38V31H8Z")+cf(17,21,2)+cf(24,21,2)+cf(31,21,2),
+    baloes:p("M5 9H29V25H15L9 30V25H5Z")+p("M33 18H43V33H39V38L33 33H19V29"),
+    estrela:est(24,25,16,7)+f(estrela(24,25,6,2.6)),
+    coracao:p("M24 40C14 32 6 26 6 17A9 9 0 0 1 24 13A9 9 0 0 1 42 17C42 26 34 32 24 40Z")+est(24,23,7,3),
+    tv:p("M6 14H42V37H6Z")+p("M18 6L24 14L30 6")+f("M20 20L30 25.5L20 31Z")+p("M14 41H34"),
+    caneta:p("M30 6L42 18L18 42H6V30Z")+p("M25 11L37 23")+p("M6 42L14 34")+f("M6 42L6 36L12 42Z"),
+    livro:p("M24 13C19 9 12 9 6 10V37C12 36 19 36 24 40C29 36 36 36 42 37V10C36 9 29 9 24 13Z")+p("M24 13V40")+p("M11 17H19M11 23H19M29 17H37M29 23H37"),
+    capelo:f("M24 9L45 18L24 27L3 18Z")+p("M12 22V32C16 37 32 37 36 32V22")+p("M41 20V31")+cf(41,33,2.2),
+    vhs:p("M5 12H43V36H5Z")+p("M13 17H35V29H13Z")+c(19,23,3.4)+c(29,23,3.4)+p("M19 23H29")+f("M9 32H17V34H9Z")+f("M31 32H39V34H31Z"),
+    coroa:f("M7 36L5 14L16 23L24 8L32 23L43 14L41 36Z")+p("M7 40H41")+cf(5,13,2.6)+cf(24,7,2.6)+cf(43,13,2.6),
+    pipoca:p("M12 20L16 42H32L36 20Z")+p("M20 20L22 42M28 20L26 42")+f("M12 21A5 5 0 0 1 14 12A5 5 0 0 1 22 8A5 5 0 0 1 30 9A5 5 0 0 1 36 15A5 5 0 0 1 36 21Z"),
+    carrinho:p("M4 8H10L15 30H37L41 14H12")+cf(18,37,3.2)+cf(34,37,3.2)+p("M24 4V10M20 7L24 10L28 7"),
+    bandeira:p("M10 43V5")+p("M10 7H40V29H10")+f("M10 7H17.5V12.5H10ZM25 7H32.5V12.5H25ZM17.5 12.5H25V18H17.5ZM32.5 12.5H40V18H32.5ZM10 18H17.5V23.5H10ZM25 18H32.5V23.5H25ZM17.5 23.5H25V29H17.5ZM32.5 23.5H40V29H32.5Z"),
+    livros:p("M7 41V9H15V41")+p("M15 41V14H23V41")+p("M24 15L31 13L39 40L32 42Z")+p("M5 41H43")+p("M7 15H15M15 20H23"),
+    coruja:p("M10 12L15 17C20 14 28 14 33 17L38 12V31C38 38 32 42 24 42C16 42 10 38 10 31Z")+c(18,24,5)+c(30,24,5)+cf(18,24,2)+cf(30,24,2)+f("M22 29L24 33L26 29Z"),
+    lampada:p("M17 30C13 27 11 23 11 19A13 13 0 0 1 37 19C37 23 35 27 31 30V34H17Z")+p("M18 38H30M20 42H28")+p("M21 30V22L24 25L27 22V30")+p("M3 19H6M42 19H45M8 6L10 8M40 6L38 8"),
+    mapa:p("M5 12L16 8L32 13L43 9V37L32 41L16 36L5 40Z")+p("M16 8V36M32 13V41")+f("M24 7C20 7 18 10 18 13C18 18 24 24 24 24C24 24 30 18 30 13C30 10 28 7 24 7Z"),
+    pegadas:f("M9 27C8 33 10 39 14 39C18 39 20 34 19 28C18 23 10 22 9 27Z")+cf(9.5,21.5,1.9)+cf(13.5,19.5,2.1)+cf(17.8,21,1.9)+f("M29 13C28 19 30 25 34 25C38 25 40 20 39 14C38 9 30 8 29 13Z")+cf(29.5,7.5,1.9)+cf(33.5,5.5,2.1)+cf(37.8,7,1.9),
+    relogio:c(24,25,16)+p("M24 15V25L31 30")+p("M24 5V9M17 4H31")+cf(24,25,2),
+    dado:p("M9 9H39V39H9Z")+cf(16,16,2.8)+cf(32,16,2.8)+cf(24,24,2.8)+cf(16,32,2.8)+cf(32,32,2.8),
+    pergaminho:p("M14 10H38A4 4 0 0 1 38 18H34V38A4 4 0 0 1 30 42H10A4 4 0 0 1 10 34H14V10")+p("M14 10A4 4 0 0 0 14 18H34")+p("M19 23H29M19 29H29M10 34H30A4 4 0 0 0 30 42"),
+    caneca:p("M8 16H32V34A6 6 0 0 1 26 40H14A6 6 0 0 1 8 34Z")+p("M32 20H36A5 5 0 0 1 36 30H32")+p("M14 4Q11 8 14 11M20 4Q17 8 20 11M26 4Q23 8 26 11"),
+    calendario:p("M6 11H42V41H6Z")+f("M6 11H42V19H6Z")+p("M15 6V14M33 6V14")+f("M27 26H35V34H27Z"),
+    sol:c(24,24,8.5)+p("M24 4V9M24 39V44M4 24H9M39 24H44M10 10L13.5 13.5M34.5 34.5L38 38M10 38L13.5 34.5M34.5 13.5L38 10"),
+    raio:f("M27 3L9 27H22L19 45L39 19H26Z"),
+    ampulheta:p("M11 5H37M11 43H37")+p("M14 5C14 16 22 19 22 24C22 29 14 32 14 43M34 5C34 16 26 19 26 24C26 29 34 32 34 43")+f("M18 41C19 35 24 33 24 33C24 33 29 35 30 41Z")+f("M19 13H29C28 17 24 20 24 20C24 20 20 17 19 13Z"),
+    bola_cristal:c(24,21,15)+p("M11 38H37L33 44H15Z")+p("M16 16A9 9 0 0 1 23 10")+brilho4(29,24,5)+brilho4(19,27,3),
+    guitarra:p("M30 18L41 7")+p("M38 4L44 10")+p("M30 18C27 15 22 16 21 20C17 18 11 20 9 25C6 32 12 41 19 40C24 39 27 34 26 30C30 29 33 24 30 18Z")+cf(21,30,2.8)+p("M14 33L17 36"),
+    chinelo:p("M17 4C25 4 30 9 30 18C30 28 26 34 26 39C26 43 22 45 18 44C14 43 12 40 12 36C12 30 8 24 8 16C8 8 12 4 17 4Z")+p("M12 16L19 22L28 15")+cf(19,22,2.2),
+    lua:f("M29 6A17 17 0 1 0 41 33A14 14 0 0 1 29 6Z")+est(36,12,5,2)+brilho4(42,22,3),
+    bala:p("M15 24A9 7.5 0 1 0 33 24A9 7.5 0 1 0 15 24Z")+f("M15.5 24L6 15L8.5 24L6 33Z")+f("M32.5 24L42 15L39.5 24L42 33Z")+p("M20 18L25 30M26 17.5L30.5 27"),
+    morango:p("M24 15C14 14 8 19 9 26C10 35 19 42 24 43C29 42 38 35 39 26C40 19 34 14 24 15Z")+f("M24 15L17 9L22 10L24 5L26 10L31 9Z")+cf(18,24,1.4)+cf(24,22,1.4)+cf(30,24,1.4)+cf(21,30,1.4)+cf(27,30,1.4)+cf(24,36,1.4),
+    controle:p("M14 15H34C40 15 44 22 44 30C44 36 40 38 37 36L32 31H16L11 36C8 38 4 36 4 30C4 22 8 15 14 15Z")+p("M14 20V28M10 24H18")+cf(31,22,2.2)+cf(36,26,2.2),
+    ovo:p("M24 5C33 5 39 20 39 29C39 37 32 43 24 43C16 43 9 37 9 29C9 20 15 5 24 5Z")+p("M10 26L16 22L20 27L25 21L30 27L34 22L38 26")+est(24,35,4.5,2),
+    pata:f("M24 25C18 25 13 32 13 37C13 41 17 42 20 41C22 40 26 40 28 41C31 42 35 41 35 37C35 32 30 25 24 25Z")+cf(11,20,3.8)+cf(19,12,4.2)+cf(29,12,4.2)+cf(37,20,3.8),
+    diamante:p("M14 8H34L43 19L24 42L5 19Z")+p("M5 19H43")+p("M14 8L19 19L24 42L29 19L34 8")+p("M19 19L24 8L29 19"),
+    cadeado:p("M11 22H37V42H11Z")+p("M16 22V16A8 8 0 0 1 32 16V22")+cf(24,30,3.4)+f("M22.5 31H25.5L26.5 37H21.5Z"),
+    interroga:p("M16 16A8 8 0 1 1 28 22.5C25.5 24 24 25.5 24 29V31")+cf(24,38.5,3)
+  };
+  // cada conquista com o seu desenho (as que vierem depois sem desenho usam a estrela)
+  const ICO_ID={"primeiro-pacote":"pacote","pacotes-25":"fogo","pacotes-100":"caca","pacotes-250":"tenda","figurinhas-50":"halter","figurinhas-150":"chapeu",
+    "figurinhas-250":"cartas","figurinhas-400":"garrafa",favorita:"urso","colecao-1":"alvo","colecao-4":"taca","colecoes-todas":"estrelao",lendaria:"brilhos",mitica:"chifre",
+    "moedas-1000":"saco","moedas-5000":"moedas",mesa:"sofa","troca-1":"troca","trocas-10":"caixa","trocas-50":"oculos","trocas-100":"bola",publicou:"camera",
+    "publicou-10":"labios",visual:"tesoura","perfis-10":"olho","perfis-50":"porta","recados-10":"megafone","recados-50":"cadeira","comentarios-10":"balao",
+    "comentarios-50":"baloes","votos-20":"estrela","votos-100":"coracao","link-aprovado":"tv","links-5":"caneta","memepedia-1":"livro","memepedia-25":"capelo",
+    "envio-aprovado":"vhs","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
+    "verbetes-200":"lampada","linha-completa":"mapa","anos-10":"pegadas",decadas:"relogio","aleatorio-20":"dado",sobre:"pergaminho","sequencia-3":"caneca",
+    "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
+    "pagina-404":"chinelo",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
+  const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
+
   const HEX="M60 5 L108 32 Q110 33 110 35 L110 85 Q110 87 108 88 L60 115 L12 88 Q10 87 10 85 L10 35 Q10 33 12 32 Z";
   const HEXI="M60 17 L98 38 L98 82 L60 103 L22 82 L22 38 Z";
+  // facetas da moldura (luz vindo de cima à esquerda)
+  const VO=[[60,5],[110,33],[110,87],[60,115],[10,87],[10,33]],VI=[[60,17],[98,38],[98,82],[60,103],[22,82],[22,38]];
+  const LUZ=[["#fff",.22],["#000",.08],["#000",.24],["#000",.14],["#fff",.06],["#fff",.34]];
+  const FACETAS=VO.map((v,i)=>{const j=(i+1)%6;return `<path d="M${v} L${VO[j]} L${VI[j]} L${VI[i]} Z" fill="${LUZ[i][0]}" opacity="${LUZ[i][1]}"/>`}).join("");
   function emblema(x,o){o=o||{};const tam=o.tam||72,bloq=!!o.bloqueada,r=rarOk(x.raridade),C=COR[r],k="cq"+(++uid);
-    const centro=bloq?(x.secreta?"?":"🔒"):(x.emoji||"★"),letra=bloq&&x.secreta;
-    const holo=r==="mitica";
-    const frame=holo?`<linearGradient id="${k}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ae6"/><stop offset=".25" stop-color="#ffe27a"/><stop offset=".5" stop-color="#7affc8"/><stop offset=".75" stop-color="#7ab8ff"/><stop offset="1" stop-color="#c07aff"/></linearGradient>`
+    const nv=RAR.indexOf(r),holo=r==="mitica",vivo=!bloq;
+    // mítica: a moldura holográfica gira as cores sem parar
+    const anima=holo&&vivo&&!reduz()?`<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="5s" repeatCount="indefinite"/>`:"";
+    const frame=holo?`<linearGradient id="${k}f" x1="0" y1="0" x2="1" y2="1">ANIMA<stop offset="0" stop-color="#ff7ae6"/><stop offset=".25" stop-color="#ffe27a"/><stop offset=".5" stop-color="#7affc8"/><stop offset=".75" stop-color="#7ab8ff"/><stop offset="1" stop-color="#c07aff"/></linearGradient>`.replace("ANIMA",anima)
       :`<linearGradient id="${k}f" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${C.f[0]}"/><stop offset=".5" stop-color="${C.f[1]}"/><stop offset="1" stop-color="${C.f[2]}"/></linearGradient>`;
     // adornos por raridade (atrás do hexágono)
     let atras="",frente="";
-    if(r==="epica"||r==="lendaria"||r==="mitica"){ // asas laterais
-      const a=r==="epica"?C.f[1]:r==="lendaria"?"#f0b429":`url(#${k}f)`;
-      atras+=`<path d="M12 46 L-6 38 L2 52 L-8 56 L4 64 L-4 72 L12 74 Z" fill="${a}" opacity=".9"/><path d="M108 46 L126 38 L118 52 L128 56 L116 64 L124 72 L108 74 Z" fill="${a}" opacity=".9"/>`}
-    if(r==="lendaria"||r==="mitica"){ // louros embaixo
-      const l=r==="lendaria"?"#d99a00":"#9fffe0";
-      for(let i=0;i<5;i++){const y=108-i*9,dx=18+i*6;atras+=`<ellipse cx="${60-dx}" cy="${y}" rx="7" ry="3.4" fill="${l}" transform="rotate(${-35+i*8} ${60-dx} ${y})"/><ellipse cx="${60+dx}" cy="${y}" rx="7" ry="3.4" fill="${l}" transform="rotate(${35-i*8} ${60+dx} ${y})"/>`}}
-    if(r==="mitica")frente+=`<path d="M42 4 L48 -10 L54 0 L60 -14 L66 0 L72 -10 L78 4 Z" fill="url(#${k}f)" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><circle cx="60" cy="-10" r="2.6" fill="#fff"/>`;
-    if(r==="rara"||r==="epica"||r==="lendaria")frente+=`<path d="${estrela(60,112,8,3.4)}" fill="${r==="lendaria"?"#fff3a8":"#fff"}" stroke="${C.f[2]}" stroke-width="1"/>`;
-    const estrelas=holo?Array.from({length:9},(_,i)=>`<circle cx="${30+((i*37)%60)}" cy="${34+((i*23)%52)}" r="${i%3?0.9:1.4}" fill="#fff" opacity="${.5+(i%3)*.2}"/>`).join(""):"";
-    return `<svg class="cq-emb cq-${r}${bloq?" cq-bloq":""}" viewBox="-12 -16 144 146" width="${tam}" height="${Math.round(tam*146/144)}" aria-hidden="true" focusable="false">
+    if(vivo&&nv>=3){ // lendária e mítica: raios girando atrás de tudo
+      let d="";for(let i=0;i<16;i++){const a=i*Math.PI/8,w=.07,R=78;d+=`M60 60L${(60+R*Math.cos(a-w)).toFixed(1)} ${(60+R*Math.sin(a-w)).toFixed(1)}L${(60+R*Math.cos(a+w)).toFixed(1)} ${(60+R*Math.sin(a+w)).toFixed(1)}Z`}
+      atras+=`<g class="cq-e-raios"><path d="${d}" fill="url(#${k}r)"/></g>`}
+    if(nv>=2){ // asas laterais em camadas
+      const a=r==="epica"?C.f[1]:r==="lendaria"?"#f0b429":`url(#${k}f)`,b2=r==="epica"?C.f[2]:r==="lendaria"?"#b07800":`url(#${k}f)`;
+      atras+=`<path d="M12 44 L-8 34 L-1 48 L-12 52 L0 60 L-9 68 L12 76 Z" fill="${b2}" opacity=".85"/><path d="M108 44 L128 34 L121 48 L132 52 L120 60 L129 68 L108 76 Z" fill="${b2}" opacity=".85"/>`
+        +`<path d="M12 48 L-2 42 L4 53 L-4 57 L5 62 L-2 69 L12 72 Z" fill="${a}"/><path d="M108 48 L122 42 L116 53 L124 57 L115 62 L122 69 L108 72 Z" fill="${a}"/>`}
+    if(nv>=3){ // louros embaixo
+      const l=r==="lendaria"?"#e0a800":"#9fffe0",l2=r==="lendaria"?"#fff0a0":"#e0fff6";
+      for(let i=0;i<5;i++){const y=108-i*9,dx=18+i*6;atras+=`<ellipse cx="${60-dx}" cy="${y}" rx="7.4" ry="3.4" fill="${l}" transform="rotate(${-35+i*8} ${60-dx} ${y})"/><ellipse cx="${60+dx}" cy="${y}" rx="7.4" ry="3.4" fill="${l}" transform="rotate(${35-i*8} ${60+dx} ${y})"/><ellipse cx="${60-dx-1}" cy="${y-1}" rx="3.4" ry="1.2" fill="${l2}" opacity=".7" transform="rotate(${-35+i*8} ${60-dx} ${y})"/><ellipse cx="${60+dx+1}" cy="${y-1}" rx="3.4" ry="1.2" fill="${l2}" opacity=".7" transform="rotate(${35-i*8} ${60+dx} ${y})"/>`}}
+    if(holo)frente+=`<path d="M40 5 L46 -11 L53 0 L60 -15 L67 0 L74 -11 L80 5 Z" fill="url(#${k}f)" stroke="#fff" stroke-opacity=".8" stroke-width="1.2" stroke-linejoin="round"/><circle cx="60" cy="-11" r="2.8" fill="#fff"/><circle cx="46" cy="-7" r="1.6" fill="#fff"/><circle cx="74" cy="-7" r="1.6" fill="#fff"/>`;
+    if(nv>=1&&nv<=3)frente+=`<path d="${estrela(60,112,8.5,3.6)}" fill="${r==="lendaria"?"#fff3a8":"#fff"}" stroke="${C.f[2]}" stroke-width="1.2" stroke-linejoin="round"/>`;
+    // pedrinhas nas pontas laterais (épica para cima)
+    if(nv>=2)frente+=[[10,60],[110,60]].map(([px,py])=>`<path d="M${px} ${py-5} L${px+4} ${py} L${px} ${py+5} L${px-4} ${py} Z" fill="${holo?"#fff":C.f[0]}" stroke="${holo?"#c07aff":C.f[2]}" stroke-width="1"/>`).join("");
+    // brilhinhos que piscam em volta (épica para cima)
+    const cint=vivo&&nv>=2?`<g class="cq-e-cint">${[[4,14,7],[116,22,6],[104,112,5],[14,104,4.5]].slice(0,nv).map(([sx,sy,R])=>`<path d="M${sx} ${sy-R}Q${sx} ${sy} ${sx+R} ${sy}Q${sx} ${sy} ${sx} ${sy+R}Q${sx} ${sy} ${sx-R} ${sy}Q${sx} ${sy} ${sx} ${sy-R}Z" fill="#fff"/>`).join("")}</g>`:"";
+    // partículas em órbita (mítica)
+    const orb=vivo&&holo?`<g class="cq-e-orb"><circle cx="60" cy="-6" r="2.6" fill="#fff"/><circle cx="126" cy="60" r="1.8" fill="#ffe27a"/><circle cx="60" cy="126" r="2.2" fill="#7affc8"/><circle cx="-6" cy="60" r="1.6" fill="#7ab8ff"/></g>`:"";
+    const estrelas=holo?Array.from({length:11},(_,i)=>`<circle cx="${26+((i*37)%68)}" cy="${30+((i*23)%60)}" r="${i%3?0.9:1.5}" fill="#fff" opacity="${.45+(i%3)*.2}"/>`).join(""):"";
+    const g=icone(x,bloq),cor=bloq?"#e9edf3":nv>=3&&!holo?"#fffaf0":"#fff";
+    return `<svg class="cq-emb cq-${r}${bloq?" cq-bloq":""}" viewBox="-14 -18 148 150" width="${tam}" height="${Math.round(tam*150/148)}" aria-hidden="true" focusable="false">
       <defs>${frame}<linearGradient id="${k}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.m[0]}"/><stop offset="1" stop-color="${C.m[1]}"/></linearGradient>
-        <clipPath id="${k}c"><path d="${HEXI}"/></clipPath></defs>
+        <radialGradient id="${k}l" cx=".5" cy=".18" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="${k}r" cx="60" cy="60" r="78" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="${C.g}" stop-opacity=".75"/><stop offset="1" stop-color="${C.g}" stop-opacity="0"/></radialGradient>
+        <clipPath id="${k}c"><path d="${HEXI}"/></clipPath><clipPath id="${k}h"><path d="${HEX}"/></clipPath></defs>
       <g class="cq-adorno">${atras}</g>
       <path d="${HEX}" fill="url(#${k}f)"/>
-      <path d="${HEX}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
+      <g clip-path="url(#${k}h)">${FACETAS}</g>
+      <path d="${HEX}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
       <path d="${HEXI}" fill="url(#${k}m)"/>
-      <g clip-path="url(#${k}c)">${estrelas}<path d="M22 38 L60 17 L60 60 Z" fill="#fff" opacity=".10"/><path d="M98 82 L60 103 L60 60 Z" fill="#000" opacity=".16"/>
+      <g clip-path="url(#${k}c)">${estrelas}<path d="${HEXI}" fill="url(#${k}l)"/><path d="M98 82 L60 103 L22 82 L22 70 Q60 92 98 70 Z" fill="#000" opacity=".16"/>
         <rect class="cq-brilho" x="-60" y="0" width="26" height="130" fill="#fff" opacity=".35" transform="skewX(-20)"/></g>
-      <path d="${HEXI}" fill="none" stroke="${holo?"#fff":C.f[0]}" stroke-opacity=".5" stroke-width="1.2"/>
-      <text x="60" y="${letra?73:74}" text-anchor="middle" font-size="${letra?40:36}" font-weight="800" font-family="Baloo 2,Inter,sans-serif" fill="${letra?"#fff":"#000"}">${esc(centro)}</text>
-      ${frente}</svg>`}
+      <path d="${HEXI}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="2.4" transform="translate(0 1)"/>
+      <path d="${HEXI}" fill="none" stroke="${holo?"#fff":C.f[0]}" stroke-opacity=".6" stroke-width="1.2"/>
+      <g class="cq-ico" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="translate(31 33.4) scale(1.21)" color="#000" opacity=".38">${g}</g>
+        <g transform="translate(31 31) scale(1.21)" color="${cor}">${g}</g></g>
+      ${frente}${cint}${orb}</svg>`}
 
   // ---------- marcas de exploração (meme assistido, verbete lido, ano, perfil, 404, segredo) ----------
   const MARCADAS=new Set(),ESPERA=[];
@@ -80,7 +189,7 @@
 
   // ---------- fila de celebração ----------
   const FILA=[],VISTAS=new Set();let tocando=false,tAg=0,ULTIMO=null;
-  const ocupado=()=>!!document.querySelector("#modal.open,dialog[open]:not(.cq-dlg),.mbox.pa-on,.vw-open");
+  const ocupado=()=>!!document.querySelector("#modal.open,dialog[open]:not(.cq-dlg):not(.cq-zoom),.mbox.pa-on,.vw-open");
   async function verificar(){
     if(!window.Api||!Api.conquistas||!logado())return null;
     let r;try{r=await Api.conquistas({silencioso:true})}catch(e){return null}
@@ -166,12 +275,37 @@
     const por=new Map(cq.itens.map(x=>[x.id,x])),dest=(cq.destaque||[]).map(id=>por.get(id)).filter(Boolean);
     const cont={};cq.itens.forEach(x=>{if(x.ganha_em)cont[x.raridade]=(cont[x.raridade]||0)+1});
     const voz=VOZ[o.layout]||{t:"Conquistas",v:"Ver todas ›"};
-    return `<div class="cq-vit"><button type="button" class="cq-vit-bt" data-cq-todas aria-label="Conquistas: ${cq.ganhas} de ${cq.total}. Ver todas">
-      <span class="cq-vit-topo"><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></span>
+    // a caixa toda abre a lista; cada emblema abre o detalhe ampliado da conquista
+    return `<div class="cq-vit"><div class="cq-vit-bt" data-cq-todas>
+      <button type="button" class="cq-vit-topo" data-cq-todas aria-label="Conquistas: ${cq.ganhas} de ${cq.total}. Ver todas"><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></button>
       <span class="cq-vit-corpo"><span class="cq-vit-anel">${anel(cq.ganhas,cq.total,52)}</span>
-        ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<span class="cq-vit-i" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})">${emblema(x,{tam:44})}</span>`).join("")}</span>`
+        ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<button type="button" class="cq-vit-i" data-cq-ver="${esc(x.id)}" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})" aria-label="Ver a conquista ${esc(x.nome)}">${emblema(x,{tam:44})}</button>`).join("")}</span>`
           :`<span class="cq-vit-v">${eu?"Abra pacotes, explore o museu e participe para desbloquear a primeira!":"Ainda sem conquistas."}</span>`}</span>
-      ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</button></div>`}
+      ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</div></div>`}
+
+  // ---------- detalhe: a conquista "cresce" do lugar onde foi tocada até o meio da tela ----------
+  function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
+    document.querySelector("dialog.cq-zoom")?.remove();
+    const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
+    d.innerHTML=`<div class="cq-zoom-in"><button type="button" class="cq-x" data-x aria-label="Fechar">✕</button>
+      <div class="cq-zoom-palco"><span class="cq-zoom-luz" aria-hidden="true"></span><span class="cq-zoom-e">${emblema(x,{tam:200,bloqueada:!g})}</span></div>
+      <p class="cq-zoom-r"><span class="cq-pill cq-pill-${r}">${esc(NOME_RAR[r])}</span><span>${esc(GRUPO[x.grupo]||"")}</span></p>
+      <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
+      ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
+      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Ainda bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
+      ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
+    document.body.appendChild(d);d.showModal();som("conquistaPassa");
+    // FLIP: o emblema sai do tamanho e da posição de onde foi tocado
+    const alvo=d.querySelector(".cq-zoom-e"),caixa=d.querySelector(".cq-zoom-in");
+    if(origem&&origem.getBoundingClientRect&&!reduz()){const a=origem.getBoundingClientRect(),b=alvo.getBoundingClientRect();
+      if(a.width&&b.width){const sx=a.width/b.width,dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2);
+        alvo.style.transform=`translate(${dx}px,${dy}px) scale(${sx})`;caixa.classList.add("entrando");
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{alvo.classList.add("voa");alvo.style.transform="";caixa.classList.remove("entrando")}))}}
+    const fechar=()=>{if(!d.open)return;d.classList.add("sai");setTimeout(()=>d.close(),reduz()?0:180)};
+    d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar()});
+    d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
+    d.addEventListener("close",()=>{setTimeout(()=>d.remove(),30);if(origem&&origem.isConnected&&origem.focus)try{origem.focus({preventScroll:true})}catch(e){}});
+    d.querySelector("[data-x]").focus({preventScroll:true})}
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
@@ -192,7 +326,7 @@
     const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso;
       return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
         <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
-        <span class="cq-card-e">${emblema(x,{tam:64,bloqueada:!g})}</span>
+        <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
         <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
           <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
@@ -229,6 +363,7 @@
     const msg=d.querySelector(".cq-msg"),nEl=d.querySelector("#cqDestN"),grs=d.querySelector(".cq-grs");
     d.addEventListener("click",async e=>{
       if(e.target===d||e.target.closest("[data-x]")){d.close();return}
+      const zv=e.target.closest("[data-cq-ver]");if(zv){detalhe(cq.itens.find(x=>x.id===zv.dataset.cqVer),zv);return}
       const ab=e.target.closest("[data-aba]");
       if(ab){filtro=ab.dataset.aba;d.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-selected",String(b===ab)));grs.innerHTML=grupos();grs.scrollTop=0;return}
       const b=e.target.closest("[data-est]");
@@ -251,5 +386,5 @@
   // a visita do dia pode ter saído antes deste arquivo carregar: confere uma vez quando a sessão estiver pronta
   (()=>{let n=0;const t=setInterval(()=>{if(logado()){clearInterval(t);agendar(1800)}else if(++n>40)clearInterval(t)},500)})();
 
-  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,ultimo:()=>ULTIMO};
+  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,ultimo:()=>ULTIMO};
 })();

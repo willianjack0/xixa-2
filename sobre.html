@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
+<script src="gate.js?v=20261120c"></script>
+<script src="cliente-economia.js?v=20261231zzv"></script>
+<title>Sobre o projeto · NÃO SALVO</title>
+<meta name="description" content="Por que o novo Não Salvo existe: um museu da internet brasileira feito por fãs, a partir de uma ideia do Cid, e a história do Não Salvo.">
+<link rel="canonical" href="https://naosalvo.fishlab.com.br/sobre.html">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sobre o projeto · NÃO SALVO">
+<meta property="og:description" content="Um museu da internet brasileira feito por fãs, a partir de uma ideia do Cid. E a história do Não Salvo.">
+<meta property="og:url" content="https://naosalvo.fishlab.com.br/sobre.html">
+<meta property="og:image" content="https://naosalvo.fishlab.com.br/logo-hero.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sobre o projeto · NÃO SALVO">
+<meta name="twitter:description" content="Um museu da internet brasileira feito por fãs, a partir de uma ideia do Cid. E a história do Não Salvo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zzv">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzv">
+<script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
+<style>
+/* Sobre o projeto: na identidade do site (azul do logo, Baloo nos títulos, cartões claros/escuros pelo tema) */
+.sob{max-width:1000px;margin:0 auto;padding:26px 20px 70px;color:var(--txt)}
+.sob-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:center;padding:30px 32px;border-radius:28px;
+  background:radial-gradient(120% 140% at 100% 0,var(--bg-glow),transparent 60%),var(--panel);box-shadow:0 0 0 1px var(--line),0 14px 40px var(--glow)}
+.sob-k{margin:0;font:800 12px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--brand-text)}
+.sob-hero h1{margin:8px 0 10px;font:800 clamp(34px,5.2vw,54px)/1.02 "Baloo 2",Inter,sans-serif;letter-spacing:-.5px}
+.sob-hero h1 em{font-style:normal;color:var(--brand-display)}
+.sob-lead{margin:0;font-size:17px;line-height:1.6;color:var(--mut-strong)}
+.sob-logo{justify-self:center;width:min(100%,330px);filter:drop-shadow(0 14px 26px var(--glow))}
+.sob-logo img{display:block;width:100%;height:auto}
+.sob-ideia{position:relative;margin:26px 0 0;padding:26px 28px 24px 30px;border-radius:24px;background:linear-gradient(135deg,var(--brand-soft),var(--panel) 70%);box-shadow:0 0 0 1px var(--line2)}
+.sob-ideia::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:0 5px 5px 0;background:linear-gradient(var(--brand2),var(--brand-strong))}
+.sob-ideia h2{margin:0 0 10px;display:flex;align-items:center;gap:10px;font:800 24px/1.2 "Baloo 2",Inter,sans-serif}
+.sob-ideia h2 .ico{width:26px;height:26px;color:var(--brand-text)}
+.sob-ideia p{margin:0 0 10px;font-size:16px;line-height:1.65}.sob-ideia p:last-child{margin:0}
+.sob-feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px;padding:0;list-style:none}
+.sob-feat a{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px;border-radius:18px;background:var(--panel);box-shadow:0 0 0 1px var(--line);text-decoration:none;color:var(--txt);transition:transform .15s,box-shadow .15s}
+.sob-feat a:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line2),0 10px 24px var(--glow)}
+.sob-feat a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.sob-feat .ico{width:26px;height:26px;color:var(--brand-text)}
+.sob-feat b{font:800 17px "Baloo 2",Inter,sans-serif}.sob-feat span{font-size:13.5px;line-height:1.45;color:var(--mut)}
+.sob-h2{margin:42px 0 4px;font:800 clamp(26px,3.6vw,34px)/1.1 "Baloo 2",Inter,sans-serif}
+.sob-sub{margin:0 0 18px;color:var(--mut);font-size:15px}
+.sob-hist{position:relative;display:grid;gap:16px;padding-left:34px}
+.sob-hist::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:3px;border-radius:3px;background:linear-gradient(var(--brand2),var(--line2))}
+.sob-cap{position:relative;padding:20px 22px;border-radius:20px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.sob-cap::before{content:"";position:absolute;left:-29px;top:24px;width:15px;height:15px;border-radius:50%;background:var(--panel);border:3px solid var(--brand);box-shadow:0 0 0 4px var(--bg)}
+.sob-cap h3{margin:0 0 8px;font:800 21px/1.2 "Baloo 2",Inter,sans-serif;color:var(--brand-text)}
+.sob-cap p{margin:0 0 10px;font-size:16px;line-height:1.7}.sob-cap p:last-of-type{margin-bottom:0}
+.sob-cap ul{margin:0;padding-left:20px}.sob-cap li{margin:6px 0;font-size:15.5px;line-height:1.6}
+.sob-fonte{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 12.5px Inter,sans-serif;color:var(--mut);text-decoration:none;min-height:32px}
+.sob-fonte:hover{color:var(--brand-text);text-decoration:underline}.sob-fonte .ico{width:14px;height:14px}
+.sob-fim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:34px;padding:22px 24px;border-radius:22px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.sob-fim p{margin:0;font-size:15px;color:var(--mut-strong);max-width:52ch;line-height:1.55}
+.sob-fim .bts{display:flex;flex-wrap:wrap;gap:10px}
+.sob-fim .btn{min-height:44px}
+@media(max-width:860px){.sob-hero{grid-template-columns:1fr;text-align:center;padding:24px 20px}.sob-logo{order:-1;width:min(70%,240px)}.sob-feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sob{padding:16px 14px 56px}.sob-ideia{padding:20px 18px 18px 22px}.sob-feat{grid-template-columns:1fr}.sob-hist{padding-left:26px}.sob-hist::before{left:8px}.sob-cap{padding:16px}.sob-cap::before{left:-25px}.sob-fim{padding:18px}}
+@media(prefers-reduced-motion:reduce){.sob-feat a{transition:none}.sob-feat a:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="sob" id="sobre">
+  <section class="sob-hero" aria-labelledby="sbT">
+    <div>
+      <p class="sob-k" id="sbK">Sobre o projeto</p>
+      <h1 id="sbT">Um museu da <em>internet brasileira</em>.</h1>
+      <p class="sob-lead" id="sbLead">O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.</p>
+    </div>
+    <div class="sob-logo"><picture><source srcset="logo-hero.webp?v=4" type="image/webp"><img src="logo-hero.png?v=4" alt="Não Salvo" width="640" height="528"></picture></div>
+  </section>
+
+  <section class="sob-ideia" aria-labelledby="sbIdeia">
+    <h2 id="sbIdeia"><i data-ic="star"></i><span id="sbIdeiaT">De onde veio a ideia</span></h2><div id="sbIdeiaTx">
+    <p>Este site é feito por fãs do Cid, da comunidade Xet, sem fins lucrativos. Mas a ideia não é nossa: foi o próprio Cid que, em uma de suas lives na Twitch, falou de um novo site do Não Salvo que fosse um <b>museu da internet brasileira</b>, um lugar para guardar a memória dos memes que marcaram o país.</p>
+    <p>A gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.</p></div>
+  </section>
+
+  <ul class="sob-feat" aria-label="O que tem no museu">
+    <li><a href="linha-do-tempo.html"><i data-ic="timeline"></i><b>Linha do tempo</b><span>Ano a ano, dos anos 90 até hoje, com a cara da internet de cada época.</span></a></li>
+    <li><a href="memepedia.html"><i data-ic="book"></i><b>Memepédia</b><span>A enciclopédia dos memes brasileiros, escrita pela comunidade.</span></a></li>
+    <li><a href="album.html"><i data-ic="album"></i><b>Álbum de figurinhas</b><span>Abra pacotes, complete coleções e troque as repetidas.</span></a></li>
+    <li><a href="index.html#send"><i data-ic="send"></i><b>Envie um meme</b><span>Viu um meme que falta? Mande, e a moderação revisa.</span></a></li>
+  </ul>
+
+  <h2 class="sob-h2" id="historia">A história do Não Salvo</h2>
+  <p class="sob-sub" id="sbHistSub">O blog de humor que virou vitrine dos virais brasileiros, contado a partir do verbete da Memepédia.</p>
+  <div class="sob-hist" id="sbHist"></div>
+
+  <div class="sob-fim">
+    <p id="sbFim">Quer ajudar a contar essa história? Escreva ou corrija verbetes na Memepédia e envie os memes que ainda não estão no acervo.</p>
+    <div class="bts"><a class="btn" href="memepedia.html"><i data-ic="book"></i>Abrir a Memepédia</a><a class="btn ghost" href="linha-do-tempo.html"><i data-ic="timeline"></i>Explorar por ano</a></div>
+  </div>
+</main>
+<script src="common.js?v=20261231zzv"></script>
+<script src="sons-pacote.js?v=20261231zzv"></script>
+<script src="conquistas.js?v=20261231zzv"></script>
+<script src="data.js?v=20261204a"></script>
+<script>
+renderHeader("sobre",{sub:menuSite()});
+renderWallet();
+// o texto vem do verbete "Cid Não Salvo e o Império do Humor" da Memepédia: esta é a cópia de quando a página foi feita;
+// se o verbete for atualizado, a versão mais nova (do servidor) entra no lugar
+const VERBETE="cid-naosalvo";
+const CAPS=[["origem","Como tudo começou"],["porque","Por que marcou a internet"],["hoje","E hoje?"],["curiosidades","Curiosidades"]];
+let SB={"curiosidades": {"texto": "- Orkut: antes do blog, Cid diz ter tido mais de mil comunidades no Orkut.\n- Primeiro anúncio: o primeiro espaço publicitário vendido custou R$ 50, pago por uma operadora de telefonia.\n- Auge: em 2012, o Não Salvo tinha cerca de 1 milhão de visitas por dia.\n- Rede: em 2013, a Não Salvo Network reunia 20 sites e cerca de 7 milhões de visitas por mês.\n- Cid diz ter sido um dos primeiros a vender publicidade em sites de humor no Brasil. A primeira venda foi de R$ 50 para uma operadora de telefonia. Cerca de dois anos e meio depois do lançamento, marcas e agências passaram a procurar o site, e quase todas as grandes marcas que anunciavam na internet brasileira chegaram a aparecer na rede.\n- E-mails: na mesma época, o site recebia cerca de 2 mil e-mails por dia.\n- Galvão Bueno: o narrador agradeceu pessoalmente a Cid pelo \"Cala a boca, Galvão\" em 2016.\n- Para a Nossa Alegria: o vídeo saiu de 8 para mais de 46 milhões de visualizações depois de passar pelo site.\n- Em 2019, Cid disse que a internet do começo era \"anárquica\" e que hoje seria difícil um site crescer como o Não Salvo cresceu, porque as plataformas mudam a cada dois anos.\n- Foi entrevistado em programas como Trolalá (MTV, 2012), Programa do Jô (2013), The Noite com Danilo Gentili (2015) e Queimando a Língua (2018). Em 2016, na estreia do Adnight, de Marcelo Adnet, encontrou Galvão Bueno, que agradeceu pela repercussão do \"Cala a boca, Galvão\" e disse ter levado a brincadeira \"na boa\".", "fonte": "https://startupi.com.br/?p=212318"}, "hoje": {"texto": "Hoje Cid faz transmissões ao vivo na Twitch, no canal cidcidoso, e é um dos precursores das lives IRL (\"in real life\", ao vivo na rua) no Brasil. Desde pelo menos o começo de 2020 ele transmite \"rolês de rua\" marcados como IRL. Nas lives, viaja por diversas cidades brasileiras e por países do mundo todo, mostrando pontos turísticos e também lugares menos conhecidos, levando essas viagens ao Xet, que é o nome de sua comunidade na Twitch, e a quem não tem condições financeiras de conhecê-las pessoalmente.\n\nAntes da Twitch, levou o humor do site para outros formatos: a partir de 2015 apresentou por alguns anos o podcast Não Ouvo, que já não comanda, e a partir de 2016 publicou no canal Cid Cidoso, no YouTube, séries como \"Biografia Não Salvo\" e \"O Novo Estagiário do Não Salvo\".", "fonte": "https://twitchtracker.com/cidcidoso/streams"}, "origem": {"texto": "Maurício Cid, o Cid, também conhecido como Cid Cidoso e Cid Não Salvo, criador do blog de humor Não Salvo.\n\nCid começou a ficar conhecido na internet por volta de 2007, no Orkut, onde, segundo ele, viralizou e chegou a ter mais de mil comunidades. Na época, trabalhava como web designer em uma operadora de TV por assinatura e escrevia o blog no trajeto para o trabalho. Em novembro de 2008, lançou o Não Salvo, que publicava imagens e vídeos engraçados garimpados na internet. Depois, deixou o emprego para se dedicar só ao site.\n\nO Não Salvo cresceu até virar uma rede. Em 2013, segundo o Startupi, Cid comandava outras 19 páginas de conteúdo que formavam a Não Salvo Network, com humor, curiosidades e conteúdo picante, somando cerca de 7 milhões de visitas por mês. Segundo Cid, o auge do site foi em 2012, com cerca de 1 milhão de visitas por dia.", "fonte": "https://startupi.com.br/?p=212318"}, "porque": {"texto": "O Não Salvo foi uma das principais vitrines de vídeos virais da internet brasileira entre o fim dos anos 2000 e o começo dos anos 2010. Muitos vídeos caseiros que viraram memes ganharam alcance nacional depois de aparecer no site. O exemplo mais famoso é \"Para a Nossa Alegria\": segundo Cid, o vídeo tinha 8 visualizações quando foi publicado e passou de 46 milhões depois. Um dos irmãos do vídeo chegou a gravar um comercial de escola de inglês com a atriz Jessica Alba.\n\nCid diz que o Não Salvo ajudou a lançar nomes como Felipe Neto, MC Brinquedo, MC Bin Laden e MC Maiara.\n\nNa Copa de 2010, Cid e os leitores do site criaram a brincadeira \"Cala boca, Galvão\". O site fez um vídeo em inglês dizendo que a frase ajudaria um instituto de proteção a pássaros ameaçados, e estrangeiros entraram na onda sem entender a piada. Segundo Cid, até hoje é a hashtag que passou mais tempo nos trending topics mundiais do Twitter. Galvão Bueno disse depois que, graças à brincadeira, foi parar no El País e no The New York Times.", "fonte": "https://www.jornaldocomercio.com/_conteudo/ge/noticias/2019/08/696336-a-zueira-ends-sim--acredita-cid-do-nao-salvo.html"}};
+function paragrafos(t){return String(t||"").split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)}
+function capHTML([k,tit]){const c=SB[k];if(!c||!c.texto)return"";
+  const linhas=String(c.texto).split("\n").map(l=>l.trim()).filter(Boolean),lista=linhas.length&&linhas.every(l=>/^[-•]\s/.test(l));
+  const corpo=lista?`<ul>${linhas.map(l=>`<li>${escapeHtml(l.replace(/^[-•]\s+/,""))}</li>`).join("")}</ul>`:paragrafos(c.texto).map(p=>`<p>${escapeHtml(p)}</p>`).join("");
+  let host="";try{host=c.fonte?new URL(c.fonte).hostname.replace(/^www\./,""):""}catch(e){}
+  return`<article class="sob-cap" id="${k}"><h3>${escapeHtml(tit)}</h3>${corpo}${host?`<a class="sob-fonte" href="${escapeHtml(c.fonte)}" target="_blank" rel="noopener noreferrer">${icon("link")}Fonte: ${escapeHtml(host)}</a>`:""}</article>`}
+function pintar(){document.getElementById("sbHist").innerHTML=CAPS.map(capHTML).join("")}
+pintar();
+// texto da equipe (editável no painel, aba "Sobre o projeto"): sem versão salva, fica o texto que já está na página
+const fmtSobre=(t,forte)=>escapeHtml(t).replace(forte?/\*\*([^*]+)\*\*/g:/\*([^*]+)\*/g,forte?"<b>$1</b>":"<em>$1</em>");
+function textoEquipe(c){if(!c||typeof c!=="object")return;const $=id=>document.getElementById(id);
+  if(c.chapeu)$("sbK").textContent=c.chapeu;
+  if(c.titulo){$("sbT").innerHTML=fmtSobre(c.titulo,false);document.title=c.titulo.replace(/\*/g,"")+" · NÃO SALVO"}
+  if(c.chamada)$("sbLead").textContent=c.chamada;
+  if(c.ideia_titulo)$("sbIdeiaT").textContent=c.ideia_titulo;
+  if(c.ideia)$("sbIdeiaTx").innerHTML=paragrafos(c.ideia).map(p=>`<p>${fmtSobre(p,true)}</p>`).join("");
+  if(c.historia_titulo)$("historia").textContent=c.historia_titulo;
+  if(c.historia_sub)$("sbHistSub").textContent=c.historia_sub;
+  if(c.fim)$("sbFim").textContent=c.fim}
+fetch("/api/sobre",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null).then(d=>{if(d&&d.conteudo)textoEquipe(d.conteudo)}).catch(()=>{});
+fetch("/api/memepedia",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null)
+  .then(d=>{const v=d&&d[VERBETE];if(v&&typeof v==="object"&&CAPS.some(([k])=>v[k]&&v[k].texto)){SB=Object.assign({},SB,v);pintar()}}).catch(()=>{});
+document.querySelectorAll("[data-ic]").forEach(e=>{e.outerHTML=icon(e.dataset.ic)});
+if(window.Conquistas)Conquistas.evento("sobre");
+</script>
+<script src="/nav.js?v=20261129a"></script>
+</body>
+</html>

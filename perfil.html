@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zzm"></script>
-<script src="cliente-economia.js?v=20261231zzm"></script>
+<script src="gate.js?v=20261231zzv"></script>
+<script src="cliente-economia.js?v=20261231zzv"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzm">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzm">
-<link rel="stylesheet" href="perfil.css?v=20261231zzm">
-<link rel="stylesheet" href="trocas.css?v=20261231zzm">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzm">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzm">
+<link rel="stylesheet" href="theme.css?v=20261231zzv">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzv">
+<link rel="stylesheet" href="viewer.css?v=20261231zzv">
+<link rel="stylesheet" href="perfil.css?v=20261231zzv">
+<link rel="stylesheet" href="trocas.css?v=20261231zzv">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzv">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzv">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -58,15 +58,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzm"></script>
-<script src="sons-pacote.js?v=20261231zzm"></script>
-<script src="conquistas.js?v=20261231zzm"></script>
-<script src="data.js?v=20261231zzm"></script>
-<script src="player.js?v=20261231zzm"></script>
-<script src="viewer.js?v=20261231zzm"></script>
-<script src="alertas.js?v=20261231zzm"></script>
-<script src="trocas.js?v=20261231zzm"></script>
-<script src="perfil-classicos.js?v=20261231zzm"></script>
+<script src="common.js?v=20261231zzv"></script>
+<script src="sons-pacote.js?v=20261231zzv"></script>
+<script src="conquistas.js?v=20261231zzv"></script>
+<script src="data.js?v=20261231zzv"></script>
+<script src="player.js?v=20261231zzv"></script>
+<script src="viewer.js?v=20261231zzv"></script>
+<script src="alertas.js?v=20261231zzv"></script>
+<script src="trocas.js?v=20261231zzv"></script>
+<script src="perfil-classicos.js?v=20261231zzv"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -153,7 +153,9 @@ function abrirConquistas(){if(!window.Conquistas||!P||!P.conquistas)return;
   Conquistas.abrirLista(P.conquistas,{eu:false,layout:P.perfil.layout,apelido:P.perfil.apelido})}
 // a celebração leva ao próprio perfil: abre a lista na hora (sem recarregar)
 window.abrirMinhasConquistas=()=>{if(P&&P.perfil&&P.perfil.eh_meu)carregar(P.perfil.apelido).then(()=>abrirConquistas())};
-document.addEventListener("click",e=>{if(e.target.closest("[data-cq-todas]"))abrirConquistas()});
+document.addEventListener("click",e=>{const v=e.target.closest(".cq-vit [data-cq-ver]");
+  if(v&&P&&P.conquistas){e.preventDefault();Conquistas.detalhe(P.conquistas.itens.find(x=>x.id===v.dataset.cqVer),v);return}
+  if(e.target.closest("[data-cq-todas]"))abrirConquistas()});
 function colsHTML(){return `<div class="pf-cols">${P.album.colecoes.map(k=>{const c=colecao(k.id),pct=k.total?Math.round(k.tenho/k.total*100):0;
   return `<div class="pf-col" style="--cc:${esc(c?c.c:"#0a6a9a")}"><span class="ic" aria-hidden="true">${esc(c?c.ic:"📒")}</span><span><b>${esc(k.nome)}${k.completa?" ✔":""}</b><span class="br"><i style="width:${pct}%"></i></span></span><small>${k.tenho}/${k.total}</small></div>`}).join("")}</div>`}
 // ---- figurinhas guardadas: de cara só aparecem as até 5 escolhidas (e a favorita, na caixa dela); o resto abre num clique ----
@@ -618,6 +620,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzm"></script>
+<script src="/nav.js?v=20261231zzv"></script>
 </body>
 </html>

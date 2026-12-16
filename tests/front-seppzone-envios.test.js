@@ -1,4 +1,4 @@
-// Área adm (/seppzone), "Área adm" no menu da conta (só admin), insígnia de moderador no ranking, envio de meme e pedido de remoção
+// Área adm (/seppzone), "Área Admin" ou "Moderação" no menu da conta (um botão só, conforme a função), insígnia de moderador no ranking, envio de meme e pedido de remoção
 // ligados à API. API mockada via page.route. Roda com arquivo explícito: node --test tests/front-seppzone-envios.test.js
 // Precisa do Playwright (npm i playwright; npx playwright install chromium). Sem ele os testes são pulados.
 // Se estiver instalado fora do projeto: PLAYWRIGHT_MODULE=/caminho/node_modules/playwright · CHROMIUM_PATH=/caminho/chrome
@@ -78,18 +78,19 @@ const itensDoMenuConta = async (page) => {
   return page.$$eval("#acct-menu [role=menuitem]", (n) => n.map((x) => ({ t: x.textContent.trim(), href: x.getAttribute("href") })));
 };
 
-test("menu da conta: 'Área adm' só para admin, apontando para /seppzone/", opts, async () => {
-  for (const [papel, ve] of [["admin", true], ["moderador", false], ["usuario", false]]) {
+test("menu da conta: um botão só conforme a função (admin: Área Admin; moderador: Moderação; usuário: nenhum)", opts, async () => {
+  for (const [papel, esperado, href] of [["admin", "Área Admin", "/seppzone/"], ["moderador", "Moderação", "/seppzone/#moderacao"], ["usuario", null, null]]) {
     const { ctx, page, erros } = await abrir("/index.html", { papel });
     const itens = await itensDoMenuConta(page);
-    const adm = itens.find((i) => /Área adm/.test(i.t));
-    assert.strictEqual(!!adm, ve, `${papel}: Área adm ${ve ? "deveria" : "não deveria"} aparecer (${itens.map((i) => i.t).join(" | ")})`);
-    if (ve) assert.strictEqual(adm.href, "/seppzone/");
+    const adm = itens.filter((i) => /Área Admin|Moderação/.test(i.t));
+    assert.strictEqual(adm.length, esperado ? 1 : 0, `${papel}: ${itens.map((i) => i.t).join(" | ")}`);
+    if (esperado) { assert.strictEqual(adm[0].t, esperado); assert.strictEqual(adm[0].href, href); }
     assert.ok(itens.some((i) => /Ver o meu perfil/.test(i.t)), "o resto do menu continua");
     assert.deepStrictEqual(erros, []);
     await ctx.close();
   }
 });
+
 
 test("ranking: insígnia 'Moderador' só em quem é moderador e 'Admin' só em admin (usuário comum sem nenhuma)", opts, async () => {
   const { ctx, page, erros } = await abrir("/index.html");

@@ -44,6 +44,8 @@ export async function metricas(pool, usuario) {
                count(*) FILTER (WHERE tipo = 'verbete')::int AS verbetes,
                count(*) FILTER (WHERE tipo = 'perfil')::int AS perfis,
                bool_or(tipo = 'pagina404') AS pagina404, bool_or(tipo = 'konami') AS konami,
+               bool_or(tipo = 'sobre') AS sobre, bool_or(tipo = 'mesa') AS mesa, bool_or(tipo = 'noturno') AS noturno,
+               count(*) FILTER (WHERE tipo = 'decada')::int AS decadas, count(*) FILTER (WHERE tipo = 'aleatorio')::int AS aleatorio,
                (SELECT count(*) FROM eras)::int AS eras,
                count(*) FILTER (WHERE tipo = 'ano' AND ref ~ '^[0-9]{4}$' AND ref::int IN (SELECT ano FROM eras))::int AS anos
           FROM conquistas_eventos WHERE usuario_id = $1`),
@@ -59,6 +61,7 @@ export async function metricas(pool, usuario) {
     dias: xp.dias || 0, jujubas: xp.jujubas || 0, madrugada: xp.madrugada ? 1 : 0, sequencia: Number(seq) || 0,
     memes: ev.memes || 0, verbetes: ev.verbetes || 0, perfis: ev.perfis || 0,
     pagina404: ev.pagina404 ? 1 : 0, konami: ev.konami ? 1 : 0,
+    sobre: ev.sobre ? 1 : 0, mesa: ev.mesa ? 1 : 0, noturno: ev.noturno ? 1 : 0, decadas: ev.decadas || 0, aleatorio: ev.aleatorio || 0,
     linha: ev.eras > 0 && ev.anos >= ev.eras ? 1 : 0, anos: ev.anos || 0, anos_total: ev.eras || 0
   };
   return m;
@@ -154,13 +157,14 @@ export async function definirDestaque(pool, usuario, ids) {
   return { destaque: ids };
 }
 
-export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami'];
+export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio'];
+const DECADAS = ['90', '2000', '2010', '2020'];
 /** Marca de exploração mandada pelo site. Valida o item no banco (meme publicado, ano da linha do tempo, perfil existente).
  *  Devolve { nova } (false = já tinha essa marca ou o item não vale). */
 export async function registrarEvento(pool, usuario, tipo, ref) {
   if (!TIPOS_EVENTO.includes(tipo)) throw new ErroNegocio(422, 'tipo inválido');
   let r = typeof ref === 'string' ? ref.trim() : '';
-  if (tipo === 'meme' || tipo === 'verbete') {
+  if (tipo === 'meme' || tipo === 'verbete' || tipo === 'aleatorio') {
     if (!REF.test(r)) throw new ErroNegocio(422, 'meme inválido');
     const { rows } = await pool.query("SELECT 1 FROM memes WHERE id = $1 AND status = 'publicado'", [r]);
     if (!rows.length) return { nova: false };
@@ -176,8 +180,12 @@ export async function registrarEvento(pool, usuario, tipo, ref) {
     const { rows } = await pool.query('SELECT id FROM usuarios WHERE lower(apelido) = lower($1) AND NOT banido AND removida_em IS NULL', [r]);
     if (!rows.length || Number(rows[0].id) === Number(usuario.id)) return { nova: false };
     r = String(rows[0].id);
+  } else if (tipo === 'decada') {
+    // as quatro décadas da Memepédia ("d90", "d2000"... ou só "90", "2000"...)
+    r = r.replace(/^d/, '');
+    if (!DECADAS.includes(r)) throw new ErroNegocio(422, 'década inválida');
   } else {
-    r = tipo; // pagina404 e konami: uma marca só
+    r = tipo; // pagina404, konami, sobre, mesa e noturno: uma marca só
   }
   const { rowCount } = await pool.query(
     'INSERT INTO conquistas_eventos (usuario_id, tipo, ref) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [usuario.id, tipo, r]);

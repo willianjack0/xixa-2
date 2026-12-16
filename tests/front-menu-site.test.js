@@ -22,7 +22,7 @@ test("menuSite: os mesmos itens do início (Categorias, Aleatório, Ranking; a M
 });
 
 test("páginas do site usam menuSite; o álbum continua com o menu próprio", () => {
-  for (const p of ["memepedia.html", "linha-do-tempo.html", "perfil.html", "trocas.html", "404.html", "enviar-arte.html", "roteiro-teste.html", "privacidade.html", "termos.html"]) {
+  for (const p of ["memepedia.html", "linha-do-tempo.html", "perfil.html", "trocas.html", "404.html", "enviar-arte.html", "roteiro-teste.html", "privacidade.html", "sobre.html", "termos.html"]) {
     assert.match(ler(p), /renderHeader\("[^"]+",\{sub:menuSite\(/, p);
   }
   assert.ok(!/menuSite\(/.test(ler("album.html")), "álbum tem menu próprio");

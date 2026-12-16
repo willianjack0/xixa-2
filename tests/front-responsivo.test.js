@@ -50,7 +50,7 @@ async function nova(vp, { toque = false } = {}) {
   return { ctx, page, erros };
 }
 
-const PAGINAS = ["index.html", "linha-do-tempo.html", "memepedia.html", "album.html", "trocas.html", "perfil.html", "conquistas.html", "entrar.html", "enviar-arte.html", "termos.html", "privacidade.html", "404.html"];
+const PAGINAS = ["index.html", "linha-do-tempo.html", "memepedia.html", "album.html", "trocas.html", "perfil.html", "conquistas.html", "entrar.html", "enviar-arte.html", "termos.html", "privacidade.html", "sobre.html", "404.html"];
 for (const width of [320, 360, 768, 1024, 1366, 1920]) test(`${width}px: nenhuma página passa da largura da tela`, opts, async () => {
   const { ctx, page, erros } = await nova({ width, height: 900 }, { toque: width < 1025 });
   for (const pg of PAGINAS) {

@@ -115,6 +115,29 @@ test('eventos de exploração: validados no servidor e contados sem repetir', { 
   assert.deepEqual(item(r, 'perfis-10').progresso, { atual: 1, meta: 10 });
 });
 
+test('novas marcas (dez/2026): Sobre o projeto, álbum expandido, modo noturno, décadas da Memepédia e dado do aleatório', { skip }, async () => {
+  const a = await novo();
+  for (const t of ['sobre', 'mesa', 'noturno']) {
+    assert.equal((await POST('/api/conquistas/evento', { tipo: t }, a.u)).json.nova, true, t);
+    assert.equal((await POST('/api/conquistas/evento', { tipo: t, ref: 'outra-coisa' }, a.u)).json.nova, false, t + ': uma marca só');
+  }
+  for (const d of ['d90', 'd2000', 'd2010']) assert.equal((await POST('/api/conquistas/evento', { tipo: 'decada', ref: d }, a.u)).json.nova, true, d);
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'decada', ref: 'd1980' }, a.u)).status, 422, 'década que não existe');
+  let r = await GET('/api/conquistas', a.u);
+  for (const id of ['sobre', 'mesa', 'noturno']) assert.ok(ganhas(r).includes(id), id);
+  assert.ok(!ganhas(r).includes('decadas'), 'faltam décadas');
+  assert.deepEqual(item(r, 'decadas').progresso, { atual: 3, meta: 4 });
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'decada', ref: '2020' }, a.u)).json.nova, true);
+  // dado do aleatório: conta memes diferentes e só memes que existem
+  const memes = (await q("SELECT id FROM memes WHERE status = 'publicado' ORDER BY id LIMIT 20")).map((x) => x.id);
+  for (const id of memes) await POST('/api/conquistas/evento', { tipo: 'aleatorio', ref: id }, a.u);
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'aleatorio', ref: 'nao-existe-zz' }, a.u)).json.nova, false);
+  r = await GET('/api/conquistas', a.u);
+  assert.ok(ganhas(r).includes('decadas'), 'as quatro décadas');
+  assert.equal(ganhas(r).includes('aleatorio-20'), memes.length >= 20, 'dado em 20 memes diferentes');
+  assert.equal(item(r, 'noturno').nome, 'O Lobisomem de Joanópolis', 'secreta revelada depois de ganhar');
+});
+
 test('linha do tempo completa: precisa passar por todas as eras (os anos 90 chegam como "1995–1999")', { skip }, async () => {
   const a = await novo();
   const eras = (await q('SELECT ano FROM eras ORDER BY ano')).map((r) => r.ano);

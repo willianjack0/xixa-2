@@ -481,21 +481,15 @@ body:has(main .facts) .nsft2{margin-top:22px}
 }
 @media(max-width:760px){#tl[data-dec="2020"] .decs{gap:0}#tl[data-dec="2020"] .decs button{font-size:14px}}
 /* ===== modo noturno de cada década ===== */
-/* 90: página pessoal de fundo preto com texto neon (muito comum na época) */
-:root[data-theme="dark"] #tl[data-dec="90"]{background-color:#000;border-color:#555}
-:root[data-theme="dark"] #tl[data-dec="90"]::after{background:#111;color:#9a9a9a}
-:root[data-theme="dark"] #tl[data-dec="90"] .cur{background:#2b2b2b;border-color:#6a6a6a #0a0a0a #0a0a0a #6a6a6a}
-:root[data-theme="dark"] #tl[data-dec="90"] .cur::before{background:linear-gradient(90deg,#400040,#a000a0)}
-:root[data-theme="dark"] #tl[data-dec="90"] .cur p{color:#e6e6e6}
-:root[data-theme="dark"] #tl[data-dec="90"] .cur h2{color:#ff66ff;text-shadow:3px 3px 0 #000}
-:root[data-theme="dark"] #tl[data-dec="90"] .cur .lema{color:#7fd3ff}
-:root[data-theme="dark"] #tl[data-dec="90"] .cur .btn,:root[data-theme="dark"] #tl[data-dec="90"] .decs,:root[data-theme="dark"] #tl[data-dec="90"] .decs button,:root[data-theme="dark"] #tl[data-dec="90"] .side .arw{background:#3a3a3a;color:#fff;border-color:#777 #111 #111 #777}
-:root[data-theme="dark"] #tl[data-dec="90"] .decs button.on{background:#222;border-color:#111 #777 #777 #111;color:#0f0}
-:root[data-theme="dark"] #tl[data-dec="90"] .mini .card{background:#000;border-color:#444}
-:root[data-theme="dark"] #tl[data-dec="90"] .mini .card h3{color:#39ff14}
-:root[data-theme="dark"] #tl[data-dec="90"] .mini .card .meta{background:#000}
 
 /* 2000 no escuro: só o FUNDO vira noite (céu, lua, estrelas e morro); a janela, a barra e os botões do XP continuam iguais aos do claro */
+/* anos 90 com a imersão ligada: igual no claro e no escuro (a página de época tem cores fixas).
+   Tudo que fica em cima do cenário usa a paleta do tema claro */
+:root[data-theme="dark"] #tl[data-dec="90"]{color-scheme:light;color:var(--txt);
+  --bg:#eaf6fd;--panel:#ffffff;--panel2:#f3faff;--sunk:#f6fbff;--line:#cfe4f3;--line2:#a9d3ee;--txt:#0b2a3a;--mut:#46636f;--mut-strong:#34505c;--faint:#546f7e;
+  --brand-text:#0a6a9a;--brand-ink:#055669;--brand-soft:#e1f2fc;--gold-text:#946200}
+:root[data-theme="dark"] #tl[data-dec="90"] .imv{background:#c0c0c0;color:#000;border:0}
+:root[data-theme="dark"] #tl[data-dec="90"] a.vt-bottom.vt-bottom{background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 :root[data-theme="dark"] #tl[data-dec="2000"]{background:radial-gradient(circle at 86% 18%,#fffbe0 0 22px,#fffbe033 23px 34px,transparent 35px),radial-gradient(circle at 15% 25%,#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(circle at 60% 10%,#fff 1px,transparent 1.6px) 0 0/110px 110px,radial-gradient(140% 70% at 30% 115%,#1f4a1a 0 45%,transparent 45.5%),radial-gradient(120% 60% at 85% 120%,#183c14 0 45%,transparent 45.5%),linear-gradient(180deg,#050b24 0%,#0e2253 55%,#1d3b7a 75%)}
 :root[data-theme="dark"] #tl[data-dec="2000"]::before{display:none}
 /* tudo que fica em cima do céu usa as cores do tema claro (janela, cartões, abas, setas, chave Imersão) */
@@ -635,7 +629,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec="2010"] .imv{border-radius:4px;background:#f5f6f7;color:#4b4f56;border:1px solid #ccd0d5;font:bold 12px Helvetica,Arial,sans-serif}
 #tl[data-dec="2010"] .imv .tg{background:#4267b2!important}
 #tl[data-dec="2020"] .imv{background:#000000b3;color:#fff;border:1px solid #ffffff33;backdrop-filter:blur(6px);font:800 12px Inter,sans-serif;box-shadow:-2px 0 0 #25f4ee55,2px 0 0 #fe2c5555}
-:root[data-theme="dark"] #tl[data-dec="90"] .imv{background:#c0c0c0;color:#000}
 :root[data-theme="dark"] #tl[data-dec="2010"] .imv{background:#3a3b3c;color:#e4e6eb;border-color:#3e4042}
 :root[data-theme="dark"] #tl[data-dec="2010"] .imv .tg{background:#2d88ff!important}
 /* formato: "Todas" no menu ganha as subopções só vídeos / só imagens; a lista ganha o seletor de formato */

@@ -4,8 +4,8 @@ const SG={
  fur:[["Cinza","#9b9ba1"],["Laranja","#e8932f"],["Preto","#24242a"],["Branco","#f2eee6"],["Marrom","#8a6a45"],["Grafite","#5b5c66"],["Creme","#e6c99a"],["Azulado","#7d8ca6"],["Chocolate","#4a3226"],["Rosa (Sphynx)","#efb6c4"],["Prata","#c9ccd4"],["Caramelo","#c98a45"],["Canela","#a0623e"],["Lilás","#b9a7b8"],["Dourado","#dcae5a"]],
  pat:["Liso","Tigrado","Pintado","Smoking","Máscara","Tartaruga","Tricolor","Siamês","Peludo"],
  eye:[["Âmbar","#e6a21a"],["Verde","#5bbf3a"],["Azul","#2f8cff"],["Esmeralda","#19c29a"],["Roxo","#9a5cff"],["Mel","#c98a2a"],["Cinza","#9aa7b3"],["Heterocromia (azul e âmbar)","#2f8cff","#e6a21a"]],
- acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"],["Chupeta"]],
- clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"]],
+ acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"],["Chupeta"],["Óculos de coração"],["Flor na orelha"]],
+ clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"],["Jaqueta de couro","#5a3a2a"]],
  bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]],
   // bandeiras do orgulho, uma por letra da sigla LGBTQIAPN+ (e o "+" com a Progress Pride): listras de cima para baixo
   ["Bandeira lésbica",["#ff9a56","#a30262"],{l:["#d52d00","#ff9a56","#ffffff","#d362a4","#a30262"]}],
@@ -40,7 +40,9 @@ const SG_ACC_ICO=[
  '<rect x="2.5" y="10" width="12" height="11" rx="1.6" fill="#ff2d3d" fill-opacity=".8" stroke="#f6f6f6" stroke-width="2.2"/><rect x="17.5" y="10" width="12" height="11" rx="1.6" fill="#22d3ee" fill-opacity=".8" stroke="#f6f6f6" stroke-width="2.2"/><rect x="2.5" y="10" width="27" height="11" rx="1.6" fill="none" stroke="#9aa3ad" stroke-width=".8"/><path d="M14.5 13h3" stroke="#f6f6f6" stroke-width="2.2"/>',
  '<path d="M3 9Q16 18 29 9" stroke="#d6282f" stroke-width="4.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="#f2c230"/><circle cx="24" cy="11.2" r="1" fill="#f2c230"/><path d="M16 15v3" stroke="#a8800f" stroke-width="1.6"/><path d="M10.5 26Q10.5 18 16 18Q21.5 18 21.5 26Z" fill="#f2c230"/><rect x="9.5" y="25" width="13" height="2.4" rx="1.2" fill="#d9a91d"/><circle cx="16" cy="28.4" r="1.6" fill="#6b5410"/><path d="M13 21q1-1.6 2.6-1.8" stroke="#fff6c8" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
 ,
- '<circle cx="16" cy="23.5" r="5.2" fill="none" stroke="#f2b51d" stroke-width="2.6"/><ellipse cx="16" cy="14" rx="11" ry="7" fill="#7ec8ff" stroke="#2f7fc4" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="3.4" ry="1.6" fill="#fff" fill-opacity=".6"/><circle cx="16" cy="14.5" r="3.2" fill="#fff" stroke="#2f7fc4" stroke-width="1.5"/>'];
+ '<path d="M16 9.5C18.5 5.8 29 5.2 29.3 11.2C29.6 16.8 22.8 20.2 16 19.7C9.2 20.2 2.4 16.8 2.7 11.2C3 5.2 13.5 5.8 16 9.5Z" fill="#f48fb1" stroke="#d9487d" stroke-width="1"/><path d="M5 10.5C5.6 8.2 9.2 7.6 11.8 8.9" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".75"/><path d="M10.2 12.5H21.8V21Q21.8 27 16 27Q10.2 27 10.2 21Z" fill="none" stroke="#9e1450" stroke-width="3.4" stroke-linejoin="round"/><path d="M10.2 12.5H21.8V21Q21.8 27 16 27Q10.2 27 10.2 21Z" fill="none" stroke="#d81b60" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="12.8" r="4.8" fill="#e91e63" stroke="#ad1457" stroke-width=".9"/><ellipse cx="14.4" cy="11" rx="1.9" ry="1.1" fill="#fff" opacity=".55"/>',
+ '<path d="M8 24C6 22.5 1.5 19 1.5 14.5C1.5 11 4.2 9.6 6.3 10.2C7.3 10.5 7.9 11.4 8 12.6C8.1 11.4 8.7 10.5 9.7 10.2C11.8 9.6 14.5 11 14.5 14.5C14.5 19 10 22.5 8 24Z" fill="#ff5c9a" fill-opacity=".6" stroke="#d81b60" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 24C22 22.5 17.5 19 17.5 14.5C17.5 11 20.2 9.6 22.3 10.2C23.3 10.5 23.9 11.4 24 12.6C24.1 11.4 24.7 10.5 25.7 10.2C27.8 9.6 30.5 11 30.5 14.5C30.5 19 26 22.5 24 24Z" fill="#ff5c9a" fill-opacity=".6" stroke="#d81b60" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 14q1.5-1.4 3 0" fill="none" stroke="#d81b60" stroke-width="1.6"/>',
+ '<path d="M13 21Q5 27 1.5 24Q6 18 13 21Z" fill="#3fae5a"/><g transform="translate(17 14)"><ellipse cx="0" cy="-6.4" rx="4.6" ry="6.4" fill="#ff8fb8" stroke="#ec5d93" stroke-width="1" transform="rotate(0)"/><ellipse cx="0" cy="-6.4" rx="4.6" ry="6.4" fill="#ff8fb8" stroke="#ec5d93" stroke-width="1" transform="rotate(72)"/><ellipse cx="0" cy="-6.4" rx="4.6" ry="6.4" fill="#ff8fb8" stroke="#ec5d93" stroke-width="1" transform="rotate(144)"/><ellipse cx="0" cy="-6.4" rx="4.6" ry="6.4" fill="#ff8fb8" stroke="#ec5d93" stroke-width="1" transform="rotate(216)"/><ellipse cx="0" cy="-6.4" rx="4.6" ry="6.4" fill="#ff8fb8" stroke="#ec5d93" stroke-width="1" transform="rotate(288)"/><circle r="4" fill="#ffd23f" stroke="#e0a800" stroke-width="1"/></g>'];
 const sgIco=i=>`<svg class="sg-ic" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${SG_ACC_ICO[i]||""}</svg>`;
 let sgN=0;
 const SPHYNX=9; // "Rosa" vira gato Sphynx (sem pelo)
@@ -95,6 +97,7 @@ function catSVG(o){
   else if(clo===11) s+=`<path d="${gola}" fill="${cc}" ${ln}/><path d="${gola}" fill="url(#${id}l)"/><path d="M80 148Q100 162 120 148" stroke="#1f3a7a" stroke-width="4" fill="none"/>`;
   else if(clo===12) s+=`<path d="M30 205Q32 152 74 143Q100 160 126 143Q168 152 170 205Z" fill="${cc}" ${ln}/><g stroke="#a8361b" stroke-width="2.4" fill="none"><path d="M36 176Q100 168 164 176M33 192Q100 184 167 192M48 160Q100 154 152 160"/></g><path d="M100 160V205" stroke="#5a1a0c" stroke-width="3"/><path d="M70 146Q100 162 130 146" stroke="#c4441f" stroke-width="7" fill="none"/>`;
   else if(clo===13) s+=`<path d="${gola}" fill="${cc}" ${ln}/><path d="${gola}" fill="url(#${id}t)"/><path d="M72 150Q100 170 128 150" stroke="#5c3a82" stroke-width="8" fill="none"/><path d="M76 151Q100 168 124 151" stroke="#9a72c8" stroke-width="2" fill="none" stroke-dasharray="2 3"/>`;
+  else if(clo===14) s+=`<path d="${gola}" fill="${cc}" ${ln}/><path d="M86 152L100 176L114 152Z" fill="#e9e4da"/><path d="M76 146L94 176L86 205M124 146L106 176L114 205" fill="none" stroke="#3e271b" stroke-width="3" stroke-linejoin="round"/><path d="M76 146Q70 160 84 170L94 176M124 146Q130 160 116 170L106 176" fill="#6e4a36" stroke="#3e271b" stroke-width="2"/><path d="M103 178V205" stroke="#c9c2b4" stroke-width="2" stroke-dasharray="2.4 2"/><path d="M48 180Q60 168 70 168M152 180Q140 168 130 168" stroke="#7a5440" stroke-width="2.4" fill="none" opacity=".8"/><circle cx="103" cy="181" r="2" fill="#d9d2c4"/>`;
   if(acc===6) s+=`<path d="M64 140Q100 152 136 140L100 184Z" fill="#d6282f" ${lnS}/><circle cx="90" cy="152" r="2" fill="#fff"/><circle cx="108" cy="152" r="2" fill="#fff"/><circle cx="99" cy="166" r="2" fill="#fff"/>`;
   if(acc===13) s+=`<path d="M100 152L80 141Q76 152 80 163Z" fill="#c21f3a"/><path d="M100 152L120 141Q124 152 120 163Z" fill="#c21f3a"/><rect x="94" y="146" width="12" height="12" rx="4" fill="#9a1830"/>`;
   if(acc===17) s+=`<path d="M64 146Q100 160 136 146" stroke="#d6282f" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="100" cy="162" r="7.5" fill="#f2c230"/><path d="M93 161h14" stroke="#b8901a" stroke-width="1.6"/><circle cx="100" cy="165" r="1.8" fill="#6b5410"/><circle cx="97" cy="158" r="2" fill="#fff" opacity=".7"/>`;
@@ -143,7 +146,10 @@ function catSVG(o){
   if(acc===2) s+=`<g fill="#0c0c12"><rect x="57" y="90" width="38" height="24" rx="10"/><rect x="105" y="90" width="38" height="24" rx="10"/></g><path d="M95 96h10M57 96L45 90M143 96L155 90" stroke="#0c0c12" stroke-width="3.2"/><path d="M64 97h12M112 97h12" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`;
   if(acc===3) s+=`<path d="M50 72Q52 26 100 26Q148 26 150 72Q100 58 50 72Z" fill="#2d5bd1" ${lnS}/><path d="M50 70Q100 56 150 70Q172 74 178 82Q122 68 50 76Z" fill="#1c3f9c" ${lnS}/><circle cx="100" cy="26" r="4.5" fill="#1c3f9c"/>`;
   if(acc===4) s+=`<path d="M48 76Q50 22 100 22Q150 22 152 76Q100 62 48 76Z" fill="#c8402f" ${lnS}/><rect x="46" y="66" width="108" height="15" rx="7.5" fill="#9e2e20" ${lnS}/><circle cx="100" cy="18" r="8" fill="#eee" ${lnS}/>`;
-  if(acc===5) s+=`<path d="M46 106Q38 24 100 24Q162 24 154 106" stroke="#222" stroke-width="7" fill="none"/><rect x="32" y="88" width="20" height="36" rx="10" fill="#2a2a36" ${lnS}/><rect x="148" y="88" width="20" height="36" rx="10" fill="#2a2a36" ${lnS}/><rect x="37" y="95" width="9" height="22" rx="4.5" fill="#3d8bff"/><rect x="154" y="95" width="9" height="22" rx="4.5" fill="#3d8bff"/>`;
+  // fone: arco cinza-grafite com brilho, almofada no topo e conchas arredondadas com aro azul (sem contorno preto)
+  if(acc===5) s+=`<path d="M45 104Q37 26 100 26Q163 26 155 104" stroke="#4b5160" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M48 92Q44 34 100 32Q156 34 152 92" stroke="#8b93a6" stroke-width="1.6" fill="none" opacity=".8"/>
+   <rect x="80" y="22" width="40" height="9" rx="4.5" fill="#646b7c"/><rect x="84" y="23.5" width="32" height="2.4" rx="1.2" fill="#a3abbd" opacity=".7"/>
+   ${[[31,1],[149,-1]].map(([x])=>`<rect x="${x}" y="86" width="20" height="38" rx="10" fill="#5b6273"/><rect x="${x+2.5}" y="89" width="15" height="32" rx="7.5" fill="#3d8bff"/><rect x="${x+5}" y="92" width="10" height="26" rx="5" fill="#2f3542"/><rect x="${x+4}" y="88.5" width="4" height="12" rx="2" fill="#fff" opacity=".35"/>`).join("")}`;
   if(acc===7) s+=`<path d="M70 150Q100 180 130 150" stroke="#f0c040" stroke-width="5" fill="none" stroke-dasharray="7 3"/>`;
   if(acc===8) s+=`<circle cx="124" cy="102" r="17" fill="#ffffff14" stroke="#d4a82a" stroke-width="3"/><path d="M140 114Q148 146 136 176" stroke="#d4a82a" stroke-width="1.8" fill="none"/>`;
   if(acc===9) s+=`<path d="M48 74Q100 56 152 74" stroke="#f4f4f4" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M54 76Q100 62 146 76Q144 92 100 90Q56 92 54 76Z" fill="#19c29a" opacity=".85"/><path d="M62 80Q100 70 138 80" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
@@ -151,12 +157,25 @@ function catSVG(o){
   if(acc===11) s+=`<g transform="rotate(-18 136 54)"><path d="M136 54L112 40Q106 54 112 68Z" fill="#ff4fa3"/><path d="M136 54L160 40Q166 54 160 68Z" fill="#ff4fa3"/><path d="M118 46L128 54M154 46L144 54" stroke="#c22f7a" stroke-width="2"/><circle cx="136" cy="54" r="6.5" fill="#e0338c"/></g>`;
   if(acc===12) s+=`<path d="M66 60L62 28L82 44L100 20L118 44L138 28L134 60Q100 52 66 60Z" fill="#f4c430" stroke="#c9971a" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="46" r="4.5" fill="#e0245e"/><circle cx="80" cy="52" r="3.2" fill="#2f8cff"/><circle cx="120" cy="52" r="3.2" fill="#19c29a"/><circle cx="62" cy="28" r="3" fill="#f4c430"/><circle cx="100" cy="20" r="3.4" fill="#f4c430"/><circle cx="138" cy="28" r="3" fill="#f4c430"/>`;
   if(acc===14) s+=`<rect x="68" y="2" width="64" height="56" rx="5" fill="#17171d"/><rect x="68" y="42" width="64" height="11" fill="#b3262d"/><ellipse cx="100" cy="60" rx="52" ry="9" fill="#24242c"/><path d="M76 8v34" stroke="#ffffff22" stroke-width="5"/>`;
-  if(acc===15) s+=`<circle cx="52" cy="80" r="6.5" fill="none" stroke="#f0c040" stroke-width="2.6"/><circle cx="148" cy="80" r="6.5" fill="none" stroke="#f0c040" stroke-width="2.6"/>`;
+  // brinco de argola: atravessa a borda de fora de cada orelha (perto da base), pendurado para baixo
+  // a argola entra pela orelha (furo na parte de cima, dentro da orelha) e pendura para fora/baixo
+  if(acc===15) s+=[[49.5,1],[150.5,-1]].map(([x,d])=>`<circle cx="${x+3.4*d}" cy="44.5" r="1.5" fill="#7a5a10" opacity=".45"/><circle cx="${x}" cy="51" r="6.6" fill="none" stroke="#b8860b" stroke-width="3.4"/><circle cx="${x}" cy="51" r="6.6" fill="none" stroke="#f5c842" stroke-width="2"/><path d="M${x-5*d} 50q.6-3.6 3.6-5" fill="none" stroke="#fff6c8" stroke-width="1.1" stroke-linecap="round"/>`).join("");
   if(acc===16) s+=`<rect x="56" y="88" width="40" height="27" rx="3" fill="#ff2d3d" fill-opacity=".55" stroke="#f6f6f6" stroke-width="4"/><rect x="104" y="88" width="40" height="27" rx="3" fill="#22d3ee" fill-opacity=".55" stroke="#f6f6f6" stroke-width="4"/><path d="M96 96h8M56 94L44 88M144 94L156 88" stroke="#f6f6f6" stroke-width="4"/>`;
-  // chupeta (18): escudo azul na boca, botão no meio e a argola amarela pendurada embaixo
-  if(acc===18) s+=`<circle cx="100" cy="146" r="8.5" fill="none" stroke="#f2b51d" stroke-width="3.4"/><circle cx="100" cy="146" r="8.5" fill="none" stroke="#c98d00" stroke-width="1" opacity=".5"/>
-   <ellipse cx="100" cy="131" rx="17" ry="10.5" fill="#7ec8ff" stroke="#2f7fc4" stroke-width="2.2"/><ellipse cx="93" cy="127.5" rx="5.5" ry="2.4" fill="#fff" fill-opacity=".55"/>
-   <circle cx="100" cy="132" r="4.6" fill="#fff" stroke="#2f7fc4" stroke-width="1.8"/>`;
+  // óculos de coração (19): lentes rosa translúcidas em forma de coração, aro vermelho, ponte e hastes
+  if(acc===19) s+=`<g stroke-linejoin="round">${[76,124].map(x=>`<path d="M${x} 115C${x-4} 112 ${x-17} 104 ${x-17} 96C${x-17} 89 ${x-11} 86 ${x-6} 87C${x-3} 88 ${x-1} 90 ${x} 93C${x+1} 90 ${x+3} 88 ${x+6} 87C${x+11} 86 ${x+17} 89 ${x+17} 96C${x+17} 104 ${x+4} 112 ${x} 115Z" fill="#ff5c9a" fill-opacity=".55" stroke="#d81b60" stroke-width="3"/><path d="M${x-12} 93q2-4 6-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`).join("")}<path d="M93 95q7-4 14 0" fill="none" stroke="#d81b60" stroke-width="3" stroke-linecap="round"/><path d="M59 95L46 90M141 95L154 90" stroke="#d81b60" stroke-width="3" stroke-linecap="round"/></g>`;
+  // flor na orelha (20): flor de cinco pétalas rosa com miolo amarelo e uma folhinha, na base da orelha direita
+  if(acc===20) s+=`<g transform="translate(140 62) rotate(-12)"><path d="M-3 8Q-14 16 -20 12Q-14 4 -3 8Z" fill="#3fae5a"/><path d="M-3 8Q-12 10 -18 11" stroke="#2c8a45" stroke-width="1" fill="none"/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-8.5" rx="6" ry="8.5" fill="#ff8fb8" stroke="#ec5d93" stroke-width="1.2" transform="rotate(${a})"/>`).join("")}<circle r="5.2" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2"/><circle cx="-1.5" cy="-1.5" r="1.6" fill="#fff6b0"/></g>`;
+  // chupeta (18): escudo em forma de coração rosa, argola em "D" saindo do botão (na frente do escudo) e botão grande por cima
+  if(acc===18) s+=`<g stroke-linejoin="round" stroke-linecap="round">
+   <path d="M100 120.5C105 113 125 112 125.5 123.5C126 134 113 140.5 100 139.5C87 140.5 74 134 74.5 123.5C75 112 95 113 100 120.5Z" fill="#f48fb1" stroke="#d9487d" stroke-width="1.6"/>
+   <path d="M76.5 127C80 136 92 139.5 100 139C108 139.5 120 136 123.5 127C120 133 110 136 100 135.5C90 136 80 133 76.5 127Z" fill="#e8739a"/>
+   <path d="M80 121C81 116.5 88 115.5 93 118" fill="none" stroke="#fff" stroke-width="2.2" opacity=".7"/><path d="M116.5 117.5q4 1 5.5 4.5" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>
+   <path d="M86.5 125.5H113.5V140Q113.5 151.5 100 151.5Q86.5 151.5 86.5 140Z" fill="none" stroke="#9e1450" stroke-width="5.4"/>
+   <path d="M86.5 125.5H113.5V140Q113.5 151.5 100 151.5Q86.5 151.5 86.5 140Z" fill="none" stroke="#d81b60" stroke-width="3.4"/>
+   <path d="M88.8 140q.4 8 7.5 9" fill="none" stroke="#ff8ab4" stroke-width="1.2" opacity=".8"/>
+   <circle cx="100" cy="126.5" r="8.6" fill="#e91e63" stroke="#ad1457" stroke-width="1.4"/>
+   <ellipse cx="97" cy="123.2" rx="3.4" ry="2" fill="#fff" opacity=".55" transform="rotate(-25 97 123.2)"/>
+  </g>`;
   return s+"</svg>";
 }
 
@@ -183,7 +202,7 @@ function sgRender(){
   if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
   if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
   if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.slice(0,BG_FUNDOS).map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
-    +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row">${SG.bg.map((b,i)=>[b,i]).slice(BG_FUNDOS).map(([b,i])=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button>`).join("")}</div>`;
+    +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row sg-bandeiras">${SG.bg.map((b,i)=>[b,i]).slice(BG_FUNDOS).map(([b,i])=>`<span class="sg-band"><button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button><span class="sg-band-n" aria-hidden="true" onclick="this.previousElementSibling.click()">${((n)=>n.charAt(0).toUpperCase()+n.slice(1))(b[0].replace(/^Bandeira /,"")).replace(/-/g,"\u2011")}</span></span>`).join("")}</div>`;
   opts0.innerHTML=h;
   // ícones dos acessórios no mesmo tamanho: cada desenho ocupa a área dele de um jeito, então o viewBox é ajustado ao desenho
   opts0.querySelectorAll(".sg-grade svg.sg-ic").forEach(sv=>{try{const b=sv.getBBox();if(!b.width||!b.height)return;const l=Math.max(b.width,b.height)+3,cx=b.x+b.width/2,cy=b.y+b.height/2;sv.setAttribute("viewBox",`${(cx-l/2).toFixed(1)} ${(cy-l/2).toFixed(1)} ${l.toFixed(1)} ${l.toFixed(1)}`)}catch(e){}});
@@ -359,7 +378,7 @@ function barrarSemPapel(acao,moderacao){
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
-const GATO_FAIXA={fur:15,pat:9,eye:8,acc:19,clo:14,bg:18};
+const GATO_FAIXA={fur:15,pat:9,eye:8,acc:21,clo:15,bg:18};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;
@@ -649,8 +668,8 @@ function contaSessaoHTML(){
     <a role="menuitem" href="perfil.html">${icon("user")}Ver o meu perfil</a>
     <a role="menuitem" href="perfil.html#editar">${icon("edit")}Editar o meu perfil</a>
     <button type="button" role="menuitem" onclick="fecharMenuConta();openSignup()">${icon("cat")}Editar gatinho e apelido</button>
-    ${nsEhModerador()?`<a role="menuitem" href="/seppzone/#moderacao">${icon("moderation")}Moderação</a>`:""}
-    ${SESSAO.papel==="admin"?`<a role="menuitem" href="/seppzone/">${icon("moderation")}Área adm</a>`:""}
+    ${/* um botão só, conforme a função: admin (que também modera) vê a Área Admin; moderador vê a Moderação */""}
+    ${SESSAO.papel==="admin"?`<a role="menuitem" href="/seppzone/">${icon("moderation")}Área Admin</a>`:nsEhModerador()?`<a role="menuitem" href="/seppzone/#moderacao">${icon("moderation")}Moderação</a>`:""}
     <button type="button" role="menuitem" class="acct-sair" onclick="sairDaConta()">${icon("logout")}Sair</button>
   </div></span></div>`;
 }
@@ -779,7 +798,7 @@ const icon=(k,cls)=>`<svg class="ico ${cls||""}" viewBox="0 0 24 24" fill="none"
 
 // ---- Tema claro / escuro ----
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("ns_theme",t)}catch(e){}const b=document.getElementById("themeB");if(b){b.setAttribute("aria-checked",t==="dark");b.title=t==="dark"?"Modo escuro ativo · clique para o modo claro":"Modo claro ativo · clique para o modo escuro"}}
-function toggleTheme(){setTheme(document.documentElement.dataset.theme==="light"?"dark":"light")}
+function toggleTheme(){const escuro=document.documentElement.dataset.theme==="light";setTheme(escuro?"dark":"light");if(escuro&&window.Conquistas)Conquistas.evento("noturno")}
 
 // ---- Link "Pular para o conteúdo" (1º item do tab): foca o <main> sem depender de #hash (a 404 usa <base href="/">) ----
 function pularParaConteudo(){
@@ -1010,7 +1029,7 @@ function renderFooter(){
     <div class="ft-legal">${socialHTML(`<a class="ft-arte" href="enviar-arte.html">${icon("photo")}Enviar arte de carta</a>`)}<b>Aviso legal</b>
       <p>O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
       <p>É dono de algum conteúdo e quer que ele saia daqui? <button onclick="openFeedback('remocao')">Peça a remoção</button> e a gente tira.</p>
-      <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
+      <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
     <div class="fq fq-in">
       <span class="fq-art" onclick="openFeedback()" aria-hidden="true">${PHONE_SVG}</span>
       <span class="fq-txt"><span class="fq-logo">fala<i>.</i>que<i>.</i>eu<i>.</i>te<i>.</i>escut<span class="fq-o">o</span></span>
