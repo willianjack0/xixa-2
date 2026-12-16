@@ -289,3 +289,28 @@ test("fundo: bandeiras de cada letra LGBTQIAPN+ (e Progress Pride) numa linha pr
   assert.ok(await page.evaluate(() => /#5bcefa/i.test(document.querySelector("#sgm .sg-prev, #sgm svg").outerHTML) || /#5bcefa/i.test(document.getElementById("sgm").innerHTML)));
   await ctx.close();
 });
+
+test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o quadro do mesmo jeito; tem a chupeta", opts, async () => {
+  for (const [w, h, toque] of [[1280, 900, false], [390, 844, true]]) {
+    const { ctx, page } = await abrir({ w, h, toque });
+    await abrirEditor(page);
+    for (const aba of [1, 2]) {
+      await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
+      const t = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }));
+      assert.ok(t.length > 5, "opções na aba " + aba);
+      assert.strictEqual(new Set(t.map((x) => x.join("x"))).size, 1, `${w}px aba ${aba}: todos os quadros do mesmo tamanho (${[...new Set(t.map((x) => x.join("x")))].join(" ")})`);
+    }
+    await page.evaluate(() => { sgTab = 1; sgRender(); });
+    const nomes = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()));
+    assert.ok(nomes.includes("Chupeta"), "acessório Chupeta");
+    // ícones: o maior lado de cada desenho ocupa o quadro do ícone (viewBox ajustado ao desenho)
+    const ic = await page.$$eval("#sgOpts svg.sg-ic", (l) => l.map((s) => { const b = s.getBBox(), v = s.viewBox.baseVal; return Math.max(b.width, b.height) / v.width; }));
+    assert.ok(ic.every((x) => x > 0.85), "ícones do mesmo tamanho: " + ic.map((x) => x.toFixed(2)).join(","));
+    // escolher a chupeta desenha a chupeta na boca do gatinho da prévia
+    const i = nomes.indexOf("Chupeta");
+    await page.locator("#sgOpts .sg-o").nth(i).click();
+    assert.strictEqual(await page.evaluate(() => sgO.acc), i);
+    assert.ok(await page.evaluate(() => /#7ec8ff/.test(document.getElementById("sgBig").innerHTML)), "a prévia mostra a chupeta");
+    await ctx.close();
+  }
+});

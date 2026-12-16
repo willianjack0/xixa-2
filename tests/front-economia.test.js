@@ -157,9 +157,9 @@ test("abrir pacote sem spoiler: carteira e álbum só são buscados depois da re
   assert.ok(novas.length === 5 && novas.every(Boolean), "NOVA! visível antes de virar: " + novas);
   assert.strictEqual(await carteiraTxt(page), antes, "cabeçalho mudou antes de revelar");
   // a primeira figurinha vira sozinha, grande; arrastar para o lado passa para a próxima
-  await page.waitForSelector("#pkC .pa-c.topo .pa-cd.up");
+  await page.waitForSelector("#pkC .pa-c.pa-vez .pa-cd.up");
   assert.strictEqual(await page.textContent("#paCnt"), "1 de 5");
-  const r = await page.$eval("#pkC .pa-c.topo", (e) => { const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width }; });
+  const r = await page.$eval("#pkC .pa-c.pa-vez", (e) => { const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width }; });
   assert.ok(r.w > 200, "figurinha grande: " + r.w);
   await page.mouse.move(r.x, r.y); await page.mouse.down(); await page.mouse.move(r.x + 60, r.y, { steps: 5 }); await page.mouse.up();
   await page.waitForTimeout(700);

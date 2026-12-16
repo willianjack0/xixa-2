@@ -645,3 +645,5 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
   .th-tumb.ii-on .lt-mes{margin-left:0}
   .th-blog.ii-on .ii-cols{padding:0 12px 12px}.ii-bgn{margin:0 -12px}
 }
+/* celular: abas do Kwai e do TikTok quebram linha em vez de passar da borda (as moedas iam para fora da tela) */
+@media(max-width:480px){.ii-kwt,.ii-ttt{flex-wrap:wrap;gap:8px 14px;font-size:15px}.ii-coin{flex:0 0 auto}}

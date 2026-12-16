@@ -73,7 +73,7 @@ const medir = () => {
   return { falhas, pequenas };
 };
 
-test("chave Imersivo: ligada por padrão (como na home); desligada volta a linha do tempo de antes e a escolha fica salva", opts, async () => {
+test("chave Imersivo: ligada por padrão (como na home); desligada fica só com a identidade do site (sem rede) e a escolha fica salva", opts, async () => {
   const { ctx, page, erros } = await abrir({ ano: "2018" });
   const r1 = await page.evaluate(() => ({ chk: document.getElementById("imvBtn").getAttribute("aria-checked"), cls: document.getElementById("stage").className, ii: document.querySelectorAll(".ii").length }));
   assert.equal(r1.chk, "true");
@@ -82,7 +82,7 @@ test("chave Imersivo: ligada por padrão (como na home); desligada volta a linha
   await page.click("#imvBtn");
   const r2 = await page.evaluate(() => ({ chk: document.getElementById("imvBtn").getAttribute("aria-checked"), cls: document.getElementById("stage").className, ii: document.querySelectorAll(".ii,.ii-cols").length, salvo: localStorage.getItem("ns_imersiva"), it: document.querySelectorAll(".lt-it").length }));
   assert.equal(r2.chk, "false");
-  assert.equal(r2.cls, "lt-stage th-ig", "desligado, 2018 continua nos Stories de antes");
+  assert.equal(r2.cls, "lt-stage th-ns", "desligado, 2018 sem layout de rede: só o visual do site");
   assert.equal(r2.ii, 0, "nada do imersivo com a chave desligada");
   assert.equal(r2.salvo, "0");
   assert.ok(r2.it > 0);
@@ -214,7 +214,7 @@ test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal r
   await ctx.close();
 });
 
-test("imersão: 2004 Fotolog, 2005 Flogão, 2008 MySpace, 2010 blog, 2011 Tumblr e 2019 Pinterest; desligada, os anos voltam ao visual calmo", opts, async () => {
+test("imersão: 2004 Fotolog, 2005 Flogão, 2008 MySpace, 2010 blog, 2011 Tumblr e 2019 Pinterest; desligada, nenhum ano tem rede social", opts, async () => {
   const { ctx, page, erros } = await abrir({ ano: "2004" });
   const esperado = { "2004": "flog", "2005": "flogao", "2008": "mysp", "2010": "blog", "2011": "tumb", "2019": "pin" };
   for (const [k, e] of Object.entries(esperado)) {
@@ -235,11 +235,11 @@ test("imersão: 2004 Fotolog, 2005 Flogão, 2008 MySpace, 2010 blog, 2011 Tumblr
   assert.match(await page.textContent(".ii-fb .ii-ac"), /Cutucar/);
   await page.evaluate(() => ir("2011"));
   assert.strictEqual(await page.$(".lt-deco svg.poke"), null);
-  // desligada: cada ano com o visual de antes
+  // desligada: nenhum ano veste rede social, todos com a identidade do site
   await page.click("#imvBtn");
-  for (const [k, e] of Object.entries({ "2004": "ork", "2005": "flog", "2008": "msn", "2010": "tw", "2011": "fb", "2019": "ig" })) {
+  for (const k of ["2004", "2005", "2008", "2010", "2011", "2019"]) {
     await page.evaluate((k) => ir(k), k);
-    assert.match(await page.evaluate(() => document.getElementById("stage").className), new RegExp(`th-${e}\\b(?!.*ii-on)`), k + " desligado");
+    assert.equal(await page.evaluate(() => document.getElementById("stage").className), "lt-stage th-ns", k + " desligado");
   }
   assert.deepStrictEqual(erros, []);
   await ctx.close();

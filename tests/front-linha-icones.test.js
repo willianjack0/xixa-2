@@ -157,8 +157,8 @@ test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de
 test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos outros anos (centrado, filtros embaixo), sem perder o visual do passarinho", opts, async () => {
   for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const ctx = await browser.newContext({ viewport: vp });
-    // com a imersão ligada 2010 vira blog e 2011 vira Tumblr: aqui vale o visual calmo (imersão desligada)
-    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_imersiva", "0"); } catch (e) { /* */ } });
+    // com a imersão ligada 2009 é o Twitter antigo (2010 vira blog); desligada, não há rede nenhuma (teste abaixo)
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_imersiva", "1"); } catch (e) { /* */ } });
     await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
     const page = await ctx.newPage();
     const medir = async (ano) => {
@@ -172,8 +172,8 @@ test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos o
           tt: getComputedStyle(c, "::before").content, fonte: getComputedStyle(b).color };
       });
     };
-    const ref = await medir("2011");
-    for (const ano of ["2009", "2010"]) {
+    const ref = await medir("2012");
+    for (const ano of ["2009"]) {
       const r = await medir(ano);
       assert.ok(r.centro < 4, `${ano}: o ano fica no centro como nos outros (${r.centro})`);
       assert.equal(r.alinh, "center");
@@ -183,6 +183,33 @@ test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos o
       assert.match(r.tt, /Trending Topics/, "a faixa de filtros continua sendo os Trending Topics");
       assert.equal(r.fonte, "rgb(51, 187, 238)", "ano no azul do logo do passarinho");
     }
+    await ctx.close();
+  }
+});
+
+test("linha do tempo com a imersão desligada: sem layout de rede social, só a identidade do site (claro e escuro, PC e celular)", opts, async () => {
+  for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) for (const tema of ["light", "dark"]) {
+    const ctx = await browser.newContext({ viewport: vp });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_imersiva", "0"); localStorage.setItem("ns_theme", t); } catch (e) { /* */ } }, tema);
+    await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
+    const page = await ctx.newPage();
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    for (const ano of ["1995–1999", "2004", "2009", "2012", "2016", "2019", "2021", "2024"]) {
+      await page.goto(base + "/linha-do-tempo.html#" + encodeURIComponent(ano));
+      await page.waitForSelector(".lt-hero .lt-big");
+      const r = await page.evaluate(() => { const st = document.getElementById("stage"), cs = (e) => getComputedStyle(e);
+        const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ct = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const it = st.querySelector(".lt-it h3"), bg = cs(st).backgroundColor;
+        return { cls: st.className, body: document.body.className, era: !!st.querySelector(".lt-era"), deco: !!st.querySelector(".lt-deco"), ii: !!st.querySelector(".ii-cols,.ii"),
+          marcas: cs(document.querySelector(".lt-marcas")).display, ano: ct(cs(st.querySelector(".lt-big")).color, bg), tit: it ? ct(cs(it).color, cs(it.closest(".lt-it")).backgroundColor) : 9 }; });
+      assert.match(r.cls, /^lt-stage th-ns$/, `${ano}: palco sem tema de rede (${r.cls})`);
+      assert.match(r.body, /\bep-ns\b/);
+      assert.ok(!r.era && !r.deco && !r.ii, `${ano}: sem "Era do…", faixinha ou enfeites de rede`);
+      assert.equal(r.marcas, "none", "sem o aviso de marcas");
+      assert.ok(r.ano >= 3 && r.tit >= 4.5, `${ano} (${tema}): contraste ${r.ano.toFixed(2)} / ${r.tit.toFixed(2)}`);
+    }
+    assert.deepEqual(erros, []);
     await ctx.close();
   }
 });

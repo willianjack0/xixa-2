@@ -74,7 +74,7 @@
 :root[data-theme="dark"] .pager button.on{background:var(--brand-fill);color:var(--on-brand);box-shadow:0 4px 12px var(--glow)}
 .det .card{transform:none}
 .det .h b{font-size:24px}
-.chipR{border:0;border-radius:99px;background:var(--rc);color:#fff}
+.chipR{border:0;border-radius:99px;background:var(--rc);color:#0d1117} /* texto escuro: o branco não chegava a 4,5:1 nas cores de raridade */
 .det .play{border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px}
 .bigbtn{border-radius:12px;text-transform:none;letter-spacing:0;font-size:13px}
 
@@ -184,7 +184,7 @@
 .pa-pilha{position:absolute;left:50%;top:50%;width:180px;height:246px;margin:-123px 0 0 -90px;transform:scale(calc(var(--s,1) * 1.42));z-index:3}
 .pa-c{position:absolute;inset:0;transform:var(--t);transition:transform .5s cubic-bezier(.2,.9,.3,1),opacity .45s;touch-action:none}
 .pa-c img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
-.pa-c.topo{transform:scale(1.03);cursor:grab}
+.pa-c.pa-vez{transform:scale(1.03);cursor:grab} /* "pa-vez": a carta da vez (antes "topo", que no celular e no tablet era escondida pela regra da barra de números do PC) */
 .pa-c.arr{transition:none;cursor:grabbing}
 .pa-c.sai{opacity:0}
 .pa-cd{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.9,.3,1.1)}
@@ -300,7 +300,7 @@
 /* ===================================================================================================
    Álbum com cara de álbum de banca (anos 90/2000): papel, vagas numeradas com moldura, figurinhas de
    borda amarela com o número no cantinho, "Complete do nº… e ganhe…" e cada coleção com título próprio.
-   O papel é sempre claro (como o perfil e a linha do tempo, o visual de época tem cores fixas).
+   No modo noturno o papel fica escuro na cor da coleção (bloco no fim do arquivo).
    =================================================================================================== */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .album{padding:0;border:0;border-radius:8px;background:none;box-shadow:none}
@@ -308,7 +308,6 @@
 .pg{--vaga:#3d8fe0;--txtp:#1b4f8f;--papel:#e8f2fb;position:relative;overflow:hidden;border-radius:6px;color:var(--txtp);
   background:radial-gradient(circle at 20% 12%,#fff 0,transparent 42%),repeating-linear-gradient(0deg,#0000 0 3px,#00000005 3px 4px),linear-gradient(160deg,#f7fbff,var(--papel))}
 .album .page.pg{padding:26px 28px 18px;min-height:0;box-shadow:0 1px 0 #fff inset,0 16px 36px #0a2a5a33,0 2px 0 #c9dbea}
-:root[data-theme="dark"] .album .page.pg{background:radial-gradient(circle at 20% 12%,#fff 0,transparent 42%),repeating-linear-gradient(0deg,#0000 0 3px,#00000005 3px 4px),linear-gradient(160deg,#f7fbff,var(--papel));box-shadow:0 16px 40px #0009}
 .pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 60%,#7a9cc026)}
 /* marca d'água da coleção, impressa clarinha (como nos álbuns da época) */
 .pg .marca{position:absolute;right:-5%;bottom:5%;font-size:min(38vw,300px);line-height:1;opacity:.09;filter:grayscale(1);pointer-events:none;transform:rotate(-8deg);user-select:none}
@@ -318,7 +317,6 @@
 .pg .ahead .pr .bar{background:#0000001a}
 .a-bts{display:flex;gap:8px;flex-wrap:wrap}
 .pg .about{min-height:44px;background:#fff;color:#1d2a3a;box-shadow:0 0 0 1px #00000026}
-:root[data-theme="dark"] .pg .about{background:#fff;color:#1d2a3a;box-shadow:0 0 0 1px #00000026}
 .pg .about.exp{background:linear-gradient(180deg,#ffd84a,#f2b10a);color:#3a2a00;box-shadow:0 0 0 1px #c98f00,0 3px 8px #c98f0040}
 .pg .about:focus-visible,.vaga:focus-visible,.mbt:focus-visible,.pg .pager button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 /* título da página (padrão; cada coleção troca embaixo) */
@@ -349,8 +347,7 @@
 .premio b{font:400 17px "Lilita One",sans-serif;color:#b3134f;letter-spacing:.4px;text-transform:uppercase}
 .pg .pager{position:relative;z-index:1;margin-top:12px}
 .pg .pager button{min-width:44px;height:44px;background:#fff;color:#1d2a3a;box-shadow:0 0 0 1px #00000026}
-:root[data-theme="dark"] .pg .pager button{background:#fff;color:#1d2a3a;box-shadow:0 0 0 1px #00000026}
-.pg .pager button.on,:root[data-theme="dark"] .pg .pager button.on{background:#0a6a9a;color:#fff;box-shadow:0 4px 12px #0a6a9a55}
+.pg .pager button.on{background:#0a6a9a;color:#fff;box-shadow:0 4px 12px #0a6a9a55}
 .pg .num-pg{position:absolute;bottom:2.4%;z-index:1;font:700 13px Rajdhani,Inter,sans-serif;color:var(--txtp)}
 .pg .num-pg.e{left:4%}.pg .num-pg.d{right:4%}
 
@@ -463,7 +460,7 @@ body.mesa-on{overflow:hidden}
 @media(max-width:600px){.card .top,.card .top em,.card .ft,.card .yr,.card .cp,.card .nm,.nm{font-size:12px}}
 
 /* ===== celular: coleções primeiro (faixa que rola de lado), depois o álbum de ponta a ponta, a carta e o resumo ===== */
-@media(max-width:720px){
+@media(max-width:1100px){
   .layout{padding:10px 10px 96px;gap:12px}
   .layout>.side{display:contents}
   .side>h6:first-child{order:-6;margin:2px 4px -4px}
@@ -571,7 +568,7 @@ body.mesa-on{overflow:hidden}
 .det-kv b.r[data-r="Relíquia"]{color:#6d28d9}.det-kv b.r[data-r="Lendário"]{color:#8a5a00}.det-kv b.r[data-r="Mítico"]{color:#c01818}
 :root[data-theme="dark"] .det-kv b.r[data-r="Comum"]{color:#c3cad4}:root[data-theme="dark"] .det-kv b.r[data-r="Relevante"]{color:#5fe08d}:root[data-theme="dark"] .det-kv b.r[data-r="Raro"]{color:#93bdff}
 :root[data-theme="dark"] .det-kv b.r[data-r="Relíquia"]{color:#cfaaff}:root[data-theme="dark"] .det-kv b.r[data-r="Lendário"]{color:#ffcf57}:root[data-theme="dark"] .det-kv b.r[data-r="Mítico"]{color:#ff9090}
-@media(max-width:720px){
+@media(max-width:1100px){
   .det>.det-palco{grid-column:1;grid-row:2/span 3;padding:6px;border-radius:14px;align-self:start}
   .det>.det-palco .h{display:none}
   .det>.det-palco .card{margin:0;width:200px;zoom:.5}
@@ -581,7 +578,7 @@ body.mesa-on{overflow:hidden}
   .det-kv b{font-size:15px}
 }
 .det>.det-palco+h2{margin-top:12px}
-@media(max-width:720px){.det>.det-palco+h2{margin-top:0}}
+@media(max-width:1100px){.det>.det-palco+h2{margin-top:0}}
 /* rodapé da carta no detalhe: o nome da coleção com a letra e a cor da coleção (as mesmas do título da página do álbum), em tamanho de rodapé */
 .card .ft{text-transform:uppercase}
 .det-palco .card .ft{padding:5px 4px 3px;overflow:visible}
@@ -592,7 +589,7 @@ body.mesa-on{overflow:hidden}
 .det-palco.t-orkut .card .ft-col,.det-palco.t-expansao .card .ft-col,.det-palco.t-redes .card .ft-col{text-shadow:1px 1px 0 #fff}
 .det-palco.t-grupinhos .card .ft-col{text-shadow:1px 1px 0 #b9e27a}
 .det-palco.t-comunidades .card .ft-col,.det-palco.t-plataformas .card .ft-col{padding:2px 8px;border-radius:4px}
-@media(max-width:720px){.det-palco .card .ft-col{font-size:17px!important}} /* a carta do celular é desenhada em 50% (zoom) */
+@media(max-width:1100px){.det-palco .card .ft-col{font-size:17px!important}} /* a carta do celular é desenhada em 50% (zoom) */
 .pa-som{display:grid;place-items:center;color:var(--brand-text);cursor:pointer}.pa-som .ico{width:20px;height:20px}.pa-som[aria-pressed="false"]{color:var(--mut)}
 
 /* ===== PC (a partir de 1101px): barra de números em cima, coleções em cartões de 2 colunas, página com 18 vagas
@@ -992,3 +989,59 @@ body.mesa-on .modal,body.mesa-on .vw{z-index:88}
   .tp-rar .rar-b b{padding-left:0}
 }
 body:has(.exp-g.on) #pfab{opacity:0;visibility:hidden}
+
+/* ===================================================================================================
+   Álbum no modo noturno: o papel fica escuro, tingido com a cor de cada coleção; as vagas brilham de leve
+   na cor da coleção e os títulos ganham versões claras. As figurinhas (o objeto físico) não mudam.
+   =================================================================================================== */
+:root[data-theme="dark"] .pg{
+  --txtp:color-mix(in srgb,var(--vaga) 30%,#f1f5fb);
+  --papel-n:color-mix(in srgb,var(--vaga) 9%,#0a0e16);
+  color:var(--txtp);
+  background:radial-gradient(circle at 18% 10%,color-mix(in srgb,var(--vaga) 22%,transparent) 0,transparent 46%),
+    repeating-linear-gradient(0deg,#0000 0 3px,#ffffff05 3px 4px),
+    linear-gradient(160deg,color-mix(in srgb,var(--vaga) 14%,#151b27),var(--papel-n))!important}
+:root[data-theme="dark"] .album .page.pg{box-shadow:0 0 0 1px color-mix(in srgb,var(--vaga) 35%,#0000),0 18px 44px #000a}
+:root[data-theme="dark"] .t-blogs.pg{background:radial-gradient(circle at 18% 10%,color-mix(in srgb,var(--vaga) 22%,transparent) 0,transparent 46%),
+    repeating-linear-gradient(0deg,#0000 0 27px,#9cc4e81f 27px 28px),linear-gradient(160deg,color-mix(in srgb,var(--vaga) 14%,#151b27),var(--papel-n))!important}
+:root[data-theme="dark"] .pg.verso{background-color:var(--papel-n)}
+:root[data-theme="dark"] .pg::after{background:radial-gradient(120% 90% at 50% 50%,transparent 55%,#0007)}
+:root[data-theme="dark"] .pg .marca{opacity:.07;filter:grayscale(1) invert(1)}
+:root[data-theme="dark"] .vaga{background:#ffffff08;border-color:color-mix(in srgb,var(--vaga) 70%,#fff);
+  box-shadow:0 0 12px color-mix(in srgb,var(--vaga) 30%,transparent),inset 0 0 10px color-mix(in srgb,var(--vaga) 18%,transparent)}
+:root[data-theme="dark"] .vaga .nv{color:color-mix(in srgb,var(--vaga) 60%,#fff)}
+:root[data-theme="dark"] .vaga.sel{outline-color:#4fc3f4}
+:root[data-theme="dark"] .pg .ahead .pr .bar{background:#ffffff1f}
+:root[data-theme="dark"] .pg .about:not(.exp){background:#1c2433;color:#eef4fb;box-shadow:0 0 0 1px #ffffff2a}
+:root[data-theme="dark"] .pg .pager button{background:#ffffff10;color:#eef4fb;box-shadow:0 0 0 1px #ffffff2a}
+:root[data-theme="dark"] .pg .pager button.on{background:color-mix(in srgb,var(--vaga) 55%,#fff);color:#0b0f17;box-shadow:0 4px 12px #0006}
+:root[data-theme="dark"] .premio b{color:#ff7aa6}
+:root[data-theme="dark"] .livro .pg.fim{color:#9cc8ff}
+/* títulos: versão clara de cada coleção (as barras de fórum e do XP já têm fundo próprio e não mudam) */
+:root[data-theme="dark"] .pg:not(.t-comunidades,.t-plataformas) :is(h1,h3.tt){color:#6bb8f7;-webkit-text-stroke-color:#0b3a73;text-shadow:3px 3px 0 #06101f}
+:root[data-theme="dark"] .t-orkut.pg :is(h1,h3.tt){color:#ff6cb6;text-shadow:2px 2px 0 #3a0a24}
+:root[data-theme="dark"] .t-lendas.pg :is(h1,h3.tt){color:#ffc23d;-webkit-text-stroke-color:#2a1c00;text-shadow:3px 3px 0 #000}
+:root[data-theme="dark"] .t-expansao.pg :is(h1,h3.tt){color:#a9c1ff;text-shadow:2px 2px 0 #0d1a36,3px 3px 0 #c2347b99}
+:root[data-theme="dark"] .t-blogs.pg :is(h1,h3.tt){color:#fff8dc}
+:root[data-theme="dark"] .t-blogs.pg :is(h1,h3.tt) span{background:linear-gradient(transparent 58%,#b8860baa 58% 90%,transparent 90%)}
+:root[data-theme="dark"] .t-sites.pg :is(h1,h3.tt) span{background:linear-gradient(90deg,#ff5a7d,#ffa040,#ffe14d,#4ee08a,#4fb8ff,#b07aff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(2px 2px 0 #000)}
+:root[data-theme="dark"] .t-fotolog.pg :is(h1,h3.tt){color:#f4f4f4;text-shadow:3px 3px 0 #ff5fa2,5px 5px 0 #000}
+:root[data-theme="dark"] .t-youtube.pg :is(h1,h3.tt){color:#ff5252;text-shadow:3px 3px 0 #000}
+:root[data-theme="dark"] .t-redes.pg :is(h1,h3.tt){color:#5ccdf0;text-shadow:2px 2px 0 #04202b}
+:root[data-theme="dark"] .t-grupinhos.pg :is(h1,h3.tt){color:#b9e27a;text-shadow:2px 2px 0 #1a2e05}
+
+/* ===== tablet (721–1100px): mesmo arranjo do celular (coleções em faixa, página larga, detalhe embaixo),
+   mas as vagas não crescem demais: até 190px cada, centralizadas ===== */
+@media(min-width:721px) and (max-width:1100px){
+  .album .pg .grade{grid-template-columns:repeat(3,minmax(0,190px));justify-content:center;gap:18px 5%}
+  .album .page.pg{padding:22px 28px 18px}
+  .layout{max-width:980px;margin:0 auto}
+}
+/* celular estreito: "Expandir álbum" ocupa a largura da página (antes passava da borda e o "i" saía da tela) */
+@media(max-width:420px){
+  .a-bts,.a-bts .exp-g{width:100%}
+  .a-bts .exp-g{flex:1 1 100%;min-width:0}
+  .a-bts .about.exp{width:100%;min-width:0}
+  .a-bts .about.exp .exp-tx{min-width:0}
+  .a-bts .about.exp .exp-tx small{white-space:normal}
+}

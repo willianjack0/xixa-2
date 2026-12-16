@@ -128,7 +128,9 @@ test("rodapé desktop 1280px não regride: legal | cartão | boneco, 3 colunas, 
   assert.ok(Math.abs(g.art.w - 52) <= 1, "telefone 52px: " + g.art.w);
   assert.ok(Math.abs(g.boneco.h - 190) <= 2, "boneco 190px: " + g.boneco.h);
   const tops = await page.$$eval(".nsft2 .fq-acts .fq-go", (l) => l.map((b) => Math.round(b.getBoundingClientRect().y)));
-  assert.strictEqual(tops[0], tops[1], "botões lado a lado");
+  // o cartão agora tem um botão só ("Mandar feedback"); se voltar a ter dois, ficam lado a lado
+  assert.ok(tops.length >= 1, "botão do cartão");
+  if (tops.length > 1) assert.strictEqual(tops[0], tops[1], "botões lado a lado");
   const sw = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   assert.ok(sw[0] <= sw[1]);
   assert.deepStrictEqual(erros, []);
@@ -264,7 +266,8 @@ for (const [w, h] of [[390, 844], [1280, 800]]) for (const tema of ["light", "da
     const falhas = [];
     for (const sel of [".nsft2 .fq-l1", ".nsft2 .fq-l2", ".nsft2 .fq-logo", ".nsft2 .fq-logo i"]) {
       const r = await contrastePorPixel(page, sel);
-      assert.ok(r.n >= 8, `${sel}: poucos pixels de texto medidos (${r.n})`);
+      // os pontinhos do logo (<i>.</i>) são minúsculos: poucos pixels de núcleo bastam para medir
+      assert.ok(r.n >= (sel.endsWith(" i") ? 4 : 8), `${sel}: poucos pixels de texto medidos (${r.n})`);
       if (r.min < 4.5) falhas.push(`${sel} min=${r.min.toFixed(2)} mediana=${r.mediana.toFixed(2)} n=${r.n}`);
     }
     assert.deepStrictEqual(falhas, []);

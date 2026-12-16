@@ -119,7 +119,10 @@ const abrirAlbum = async (o = {}) => { const r = await abrirPagina("/album.html"
 
 // contraste no papel: fundo = cor sólida mais próxima ou a cor do papel da página (--papel)
 const medirPapel = (raiz) => {
-  const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
+  const parse = (s) => { const k = /color\(srgb ([^)]+)\)/.exec(s); if (k) { const p = k[1].split(/[ \/]+/).filter(Boolean).map(Number); return { r: p[0] * 255, g: p[1] * 255, b: p[2] * 255, a: p[3] === undefined ? 1 : p[3] }; }
+    const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
+  // cor do papel da página: no escuro é a mistura --papel-n (cor da coleção + quase preto); no claro, --papel
+  const papel = (pg) => { const d = document.createElement("i"); d.style.cssText = "position:absolute;width:1px;height:1px;background:var(--papel-n,var(--papel))"; pg.appendChild(d); const c = parse(getComputedStyle(d).backgroundColor); d.remove(); return c; };
   const hex = (h) => { h = h.trim().replace("#", ""); return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 }; };
   const L = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const mix = (f, b, a) => ({ r: f.r * a + b.r * (1 - a), g: f.g * a + b.g * (1 - a), b: f.b * a + b.b * (1 - a), a: 1 });
@@ -131,7 +134,10 @@ const medirPapel = (raiz) => {
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     const px = parseFloat(cs.fontSize); if (px < 12) out.pequenas.push(e.className + " " + px + "px " + e.textContent.trim().slice(0, 15));
     let bg = null, pilha = [];
-    for (let x = e; x; x = x.parentElement) { const c = parse(getComputedStyle(x).backgroundColor); if (c && c.a > 0) { pilha.push(c); if (c.a > 0.95) break; } if (x.classList.contains("pg")) { pilha.push(hex(getComputedStyle(x).getPropertyValue("--papel"))); break; } }
+    // fundo desenhado com degradê (botão Expandir, arte da figurinha): não dá para medir pela cor sólida; fica de fora
+    let degrade = false; for (let x = e; x && !x.classList.contains("pg"); x = x.parentElement) if (getComputedStyle(x).backgroundImage.includes("gradient")) { degrade = true; break; }
+    if (degrade) continue;
+    for (let x = e; x; x = x.parentElement) { const c = parse(getComputedStyle(x).backgroundColor); if (c && c.a > 0) { pilha.push(c); if (c.a > 0.95) break; } if (x.classList.contains("pg")) { pilha.push(papel(x)); break; } }
     bg = pilha.pop() || { r: 255, g: 255, b: 255, a: 1 }; while (pilha.length) { const c = pilha.pop(); bg = mix(c, bg, c.a); }
     const fg = parse(cs.color); const ef = mix(fg, bg, fg.a), x = L(ef), y = L(bg), ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     const grande = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700);
@@ -158,6 +164,16 @@ for (const tema of ["light", "dark"]) for (const vp of [{ width: 1280, height: 9
       const m = await page.evaluate(medirPapel, "#pagina");
       assert.deepStrictEqual(m.pequenas, [], COLECOES[k].id + " fontes"); assert.deepStrictEqual(m.falhas, [], COLECOES[k].id + " contraste");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem overflow");
+      // papel: claro no tema claro; no noturno escuro (tingido com a cor da coleção) e o título legível em cima dele
+      const pp = await page.evaluate(() => { const pg = document.getElementById("pagina"), d = document.createElement("i");
+        d.style.cssText = "position:absolute;width:1px;height:1px;background:var(--papel-n,var(--papel))"; pg.appendChild(d); const b = getComputedStyle(d).backgroundColor; d.remove();
+        const h = document.getElementById("ct"), hc = getComputedStyle(h), barra = hc.backgroundImage !== "none";
+        return { b, t: hc.color, barra }; });
+      const rgb = (s) => { const k = /color\(srgb ([^)]+)\)/.exec(s); if (k) return k[1].split(/[ \/]+/).slice(0, 3).map((x) => +x * 255); return s.match(/[\d.]+/g).slice(0, 3).map(Number); };
+      const lum = (v) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(v[0]) + 0.7152 * f(v[1]) + 0.0722 * f(v[2]); };
+      const lp = lum(rgb(pp.b));
+      assert.ok(tema === "dark" ? lp < 0.03 : lp > 0.6, `${COLECOES[k].id}: papel ${tema === "dark" ? "escuro" : "claro"} (${pp.b})`);
+      if (tema === "dark" && !pp.barra) { const lt = lum(rgb(pp.t)), ct = (Math.max(lt, lp) + 0.05) / (Math.min(lt, lp) + 0.05); assert.ok(ct >= 3, `${COLECOES[k].id} (${tema}): título ${ct.toFixed(2)}`); }
     }
     assert.ok(temas.size >= 7, "títulos diferentes por coleção: " + temas.size);
     assert.deepStrictEqual(erros, []);
@@ -632,4 +648,30 @@ test("álbum expandido: trocar uma repetida acontece num painel em cima da mesa 
   assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), true);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+test("celular e tablet (álbum normal): ao abrir o pacote a carta da vez aparece e dá para arrastar com o dedo para a próxima", opts, async () => {
+  for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1100 }]) {
+    const api = criarApi({ pacotes: [{ tipo: "classico", nome: "Pacote Clássico", colecao_id: null, quantidade: 1 }], qtd: { ...QTD } });
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: vp.width < 700 });
+    await api.instalar(ctx);
+    const page = await ctx.newPage();
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(base + "/album.html");
+    await esperarEconomia(page);
+    await page.evaluate(() => packFab());
+    await page.waitForSelector("#pkW");
+    await page.tap("#pkW");
+    await page.waitForFunction(() => PA && PA.ativo, null, { timeout: 8000 });
+    const c = await page.evaluate(() => { const t = paTopo(), q = t.getBoundingClientRect(); return { w: q.width, h: q.height, x: q.left + q.width / 2, y: q.top + q.height / 2, display: getComputedStyle(t).display }; });
+    assert.ok(c.w > 150 && c.h > 200 && c.display !== "none", `${vp.width}px: carta da vez visível (${JSON.stringify(c)})`);
+    // arrasta com o dedo (eventos de toque de verdade)
+    const s = await ctx.newCDPSession(page);
+    await s.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
+    for (let k = 1; k <= 10; k++) await s.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: c.x - 22 * k, y: c.y + k }] });
+    await s.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForFunction(() => PA && PA.i === 1, null, { timeout: 4000 });
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  }
 });

@@ -4,7 +4,7 @@ const SG={
  fur:[["Cinza","#9b9ba1"],["Laranja","#e8932f"],["Preto","#24242a"],["Branco","#f2eee6"],["Marrom","#8a6a45"],["Grafite","#5b5c66"],["Creme","#e6c99a"],["Azulado","#7d8ca6"],["Chocolate","#4a3226"],["Rosa (Sphynx)","#efb6c4"],["Prata","#c9ccd4"],["Caramelo","#c98a45"],["Canela","#a0623e"],["Lilás","#b9a7b8"],["Dourado","#dcae5a"]],
  pat:["Liso","Tigrado","Pintado","Smoking","Máscara","Tartaruga","Tricolor","Siamês","Peludo"],
  eye:[["Âmbar","#e6a21a"],["Verde","#5bbf3a"],["Azul","#2f8cff"],["Esmeralda","#19c29a"],["Roxo","#9a5cff"],["Mel","#c98a2a"],["Cinza","#9aa7b3"],["Heterocromia (azul e âmbar)","#2f8cff","#e6a21a"]],
- acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"]],
+ acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"],["Chupeta"]],
  clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"]],
  bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]],
   // bandeiras do orgulho, uma por letra da sigla LGBTQIAPN+ (e o "+" com a Progress Pride): listras de cima para baixo
@@ -39,7 +39,8 @@ const SG_ACC_ICO=[
  '<path d="M16 3.5Q20 3.5 19.5 8" stroke="#c9971a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="16" cy="18" r="9.5" fill="none" stroke="#f0c040" stroke-width="3.6"/><path d="M8.5 14q2.5-5 7-5.5" stroke="#fff6c8" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M22 25q-2 2-5 2.4" stroke="#b8901a" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
  '<rect x="2.5" y="10" width="12" height="11" rx="1.6" fill="#ff2d3d" fill-opacity=".8" stroke="#f6f6f6" stroke-width="2.2"/><rect x="17.5" y="10" width="12" height="11" rx="1.6" fill="#22d3ee" fill-opacity=".8" stroke="#f6f6f6" stroke-width="2.2"/><rect x="2.5" y="10" width="27" height="11" rx="1.6" fill="none" stroke="#9aa3ad" stroke-width=".8"/><path d="M14.5 13h3" stroke="#f6f6f6" stroke-width="2.2"/>',
  '<path d="M3 9Q16 18 29 9" stroke="#d6282f" stroke-width="4.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="#f2c230"/><circle cx="24" cy="11.2" r="1" fill="#f2c230"/><path d="M16 15v3" stroke="#a8800f" stroke-width="1.6"/><path d="M10.5 26Q10.5 18 16 18Q21.5 18 21.5 26Z" fill="#f2c230"/><rect x="9.5" y="25" width="13" height="2.4" rx="1.2" fill="#d9a91d"/><circle cx="16" cy="28.4" r="1.6" fill="#6b5410"/><path d="M13 21q1-1.6 2.6-1.8" stroke="#fff6c8" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
-];
+,
+ '<circle cx="16" cy="23.5" r="5.2" fill="none" stroke="#f2b51d" stroke-width="2.6"/><ellipse cx="16" cy="14" rx="11" ry="7" fill="#7ec8ff" stroke="#2f7fc4" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="3.4" ry="1.6" fill="#fff" fill-opacity=".6"/><circle cx="16" cy="14.5" r="3.2" fill="#fff" stroke="#2f7fc4" stroke-width="1.5"/>'];
 const sgIco=i=>`<svg class="sg-ic" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${SG_ACC_ICO[i]||""}</svg>`;
 let sgN=0;
 const SPHYNX=9; // "Rosa" vira gato Sphynx (sem pelo)
@@ -152,6 +153,10 @@ function catSVG(o){
   if(acc===14) s+=`<rect x="68" y="2" width="64" height="56" rx="5" fill="#17171d"/><rect x="68" y="42" width="64" height="11" fill="#b3262d"/><ellipse cx="100" cy="60" rx="52" ry="9" fill="#24242c"/><path d="M76 8v34" stroke="#ffffff22" stroke-width="5"/>`;
   if(acc===15) s+=`<circle cx="52" cy="80" r="6.5" fill="none" stroke="#f0c040" stroke-width="2.6"/><circle cx="148" cy="80" r="6.5" fill="none" stroke="#f0c040" stroke-width="2.6"/>`;
   if(acc===16) s+=`<rect x="56" y="88" width="40" height="27" rx="3" fill="#ff2d3d" fill-opacity=".55" stroke="#f6f6f6" stroke-width="4"/><rect x="104" y="88" width="40" height="27" rx="3" fill="#22d3ee" fill-opacity=".55" stroke="#f6f6f6" stroke-width="4"/><path d="M96 96h8M56 94L44 88M144 94L156 88" stroke="#f6f6f6" stroke-width="4"/>`;
+  // chupeta (18): escudo azul na boca, botão no meio e a argola amarela pendurada embaixo
+  if(acc===18) s+=`<circle cx="100" cy="146" r="8.5" fill="none" stroke="#f2b51d" stroke-width="3.4"/><circle cx="100" cy="146" r="8.5" fill="none" stroke="#c98d00" stroke-width="1" opacity=".5"/>
+   <ellipse cx="100" cy="131" rx="17" ry="10.5" fill="#7ec8ff" stroke="#2f7fc4" stroke-width="2.2"/><ellipse cx="93" cy="127.5" rx="5.5" ry="2.4" fill="#fff" fill-opacity=".55"/>
+   <circle cx="100" cy="132" r="4.6" fill="#fff" stroke="#2f7fc4" stroke-width="1.8"/>`;
   return s+"</svg>";
 }
 
@@ -175,11 +180,13 @@ function sgRender(){
     h+=`<h5>PADRÃO${sph?'<em>Sphynx não tem pelo, então não tem padrão</em>':''}</h5><div class="sg-row">${SG.pat.map((p,i)=>`<button type="button" class="sg-o sq${sph?'':sel('pat',i)}" ${sph?'disabled':''} aria-pressed="${!sph&&sgO.pat===i}" onclick="sgSet('pat',${i})">${p}</button>`).join("")}</div>`;
     h+=`<h5>COR DOS OLHOS</h5><div class="sg-row">${SG.eye.map((f,i)=>`<button type="button" class="sg-o${sel('eye',i)}" title="${f[0]}" aria-label="Olhos ${f[0]}" ${pr('eye',i)} onclick="sgSet('eye',${i})"><i style="background:${f[2]?`linear-gradient(90deg,${f[1]} 50%,${f[2]} 50%)`:f[1]}"></i></button>`).join("")}</div>`;
   }
-  if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
-  if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
+  if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
+  if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
   if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.slice(0,BG_FUNDOS).map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
     +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row">${SG.bg.map((b,i)=>[b,i]).slice(BG_FUNDOS).map(([b,i])=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button>`).join("")}</div>`;
   opts0.innerHTML=h;
+  // ícones dos acessórios no mesmo tamanho: cada desenho ocupa a área dele de um jeito, então o viewBox é ajustado ao desenho
+  opts0.querySelectorAll(".sg-grade svg.sg-ic").forEach(sv=>{try{const b=sv.getBBox();if(!b.width||!b.height)return;const l=Math.max(b.width,b.height)+3,cx=b.x+b.width/2,cy=b.y+b.height/2;sv.setAttribute("viewBox",`${(cx-l/2).toFixed(1)} ${(cy-l/2).toFixed(1)} ${l.toFixed(1)} ${l.toFixed(1)}`)}catch(e){}});
   if(focoAba>=0){const b=tabs0.children[focoAba];b&&b.focus({preventScroll:true})}
   else if(focoOpt>=0){const b=opts0.querySelectorAll(".sg-o")[focoOpt];b&&b.focus({preventScroll:true})}
 }
@@ -258,7 +265,7 @@ function avisoEconomiaOff(on){
   if(b)return;
   b=document.createElement("div");b.id="ecooff";b.setAttribute("role","alert");
   b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:var(--panel,#fff);color:var(--txt,#111);border:1px solid var(--line2,#bbb);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px #0004;display:flex;gap:12px;align-items:center;font:600 14px Inter,sans-serif;max-width:calc(100vw - 24px)";
-  b.innerHTML='<span>Não consegui falar com o servidor: moedas, álbum e pacotes estão indisponíveis.</span><button type="button" style="flex:none;min-height:44px;padding:7px 14px;border-radius:8px;border:0;background:var(--brand,#1597d3);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer">Tentar de novo</button>';
+  b.innerHTML='<span>Não consegui falar com o servidor: moedas, álbum e pacotes estão indisponíveis.</span><button type="button" style="flex:none;min-height:44px;padding:7px 14px;border-radius:8px;border:0;background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);font:700 13px Inter,sans-serif;cursor:pointer">Tentar de novo</button>';
   b.querySelector("button").onclick=()=>iniciarEconomia();
   document.body.appendChild(b);
 }
@@ -352,7 +359,7 @@ function barrarSemPapel(acao,moderacao){
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
-const GATO_FAIXA={fur:15,pat:9,eye:8,acc:18,clo:14,bg:18};
+const GATO_FAIXA={fur:15,pat:9,eye:8,acc:19,clo:14,bg:18};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;
@@ -811,6 +818,12 @@ function renderHeader(page,opt={}){
     field.setAttribute("aria-label","Buscar no acervo");
   }
   const searchButton=hd.querySelector(".search-toggle");
+  // PC: a busca fica logo depois do menu (antes das moedas e do gatinho); celular e tablet: ícone na barra de cima, como antes
+  if(search){const pcBusca=matchMedia("(min-width:1200px)");
+    const caixa=document.createElement("div");caixa.className="busca-pc";
+    const posBusca=()=>{const conta=hd.querySelector(".account-tools");if(pcBusca.matches){if(searchButton.parentElement!==caixa){caixa.append(searchButton,search);panel.insertBefore(caixa,conta)}}
+      else if(searchButton.parentElement!==tools){tools.prepend(search);tools.prepend(searchButton);caixa.remove()}};
+    posBusca();pcBusca.addEventListener("change",posBusca)}
   function closeMenu(){
     menu.setAttribute("aria-expanded","false");
     hd.querySelector("#pop")?.remove();
@@ -1151,5 +1164,8 @@ function esconderJujuba(tentativa=0){
       }else toast(`${achou} O XP da jujuba de hoje você já ganhou. Amanhã tem outra!`,4600);
     }catch(e){toast(`${achou} Não consegui dar o XP agora; tente de novo mais tarde.`,4600);NS.jujuba=null;NS.jujubas=Math.max(0,(NS.jujubas||1)-1);nsSave()}};
   el.appendChild(b);
+  // não fica por cima de um botão ou link (em telas estreitas o canto sorteado pode cair em cima de um): tenta os outros cantos
+  const tampa=()=>{const q=b.getBoundingClientRect();return[...el.querySelectorAll("a,button,input,select,[role=switch]")].some(x=>{if(x===b||x.contains(b))return false;const r=x.getBoundingClientRect();return r.width&&r.left<q.right+6&&r.right>q.left-6&&r.top<q.bottom+6&&r.bottom>q.top-6})};
+  for(const [v,h] of [["top","left"],["bottom","left"],["bottom","right"],["top","right"]]){if(!tampa())break;b.style.top=b.style.bottom=b.style.left=b.style.right="";b.style[v]="14px";b.style[h]="6px"}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(esconderJujuba,400));else setTimeout(esconderJujuba,400);
