@@ -435,3 +435,38 @@ html.pf-previa body{background:#fff}
 @media(max-width:520px){.pf-esc-gr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}}
 /* com a arte carregada o emoji fica escondido (ele só aparece se a imagem falhar) */
 .q .em[hidden],.pf .q .em[hidden]{display:none!important}
+
+/* ---------- meme favorito: cartão de vídeo enxuto que herda a letra e as cores de cada rede ---------- */
+.pf-mf{display:block;width:100%;max-width:320px;margin:0 auto;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pf-mf-c{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--mf-r,10px);overflow:hidden;background:linear-gradient(135deg,#2b3a55,#111a2b);box-shadow:0 6px 16px -8px #0007}
+.pf-mf-c img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.pf-mf:hover .pf-mf-c img{transform:scale(1.04)}
+.pf-mf-play{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#000000a6;border:2px solid #ffffffe6;transition:transform .2s}
+.pf-mf-play::after{content:"";position:absolute;left:16px;top:11px;border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent #fff}
+.pf-mf:hover .pf-mf-play{transform:scale(1.1)}
+.pf-mf-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:7px}
+.pf-mf-t b{font-weight:700;font-size:14px;line-height:1.25;color:inherit}
+.pf-mf-t small{flex:none;font-size:12px;font-weight:600;color:inherit}
+.pf-edw-mf{max-width:320px;margin:0 auto}
+.pf-edw-mf .pf-lapis{top:-10px;bottom:auto;right:-10px}
+.pf-mf-vazio{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:320px;margin:0 auto;min-height:64px;border-radius:var(--mf-r,10px);border:2px dashed currentColor;background:none;color:inherit;font:600 13px Inter,sans-serif;cursor:pointer;padding:12px}
+.pf-mf-vazio .ico{width:18px;height:18px}
+/* redes antigas: cantos retos como na época */
+.pf-homepage,.pf-icq,.pf-msn,.pf-batepapo,.pf-winamp,.pf-kazaa,.pf-orkut,.pf-myspace,.pf-fotolog,.pf-flogao,.pf-blog{--mf-r:3px}
+/* escolher o meme: busca + lista com capa */
+.pf-mf-busca input{width:100%;min-height:44px;padding:0 14px;margin-bottom:14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font:500 15px Inter,sans-serif}
+.pf-mf-lista{display:grid;gap:6px;max-height:min(52vh,460px);overflow:auto;padding:2px}
+.pf-mfo{position:relative;display:flex;align-items:center;gap:12px;padding:6px 10px 6px 6px;border-radius:12px;border:2px solid transparent;background:var(--panel2);cursor:pointer}
+.pf-mfo input{position:absolute;opacity:0;pointer-events:none}
+.pf-mfo:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 3px var(--glow)}
+.pf-mfo:has(input:focus-visible){outline:3px solid #ffbf00;outline-offset:2px}
+.pf-mfo-c{flex:none;width:80px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:linear-gradient(135deg,#2b3a55,#111a2b)}
+.pf-mfo-c img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-mfo.nenhum .pf-mfo-c{background:none;border:2px dashed var(--line2)}
+.pf-mfo-t{display:flex;flex-direction:column;min-width:0}
+.pf-mfo-t b{font-size:14px;line-height:1.25;color:var(--txt)}
+.pf-mfo-t small{font-size:12px;color:var(--mut)}
+.pf-mf-mais{margin:6px 2px 0!important;font-size:12.5px!important}
+/* ajustes por rede: Tumblr tem a lateral escura; no MySpace a caixa não tem respiro interno */
+.tb2-sb .pf-mf,.tb2-sb .pf-mf-vazio{color:#fff}
+.my2-box.pf-mfb>.pf-mf,.my2-box.pf-mfb>.pf-edw-mf,.my2-box.pf-mfb>.pf-mf-vazio{width:auto;margin:10px}

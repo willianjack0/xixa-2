@@ -269,3 +269,30 @@ test('PATCH /api/eu: figurinhas_destaque e trocas_destaque (até 5, só o que te
   assert.ok(!p.perfil.figurinhas_destaque.includes(cs[1]));
   r = await PATCH('/api/eu', { figurinhas_destaque: [], trocas_destaque: [] }, a.u); assert.equal(r.status, 200); assert.deepEqual(r.json.usuario.figurinhas_destaque, []);
 });
+
+test('meme favorito: escolhe um meme publicado, aparece no perfil público, recusa inválido e some se o meme sair do acervo', { skip }, async () => {
+  const a = await novo(), b = await novo();
+  const [m] = await q("SELECT id, titulo FROM memes WHERE status = 'publicado' ORDER BY id LIMIT 1");
+  // sem meme favorito
+  assert.equal((await GET('/api/perfil/' + a.u, b.u)).json.meme_favorito, null);
+  // formato inválido e meme inexistente
+  assert.equal((await PATCH('/api/eu', { meme_favorito: 'NÃO VALE' }, a.u)).status, 422);
+  assert.equal((await PATCH('/api/eu', { meme_favorito: 42 }, a.u)).status, 422);
+  const r404 = await PATCH('/api/eu', { meme_favorito: 'meme-que-nao-existe' }, a.u);
+  assert.equal(r404.status, 422);
+  // escolhe
+  const ok = await PATCH('/api/eu', { meme_favorito: m.id }, a.u);
+  assert.equal(ok.status, 200);
+  assert.equal((await GET('/api/eu', a.u)).json.usuario.meme_favorito, m.id);
+  const pub = (await GET('/api/perfil/' + a.u, b.u)).json.meme_favorito;
+  assert.equal(pub.id, m.id); assert.equal(pub.titulo, m.titulo); assert.ok('ano' in pub && 'imagem' in pub && 'youtube_id' in pub);
+  // meme oculto: o perfil fica sem (sem quebrar)
+  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [m.id]);
+  try {
+    assert.equal((await GET('/api/perfil/' + a.u, b.u)).json.meme_favorito, null);
+    assert.equal((await PATCH('/api/eu', { meme_favorito: m.id }, a.u)).status, 422);
+  } finally { await q("UPDATE memes SET status = 'publicado' WHERE id = $1", [m.id]); }
+  // tirar
+  assert.equal((await PATCH('/api/eu', { meme_favorito: null }, a.u)).status, 200);
+  assert.equal((await GET('/api/perfil/' + a.u, b.u)).json.meme_favorito, null);
+});

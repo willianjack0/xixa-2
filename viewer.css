@@ -693,6 +693,9 @@ body.vw-open{overflow:hidden}
 .tk-stories .tkt-logo b{font-family:"Grand Hotel","Brush Script MT",cursive;font-weight:400;font-size:24px}
 /* celular: o aviso desce do topo, como notificação de celular, e não cobre os botões do player */
 @media(max-width:600px){.vw .etoast{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:10px!important;right:10px!important;max-width:none!important;min-width:0!important;animation:tdown .35s ease}}
+/* players com o selo da lan house (tem-lan, vídeos até 2004) sobem o aviso com "bottom": no celular o aviso fica preso no topo,
+   então o bottom precisa voltar a auto, senão top + bottom esticam o aviso até cobrir a tela inteira */
+@media(max-width:600px){.vw .vw-win.vw-win.vw-win.vw-win.vw-win .etoast.etoast{bottom:auto!important}}
 @keyframes tdown{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
 /* sons e alertas da época no topo de todos os players (no WMP, na barra de menu) */
 .vw .lk .alr{margin-left:2px}

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zzv"></script>
-<script src="cliente-economia.js?v=20261231zzv"></script>
+<script src="gate.js?v=20261231zzx"></script>
+<script src="cliente-economia.js?v=20261231zzx"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzv">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzv">
-<link rel="stylesheet" href="viewer.css?v=20261231zzv">
-<link rel="stylesheet" href="perfil.css?v=20261231zzv">
-<link rel="stylesheet" href="trocas.css?v=20261231zzv">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzv">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzv">
+<link rel="stylesheet" href="theme.css?v=20261231zzx">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzx">
+<link rel="stylesheet" href="viewer.css?v=20261231zzx">
+<link rel="stylesheet" href="perfil.css?v=20261231zzx">
+<link rel="stylesheet" href="trocas.css?v=20261231zzx">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzx">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzx">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -58,15 +58,26 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzv"></script>
-<script src="sons-pacote.js?v=20261231zzv"></script>
-<script src="conquistas.js?v=20261231zzv"></script>
-<script src="data.js?v=20261231zzv"></script>
-<script src="player.js?v=20261231zzv"></script>
-<script src="viewer.js?v=20261231zzv"></script>
-<script src="alertas.js?v=20261231zzv"></script>
-<script src="trocas.js?v=20261231zzv"></script>
-<script src="perfil-classicos.js?v=20261231zzv"></script>
+<dialog class="pf-dlg pf-dlg-mf" id="dlgMf" aria-labelledby="mfT" aria-modal="true">
+  <form method="dialog" id="dlgMfF">
+    <h2 id="mfT">Meu meme favorito</h2>
+    <p>Escolha qualquer meme do museu. Ele aparece no seu perfil com a cara da rede que você escolheu.</p>
+    <label class="pf-mf-busca"><span class="sr-only">Buscar meme</span><input type="search" id="mfBusca" placeholder="Buscar pelo nome ou ano…" autocomplete="off" aria-controls="mfLista"></label>
+    <fieldset><legend><span id="mfL">Memes</span> <span class="dica" id="mfN" aria-live="polite"></span></legend><div class="pf-mf-lista" id="mfLista" role="radiogroup" aria-labelledby="mfL"></div></fieldset>
+    <p class="erro" id="mfErro" role="alert"></p>
+    <div class="rod"><span></span><span class="rod-bt"><button type="button" class="pf-bt" id="mfCancelar">Cancelar</button><button type="submit" class="pf-bt pri" id="mfSalvar">Salvar</button></span></div>
+  </form>
+</dialog>
+
+<script src="common.js?v=20261231zzx"></script>
+<script src="sons-pacote.js?v=20261231zzx"></script>
+<script src="conquistas.js?v=20261231zzx"></script>
+<script src="data.js?v=20261231zzx"></script>
+<script src="player.js?v=20261231zzx"></script>
+<script src="viewer.js?v=20261231zzx"></script>
+<script src="alertas.js?v=20261231zzx"></script>
+<script src="trocas.js?v=20261231zzx"></script>
+<script src="perfil-classicos.js?v=20261231zzx"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -135,6 +146,16 @@ function favHTML(){
   if(!P.carta_favorita)return eu?`<button type="button" class="pf-semfav" data-ed="fav">${icon("edit")}<span>Escolher a minha carta favorita</span></button>`:`<div class="pf-semfav">Ainda sem carta favorita.</div>`;
   return eu?`<div class="pf-edw pf-edw-fav">${carta(P.carta_favorita,true)}${lapis("fav","Trocar a carta favorita")}</div>`:carta(P.carta_favorita,true)}
 // lápis de edição (só para o dono do perfil)
+// ---- meme favorito: qualquer meme do acervo, como um cartão de vídeo enxuto (capa, título e ano) que herda a letra e as cores da rede ----
+const memeDoSite=id=>typeof MEMES!=="undefined"?(MEMES_TODOS||MEMES).find(z=>z.id===id)||null:null;
+function capaMeme(m){const g=memeDoSite(m.id),u=urlArte(m.imagem,g,m.youtube_id||(g&&g.yt));
+  return u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
+function mfHTML(){
+  const eu=P.perfil.eh_meu,m=P.meme_favorito;
+  if(!m)return eu?`<button type="button" class="pf-mf-vazio" data-ed="mfav">${icon("edit")}<span>Escolher o meu meme favorito</span></button>`:"";
+  const foto=m.tipo==="foto",t=esc(m.titulo);
+  const card=`<button type="button" class="pf-mf" data-mf="${esc(m.id)}" aria-label="${foto?"Ver":"Assistir"}: ${t}${m.ano?` (${esc(m.ano)})`:""}"><span class="pf-mf-c">${capaMeme(m)}${foto?"":`<span class="pf-mf-play" aria-hidden="true"></span>`}</span><span class="pf-mf-t"><b>${t}</b>${m.ano?`<small>${esc(m.ano)}</small>`:""}</span></button>`;
+  return eu?`<div class="pf-edw pf-edw-mf">${card}${lapis("mfav","Trocar o meme favorito")}</div>`:card}
 const lapis=(k,t)=>`<button type="button" class="pf-lapis" data-ed="${k}" title="${esc(t)}" aria-label="${esc(t)}">${icon("edit")}</button>`;
 // foto do perfil (gatinho) com o lápis no cantinho para o dono
 function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<span class="pf-edw pf-edw-av" role="button" tabindex="0" aria-expanded="false" aria-label="Sua foto de perfil: toque para mostrar o botão de editar o gatinho" title="Editar o gatinho">${g}${lapis("gato","Editar gatinho e apelido")}</span>`:g}
@@ -386,7 +407,7 @@ function montar(){
       <div class="pf-c">${caixa("pi-box pi-troca",vit)}<div class="pi-box"><h2 class="pf-h">Pin favorito</h2>${fav}</div><div class="pi-box"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>`
   });
   // os visuais refeitos (perfil-classicos.js) valem por cima dos antigos
-  Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,posts,vit,caixa,grade,ordem,visitas}));
+  Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,mf:mfHTML(),posts,vit,caixa,grade,ordem,visitas}));
   const el=$("pf");el.className="pf pf-"+(LAYOUTS[p.layout]?p.layout:"orkut");el.innerHTML=(T[p.layout]||T.orkut)();
   ligar(L);
   carregarMeuAlbum();
@@ -555,7 +576,32 @@ document.addEventListener("keydown",ev=>{const w=ev.target.closest&&ev.target.cl
   if(ev.key==="Escape"){const a=document.querySelector(".pf-edw-av.aberto");if(a){lapisFoto(a,false);a.focus()}return}
   if(w&&ev.target===w&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();w.click()}});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ed]");if(!b||!P||!P.perfil.eh_meu)return;
-  const k=b.dataset.ed;if(k==="gato"){if(typeof openSignup==="function")openSignup()}else abrirEdicao(k==="fav"?"fav":"")});
+  const k=b.dataset.ed;if(k==="mfav")abrirMemeFav();else if(k==="gato"){if(typeof openSignup==="function")openSignup()}else abrirEdicao(k==="fav"?"fav":"")});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-mf]");if(!b)return;const g=memeDoSite(b.dataset.mf);
+  if(g&&typeof openViewer==="function")openViewer(g);else location.href="memepedia.html#"+encodeURIComponent(b.dataset.mf)});
+// escolher o meme favorito: busca em todo o acervo (título e ano), "Nenhum" primeiro
+function abrirMemeFav(){
+  const d=$("dlgMf"),atual=P.meme_favorito?P.meme_favorito.id:"";$("mfBusca").value="";$("mfErro").textContent="";
+  listarMemes("",atual);d.showModal();$("mfBusca").focus()}
+const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function listarMemes(q,marcado){
+  const todos=typeof MEMES!=="undefined"?(MEMES_TODOS||MEMES):[],k=semAcento(q).trim();
+  if(marcado===undefined)marcado=(($("mfLista").querySelector("input:checked"))||{}).value||"";
+  const ps=k.split(/[^a-z0-9]+/).filter(Boolean);let l=todos.filter(m=>{const t=semAcento(m.t+" "+m.y);return ps.every(w=>t.includes(w))}).sort((a,b)=>(a.id===marcado?-1:b.id===marcado?1:0)||String(a.t).localeCompare(String(b.t),"pt"));
+  const n=l.length;l=l.slice(0,80);
+  $("mfN").textContent=k?`${n} encontrado${n===1?"":"s"}`:`${todos.length} memes`;
+  $("mfLista").innerHTML=(k?"":`<label class="pf-mfo nenhum"><input type="radio" name="mf" value="" ${marcado?"":"checked"}><span class="pf-mfo-c" aria-hidden="true"></span><span class="pf-mfo-t"><b>Nenhum</b><small>Sem meme favorito no perfil</small></span></label>`)
+    +l.map(m=>`<label class="pf-mfo"><input type="radio" name="mf" value="${esc(m.id)}" ${m.id===marcado?"checked":""}><span class="pf-mfo-c" aria-hidden="true">${capaMeme({id:m.id})}</span><span class="pf-mfo-t"><b>${esc(m.t)}</b><small>${esc(m.y||"")}</small></span></label>`).join("")
+    +(n>80?`<p class="pf-mf-mais">Mostrando 80 de ${n}. Digite para achar o seu.</p>`:"")+(k&&!n?`<p class="pf-mf-mais">Nenhum meme com esse nome.</p>`:"")}
+$("mfBusca").addEventListener("input",()=>listarMemes($("mfBusca").value));
+$("mfCancelar").onclick=()=>$("dlgMf").close();
+$("dlgMfF").onsubmit=async ev=>{ev.preventDefault();const r=$("mfLista").querySelector("input:checked");
+  if(!r){$("mfErro").textContent="Escolha um meme da lista (ou Nenhum).";return}
+  const bt=$("mfSalvar");bt.disabled=true;$("mfErro").textContent="";
+  try{await Api.perfil({meme_favorito:r.value||null});$("dlgMf").close();toast(r.value?"Meme favorito no perfil!":"Meme favorito tirado do perfil.");await carregar(P.perfil.apelido);avisar("Meme favorito salvo");
+    const f=document.querySelector(".pf-edw-mf .pf-lapis,.pf-mf-vazio");f&&f.focus()}
+  catch(e){$("mfErro").textContent=(e&&e.erro)||"Não consegui salvar agora. Tente de novo."}
+  finally{bt.disabled=false}};
 // depois de salvar o gatinho/apelido no criador, o perfil é recarregado (o apelido pode ter mudado)
 function onAccountChange(){if(!P||!P.perfil.eh_meu||!SESSAO||!SESSAO.usuario)return;const ap=SESSAO.usuario.apelido;history.replaceState(null,"","perfil.html?u="+encodeURIComponent(ap));carregar(ap).then(()=>{ // o perfil é redesenhado: devolve o foco ao lápis do gatinho (ou ao título), não ao body
     const l=document.querySelector(".pf-edw-av")||document.querySelector("#pf h1");if(l){if(!l.matches("button"))l.tabIndex=-1;l.focus()}})}
@@ -620,6 +666,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzv"></script>
+<script src="/nav.js?v=20261231zzx"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ export const MAX_TEXTO_RECADO = 300;
 export async function acharPorApelido(db, apelido) {
   if (typeof apelido !== 'string' || !APELIDO_URL.test(apelido)) throw new ErroNegocio(404, 'perfil não encontrado');
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas, u.papel, u.figurinhas_destaque, u.trocas_destaque
+    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas, u.papel, u.figurinhas_destaque, u.trocas_destaque
        FROM usuarios u
       WHERE lower(u.apelido) = lower($1) LIMIT 1`, [apelido]);
   const u = rows[0];
@@ -42,6 +42,7 @@ export async function perfilPublico(pool, apelido, visitante) {
   const ofertas = await ofertasNoMural(pool, u.id, visitante).catch(() => []);
   // conquistas: catálogo com as ganhas (secretas não ganhas ficam como "???") e a vitrine de até 3
   const cq = await conquistasDe(pool, u.id);
+  const meme_favorito = await memeFavorito(pool, u.meme_favorito);
   const porCol = {};
   for (const c of cartas) (porCol[c.colecao_id] ||= []).push(c);
   const colecoes = cols.map((k) => {
@@ -67,6 +68,7 @@ export async function perfilPublico(pool, apelido, visitante) {
     proxima_patente: proxima && { nome: proxima.nome, faltam: proxima.xp_minimo - xp },
     xp,
     carta_favorita: fav,
+    meme_favorito,
     album: {
       total: cartas.length, tenho: minhas.length,
       colecoes_completas: colecoes.filter((k) => k.completa).length,
@@ -76,6 +78,16 @@ export async function perfilPublico(pool, apelido, visitante) {
     publicacoes,
     conquistas: { total: cq.total, ganhas: cq.ganhas, destaque: cq.destaque, destaque_escolhido: cq.destaque_escolhido, itens: cq.itens }
   };
+}
+
+/** Meme favorito do perfil: só se ainda estiver publicado; vem com a primeira imagem para a capa. */
+async function memeFavorito(pool, id) {
+  if (!id) return null;
+  const { rows: [m] } = await pool.query(
+    `SELECT m.id, m.titulo, m.ano, m.youtube_id, m.emoji, m.tipo,
+            (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS imagem
+       FROM memes m WHERE m.id = $1 AND m.status = 'publicado'`, [id]);
+  return m ? { id: m.id, titulo: m.titulo, ano: m.ano, youtube_id: m.youtube_id || null, emoji: m.emoji || null, tipo: m.tipo, imagem: m.imagem || null } : null;
 }
 
 export const LIMITE_VITRINE = 60;

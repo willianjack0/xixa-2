@@ -178,6 +178,9 @@ function encaixarAlerta(t,win){
   if(!t||!win||win===document.body)return;
   const pad=window.innerWidth<=700?8:12;
   t.style.marginTop="";t.style.marginBottom="";
+  // fixo na tela (celular: desce do topo como notificação): já está sempre à vista. Medir pelo "base" do player
+  // aqui dava uma margem negativa enorme e o aviso esticava até ocupar a tela inteira.
+  if(getComputedStyle(t).position==="fixed")return;
   const r=t.getBoundingClientRect(),w=win.getBoundingClientRect();
   if(!r.height)return;
   const topoVis=Math.max(w.top,0)+pad,baseVis=Math.min(w.bottom,window.innerHeight)-pad;
