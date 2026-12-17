@@ -3,6 +3,15 @@
 import { send, lerJson } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { transacao, carregarRegras, travarUsuario, criarRazao } from '../economia/servico.js';
+import { notificar, linkInterno } from '../lib/notificacoes.js';
+
+// situações do feedback (migração 063) e o aviso que cada uma manda para quem enviou logado
+export const STATUS_FEEDBACK = ['novo', 'em_analise', 'planejado', 'em_andamento', 'implementado', 'pausado', 'recusado'];
+const AVISO_FEEDBACK = {
+  planejado: { tipo: 'feedback_aceito', texto: (t) => `Seu feedback foi aceito e vai entrar no site: “${t}”` },
+  em_andamento: { tipo: 'feedback_aceito', texto: (t) => `Seu feedback foi aceito e já está sendo feito: “${t}”` },
+  implementado: { tipo: 'feedback_implementado', texto: (t) => `Seu feedback já está no site! Obrigado: “${t}”` }
+};
 
 const csvCell = (v) => {
   let s = Array.isArray(v) ? v.join('; ') : v instanceof Date ? v.toISOString() : String(v ?? '');
@@ -99,8 +108,36 @@ export default function registrar(r) {
   });
 
   r.get('/api/admin/feedback', async ({ res, pool }) => {
-    const { rows } = await pool.query('SELECT * FROM feedback ORDER BY criado_em DESC LIMIT 1000');
+    const { rows } = await pool.query(
+      `SELECT f.*, u.apelido AS usuario_apelido FROM feedback f LEFT JOIN usuarios u ON u.id = f.usuario_id
+        ORDER BY f.criado_em DESC LIMIT 1000`);
     return send(res, 200, { items: rows });
+  });
+
+  // situação do feedback; quem mandou logado é avisado no sininho quando a ideia é aceita (vai ser feito,
+  // em andamento) e quando entra no site (implementado). Cada situação avisa uma vez só.
+  r.post(/^\/api\/admin\/feedback\/(\d+)$/, async (ctx) => {
+    const { req, res, pool, params } = ctx;
+    const b = await lerJson(req);
+    if (b === undefined || !b || typeof b !== 'object') return send(res, 400, { erro: 'json inválido' });
+    const status = String(b.status || '');
+    if (!STATUS_FEEDBACK.includes(status)) return send(res, 422, { erro: 'Situação inválida.' });
+    const quem = ctx.adminPorSessao ? ctx.adminPorSessao.id : null;
+    const { rows: [ant] } = await pool.query('SELECT id, status, msg, pagina, usuario_id, avisado_status FROM feedback WHERE id = $1', [params[0]]);
+    if (!ant) return send(res, 404, { erro: 'Feedback não encontrado.' });
+    if (ant.status === status) return send(res, 200, { ok: true, status, avisado: false });
+    await pool.query('UPDATE feedback SET status = $2, status_em = now(), status_por = $3, tratado = $4 WHERE id = $1',
+      [ant.id, status, quem, status !== 'novo']);
+    await auditar(ctx, 'feedback.status', 'feedback:' + ant.id, { de: ant.status, para: status });
+    let avisado = false;
+    const aviso = AVISO_FEEDBACK[status];
+    if (aviso && ant.usuario_id && ant.avisado_status !== status && !(status !== 'implementado' && ['planejado', 'em_andamento', 'implementado'].includes(ant.avisado_status))) {
+      const trecho = String(ant.msg || '').replace(/\s+/g, ' ').trim();
+      const curto = trecho.length > 70 ? trecho.slice(0, 69) + '…' : trecho;
+      avisado = await notificar(pool, ant.usuario_id, aviso.tipo, aviso.texto(curto), linkInterno(ant.pagina) || null, null);
+      if (avisado) await pool.query('UPDATE feedback SET avisado_status = $2 WHERE id = $1', [ant.id, status]);
+    }
+    return send(res, 200, { ok: true, status, avisado });
   });
 
   r.delete(/^\/api\/admin\/contribuidores\/(\d+)$/, async (ctx) => {

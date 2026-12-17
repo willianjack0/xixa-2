@@ -808,3 +808,155 @@ body.vw-open{overflow:hidden}
 .fka{flex-wrap:wrap}
 @media(max-width:420px){.vw-win .pg.orkut header nav{min-width:0;overflow:hidden}.vw-win .pg.orkut header nav a:nth-child(n+3){display:none}}
 @media(max-width:420px){.vw-win .vbs>*{white-space:normal;min-width:0;text-align:center}}
+
+/* ===== modo noturno nos players (vídeos de 2005 em diante e as redes de fotos claras) =====
+   cada um continua com a cara da época, só que em versão escura; texto e botões >= 4,5:1 */
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4) .ylt{color:#f1f1f1}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4) .ylt .tela{fill:#181818}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4,.vw-photo) .lbx{border-color:#5a6577;color:#ccc}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4,.vw-photo) .lbx input{background:#121212;color:#fff;border-color:#444}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4,.vw-photo) .lbx button{background:#2a2a2a;color:#eee;border-color:#555}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4) .stars small{color:#aaa}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4) .stars button{color:#555}
+:root[data-theme="dark"] :is(.vw-e1,.vw-e2,.vw-e3,.vw-e4) .bar{background:#444}
+/* 2005–2007 */
+:root[data-theme="dark"] .vw-e1{background:#181818;color:#eaeaea}
+:root[data-theme="dark"] .yh1 .lk a,:root[data-theme="dark"] .yh1 .sr a{color:#8ab4ff}
+:root[data-theme="dark"] .yh1 nav{border-bottom-color:#3d6bd6}
+:root[data-theme="dark"] .yh1 nav a{background:linear-gradient(#2a3242,#1f2735);border-color:#3c4a66;color:#a9c4ff}
+:root[data-theme="dark"] .yh1 nav a.on{background:linear-gradient(#3d6bd6,#2a4fa8);color:#fff}
+:root[data-theme="dark"] .yh1 .sr{background:#1f2735;border-color:#3c4a66}
+:root[data-theme="dark"] :is(.yh1,.yh2,.yh3,.yh4) .sr input{background:#121212;border-color:#4a4a4a;color:#eee}
+:root[data-theme="dark"] .tabs1 a{background:#1f2735;color:#8ab4ff;border-color:#3c4a66}
+:root[data-theme="dark"] .cb1{background:#212121;border-color:#3a3a3a}
+:root[data-theme="dark"] .cb1>img{border-color:#555}
+:root[data-theme="dark"] .cb1 a,:root[data-theme="dark"] .rel1 b{color:#8ab4ff}
+:root[data-theme="dark"] :is(.cb1 small,.cb1 dt,.rel1 small,.rel2 small,.rel3 small,.cb2 small){color:#aaa}
+:root[data-theme="dark"] .vs1{color:#7ad36b}
+:root[data-theme="dark"] :is(.rel1,.rel2) h5{background:#2a2a2a;color:#eaeaea}
+:root[data-theme="dark"] .rel1 .ri{border-bottom-color:#2e2e2e}
+:root[data-theme="dark"] .rel1 .th{border-color:#555}
+:root[data-theme="dark"] .e1 .vb{color:#a9c4ff;background:linear-gradient(#2a3242,#1f2735);border-color:#3c4a66}
+:root[data-theme="dark"] .e1 .vb.sec{color:#ddd;background:linear-gradient(#333,#262626);border-color:#555}
+:root[data-theme="dark"] :is(.e1,.e2) .vx{background:#2a2a2a;border-color:#555;color:#eee}
+/* 2008–2009 */
+:root[data-theme="dark"] .vw-e2{background:#181818;color:#eaeaea}
+:root[data-theme="dark"] .yh2,:root[data-theme="dark"] .ub2{border-bottom-color:#333}
+:root[data-theme="dark"] .yh2 .sr button,:root[data-theme="dark"] .e2 .vb{color:#eee;background:linear-gradient(#3a3a3a,#2a2a2a);border-color:#555}
+:root[data-theme="dark"] .e2 .vb:hover{border-color:#888}
+:root[data-theme="dark"] :is(.yh2 .up,.tabs2,.cb2 a,.rel2 b){color:#8ab4ff}
+:root[data-theme="dark"] .vw2{color:#ddd}
+:root[data-theme="dark"] .cb2{background:#212121;border-color:#3a3a3a}
+:root[data-theme="dark"] .cb2 img{border-color:#444}
+/* 2010–2012 */
+:root[data-theme="dark"] .vw-e3{background:#141414;color:#ddd}
+:root[data-theme="dark"] .yh3{background:#212121;border-bottom-color:#333}
+:root[data-theme="dark"] :is(.yh3 .sr button,.yh3 .up,.vs3,.lk3 button,.e3 .vb,.e3 .vx){color:#ddd;background:linear-gradient(#333,#262626);border-color:#444}
+:root[data-theme="dark"] .e3 .yc{background:#212121;box-shadow:0 1px 2px #000}
+:root[data-theme="dark"] :is(.e3 h1,.ub3 a,.vw3,.rel3 b){color:#eee}
+:root[data-theme="dark"] .ub3{border-bottom-color:#333}
+:root[data-theme="dark"] .ac3 .a{color:#ccc;border-color:#3a3a3a;background:#2a2a2a}
+:root[data-theme="dark"] .lk3 button.on{background:linear-gradient(#2f4a1d,#25401a);border-color:#4f7a2f}
+:root[data-theme="dark"] .lk3 button[data-like="-1"].on{background:linear-gradient(#4a2222,#3a1a1a);border-color:#844}
+:root[data-theme="dark"] :is(.lk3 small,.rel3 h5){color:#aaa}
+:root[data-theme="dark"] .ds3{background:#2a2a2a}
+:root[data-theme="dark"] .ds3 a{color:#6db3f2}
+:root[data-theme="dark"] .e3 .vb:hover{border-color:#777}
+/* 2013–2016 */
+:root[data-theme="dark"] .vw-e4{background:#181818;color:#eee}
+:root[data-theme="dark"] .yh4{background:#232323;border-bottom-color:#333}
+:root[data-theme="dark"] :is(.yh4 .mn .ico,.yh4 .lk .ico,.yh4 .sr .ico,.e4 .vx){color:#bbb}
+:root[data-theme="dark"] .yh4 .sr button{background:#2a2a2a;border-color:#3a3a3a}
+:root[data-theme="dark"] :is(.e4 main,.rel4){background:#232323;box-shadow:0 1px 2px #000}
+:root[data-theme="dark"] :is(.e4 h1,.ub4 a,.rel4 h5,.rel4 b){color:#eee}
+:root[data-theme="dark"] :is(.ub4,.ds4){border-color:#333}
+:root[data-theme="dark"] .vs4{color:#ccc;background:#2a2a2a;border-color:#3a3a3a}
+:root[data-theme="dark"] :is(.vw4,.ac4,.lk4 button,.rel4 h5 em,.rel4 small){color:#aaa}
+:root[data-theme="dark"] .lk4 button.on,:root[data-theme="dark"] .ds4 a{color:#5aa9ff}
+:root[data-theme="dark"] .lk4 .bar{background:#444}
+:root[data-theme="dark"] .lk4 .bar i{background:#5aa9ff}
+:root[data-theme="dark"] .e4 .vb.sec{background:#2a2a2a;color:#eee;border-color:#3a3a3a}
+/* fotos: Fotolog (já era escuro: só a moldura e os botões) */
+:root[data-theme="dark"] .fr{background:#1a1a1a}
+:root[data-theme="dark"] .fotolog .vb{color:#ff8a3d}
+:root[data-theme="dark"] .fotolog .cmt .cf button{background:#c24f00}
+/* fotos: Flogão */
+:root[data-theme="dark"] .flogao{background:#1c140d;color:#e8ddd2}
+:root[data-theme="dark"] :is(.fgd,.flogao h2,.fgv,.flogao .plk,.flogao aside b,.flogao .cmt .ci b){color:#ffb066}
+:root[data-theme="dark"] :is(.fgf,.fgv,.fgr){background:#2a1d13;border-color:#5a3516}
+:root[data-theme="dark"] .fgf{box-shadow:0 0 0 1px #8a4a14,0 8px 18px #0006}
+:root[data-theme="dark"] :is(.fgr h4,.flogao aside h5){color:#ff9a3d}
+:root[data-theme="dark"] .flogao aside small{color:#b8a898}
+:root[data-theme="dark"] .flogao .cmt .ci{border-bottom-color:#5a3516}
+:root[data-theme="dark"] .flogao .cmt .cf textarea{background:#140e09;color:#eee;border-color:#8a4a14}
+:root[data-theme="dark"] :is(.flogao .cmt .cf button,.flogao .vb:not(.sec)){background:#c24f00}
+:root[data-theme="dark"] .flogao .vb.sec{background:#2a1d13;color:#ffb066;border-color:#8a4a14}
+/* fotos: Orkut */
+:root[data-theme="dark"] .orkut{background:#141b2a;color:#e3e8f2}
+:root[data-theme="dark"] .orkut header{background:linear-gradient(#232c3e,#1b2333);border-bottom-color:#2f3d58}
+:root[data-theme="dark"] .orkut .ok{color:#ff5aa8}
+:root[data-theme="dark"] :is(.orkut nav a,.okp b,.okp a,.orkut h2,.okn,.orkut .plk,.okc h4,.okc b,.okr h5,.orkut .cmt .ci b,.orkut .cmt .cn a){color:#9db9f0}
+:root[data-theme="dark"] :is(.okp,.okr,.orkut main){background:#1e2738;border-color:#33456a}
+:root[data-theme="dark"] :is(.okp small,.okb){color:#a9b3c6}
+:root[data-theme="dark"] :is(.okf,.okc h4){background:#25304a}
+:root[data-theme="dark"] .okc div{border-bottom-color:#25304a}
+:root[data-theme="dark"] :is(.orkut .vb,.orkut .cmt .cf button){background:linear-gradient(#2c3a58,#23304a);border-color:#3f5480;color:#cfe0ff}
+:root[data-theme="dark"] .orkut .cmt .ci{background:#1a2232;border-color:#33456a}
+:root[data-theme="dark"] .orkut .cmt .cf textarea{background:#121826;color:#eee;border-color:#3f5480}
+/* fotos: Flickr */
+:root[data-theme="dark"] .flickr{background:#121314;color:#e4e6e8}
+:root[data-theme="dark"] .flickr main>p{color:#ccc}
+:root[data-theme="dark"] :is(.fka small,.fkn,.fkt h4,.fkc h4,.flickr aside h5){color:#aaa}
+:root[data-theme="dark"] .fkn{border-color:#333}
+:root[data-theme="dark"] .fkn b{color:#eee}
+:root[data-theme="dark"] :is(.flickr .plk,.flickr .cmt .ci b){color:#5ea2ff}
+:root[data-theme="dark"] .fkt span{background:#2a2c2e;color:#ddd}
+:root[data-theme="dark"] .flickr .cmt .ci{border-bottom-color:#2a2c2e}
+:root[data-theme="dark"] :is(.flickr .cmt .cf input,.flickr .sr input){background:#1c1d1f;border-color:#444;color:#eee}
+:root[data-theme="dark"] :is(.flickr .cmt .cf button,.flickr .vb:not(.sec)){background:#1a66d6}
+:root[data-theme="dark"] .flickr .vb.sec{background:#2a2c2e;color:#eee}
+/* fotos: We Heart It */
+:root[data-theme="dark"] .weheartit{background:#1a1013;color:#f1e4e8}
+:root[data-theme="dark"] .weheartit header{background:#251619;border-bottom-color:#3d2229}
+:root[data-theme="dark"] .whl{color:#f1e4e8}
+:root[data-theme="dark"] :is(.weheartit .sr input,.weheartit .cmt .cf input){background:#1a1013;border-color:#4a2a33;color:#eee}
+:root[data-theme="dark"] :is(.weheartit nav a,.wha small,.whm h4,.weheartit aside h5){color:#e7a3b7}
+:root[data-theme="dark"] .weheartit main{background:#251619;box-shadow:0 2px 10px #0006}
+:root[data-theme="dark"] .whx>p{color:#dcc6cd}
+:root[data-theme="dark"] :is(.wht span,.weheartit .cmt .ci b){color:#ff7aa0}
+:root[data-theme="dark"] :is(.weheartit .plk,.weheartit .cmt .cf button,.weheartit .vb:not(.sec)){background:#c2185b}
+:root[data-theme="dark"] .weheartit .plk.on{background:#8e0f42}
+:root[data-theme="dark"] .weheartit .vb.sec{background:#3d2229;color:#ffc2d3}
+:root[data-theme="dark"] .weheartit .cmt .ci{border-bottom-color:#3d2229}
+/* fotos: Tumblr (o fundo já é azul-escuro: os posts brancos viram escuros) */
+:root[data-theme="dark"] .tumblr{color:#e8edf3}
+:root[data-theme="dark"] .tc{background:#1f2a3a}
+:root[data-theme="dark"] :is(.tth b,.tumblr .cmt .ci b){color:#fff}
+:root[data-theme="dark"] :is(.tcap small,.tf,.ti .ico,.tumblr .cmt .cn){color:#a9b6c6}
+:root[data-theme="dark"] :is(.tf,.tumblr .cmt){border-top-color:#2d3a4d}
+:root[data-theme="dark"] .tth span{color:#7cc0ec}
+:root[data-theme="dark"] :is(.tumblr .vb:not(.sec),.tumblr .cmt .cf button){background:#2b6f99}
+:root[data-theme="dark"] .tumblr .vb.sec{background:#4a5a72}
+:root[data-theme="dark"] .tumblr .cmt .cf input{background:#152030;border-color:#3a4a60;color:#eee}
+/* fotos: Instagram (2015 e de hoje) */
+:root[data-theme="dark"] .ig{background:#000;color:#f5f5f5}
+:root[data-theme="dark"] .ig header{background:#000;border-bottom-color:#262626}
+:root[data-theme="dark"] .ig15 header{background:#1e4466}
+:root[data-theme="dark"] .ig .sr input{background:#262626;border-color:#262626;color:#eee}
+:root[data-theme="dark"] .ig article{background:#121212;border-color:#262626}
+:root[data-theme="dark"] :is(.igh i,.igt,.igc small,.igin,.ig aside h5,.ig .cmt .cn){color:#a8a8a8}
+:root[data-theme="dark"] :is(.igin,.ig .cmt .cf){border-top-color:#262626}
+:root[data-theme="dark"] .ig15 .igb .plk{border-color:#363636}
+:root[data-theme="dark"] :is(.ig .vb:not(.sec),.ig15 .vb:not(.sec)){background:#0068c8}
+:root[data-theme="dark"] .ig .vb.sec{background:#262626;color:#f5f5f5}
+:root[data-theme="dark"] .ig .cmt .cf button{color:#4cb5f9}
+/* fotos: Pinterest */
+:root[data-theme="dark"] .pinterest{background:#111;color:#efefef}
+:root[data-theme="dark"] .pinterest header{background:#111}
+:root[data-theme="dark"] :is(.pinterest nav a,.pnr b,.pinterest .plk,.pnm b){color:#efefef}
+:root[data-theme="dark"] .pinterest nav a.on{background:#efefef;color:#111}
+:root[data-theme="dark"] :is(.pinterest .sr input,.pinterest .cmt .cf input,.pnf,.pinterest .vb.sec){background:#2b2b2b;color:#efefef}
+:root[data-theme="dark"] .pinterest article{background:#1c1c1c;box-shadow:0 1px 20px #0008}
+:root[data-theme="dark"] .pni{background:#262626}
+:root[data-theme="dark"] .pnx>p{color:#ccc}
+:root[data-theme="dark"] :is(.pna small,.pnr){color:#aaa}

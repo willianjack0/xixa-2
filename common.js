@@ -1102,6 +1102,7 @@ function openFeedback(tipo){
       <input name="solicitante" id="fbSol" placeholder="Seu nome (obrigatório no pedido de remoção)" maxlength="120" autocomplete="name" hidden>
       <textarea name="msg" id="fbMsg" rows="5" maxlength="2000" placeholder="Escreve aqui, sem vergonha…" required></textarea>
       <input name="contato" id="fbC" placeholder="Seu e-mail ou nick (opcional, pra gente responder)" maxlength="120">
+      <p class="fb-aviso" data-gate="logado">Você está logado: se a sua ideia for aceita, chega um aviso no sininho.</p>
       <p class="fb-hp"><input name="bot-field" tabindex="-1" autocomplete="off"></p>
       <div class="fb-err" id="fbErr"></div>
       <button class="fb-go" type="submit">${icon("send")}Ajoelha e envia</button>
@@ -1132,7 +1133,7 @@ async function sendFeedback(e){
   const data={"form-name":"feedback",tipo:(f.tipo.value||"ideia"),msg,contato:f.contato.value.trim(),pagina:location.pathname+location.hash,"bot-field":f["bot-field"].value};
   const btn=f.querySelector(".fb-go");btn.disabled=true;
   let ok=false;
-  try{const r=await fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});ok=r.ok}catch(_){}
+  try{const r=await fetch("/api/feedback",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF":(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.csrf)||""},body:JSON.stringify(data)});ok=r.ok}catch(_){}
   if(!ok){try{const k="ns_feedback",a=JSON.parse(localStorage.getItem(k)||"[]");a.push({...data,ts:Date.now()});localStorage.setItem(k,JSON.stringify(a))}catch(_){}}
   btn.disabled=false;f.reset();document.getElementById("fbm").classList.remove("open");
   toast(ok?"Amém! Feedback recebido.":"Sem conexão: feedback salvo neste navegador.",3400);
@@ -1231,7 +1232,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 const Notif=(()=>{
   let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
   const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",conquista:"star",
-    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star"};
+    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star",feedback_aceito:"check",feedback_implementado:"star"};
   const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
     if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;
     const d=Math.floor(s/86400);return d===1?"ontem":d<7?`há ${d} dias`:new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})};

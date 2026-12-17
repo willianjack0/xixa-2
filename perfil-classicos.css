@@ -158,7 +158,7 @@
    ========================================================================================= */
 .pf-msn{background:linear-gradient(#5a9be8 0%,#9cc8f5 45%,#c9e4fb 58%,#6fb43f 59%,#3f8f22 100%);font-family:"Segoe UI",Tahoma,sans-serif;color:#10233f}
 .mn-desk{position:relative;display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start;padding:18px}
-.mn-dir{display:grid;gap:14px;min-width:0}
+.mn-dir{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .mn-win{background:#eef6fd;border:1px solid #2a5aa8;border-radius:8px 8px 4px 4px;box-shadow:0 10px 26px #0004;overflow:hidden}
 .mn-tit{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:linear-gradient(#3d86e6,#1c58c4 60%,#1b4fb0);color:#fff;font:bold 13px "Segoe UI",Tahoma,sans-serif;text-shadow:0 1px #0005}
 .mn-tit>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -202,6 +202,10 @@
 .mn-papo>.pf-vazio{order:2}
 .mn-emo{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 6px;background:#eef4fb;border:1px solid #c8def3;border-radius:3px;font-size:13px;color:#10233f}
 .mn-emo b{margin-left:auto;font-size:12px;color:#1a5fb4}
+/* visitante: o "Chamar a atenção" da barra de emoticons é o botão de verdade (mesmo visual do texto; área de toque de 44px) */
+.mn-emo .mn-atencao{position:relative;margin:-14px 0 -14px auto;min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:700;font-size:12px;line-height:1.2;color:#1a5fb4;cursor:pointer}
+.mn-emo .mn-atencao:hover{text-decoration:underline}
+.mn-emo .mn-atencao:focus-visible{outline:2px solid #1a5fb4;outline-offset:2px;border-radius:2px}
 .pf-msn .pf-rc{grid-template-columns:36px minmax(0,1fr);padding:6px 4px;border-bottom:1px dashed #d4e4f4;border-radius:0}
 .pf-msn .pf-rc .pf-mini{width:36px;height:36px}
 .pf-msn .pf-rc .qm a{color:#1a5fb4}
@@ -212,6 +216,14 @@
 .mn-dp2 span{background:#fff;padding:0 6px;border-radius:3px}
 .mn-pasta{padding:10px}
 .mn-favw .pf-carta.grande,.mn-favw .pf-semfav,.mn-favw .pf-edw-fav{max-width:200px}
+/* carta e meme favoritos: duas janelas menores, lado a lado e com a mesma altura (também no celular) */
+.mn-favs{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;align-items:stretch}
+.mn-favs:has(>.mn-win+.mn-win){grid-template-columns:repeat(2,minmax(0,1fr))}
+.mn-favs>.mn-win{display:flex;flex-direction:column;margin:0;min-width:0}
+.mn-favs .mn-favw{flex:1;display:grid;place-items:center;align-content:center;min-width:0}
+.mn-favs .mn-tit span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-favs .mn-favw .pf-carta.grande,.mn-favs .mn-favw .pf-semfav,.mn-favs .mn-favw .pf-edw-fav{max-width:150px;width:100%}
+.mn-favs .pf-mfb .pf-mf,.mn-favs .pf-mfb .pf-mf-vazio,.mn-favs .pf-mfb .pf-edw-mf{max-width:280px;width:100%}
 .pf-msn .pf-post{background:#fff;border-color:#c8def3}
 .mn-toast{position:absolute;right:20px;bottom:-4px;display:flex;align-items:center;gap:8px;width:230px;padding:10px;border:1px solid #2a5aa8;border-radius:6px 6px 0 0;background:linear-gradient(#fff,#dbeafa);box-shadow:0 -4px 14px #0003;font-size:12.5px;color:#10233f}
 .pf-msn .mn-desk{padding-bottom:70px}
@@ -1168,3 +1180,25 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf [aria-current="page"].pf-ir{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .bp-salas{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:2px 12px;background:#1b2a44;color:#ffe066;font:bold 12px Verdana,sans-serif}
 .bp-salas .pf-ir{color:#fff}.bp-salas .pf-ir[aria-current="page"]{color:#ffe066}
+@media(max-width:600px){.mn-favs .mn-tit i{display:none}}
+/* Winamp: barra de controle alinhada. Todos os botões (os de enfeite e os que abrem partes do perfil) com a mesma
+   altura de 44px e dividindo a largura da linha por igual; os de texto (FAIXAS+, CAPAS, REPETIDAS) no mesmo jeito;
+   SHUFFLE/REPEAT sempre juntos, encostados à direita */
+#pf .wa-bt{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+#pf .wa-bt>b,#pf .wa-bt>.pf-ir{flex:1 1 44px;box-sizing:border-box;height:44px;min-height:44px;min-width:44px;margin:0;padding:0;display:inline-grid;place-items:center;line-height:1;
+  background:linear-gradient(#6a6a82,#33334a);border:1px solid #888;border-radius:2px;color:#eee;font-size:13px;box-shadow:inset 1px 1px 0 #ffffff26,inset -1px -1px 0 #0006}
+#pf .wa-bt>.pf-ir:hover{background:linear-gradient(#7a7a94,#3d3d56)}
+#pf .wa-bt>.pf-ir-extra{flex:1 0 auto;padding:0 10px;font:bold 12px/1 Arial,Helvetica,sans-serif;letter-spacing:.4px;text-transform:uppercase}
+#pf .wa-bt>.wa-sws{flex:none;display:flex;gap:4px;margin-left:auto}
+#pf .wa-sws .wa-sw{box-sizing:border-box;height:44px;margin:0;padding:0 10px;display:inline-grid;place-items:center;font:bold 12px/1 Arial,Helvetica,sans-serif;letter-spacing:.4px;border-radius:2px}
+/* MySpace: "Contato com…" no jeito do quadro do MySpace: duas colunas de links azuis com o quadradinho, tudo alinhado
+   (Enviar mensagem, Adicionar aos amigos e o número de amigos). Alvos de 44px sem mudar o tamanho do texto */
+#pf .my2-cont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;padding-bottom:4px}
+#pf .my2-cont>h2{grid-column:1/-1}
+#pf .my2-cont>div,#pf .my2-cont .pf-int,#pf .my2-cont .pf-int-l{display:contents}
+#pf .my2-cont :is(.pf-ir,.pf-int-b,.pf-int-n){position:relative;display:flex;align-items:center;justify-content:flex-start;min-height:44px;margin:0 8px;padding:0 0 0 17px;border:0;border-radius:0;background:none;
+  font:bold 12px/1.25 Verdana,Arial,sans-serif;color:#039;text-align:left;text-decoration:none;cursor:pointer;width:auto;min-width:0}
+#pf .my2-cont :is(.pf-ir,.pf-int-b,.pf-int-n)::before{content:"";position:absolute;left:0;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:2px;background:linear-gradient(#9cf,#36c)}
+#pf .my2-cont .pf-int-n{font-weight:normal;cursor:default}
+#pf .my2-cont :is(.pf-ir,.pf-int-b):hover{text-decoration:underline}
+#pf .my2-cont .pf-int-b.on{color:#063}

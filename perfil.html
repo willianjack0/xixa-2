@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzm"></script>
-<script src="gate.js?v=20261231zzzm"></script>
-<script src="cliente-economia.js?v=20261231zzzm"></script>
+<script src="erros-site.js?v=20261231zzzr"></script>
+<script src="gate.js?v=20261231zzzr"></script>
+<script src="cliente-economia.js?v=20261231zzzr"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzm">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzm">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzm">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzm">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzm">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzm">
+<link rel="stylesheet" href="theme.css?v=20261231zzzr">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzr">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzr">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzr">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzr">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzr">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzr">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzm"></script>
-<script src="sons-pacote.js?v=20261231zzzm"></script>
-<script src="conquistas.js?v=20261231zzzm"></script>
-<script src="data.js?v=20261231zzzm"></script>
-<script src="player.js?v=20261231zzzm"></script>
-<script src="viewer.js?v=20261231zzzm"></script>
-<script src="alertas.js?v=20261231zzzm"></script>
-<script src="trocas.js?v=20261231zzzm"></script>
-<script src="perfil-classicos.js?v=20261231zzzm"></script>
+<script src="common.js?v=20261231zzzr"></script>
+<script src="sons-pacote.js?v=20261231zzzr"></script>
+<script src="conquistas.js?v=20261231zzzr"></script>
+<script src="data.js?v=20261231zzzr"></script>
+<script src="player.js?v=20261231zzzr"></script>
+<script src="viewer.js?v=20261231zzzr"></script>
+<script src="alertas.js?v=20261231zzzr"></script>
+<script src="trocas.js?v=20261231zzzr"></script>
+<script src="perfil-classicos.js?v=20261231zzzr"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -204,6 +204,8 @@ function interacoesHTML(layout){
   for(const [t,txt,on] of C.marcas||[]){const tem=(I.minhas_marcas||[]).includes(t),q=(I.marcas||{})[t]||0;
     bts.push(eu?`<span class="pf-int-n">${plural(q,CONTA_MARCA[t])}</span>`:`<button type="button" class="pf-bt pf-int-b${tem?" on":""}" data-marca="${t}" aria-pressed="${tem}">${esc(tem?on:txt)}</button><span class="pf-int-n">${plural(q,CONTA_MARCA[t])}</span>`)}
   for(const [t,txt] of C.toques||[]){const q=(I.toques||{})[t]||0;
+    // MSN: quem visita chama a atenção pela barra de emoticons da janela de conversa (perfil-classicos.js), não aqui
+    if(!eu&&layout==="msn"&&t==="atencao")continue;
     bts.push(eu?(q?`<span class="pf-int-n">${plural(q,CONTA_TOQUE[t])} recebid${t==="uhoh"?"o":"a"}s</span>`:""):`<button type="button" class="pf-bt pf-int-b" data-toque="${t}">${esc(txt)}${t==="sorrir"?" "+ap:""}</button>`)}
   if(bts.length)h+=`<div class="pf-int-l">${bts.join("")}</div>`;
   return h?`<div class="pf-int pf-int-${esc(layout)}">${h}</div>`:"";
@@ -810,6 +812,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzm"></script>
+<script src="/nav.js?v=20261231zzzr"></script>
 </body>
 </html>

@@ -446,6 +446,7 @@ const ABAS = [
   { id: "usuarios", nome: "Usuários", grupo: "Pessoas", papeis: ["admin"], montar: abaUsuarios },
   { id: "comunidade", nome: "Comunidade", grupo: "Pessoas", papeis: ["admin"], montar: abaComunidade },
   { id: "erros", nome: "Erros do site", grupo: "Sistema", papeis: ["admin"], montar: abaErros },
+  { id: "mudancas", nome: "Mudanças do site", grupo: "Sistema", papeis: ["admin"], montar: abaMudancas },
   { id: "log", nome: "Log", grupo: "Sistema", papeis: ["admin"], montar: abaLog },
   { id: "mcp", nome: "MCP", grupo: "Sistema", papeis: ["admin"], montar: abaMcp }
 ];
@@ -461,6 +462,7 @@ const ICONES = {
   erros: "M12 3 2 20h20zM12 10v4M12 17v.5",
   usuarios: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6",
   comunidade: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  mudancas: "M4 6h10M4 12h10M4 18h7M18 3l1.2 2.3L21.5 6.5 19.2 7.7 18 10l-1.2-2.3-2.3-1.2 2.3-1.2z",
   log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
   mcp: "M8 15a4 4 0 1 1 3.9-5H22v4h-3v3h-3v-3h-4.1A4 4 0 0 1 8 15z"
 };
@@ -902,7 +904,7 @@ function linhaUsuario(u) {
 }
 
 // ---------- Log ----------
-const ACOES = ["meme.criar", "meme.editar", "carta.criar", "carta.editar", "colecao.editar", "era.editar", "usuario.papel", "usuario.banir", "usuario.desbanir", "envio.decidir", "link.aprovar", "link.recusar", "feedback.excluir", "comentario.excluir", "contribuidor.excluir"];
+const ACOES = ["meme.criar", "meme.editar", "carta.criar", "carta.editar", "colecao.editar", "era.editar", "usuario.papel", "usuario.banir", "usuario.desbanir", "envio.decidir", "link.aprovar", "link.recusar", "feedback.excluir", "feedback.status", "comentario.excluir", "contribuidor.excluir"];
 const fmt = (v) => (v == null ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
 function detalheLinhas(d) {
   if (d == null || d === "") return null;
@@ -946,6 +948,88 @@ function abaLog(p) {
     h("div", { class: "campo larg" }, h("label", { for: idA }, "Ação (ex.: meme.editar)"), acao, h("datalist", { id: idA + "l" }, ACOES.map((a) => h("option", { value: a })))),
     h("div", { class: "campo" }, h("label", { for: idU }, "ID do usuário"), usu, erroU), h("button", { class: "b pri", type: "submit" }, "Filtrar")), box);
   filtrar();
+}
+
+// ---------- Mudanças do site (patch notes): tudo o que entrou no site, quem fez e quando ----------
+// Dados de /api/admin/mudancas, gerados do histórico do git a cada publicação (scripts/gerar-mudancas.mjs).
+const TIPO_MUDANCA = { novidade: ["Novidade", "ok"], correcao: ["Correção", "warn"], ajuste: ["Ajuste", "info"] };
+const REPO_PR = "https://github.com/willianjack0/xixa-2/pull/";
+const diaLongo = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }); };
+const diaCurto = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR"); };
+const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function abaMudancas(p) {
+  trocar(p, carregando("Carregando o histórico de mudanças…"));
+  const POR_PAGINA = 40;
+  (async () => {
+    const r = await api("GET", "/api/admin/mudancas");
+    if (!r.ok) { trocar(p, vazio(msgErro(r))); return; }
+    const todos = Array.isArray(r.data.itens) ? r.data.itens : [];
+    if (!todos.length) { trocar(p, vazio("Ainda não há mudanças registradas.")); return; }
+    const idB = uid("mb"), idP = uid("mp"), idT = uid("mt");
+    const busca = h("input", { id: idB, type: "search", maxLength: 80, autocomplete: "off", placeholder: "título, commit ou #PR" });
+    const pessoas = [...new Set(todos.flatMap((m) => [m.autor, ...(m.colaboradores || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const pessoa = h("select", { id: idP }, h("option", { value: "" }, "Todas as pessoas"), pessoas.map((x) => h("option", { value: x }, x)));
+    const tipo = h("select", { id: idT }, h("option", { value: "" }, "Tudo"), [["novidade", "Novidades"], ["correcao", "Correções"], ["ajuste", "Ajustes"]].map(([k, rot]) => h("option", { value: k }, rot)));
+    const contagem = h("p", { class: "mini", role: "status" });
+    const ul = h("ul", { class: "lista mud-lista" });
+    const mais = h("button", { class: "b", type: "button" }, "Mostrar mais");
+    const pager = h("div", { class: "pager" }, mais);
+    let filtrados = todos, mostrados = 0, ultimoDia = "";
+
+    const linha = (m) => {
+      const [rot, cls] = TIPO_MUDANCA[m.tipo] || TIPO_MUDANCA.ajuste;
+      const com = (m.colaboradores || []).length ? " · com " + m.colaboradores.join(", ") : "";
+      const commits = m.commits || [];
+      return h("li", { class: "item mud mud-" + (m.tipo || "ajuste") },
+        h("div", { class: "item-h" }, chip(rot, cls), h("h3", null, m.titulo),
+          m.pr ? h("a", { class: "chip cod", href: REPO_PR + m.pr, target: "_blank", rel: "noopener", "aria-label": "Abrir o PR #" + m.pr + " no GitHub (abre em nova aba)" }, "#" + m.pr) : chip("direto, sem PR")),
+        h("div", { class: "meta" },
+          h("span", null, h("b", null, "Por " + m.autor), com),
+          h("span", null, "Feita em " + diaCurto(m.data) + (hora(m.data) ? " às " + hora(m.data) : "")),
+          m.no_ar ? chip("No ar desde " + diaCurto(m.no_ar), "ok") : chip("Ainda não está no ar", "warn")),
+        commits.length > 1 || (commits.length === 1 && commits[0].titulo !== m.titulo)
+          ? h("details", { class: "mud-det" }, h("summary", null, commits.length === 1 ? "Ver o commit" : "Ver os " + commits.length + " commits"),
+            h("ul", { class: "mud-commits" }, commits.map((c) => h("li", null, h("code", null, c.sha), " ", c.titulo, h("span", { class: "mini" }, " — " + c.autor + ", " + diaCurto(c.data))))))
+          : null);
+    };
+    function pintarMais() {
+      const ate = Math.min(filtrados.length, mostrados + POR_PAGINA);
+      for (; mostrados < ate; mostrados++) {
+        const m = filtrados[mostrados], dia = diaLongo(m.data);
+        if (dia !== ultimoDia) { ultimoDia = dia; ul.append(h("li", { class: "mud-dia", role: "presentation" }, h("h2", null, dia))); }
+        ul.append(linha(m));
+      }
+      pager.hidden = mostrados >= filtrados.length;
+      contagem.textContent = filtrados.length === todos.length
+        ? `${todos.length} mudanças no total · mostrando ${mostrados}`
+        : `${filtrados.length} de ${todos.length} mudanças com esses filtros · mostrando ${mostrados}`;
+    }
+    function filtrar() {
+      const q = semAcento(busca.value.trim()).replace(/^#/, ""), quem = pessoa.value, t = tipo.value;
+      filtrados = todos.filter((m) => (!t || m.tipo === t) && (!quem || m.autor === quem || (m.colaboradores || []).includes(quem))
+        && (!q || String(m.pr) === q || semAcento(m.titulo).includes(q) || (m.commits || []).some((c) => semAcento(c.titulo).includes(q) || c.sha.startsWith(q))));
+      mostrados = 0; ultimoDia = ""; ul.replaceChildren();
+      if (!filtrados.length) { ul.append(h("li", { class: "estado" }, "Nenhuma mudança com esses filtros.")); pager.hidden = true; contagem.textContent = "0 mudanças com esses filtros."; return; }
+      pintarMais();
+    }
+    let espera = null;
+    busca.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(filtrar, 200); });
+    pessoa.addEventListener("change", filtrar); tipo.addEventListener("change", filtrar);
+    mais.addEventListener("click", () => { const antes = mostrados; pintarMais(); const prox = ul.querySelectorAll(".mud")[antes]; if (prox) { const a = prox.querySelector("h3"); a && a.setAttribute("tabindex", "-1"); a && a.focus(); } });
+    const n = (t) => todos.filter((m) => m.tipo === t).length;
+    trocar(p,
+      h("p", { class: "mud-intro" }, "Tudo o que mudou no site, da mais nova para a mais antiga: cada PR (e cada commit que entrou direto) com quem fez, a data e quando foi para o ar. ",
+        r.data.gerado_em ? h("span", { class: "mini" }, "Lista atualizada em " + quando(r.data.gerado_em) + ".") : null),
+      h("div", { class: "mud-resumo" }, chip(n("novidade") + " novidades", "ok"), chip(n("correcao") + " correções", "warn"), chip(n("ajuste") + " ajustes", "info")),
+      h("form", { class: "filtros", role: "search", on: { submit: (e) => { e.preventDefault(); filtrar(); } } },
+        h("div", { class: "campo larg" }, h("label", { for: idB }, "Buscar"), busca),
+        h("div", { class: "campo" }, h("label", { for: idT }, "Tipo"), tipo),
+        h("div", { class: "campo" }, h("label", { for: idP }, "Quem fez"), pessoa)),
+      contagem, ul, pager);
+    filtrar();
+  })();
 }
 
 // ---------- MCP: chaves de API e llms.txt ----------
@@ -1487,8 +1571,10 @@ function listaCliente(box, cfg) {
   let itens = []; const area = h("div"), cont = h("p", { class: "mini com-cont", role: "status" });
   const idB = uid("cb"), busca = h("input", { id: idB, type: "search", autocomplete: "off" });
   const idT = uid("ct"), tipo = cfg.filtro ? h("select", { id: idT, value: cfg.filtro.padrao || "" }) : null;
+  const idT2 = uid("ct"), tipo2 = cfg.filtro2 ? h("select", { id: idT2 }) : null;
   const filtros = h("div", { class: "filtros com-filtros" }, h("div", { class: "campo larg" }, h("label", { for: idB }, "Buscar"), busca),
-    tipo ? h("div", { class: "campo" }, h("label", { for: idT }, cfg.filtro.rotulo), tipo) : null, cfg.extra ? cfg.extra() : null);
+    tipo ? h("div", { class: "campo" }, h("label", { for: idT }, cfg.filtro.rotulo), tipo) : null,
+    tipo2 ? h("div", { class: "campo" }, h("label", { for: idT2 }, cfg.filtro2.rotulo), tipo2) : null, cfg.extra ? cfg.extra() : null);
   const resumo = h("div", { class: "com-resumo" });
   const ctx = {
     async apagar(item, txt) {
@@ -1505,7 +1591,8 @@ function listaCliente(box, cfg) {
   };
   function desenhar() {
     const q = busca.value.trim().toLowerCase();
-    const lista = itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!q || cfg.texto(i).toLowerCase().includes(q)));
+    const lista = itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!tipo2 || !tipo2.value || cfg.filtro2.valor(i) === tipo2.value)
+      && (!q || cfg.texto(i).toLowerCase().includes(q)));
     cont.textContent = lista.length + " de " + itens.length + " " + cfg.rotulo + "." + (itens.length >= (cfg.limite || 1000) ? " Atenção: o servidor entrega no máximo " + (cfg.limite || 1000) + " itens, os mais recentes; os mais antigos não aparecem aqui." : "");
     if (cfg.resumo) trocar(resumo, itens.length ? cfg.resumo(itens) : null);
     if (!itens.length) return trocar(area, vazio(cfg.vazio));
@@ -1518,9 +1605,11 @@ function listaCliente(box, cfg) {
     if (!r.ok) return trocar(area, erroEstado(msgErro(r), carregar));
     itens = r.data.items || [];
     if (tipo) { const atual = tipo.value; trocar(tipo, h("option", { value: "" }, "Todos"), [...new Set(itens.map(cfg.filtro.valor))].map((v) => h("option", { value: v }, cfg.filtro.nome(v)))); tipo.value = [...tipo.options].some((o) => o.value === atual) ? atual : (cfg.filtro.padrao && [...tipo.options].some((o) => o.value === cfg.filtro.padrao) ? cfg.filtro.padrao : ""); }
+    if (tipo2) { const atual = tipo2.value; trocar(tipo2, h("option", { value: "" }, "Todas"), cfg.filtro2.opcoes.map(([v, n]) => h("option", { value: v }, n))); tipo2.value = atual; }
     desenhar();
   }
-  busca.addEventListener("input", desenhar); if (tipo) tipo.addEventListener("change", desenhar);
+  ctx.redesenhar = () => desenhar();
+  busca.addEventListener("input", desenhar); if (tipo) tipo.addEventListener("change", desenhar); if (tipo2) tipo2.addEventListener("change", desenhar);
   trocar(box, cfg.resumo ? resumo : null, filtros, cont, area); carregar();
 }
 
@@ -1566,13 +1655,38 @@ async function exportarCsv() {
     aviso("Arquivo contribuidores.csv baixado.", "ok");
   } catch (e) { aviso("Sem conexão com o servidor. Tente exportar de novo.", "erro"); }
 }
+// situação do feedback: quem mandou logado recebe aviso no sininho em "Vai ser feito", "Em andamento" e "Implementado"
+const ST_FB = [["novo", "Novo", "info"], ["em_analise", "Em análise", "info"], ["planejado", "Vai ser feito", "ok"], ["em_andamento", "Em andamento", "ok"],
+  ["implementado", "Implementado", "ok"], ["pausado", "Pausado", "warn"], ["recusado", "Não vai ser feito", "bad"]];
+const ST_FB_AVISA = ["planejado", "em_andamento", "implementado"];
+const stFb = (v) => ST_FB.find((x) => x[0] === v) || ST_FB[0];
+async function mudarSituacaoFb(i, sel, ctx) {
+  const novo = sel.value, antes = i.status || "novo";
+  if (novo === antes) return;
+  sel.disabled = true;
+  const r = await api("POST", "/api/admin/feedback/" + encodeURIComponent(i.id), { status: novo });
+  sel.disabled = false;
+  if (!r.ok) { sel.value = antes; return aviso(msgErro(r), "erro"); }
+  i.status = novo; if (r.data.avisado) i.avisado_status = novo;
+  aviso("Situação: " + stFb(novo)[1] + "." + (r.data.avisado ? " " + (i.usuario_apelido || "A pessoa") + " foi avisada no sininho." : ""), "ok");
+  ctx.redesenhar();
+}
 const cfgFeedback = () => ({
-  url: "/api/admin/feedback", rotulo: "mensagens", vazio: "Nenhum feedback recebido ainda.", texto: (i) => [i.msg, i.contato, i.pagina].join(" "),
+  url: "/api/admin/feedback", rotulo: "mensagens", vazio: "Nenhum feedback recebido ainda.", texto: (i) => [i.msg, i.contato, i.pagina, i.usuario_apelido].join(" "),
   filtro: { rotulo: "Tipo", valor: (i) => i.tipo, nome: (v) => TIPOS_FB[v] || v },
-  desenhar: (i, c) => h("li", { class: "item" },
-    h("div", { class: "item-h" }, chip(TIPOS_FB[i.tipo] || i.tipo, "info"), h("span", { class: "mini" }, quando(i.criado_em))),
-    h("p", { class: "txt" }, i.msg), h("div", { class: "meta" }, h("span", null, "Contato: " + (i.contato || "—")), h("span", null, "Página: " + (i.pagina || "—"))),
-    h("div", { class: "acts" }, h("button", { class: "b bad", type: "button", on: { click: () => c.apagar(i, "Excluir esta mensagem de feedback?") } }, "Excluir"))) });
+  filtro2: { rotulo: "Situação", valor: (i) => i.status || "novo", opcoes: ST_FB.map(([v, n]) => [v, n]) },
+  desenhar: (i, c) => {
+    const [, nomeSt, clsSt] = stFb(i.status), idS = uid("fs");
+    const sel = h("select", { id: idS, value: i.status || "novo", on: { change: (e) => mudarSituacaoFb(i, e.target, c) } }, ST_FB.map(([v, n]) => h("option", { value: v }, n)));
+    const avisa = i.usuario_id ? (i.avisado_status ? "Avisada no sininho (" + stFb(i.avisado_status)[1].toLowerCase() + ")." : "Recebe aviso no sininho se for aceito.") : "Mandou sem login: não recebe aviso.";
+    return h("li", { class: "item fb-item fb-st-" + (i.status || "novo") },
+      h("div", { class: "item-h" }, chip(TIPOS_FB[i.tipo] || i.tipo, "info"), chip(nomeSt, clsSt), h("span", { class: "mini" }, quando(i.criado_em))),
+      h("p", { class: "txt" }, i.msg),
+      h("div", { class: "meta" }, h("span", null, "De: " + (i.usuario_apelido ? "@" + i.usuario_apelido : "sem login")), h("span", null, "Contato: " + (i.contato || "—")), h("span", null, "Página: " + (i.pagina || "—"))),
+      h("div", { class: "acts fb-acts" },
+        h("div", { class: "campo fb-sit" }, h("label", { for: idS }, "Situação"), sel, h("span", { class: "mini" }, avisa)),
+        h("button", { class: "b bad", type: "button", on: { click: () => c.apagar(i, "Excluir esta mensagem de feedback?") } }, "Excluir")));
+  } });
 const cfgComentarios = () => ({
   url: "/api/admin/comentarios", rotulo: "comentários", vazio: "Nenhum comentário ainda.", texto: (i) => [i.texto, i.autor, i.meme_id].join(" "),
   desenhar: (i, c) => h("li", { class: "item" },

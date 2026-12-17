@@ -11,6 +11,8 @@ COPY perfil ./perfil
 COPY conquistas ./conquistas
 COPY mcp ./mcp
 COPY migrations ./migrations
+# histórico de mudanças do site (aba Mudanças do admin): gerado por scripts/gerar-mudancas.mjs
+COPY data ./data
 RUN for f in server.js app.js migrate.js auth-stub.js lib/*.js routes/*.js economia/*.js auth/*.js perfil/*.js conquistas/*.js mcp/*.js; do node --check "$f" || exit 1; done
 # sobe o app de verdade (sem banco): falha aqui se algum import aponta para pasta que não foi copiada
 RUN node -e "import('./app.js').catch((e) => { console.error(e.message); process.exit(1); })"

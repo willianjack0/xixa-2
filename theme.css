@@ -313,6 +313,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .fb-box textarea:focus,.fb-box input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--glow)}
 .fb-hp{display:none}
 .fb-err{color:var(--bad);font-size:12px;min-height:14px}
+.fb-aviso{margin:0;font-size:12px;line-height:1.4;color:var(--mut-strong)}
 .fb-go{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;background:#2b2330;color:#fff;font-weight:800;font-size:15px;margin-top:6px}
 .fb-go .ico{width:17px;height:17px}
 :root[data-theme="dark"] .fb-go{background:#fff;color:#2b2330}
@@ -415,6 +416,16 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 .hd .sub{position:static;align-items:center;gap:2px;padding:0;border:0;overflow:visible;background:transparent}
 .hd .sub .pop{position:absolute;top:100%;max-height:65vh;overflow-y:auto}
 .sub>:is(button,a){padding:8px;gap:5px;transition-property:color,background-color,border-color}
+/* PC largo (a partir de 1850px aparece o cargo/XP na carteira): o menu nunca fica menor que o próprio conteúdo, para o
+   "Enviar meme" não encostar na busca; quem cede espaço é o cargo/XP, que fica mais estreito e corta com reticências
+   (o texto inteiro está no title da carteira) */
+@media(min-width:1850px){
+  .hd .sub{min-width:max-content}
+  .wl{gap:8px;padding-inline:8px}
+  .wl-r{max-width:176px}
+  /* conta → sininho → tema com o mesmo espaço (8px) dos outros itens da área da conta */
+  .hd .header-menu{margin-right:-10px}
+}
 @media(min-width:1200px) and (max-width:1849px){
   .hd{gap:8px;padding-inline:12px}
   .tsw .lb{display:none}

@@ -132,11 +132,11 @@ function perfilClassicos(x){
       <ul class="mn-cts">${a.colecoes.map(k=>`<li class="${stCol(k)}"><i aria-hidden="true"></i><span><b>${esc(k.nome)}</b><small>${k.completa?"completa!":k.tenho?`${k.tenho}/${k.total} figurinhas`:"(Offline)"}</small></span></li>`).join("")}</ul>
       <div class="mn-ad" aria-hidden="true"><b>Dica:</b> mande um “chamar a atenção” e a janela de ${ap} vai tremer na próxima vez que entrar no site.</div>`,"mn-lista")}
     <div class="mn-dir">
-      <div${S("fav")}>${mnJan("Carta favorita",`<div class="mn-pasta mn-favw">${fav}</div>`)}${mf?mnJan("Meme favorito",`<div class="mn-pasta mn-favw pf-mfb">${mf}</div>`):""}</div>
+      <div class="mn-favs"${S("fav")}>${mnJan("Carta favorita",`<div class="mn-pasta mn-favw">${fav}</div>`)}${mf?mnJan("Meme favorito",`<div class="mn-pasta mn-favw pf-mfb">${mf}</div>`):""}</div>
       <div${S("figurinhas")}>${mnJan(`Pasta compartilhada com ${ap}`,`<div class="mn-pasta"><h2 class="pf-h">Figurinhas (${a.tenho})</h2>${figs}</div>`)}</div>
       ${vit?`<div${S("trocas")}>${vit?mnJan("Compartilhando para troca",`<div class="mn-pasta">${vit}</div>`):""}</div>`:""}${posts?`<div${S("posts")}>${posts?mnJan("Compartilhados",`<div class="mn-pasta">${posts}</div>`):""}</div>`:""}${fotosP?`<div${S("fotos")}>${fotosP?mnJan("Compartilhados",`<div class="mn-pasta">${fotosP}</div>`):""}</div>`:""}
       <div${S("recados")}>${mnJan(`${ap} - Conversa`,`<div class="mn-tool" aria-hidden="true">${["Convidar","Enviar arquivos","Vídeo","Voz","Atividades","Jogos"].map((t,i)=>`<span><i class="mn-ti mn-t${i}"></i>${t}</span>`).join("")}</div>
-        <div class="mn-corpo"><div class="mn-papo"><p class="mn-para" aria-hidden="true">Para: <b>${ap}</b> &lt;${ap.toLowerCase()}@naosalvo&gt;</p><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}<div class="mn-emo" aria-hidden="true"><span>☺</span><span>;)</span><span>(Y)</span><span>♫</span><span>(K)</span><b>Chamar a atenção</b></div></div>
+        <div class="mn-corpo"><div class="mn-papo"><p class="mn-para" aria-hidden="true">Para: <b>${ap}</b> &lt;${ap.toLowerCase()}@naosalvo&gt;</p><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}<div class="mn-emo"><span aria-hidden="true">☺</span><span aria-hidden="true">;)</span><span aria-hidden="true">(Y)</span><span aria-hidden="true">♫</span><span aria-hidden="true">(K)</span>${eu?`<b aria-hidden="true">Chamar a atenção</b>`:`<button type="button" class="mn-atencao" data-toque="atencao">Chamar a atenção</button>`}</div></div>
         <div class="mn-dps" aria-hidden="true"><div class="mn-dp">${gato(p.avatar_gato,p.apelido)}</div><div class="mn-dp mn-dp2"><span>você</span></div></div></div>`,"mn-conv")}</div>
     </div>
     <div class="mn-toast" aria-hidden="true">${gato(p.avatar_gato,p.apelido,"pf-mini")}<span><b>${ap}</b> acabou de entrar.</span></div>
@@ -221,7 +221,7 @@ function perfilClassicos(x){
         <div class="wa-inf"><div class="wa-mq"><h1 class="pf-nome"><span>1. ${ap} - ${fv?favNome:"Coleção completa"} (${a.tenho}/${a.total}) ***</span></h1></div>
          <div class="wa-kb" aria-hidden="true"><b>128</b> kbps <b>44</b> kHz <span>mono</span> <span class="on">estéreo</span></div></div></div>
        <div class="wa-seek" aria-hidden="true"><i></i></div>
-       <nav class="wa-bt" aria-label="Partes do perfil"><b aria-hidden="true">⏮</b>${ir("fav","▶","wa-b")}<b aria-hidden="true">❚❚</b><b aria-hidden="true">■</b>${ir("figurinhas","⏭","wa-b")}${ir("recados","⏏","wa-b")}<span class="wa-sw" aria-hidden="true">SHUFFLE</span><span class="wa-sw on" aria-hidden="true">REPEAT</span></nav>
+       <nav class="wa-bt" aria-label="Partes do perfil"><b aria-hidden="true">⏮</b>${ir("fav","▶","wa-b")}<b aria-hidden="true">❚❚</b><b aria-hidden="true">■</b>${ir("figurinhas","⏭","wa-b")}${ir("recados","⏏","wa-b")}<span class="wa-sws" aria-hidden="true"><span class="wa-sw">SHUFFLE</span><span class="wa-sw on">REPEAT</span></span></nav>
        <div class="wa-pat">${pat}<small>no Não Salvo desde ${esc(desde)}</small></div>${inter}</section>
      <div${S("fav")}><section class="wa-win wa-fav"><div class="wa-t" aria-hidden="true"><span>CAPA DO ÁLBUM</span></div><h2 class="pf-h">Faixa favorita</h2>${fav}</section>${mf?`<section class="wa-win wa-fav pf-mfb"><div class="wa-t" aria-hidden="true"><span>VÍDEO</span></div><h2 class="pf-h">Clipe favorito</h2>${mf}</section>`:""}</div>
      <section class="wa-win wa-eq"${S("colecoes")}><div class="wa-t" aria-hidden="true"><span>WINAMP EQUALIZER</span></div><h2 class="pf-h">Coleções</h2>

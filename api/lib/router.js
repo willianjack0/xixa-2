@@ -41,6 +41,8 @@ export function criarRouter({ pool, adminToken = '', autenticar = null, extras =
         if (typeof rota.caminho === 'string') { if (rota.caminho !== url.pathname) continue; }
         else { const m = rota.caminho.exec(url.pathname); if (!m) continue; params = m.slice(1); }
         const ctx = { req, res, url, ip, params, pool, adminToken, adminPorSessao, ...extras };
+        // rotas abertas que querem saber quem está logado (sem exigir login): null quando não há sessão
+        ctx.usuarioOpcional = async () => { try { return autenticar ? await autenticar(req, pool) : null; } catch { return null; } };
         if (rota.autenticada || rota.patente || rota.papel) {
           const usuario = autenticar ? await autenticar(req, pool) : null;
           if (!usuario) return send(res, 401, { erro: 'login necessário' });

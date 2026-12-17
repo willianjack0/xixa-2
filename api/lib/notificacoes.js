@@ -3,7 +3,9 @@
 const MAX_TEXTO = 200, MAX_LINK = 300, DIAS = 90, POR_USUARIO = 200;
 export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusada', 'envio_aprovado', 'envio_recusado', 'conquista',
   // interações no perfil (perfil/interacoes.js)
-  'toque_cutucar', 'toque_atencao', 'toque_uhoh', 'toque_sorrir', 'marca_fa', 'marca_seguir', 'marca_curtir', 'marca_amigo', 'marca_favorito', 'nota'];
+  'toque_cutucar', 'toque_atencao', 'toque_uhoh', 'toque_sorrir', 'marca_fa', 'marca_seguir', 'marca_curtir', 'marca_amigo', 'marca_favorito', 'nota',
+  // feedback aceito pela equipe (routes/admin.js)
+  'feedback_aceito', 'feedback_implementado'];
 
 /** Link só interno (começa com / e não é //algo nem javascript:). */
 export const linkInterno = (l) => {

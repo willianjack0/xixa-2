@@ -27,14 +27,14 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 }, PAT = { id: "ban
 const IT = [{ id: "konami", nome: "PlayStation!", desc: "Digitou o código secreto.", raridade: "epica", grupo: "secretas", meme: null, secreta: false, ganha_em: "2026-12-10T10:00:00Z", pct: 12.5, progresso: null },
   { id: "troca-1", nome: "Quer Pagar Quanto?", desc: "Fez a primeira troca.", raridade: "comum", grupo: "trocas", meme: null, secreta: false, ganha_em: null, pct: 3, progresso: { atual: 0, meta: 1 } }];
 
-async function abrirPerfil() {
+async function abrirPerfil({ ehMeu = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", (route) => {
     const p = decodeURIComponent(new URL(route.request().url()).pathname).toLowerCase(), j = (s, o) => route.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
     if (p === "/api/eu") return j(200, { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, cadastro_completo: true }, patente: PAT, moedas: 10, xp: 200, csrf: "t" });
     if (p === "/api/perfil/ana/recados") return j(200, { itens: [] });
-    if (p === "/api/perfil/ana") return j(200, { perfil: { apelido: "Ana", avatar_gato: GATO, layout: "orkut", membro_desde: "2026-11-01T12:00:00Z", eh_meu: true }, patente: { id: PAT.id, nome: PAT.nome, cor: PAT.cor }, xp: 200, carta_favorita: null, meme_favorito: null, recados: 0, conquistas: { itens: IT, total: 64, ganhas: 1, destaque: ["konami"] }, album: { total: 120, tenho: 0, colecoes_completas: 0, colecoes: [], cartas: [] } });
+    if (p === "/api/perfil/ana") return j(200, { perfil: { apelido: "Ana", avatar_gato: GATO, layout: "orkut", membro_desde: "2026-11-01T12:00:00Z", eh_meu: ehMeu }, patente: { id: PAT.id, nome: PAT.nome, cor: PAT.cor }, xp: 200, carta_favorita: null, meme_favorito: null, recados: 0, conquistas: { itens: IT, total: 64, ganhas: 1, destaque: ["konami"] }, album: { total: 120, tenho: 0, colecoes_completas: 0, colecoes: [], cartas: [] } });
     if (p === "/api/carteira") return j(200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, pacotes: [] });
     return j(404, {});
   });
@@ -78,6 +78,16 @@ test("conquista: o detalhe tem \"Imagem para o Discord\" (só ganha), o diálogo
   assert.deepStrictEqual(pequenos, []);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog.shr-dlg"));
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("perfil de outra pessoa: a conquista ganha abre normal, mas sem \"Imagem para o Discord\" (só quem ganhou compartilha)", opts, async () => {
+  const { ctx, page, erros } = await abrirPerfil({ ehMeu: false });
+  await page.click(".cq-vit-i");
+  await page.waitForSelector("dialog.cq-zoom[open]");
+  assert.match(await page.textContent("dialog.cq-zoom"), /Desbloqueada em/);
+  assert.strictEqual(await page.$("dialog.cq-zoom [data-shr]"), null);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

@@ -49,7 +49,8 @@ test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(
 const json = (route, status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 const DADOS = {
   "/api/admin/contribuidores": [1, 2, 3].map((n) => ({ id: n, nome: "Pessoa " + n, nick: "p" + n, discord: "p" + n + "#1", areas: ["Código", "Arte"], area_outros: null, horas_semana: 4, experiencia: "alguma", ferramentas: "git", mensagem: "oi", criado_em: "2026-11-20T10:00:00Z" })),
-  "/api/admin/feedback": [{ id: 6, tipo: "bug", msg: "Quebrou a página com um texto bem comprido para quebrar linha no celular", contato: null, pagina: "/index.html", criado_em: "2026-11-20T10:00:00Z" }],
+  "/api/admin/feedback": [{ id: 6, tipo: "bug", msg: "Quebrou a página com um texto bem comprido para quebrar linha no celular", contato: null, pagina: "/index.html", criado_em: "2026-11-20T10:00:00Z" },
+    { id: 7, tipo: "ideia", msg: "Ter uma seção no rodapé para mandar feedback", contato: "Eloir", pagina: "/perfil.html", criado_em: "2026-11-21T10:00:00Z", usuario_id: 42, usuario_apelido: "eloir", status: "em_analise", avisado_status: null }],
   "/api/admin/comentarios": [{ id: 8, autor: "Zé", meme_id: "nyan-cat", texto: "Muito bom", criado_em: "2026-11-20T10:00:00Z" }],
   "/api/admin/links": [{ id: 5, meme_id: "nyan-cat", yt: "QH2-TGUlwu4", autor: "Zé", status: "pendente", criado_em: "2026-11-20T10:00:00Z" }, { id: 4, meme_id: "velho", yt: "abc", autor: "Ana", status: "aprovado", criado_em: "2026-11-19T10:00:00Z" }],
   "/api/admin/memepedia": [{ id: 12, meme_id: "nyan-cat", campo: "origem", texto: "Texto sugerido", fonte: "https://example.com", autor: "AutorX", status: "pendente", criado_em: "2026-11-20T10:00:00Z", revisado_em: null }]
@@ -59,8 +60,10 @@ async function abrir({ largura = 1280, tema = "light" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 900 } });
   await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch (e) { /* */ } }, tema);
   await ctx.route((url) => url.hostname !== "127.0.0.1", (r) => r.abort());
+  const posts = [];
   await ctx.route("**/api/**", (route) => {
     const p = new URL(route.request().url()).pathname;
+    if (route.request().method() === "POST" && /^\/api\/admin\/feedback\/\d+$/.test(p)) { const b = JSON.parse(route.request().postData()); posts.push([p, b]); return json(route, 200, { ok: true, status: b.status, avisado: p.endsWith("/7") && ["planejado", "em_andamento", "implementado"].includes(b.status) }); }
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, papel: "admin", csrf: "tok", moedas: 1, xp: 1 });
     if (DADOS[p]) return json(route, 200, { items: DADOS[p] });
     return json(route, 200, { items: [], itens: [] });
@@ -69,7 +72,7 @@ async function abrir({ largura = 1280, tema = "light" } = {}) {
   const erros = []; page.on("pageerror", (e) => erros.push(e.message));
   await page.goto(base + "/seppzone/#comunidade");
   await page.waitForSelector("#p-comunidade .com-lista .item", { timeout: 8000 });
-  return { ctx, page, erros };
+  return { ctx, page, erros, posts };
 }
 
 test("comunidade: 5 segmentos, contagem, filtros em painel e ações mantidas", opts, async () => {
@@ -84,6 +87,27 @@ test("comunidade: 5 segmentos, contagem, filtros em painel e ações mantidas", 
   assert.deepStrictEqual(await page.$$eval("#p-comunidade .com-lista .item:first-child button", (n) => n.map((b) => b.textContent)), ["Aprovar", "Recusar"]);
   const borda = await page.$eval("#p-comunidade .com-lista .item", (e) => getComputedStyle(e).borderLeftWidth);
   assert.strictEqual(borda, "4px");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("feedback: situação (Novo, Em análise, Vai ser feito, Em andamento, Implementado, Pausado, Não vai ser feito), filtro e aviso de quem recebe notificação", opts, async () => {
+  const { ctx, page, erros, posts } = await abrir();
+  await page.click('#p-comunidade .com-seg button:has-text("Feedback")');
+  await page.waitForSelector("#p-comunidade .fb-item");
+  const opcoes = await page.$eval("#p-comunidade .fb-item select", (s) => [...s.options].map((o) => o.textContent));
+  assert.deepStrictEqual(opcoes, ["Novo", "Em análise", "Vai ser feito", "Em andamento", "Implementado", "Pausado", "Não vai ser feito"]);
+  const comLogin = page.locator("#p-comunidade .fb-item", { hasText: "seção no rodapé" });
+  assert.match(await comLogin.textContent(), /De: @eloir/); assert.match(await comLogin.textContent(), /Em análise/);
+  assert.match(await comLogin.textContent(), /Recebe aviso no sininho se for aceito/);
+  assert.match(await page.locator("#p-comunidade .fb-item", { hasText: "Quebrou" }).textContent(), /Mandou sem login: não recebe aviso/);
+  await comLogin.locator("select").selectOption("implementado");
+  await page.waitForFunction(() => /eloir foi avisada no sininho/.test(document.getElementById("av-ok").textContent));
+  assert.deepStrictEqual(posts.at(-1), ["/api/admin/feedback/7", { status: "implementado" }]);
+  assert.match(await page.locator("#p-comunidade .fb-item", { hasText: "seção no rodapé" }).textContent(), /Implementado[\s\S]*Avisada no sininho \(implementado\)/);
+  // filtro por situação
+  await page.selectOption('#p-comunidade .com-filtros select >> nth=1', "novo");
+  assert.strictEqual(await page.$$eval("#p-comunidade .fb-item", (n) => n.length), 1);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

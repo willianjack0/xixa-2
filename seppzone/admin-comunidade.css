@@ -34,3 +34,8 @@
 .com .com-det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--brand-text)}
 .com .com-det .grid{margin-top:8px}
 .com .com-rk h3{font:700 18px/1.1 Rajdhani,sans-serif;letter-spacing:.8px;text-transform:uppercase;margin:0}
+/* feedback: situação (select) e o aviso de quem recebe notificação, alinhados com o Excluir na mesma linha */
+.com .fb-acts{align-items:flex-end;justify-content:space-between}
+.com .fb-sit{flex:1 1 220px;max-width:320px}
+.com .fb-sit select{min-height:44px}
+.com .fb-sit .mini{color:var(--mut-strong)}

@@ -289,6 +289,7 @@
   // de quem são as conquistas na tela: o perfil aberto (perfil.html define Conquistas.dono) ou quem está logado
   function donoConquistas(){const d=window.Conquistas&&Conquistas.dono;if(d&&d.apelido)return d;
     const u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;return u?{apelido:u.apelido,gato:u.avatar_gato,eu:true}:{apelido:"",gato:null,eu:true}}
+  // "Imagem para o Discord" só para quem ganhou: no perfil de outra pessoa a conquista abre normal, sem compartilhar
   function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
     document.querySelector("dialog.cq-zoom")?.remove();
     const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
@@ -298,7 +299,7 @@
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
       <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",15)} Ainda bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
-      ${g&&typeof carregarCompartilhar==="function"?`<button type="button" class="shr-abrir" data-shr>${typeof ICO_DISCORD_BALAO==="string"?ICO_DISCORD_BALAO:""}Imagem para o Discord</button>`:""}
+      ${g&&donoConquistas().eu&&typeof carregarCompartilhar==="function"?`<button type="button" class="shr-abrir" data-shr>${typeof ICO_DISCORD_BALAO==="string"?ICO_DISCORD_BALAO:""}Imagem para o Discord</button>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
     document.body.appendChild(d);d.showModal();som("conquistaPassa");
     // FLIP: o emblema sai do tamanho e da posição de onde foi tocado
@@ -309,7 +310,7 @@
         requestAnimationFrame(()=>requestAnimationFrame(()=>{alvo.classList.add("voa");alvo.style.transform="";caixa.classList.remove("entrando")}))}}
     const fechar=()=>{if(!d.open)return;d.classList.add("sai");setTimeout(()=>d.close(),reduz()?0:180)};
     d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar();
-      const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();sb.disabled=true;
+      const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();if(!dono.eu)return;sb.disabled=true;
         carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:dono.apelido,gato:dono.gato,eu:dono.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
     d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
     d.addEventListener("close",()=>{setTimeout(()=>d.remove(),30);if(origem&&origem.isConnected&&origem.focus)try{origem.focus({preventScroll:true})}catch(e){}});
