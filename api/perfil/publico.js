@@ -3,6 +3,7 @@
 import { ErroNegocio, transacao, carregarRegras } from '../economia/servico.js';
 import { TROCA_PADRAO, ofertasNoMural } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
+import { notificar } from '../lib/notificacoes.js';
 import { listarDe as conquistasDe } from '../conquistas/servico.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
@@ -204,6 +205,7 @@ export async function criarRecado(pool, apelido, autor, texto) {
       'INSERT INTO recados (dono_id, autor_id, texto) VALUES ($1, $2, $3) RETURNING id, texto, criado_em, autor_id', [dono.id, autor.id, t]);
     const { rows: [a] } = await cli.query(
       `SELECT u.apelido, u.avatar_gato FROM usuarios u WHERE u.id = $1`, [autor.id]);
+    await notificar(cli, dono.id, 'recado', '{ator} deixou um recado no seu perfil', `/perfil.html?u=${encodeURIComponent(dono.apelido)}#recados`, autor.id);
     return recadoDe({ ...r, ...a }, autor.id, dono.id);
   });
 }

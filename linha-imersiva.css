@@ -647,3 +647,41 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 }
 /* celular: abas do Kwai e do TikTok quebram linha em vez de passar da borda (as moedas iam para fora da tela) */
 @media(max-width:480px){.ii-kwt,.ii-ttt{flex-wrap:wrap;gap:8px 14px;font-size:15px}.ii-coin{flex:0 0 auto}}
+
+/* ---------- contraste mínimo 4.5:1 nas redes de cores fortes ----------
+   botões preenchidos, selos e textos cinza ficam um tom mais escuros que a cor original da rede (mesma cara, dá para ler) */
+.th-blog .lt-chips button.on,.th-blog .lt-mais button,.th-blog .nav:not(:disabled),.th-blog .lt-deco{background:#b55c00!important;border-color:#b55c00!important;color:#fff!important}
+.th-flogao .lt-chips button.on,.th-flogao .lt-mais button,.th-flogao .lt-deco{background:#c45100!important;border-color:#c45100!important;color:#fff!important}
+.ii-fgh{background:#b34a00}.ii-fgi .ii-bt{background:#c45100}.ii-fgl span{color:#fff1b0}.ii-fgu{opacity:1}
+.th-ig .lt-chips button.on,.th-ig .lt-mais button,.th-ig .nav:not(:disabled){background:#0078c7!important;border-color:#0078c7!important;color:#fff!important}
+.th-ig .lt-era,.th-ig.lt-stage .lt-era{color:#737373!important}
+.th-tumb .lt-mais button,.th-tumb .nav:not(:disabled),.th-tumb .lt-chips button.on{background:#3f7b9f!important;border-color:#3f7b9f!important;color:#fff!important}
+.th-tumb .lt-chips button small{color:#555}.th-tumb .lt-chips button.on small{color:#fff}
+.th-tt .lt-deco,.th-tt .lt-chips button.on{background:#df264a!important;border-color:#df264a!important;color:#fff!important}
+.th-zap .lt-deco,.th-zap .lt-chips button.on{background:#178440!important;border-color:#178440!important;color:#fff!important}
+.th-zap .lt-chips button.on small{color:#fff}
+.ii-90c{color:#fff}.ii-ctg.ii-off{color:#5a6a55}.ii-twq .ii-cnt{color:#6b6b6b}
+.ii-msq .ii-on{color:#17772a}.ii-bgt span,.ii-bgs b{color:#666}
+
+/* ---------- "i" da Imersão (igual ao do "Expandir álbum"): explica que a rede da época não segue o claro/noturno ---------- */
+.imv-g{position:relative;display:inline-flex;align-items:center;flex:none;margin-bottom:6px}
+.imv-g[hidden]{display:none}
+.imv-g .imv{margin-bottom:0}
+.imv-i{position:absolute;top:-15px;right:-11px;z-index:3;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0a6a9a;color:#fff;font:italic 800 13px/1 Georgia,serif;display:grid;place-items:center;cursor:help;box-shadow:0 2px 6px #0004;padding:0}
+.imv-i::after{content:"";position:absolute;inset:-10px}
+.imv-i:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.imv-tip{position:absolute;top:calc(100% + 12px);right:-6px;z-index:40;width:min(340px,calc(100vw - 40px));margin-right:calc(-1 * var(--dx,0px));display:grid;gap:7px;padding:14px 16px;border-radius:14px;background:#fff;color:#1d2a3a;font:500 13px/1.45 Inter,sans-serif;text-align:left;white-space:normal;box-shadow:0 18px 40px #0a2a4a40,0 0 0 1px #00000014;
+  opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.imv-tip::before{content:"";position:absolute;top:-7px;right:calc(14px + var(--dx,0px));width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:-1px -1px 0 #00000014}
+.imv-tip>b{font:800 15px Inter,sans-serif;color:#0a3f63}
+.imv-tip span b{color:#0a3f63}
+.imv-g.on .imv-tip,.imv-i:focus-visible~.imv-tip{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+@media(hover:hover){.imv-i:hover~.imv-tip,.imv-tip:hover{opacity:1;visibility:visible;transform:none;pointer-events:auto}}
+:root[data-theme="dark"] .imv-tip{background:#0f1d30;color:#dce8f2;box-shadow:0 18px 40px #0008,0 0 0 1px #2b5479}
+:root[data-theme="dark"] .imv-tip::before{background:#0f1d30;box-shadow:-1px -1px 0 #2b5479}
+:root[data-theme="dark"] .imv-tip>b,:root[data-theme="dark"] .imv-tip span b{color:#9be1fb}
+:root[data-theme="dark"] .imv-i{border-color:#0b1626}
+@media(prefers-reduced-motion:reduce){.imv-tip{transition:none}}
+.imv-g.x .imv-tip{opacity:0;visibility:hidden;pointer-events:none}
+/* imersão ligada: o "i" é uma mini cópia da chave da rede do ano (fundo, letra e contorno dela) */
+.imv-g.rede .imv-i{background:var(--ib,#0a6a9a);color:var(--it,#fff);border-color:var(--it,#fff);box-shadow:0 0 0 2px var(--panel),0 2px 6px #0005}

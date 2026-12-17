@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
-import { htmlDoMeme, esc } from '../routes/og.js';
+import { htmlDoMeme, htmlDoPerfil, esc } from '../routes/og.js';
 
 const skip = semBanco();
 let db, s;
@@ -17,8 +17,8 @@ test('htmlDoMeme: título, descrição, imagem do meme e redirecionamento; sem t
   const h = htmlDoMeme({ id: 'x-1', titulo: '"><img src=x onerror=1>', ano: 2010, descricao: '<b>oi</b> '.repeat(60), youtube_id: null, imagem: 'memes/a b.jpg' }, 'https://exemplo.test');
   assert.ok(!/<img|<b>/.test(h));
   assert.match(h, /og:image" content="https:\/\/exemplo\.test\/memes\/a%20b\.jpg"/);
-  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/exemplo\.test\/memepedia\.html#x-1"/);
-  assert.match(h, /rel="canonical" href="https:\/\/exemplo\.test\/api\/og\/meme\/x-1"/);
+  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/exemplo\.test\/meme\/x-1"/);
+  assert.match(h, /rel="canonical" href="https:\/\/exemplo\.test\/meme\/x-1"/); // a página do meme é o endereço oficial
   assert.match(h, /og:description" content="&lt;b&gt;oi[^"]*…"/); // cortada em ~200 caracteres, com reticências
 });
 
@@ -35,7 +35,7 @@ test('GET /api/og/meme/:id: 200 com metatags do meme e cache curto', { skip }, a
   assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
   assert.match(r.json, /og:title" content="Havaianas de Pau \(2004\)/);
   assert.match(r.json, /og:image" content="https:\/\/naosalvo\.fishlab\.com\.br\/memes\//);
-  assert.match(r.json, /memepedia\.html#havaianas-de-pau/);
+  assert.match(r.json, /url=https:\/\/naosalvo\.fishlab\.com\.br\/meme\/havaianas-de-pau/);
 });
 
 test('GET /api/og/meme/:id: inexistente, id inválido, , oculto e removido dão 404', { skip }, async () => {
@@ -47,4 +47,29 @@ test('GET /api/og/meme/:id: inexistente, id inválido, , oculto e removido dão 
     assert.equal(r.status, 404); assert.ok(!/Havaianas/.test(String(r.json)), `não vaza o título do meme ${st}`);
   }
   await db.pool.query("UPDATE memes SET status = 'publicado' WHERE id = 'havaianas-de-pau'");
+});
+
+test('htmlDoPerfil: apelido, patente, figurinhas, conquistas e meme favorito; escapado e leva para o perfil', () => {
+  const h = htmlDoPerfil({ apelido: 'Ana', patente: 'Banda larga', figurinhas: 12, total: 120, conquistas: 1, meme: '"><b>Meme</b>' }, 'https://o.test');
+  assert.ok(!/<b>/.test(h));
+  assert.match(h, /og:title" content="Ana no NÃO SALVO"/);
+  assert.match(h, /Patente Banda larga · 12 de 120 figurinhas · 1 conquista · meme favorito: &quot;&gt;&lt;b&gt;Meme/);
+  assert.match(h, /og:image" content="https:\/\/o\.test\/og\/perfil\.jpg"/);
+  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/o\.test\/perfil\.html\?u=Ana"/);
+});
+
+test('GET /api/og/perfil/:apelido: 200 com o resumo do perfil e sem diferenciar maiúsculas', { skip }, async () => {
+  const { rows: [u] } = await db.pool.query("INSERT INTO usuarios (apelido) VALUES ('Perfil_OG') RETURNING id");
+  const [c] = (await db.pool.query('SELECT id FROM cartas LIMIT 1')).rows;
+  await db.pool.query('INSERT INTO inventario_cartas (usuario_id, carta_id, quantidade) VALUES ($1,$2,2)', [u.id, c.id]);
+  const r = await s.get('/api/og/perfil/perfil_og');
+  assert.equal(r.status, 200);
+  const h = r.json;
+  assert.match(String(h), /Perfil_OG no NÃO SALVO/);
+  assert.match(String(h), /1 de \d+ figurinhas · 0 conquistas/);
+});
+
+test('GET /api/og/perfil/:apelido: inexistente e inválido dão 404', { skip }, async () => {
+  assert.equal((await s.get('/api/og/perfil/ninguem_aqui_123')).status, 404);
+  assert.equal((await s.get('/api/og/perfil/a%20b%3Cx')).status, 404);
 });

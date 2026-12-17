@@ -117,6 +117,8 @@
     "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
     "pagina-404":"chinelo",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
   const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
+  // ícone solto (lista, abas, avisos): o mesmo traço dos emblemas, na cor do texto ao lado
+  const ico=(nome,tam,cls)=>`<svg class="cq-ico-s${cls?" "+cls:""}" viewBox="0 0 48 48" width="${tam||16}" height="${tam||16}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${G[nome]||G.estrela}</svg>`;
 
   const HEX="M60 5 L108 32 Q110 33 110 35 L110 85 Q110 87 108 88 L60 115 L12 88 Q10 87 10 85 L10 35 Q10 33 12 32 Z";
   const HEXI="M60 17 L98 38 L98 82 L60 103 L22 82 L22 38 Z";
@@ -258,7 +260,7 @@
       <circle cx="50" cy="50" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="9"/>
       <circle cx="50" cy="50" r="${R}" fill="none" stroke="url(#${k})" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/>
       ${tam<80 /* anel pequeno: só o troféu no meio; o número fica no contador do título, legível */
-        ?`<text x="50" y="63" text-anchor="middle" font-size="40" aria-hidden="true">🏆</text>`
+        ?`<g transform="translate(23 23) scale(1.12)" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G.taca}</g>`
         :`<text x="50" y="50" text-anchor="middle" font-size="27" font-weight="800" font-family="Baloo 2,Inter,sans-serif" fill="currentColor">${ganhas}</text>
       <text x="50" y="69" text-anchor="middle" font-size="${Math.ceil(12.5*100/tam)}" font-weight="600" font-family="Inter,sans-serif" fill="currentColor">de ${total}</text>`}</svg>`}
 
@@ -277,13 +279,16 @@
     const voz=VOZ[o.layout]||{t:"Conquistas",v:"Ver todas ›"};
     // a caixa toda abre a lista; cada emblema abre o detalhe ampliado da conquista
     return `<div class="cq-vit"><div class="cq-vit-bt" data-cq-todas>
-      <button type="button" class="cq-vit-topo" data-cq-todas aria-label="Conquistas: ${cq.ganhas} de ${cq.total}. Ver todas"><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></button>
+      <button type="button" class="cq-vit-topo" data-cq-todas><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></button>
       <span class="cq-vit-corpo"><span class="cq-vit-anel">${anel(cq.ganhas,cq.total,52)}</span>
         ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<button type="button" class="cq-vit-i" data-cq-ver="${esc(x.id)}" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})" aria-label="Ver a conquista ${esc(x.nome)}">${emblema(x,{tam:44})}</button>`).join("")}</span>`
           :`<span class="cq-vit-v">${eu?"Abra pacotes, explore o museu e participe para desbloquear a primeira!":"Ainda sem conquistas."}</span>`}</span>
       ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</div></div>`}
 
   // ---------- detalhe: a conquista "cresce" do lugar onde foi tocada até o meio da tela ----------
+  // de quem são as conquistas na tela: o perfil aberto (perfil.html define Conquistas.dono) ou quem está logado
+  function donoConquistas(){const d=window.Conquistas&&Conquistas.dono;if(d&&d.apelido)return d;
+    const u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;return u?{apelido:u.apelido,gato:u.avatar_gato,eu:true}:{apelido:"",gato:null,eu:true}}
   function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
     document.querySelector("dialog.cq-zoom")?.remove();
     const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
@@ -292,7 +297,8 @@
       <p class="cq-zoom-r"><span class="cq-pill cq-pill-${r}">${esc(NOME_RAR[r])}</span><span>${esc(GRUPO[x.grupo]||"")}</span></p>
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
-      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Ainda bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
+      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",15)} Ainda bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
+      ${g&&typeof carregarCompartilhar==="function"?`<button type="button" class="shr-abrir" data-shr>${typeof ICO_DISCORD_BALAO==="string"?ICO_DISCORD_BALAO:""}Imagem para o Discord</button>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
     document.body.appendChild(d);d.showModal();som("conquistaPassa");
     // FLIP: o emblema sai do tamanho e da posição de onde foi tocado
@@ -302,14 +308,17 @@
         alvo.style.transform=`translate(${dx}px,${dy}px) scale(${sx})`;caixa.classList.add("entrando");
         requestAnimationFrame(()=>requestAnimationFrame(()=>{alvo.classList.add("voa");alvo.style.transform="";caixa.classList.remove("entrando")}))}}
     const fechar=()=>{if(!d.open)return;d.classList.add("sai");setTimeout(()=>d.close(),reduz()?0:180)};
-    d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar()});
+    d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar();
+      const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();sb.disabled=true;
+        carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:dono.apelido,gato:dono.gato,eu:dono.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
     d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
     d.addEventListener("close",()=>{setTimeout(()=>d.remove(),30);if(origem&&origem.isConnected&&origem.focus)try{origem.focus({preventScroll:true})}catch(e){}});
     d.querySelector("[data-x]").focus({preventScroll:true})}
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
-  const IC_GRUPO={especial:"👑",album:"📒",trocas:"🔄",comunidade:"💬",exploracao:"🧭",frequencia:"📅",secretas:"🕵️"};
+  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",secretas:"interroga"};
+  const icGrupo=(gk,tam)=>ico(IC_GRUPO_N[gk]||"estrela",tam||18);
   const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
     kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,
     twitter:a=>`@${a} › Conquistas`,facebook:a=>`${a} › Conquistas`,ask:a=>`@${a} › Conquistas`,vine:a=>`${a} › Conquistas`,instagram:a=>`${a} · conquistas`,
@@ -329,16 +338,16 @@
         <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
         <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
-          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
+          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",13)} Bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
           ${g&&x.meme?`<a class="cq-card-m" href="memepedia.html#${encodeURIComponent(x.meme)}">Ver o meme na Memepédia</a>`:""}</span>
         ${eu&&g?`<button type="button" class="cq-est" data-est="${esc(x.id)}" aria-pressed="${dest.includes(x.id)}" title="Mostrar na vitrine do perfil">${dest.includes(x.id)?"★":"☆"}<span class="cq-sr">Destacar no perfil</span></button>`:""}</li>`};
     const ordenar=l=>l.slice().sort((a,b)=>(!!b.ganha_em-!!a.ganha_em)||RAR.indexOf(b.raridade)-RAR.indexOf(a.raridade));
     // "quase lá": as bloqueadas com mais progresso (só o dono vê progresso)
     const quase=cq.itens.filter(x=>!x.ganha_em&&pctPg(x)>0&&x.id!=="platina").sort((a,b)=>pctPg(b)-pctPg(a)).slice(0,3);
-    const quaseHTML=()=>filtro!=="todas"||!quase.length?"":`<section class="cq-quase" aria-label="Quase lá"><h3><span aria-hidden="true">🔥</span> Quase lá</h3><ul>${quase.map(x=>{const p=Math.round(pctPg(x)*100);
+    const quaseHTML=()=>filtro!=="todas"||!quase.length?"":`<section class="cq-quase" aria-label="Quase lá"><h3>${ico("fogo",18)} Quase lá</h3><ul>${quase.map(x=>{const p=Math.round(pctPg(x)*100);
       return `<li class="cq-c-${rarOk(x.raridade)}"><span class="cq-quase-e">${emblema(x,{tam:40,bloqueada:true})}</span><span class="cq-quase-t"><b>${esc(x.nome)}</b><span class="cq-barra" role="progressbar" aria-label="Progresso de ${esc(x.nome)}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(3,p)}%"></i></span><small>${p}% · ${x.progresso.atual.toLocaleString("pt-BR")} de ${x.progresso.meta.toLocaleString("pt-BR")}</small></span></li>`}).join("")}</ul></section>`;
     const grupos=()=>{n=0;return quaseHTML()+ORDEM_GRUPO.filter(gk=>filtro==="todas"||filtro===gk).map(gk=>{const l=cq.itens.filter(x=>x.grupo===gk);if(!l.length)return "";const t=l.filter(x=>x.ganha_em).length;
-      return `<section class="cq-gr"><h3><span class="cq-gr-ic" aria-hidden="true">${IC_GRUPO[gk]||"🏅"}</span><span class="cq-gr-n">${esc(GRUPO[gk])}</span><small>${t} de ${l.length}</small><span class="cq-gr-b" aria-hidden="true"><i style="width:${Math.round(t/l.length*100)}%"></i></span></h3><ul>${ordenar(l).map(card).join("")}</ul></section>`}).join("")};
+      return `<section class="cq-gr"><h3><span class="cq-gr-ic" aria-hidden="true">${icGrupo(gk,20)}</span><span class="cq-gr-n">${esc(GRUPO[gk])}</span><small>${t} de ${l.length}</small><span class="cq-gr-b" aria-hidden="true"><i style="width:${Math.round(t/l.length*100)}%"></i></span></h3><ul>${ordenar(l).map(card).join("")}</ul></section>`}).join("")};
     const abas=["todas",...ORDEM_GRUPO.filter(gk=>cq.itens.some(x=>x.grupo===gk))];
     // vitrine em destaque no cabeçalho: as escolhidas ou, sem escolha, as mais raras
     const vit=(dest.length?dest.map(id=>cq.itens.find(x=>x.id===id)).filter(Boolean):ordenar(cq.itens.filter(x=>x.ganha_em))).slice(0,3);
@@ -355,7 +364,7 @@
           <p class="cq-dlg-rar">${RAR.slice().reverse().map(r=>`<span class="cq-chip cq-chip-${r}"><i class="cq-dot cq-dot-${r}"></i>${cont[r]||0}/${tot[r]||0} ${esc(NOME_RAR[r])}</span>`).join("")}</p></div>
         ${vit.length?`<div class="cq-dlg-vit" role="group" aria-label="Em destaque"><span class="cq-dlg-vit-t">Em destaque</span><span class="cq-dlg-vit-m">${vit.map(x=>`<span title="${esc(x.nome)}">${emblema(x,{tam:58})}</span>`).join("")}</span></div>`:""}
         <button type="button" class="cq-x" data-x aria-label="Fechar">✕</button></header>
-      <nav class="cq-abas" role="tablist" aria-label="Filtrar conquistas">${abas.map(a=>`<button type="button" role="tab" aria-selected="${a===filtro}" data-aba="${a}">${a==="todas"?"✨ Todas":`<span aria-hidden="true">${IC_GRUPO[a]||""}</span> ${esc(GRUPO[a])}`}</button>`).join("")}</nav>
+      <nav class="cq-abas" role="tablist" aria-label="Filtrar conquistas">${abas.map(a=>`<button type="button" role="tab" aria-selected="${a===filtro}" data-aba="${a}">${a==="todas"?`${ico("brilhos",16)} Todas`:`${icGrupo(a,16)} ${esc(GRUPO[a])}`}</button>`).join("")}</nav>
       ${eu?`<p class="cq-dica">Toque na ☆ para escolher até ${max} conquistas para a vitrine. Sem escolha, aparecem as mais raras.</p>`:""}
       <div class="cq-grs">${grupos()}</div>
       ${eu?`<footer><span class="cq-msg" role="status" aria-live="polite"></span><button type="button" class="cq-bt pri" data-salvar>Salvar vitrine</button></footer>`:""}</div>`;

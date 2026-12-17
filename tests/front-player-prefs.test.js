@@ -148,7 +148,7 @@ test("YouTube com minuto: o vídeo começa no segundo do link, o 'Assistir no Yo
   assert.strictEqual(await page.evaluate(() => ytLink(MEMES.find((m) => m.id === "o-pintinho-piu"))), "https://www.youtube.com/watch?v=AAAAAAAAAAA&t=90s");
   await page.click(".vw .vp-big");
   assert.match(await page.getAttribute(".vw iframe.vp-yt", "src"), /\/embed\/AAAAAAAAAAA\?[^#]*&start=90&/);
-  assert.match(await page.evaluate(() => motivoYT(150)), /restrição de idade/);
+  assert.match(await page.evaluate(() => motivoYT(150)), /fora do YouTube/); // 101/150: o próprio YouTube mostra o aviso no player (#294)
   assert.match(await page.evaluate(() => motivoYT(100)), /removido ou ficou privado/);
   // erro do YouTube: avisa o painel uma vez por meme (código válido só)
   await page.evaluate(() => { const m = MEMES.find((x) => x.id === "o-pintinho-piu"); avisarBloqueio(m, 150); avisarBloqueio(m, 150); avisarBloqueio(MEMES.find((x) => x.id === "meme-do-mcp"), 7); });

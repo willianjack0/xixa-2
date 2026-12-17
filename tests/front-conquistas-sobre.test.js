@@ -92,7 +92,7 @@ test("conquista bloqueada no detalhe mostra o progresso", opts, async () => {
   await ctx.close();
 });
 
-for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) for (const tema of ["light", "dark"]) test(`Sobre o projeto (${vp.width}px, ${tema}): ideia do Cid, o que tem no museu e a história do verbete; link "Sobre" no rodapé`, opts, async () => {
+for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) for (const tema of ["light", "dark"]) test(`Sobre o projeto (${vp.width}px, ${tema}): ideia do Cid, o que tem no museu e a homenagem ao Não Salvo e ao Cid; link "Sobre" no rodapé`, opts, async () => {
   const ctx = await browser.newContext({ viewport: vp });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", (r) => r.fulfill({ status: 404, body: "" }));
@@ -103,11 +103,15 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) fo
   const link = page.locator("footer a[href='sobre.html'], .nsft2 a[href='sobre.html']").first();
   assert.strictEqual((await link.textContent()).trim(), "Sobre");
   await link.click();
-  await page.waitForSelector("#sbHist .sob-cap");
-  const r = await page.evaluate(() => ({ h1: document.querySelector("h1").textContent, ideia: document.querySelector(".sob-ideia").textContent, caps: [...document.querySelectorAll(".sob-cap h3")].map((h) => h.textContent), cards: document.querySelectorAll(".sob-feat a").length, sw: document.documentElement.scrollWidth <= innerWidth }));
+  await page.waitForSelector("#sbHist .sob-obrigado");
+  const r = await page.evaluate(() => ({ h1: document.querySelector("h1").textContent, ideia: document.querySelector(".sob-ideia").textContent, curios: document.querySelectorAll("#sbHist .sob-curio").length, anos: [...document.querySelectorAll("#sbHist .sob-marca span")].map((x) => x.textContent), texto: document.getElementById("sbHist").textContent, fontes: document.querySelectorAll("#sbHist a").length, cards: document.querySelectorAll(".sob-feat a").length, sw: document.documentElement.scrollWidth <= innerWidth }));
   assert.match(r.h1, /museu da internet brasileira/i);
   assert.match(r.ideia, /fãs do Cid/); assert.match(r.ideia, /Twitch/); assert.match(r.ideia, /museu da internet brasileira/);
-  assert.deepStrictEqual(r.caps, ["Como tudo começou", "Por que marcou a internet", "E hoje?", "Curiosidades"]);
+  // um texto só (sem as partes do verbete nem fontes), com as curiosidades no meio e a homenagem no fim
+  assert.ok(r.curios >= 3, "curiosidades no meio do texto");
+  assert.deepStrictEqual(r.anos, ["2007", "2008", "2009–2012", "2010", "2012–2013", "2015–2019", "Hoje"]);
+  assert.match(r.texto, /Para a Nossa Alegria/); assert.match(r.texto, /Cala boca, Galvão/); assert.match(r.texto, /Obrigado, Cid/);
+  assert.ok(!/Como tudo começou|Curiosidades$/.test(r.texto)); assert.strictEqual(r.fontes, 0);
   assert.strictEqual(r.cards, 4);
   assert.ok(r.sw, "sem rolagem para o lado");
   assert.deepStrictEqual(erros, []);

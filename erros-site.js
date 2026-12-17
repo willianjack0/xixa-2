@@ -20,8 +20,15 @@
   });
   window.addEventListener("unhandledrejection",e=>{const r=e.reason;
     // pedido à API que falhou (rede, 401, 429...) já é tratado na tela: só vale erro de código
-    if(!r||!(r instanceof Error)||r.name==="AbortError")return;
+    if(!r||!(r instanceof Error)||r.name==="AbortError"||/transition/i.test(r.message||""))return;
     enviar({mensagem:"Promise: "+(r.message||r),pilha:r.stack,arquivo:((/\((https?:\/\/[^)]+?):\d+:\d+\)/.exec(r.stack||"")||[])[1])||""});
   });
+  // transição entre páginas (theme.css): se o navegador cancela a animação (troca rápida de página, "reduzir movimento"),
+  // as promessas dela rejeitam. Não é erro do site: trata aqui para não sujar o console nem o registro.
+  const calar=t=>{if(!t)return;for(const k of ["ready","finished","updateCallbackDone"])if(t[k]&&t[k].catch)t[k].catch(()=>{})};
+  window.addEventListener("pagereveal",e=>calar(e.viewTransition));
+  window.addEventListener("unhandledrejection",e=>{const r=e.reason;if(/Transition was aborted|ViewTransition|view transition/i.test(String(r&&r.message||r||"")))e.preventDefault()});
+  // redirecionamento (location.replace: login, saída, tela de entrar) não anima: a página nova pode nem estar pronta
+  window.addEventListener("pageswap",e=>{const t=e.viewTransition;calar(t);try{if(t&&e.activation&&e.activation.navigationType==="replace")t.skipTransition()}catch(er){}});
   window.NS_ERRO=enviar; // para registrar um erro tratado à mão, se precisar
 })();

@@ -48,6 +48,15 @@ let sgN=0;
 const SPHYNX=9; // "Rosa" vira gato Sphynx (sem pelo)
 // cores derivadas do pelo (sombra e brilho) para o gatinho "Fofinho"
 function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return"#"+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,"0")).join("")}
+// selo da patente (ranking): fundo na cor da patente e letra clareada/escurecida até ler bem (contraste ≥ 4,5) nos dois temas
+function lumSelo(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0)}
+function contrasteHex(a,b){const x=lumSelo(a),y=lumSelo(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function corSelo(cor){const c=/^#[0-9a-f]{6}$/i.test(cor||"")?cor:"#9aa3b2";
+  const um=escuro=>{const bg=escuro?mixHex(c,"#0b1626",.68):mixHex(c,"#ffffff",.86),alvo=escuro?"#ffffff":"#000000";
+    let t=.35,tx=mixHex(c,alvo,t);while(contrasteHex(tx,bg)<4.6&&t<1){t=Math.min(1,t+.05);tx=mixHex(c,alvo,t)}
+    return {tx,bg,bd:escuro?mixHex(c,"#0b1626",.35):mixHex(c,"#ffffff",.55)}};
+  const L=um(false),D=um(true); // as duas versões vão como variáveis: trocar o tema não precisa redesenhar a lista
+  return `--sl-tx:${L.tx};--sl-bg:${L.bg};--sl-bd:${L.bd};--sd-tx:${D.tx};--sd-bg:${D.bg};--sd-bd:${D.bd}`}
 const lumHex=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*p[0]+.7152*p[1]+.0722*p[2]};
 // Gatinho "fofinho" (nov/2026): só o desenho mudou. As opções salvas (fur, pat, eye, acc, clo, bg) continuam as mesmas,
 // então quem já montou o gato vê o mesmo gato, com o traço novo.
@@ -332,6 +341,14 @@ async function iniciarEconomia(){
 // ---- UI compartilhada ----
 function toast(m,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}
   t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",ms||2400)}
+// "Imagem para o Discord" (compartilhar.js + .css): só carrega quando alguém pede, com o mesmo ?v= do common.js
+let SHR_PRONTO=null;
+function carregarCompartilhar(){if(window.Compartilhar)return Promise.resolve(window.Compartilhar);if(SHR_PRONTO)return SHR_PRONTO;
+  const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+  SHR_PRONTO=new Promise((ok,erro)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="/compartilhar.css?v="+v;document.head.appendChild(l);
+    const s=document.createElement("script");s.src="/compartilhar.js?v="+v;s.onload=()=>ok(window.Compartilhar);s.onerror=()=>{SHR_PRONTO=null;erro(new Error("falhou"))};document.head.appendChild(s)});
+  return SHR_PRONTO}
+const ICO_DISCORD_BALAO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>';
 // miniatura leve das imagens de memes/ (WebP de 480px gerado no build em memes/p/). Grades e listas pedem a miniatura;
 // se ela não existir (site rodando sem o build), o <img> volta sozinho para a imagem original (ouvinte de erro abaixo).
 const MINI_ORIG={};
@@ -563,7 +580,7 @@ function rkAvatar(it){
 function rkLinha(it,unid){
   const eu=meuApelido()&&String(it.apelido).toLowerCase()===meuApelido().toLowerCase();
   const pat=RANKS.find(k=>k.name===it.patente),cor=escapeHtml(pat?pat.color:"#9aa3b2");
-  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt" style="color:${cor};background:${cor}22">${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
+  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt selo-pat" style="${corSelo(pat?pat.color:"")}">${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
 }
 async function carregarRanking(el,metrica){
   if(!el)return;
@@ -704,7 +721,8 @@ document.addEventListener("keydown",e=>{const m=document.getElementById("acct-me
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const it=[...m.querySelectorAll("[role=menuitem]")],i=it.indexOf(document.activeElement);it[(i+(e.key==="ArrowDown"?1:it.length-1))%it.length].focus()}});
 function updateAccount(){
   const el=document.getElementById("acct");if(!el)return;
-  if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();return}
+  if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();if(typeof Notif!=="undefined")Notif.pintar();return}
+  if(typeof Notif!=="undefined")Notif.pintar();
   el.innerHTML=`<div class="account-actions">
     <button type="button" class="account-login" onclick="openLogin()">${icon("login")}Login</button>
   </div>`;
@@ -821,6 +839,7 @@ function toggleTheme(){const escuro=document.documentElement.dataset.theme==="li
 function pularParaConteudo(){
   if(document.querySelector(".skip-link"))return;
   const a=document.createElement("a");a.className="skip-link";a.href="#conteudo";a.textContent="Pular para o conteúdo";
+  const mn=document.querySelector("main");if(mn){if(!mn.id)mn.id="conteudo";a.href="#"+mn.id} // o link aponta para um alvo que existe
   a.addEventListener("click",e=>{
     const m=document.querySelector("main");if(!m)return;
     e.preventDefault();if(!m.hasAttribute("tabindex"))m.setAttribute("tabindex","-1");
@@ -1205,3 +1224,55 @@ function esconderJujuba(tentativa=0){
   for(const [v,h] of [["top","left"],["bottom","left"],["bottom","right"],["top","right"]]){if(!tampa())break;b.style.top=b.style.bottom=b.style.left=b.style.right="";b.style[v]="14px";b.style[h]="6px"}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(esconderJujuba,400));else setTimeout(esconderJujuba,400);
+
+// ---- Notificações (o sininho do topo) ----
+// Recado no perfil, proposta de troca, troca aceita/recusada, meme aprovado/recusado e conquista nova.
+// Só para quem entrou. Atualiza ao abrir a página, a cada 90 s com a aba visível e ao voltar para a aba.
+const Notif=(()=>{
+  let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
+  const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",conquista:"star"};
+  const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
+    if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;
+    const d=Math.floor(s/86400);return d===1?"ontem":d<7?`há ${d} dias`:new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})};
+  const logado=()=>!!(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo!==false);
+  const ic=k=>{try{return icon(ICONS[k]?k:"bell")}catch(e){return""}};
+  function botao(){return document.getElementById("ntB")}
+  function pintar(){
+    const tools=document.querySelector(".hd .tools");if(!tools)return;
+    let b=botao();
+    if(!logado()){if(b){b.closest(".nt-wrap").remove()}parar();return}
+    // logo antes do botão do tema: depois da busca (celular e tablet) e da conta (PC)
+    const ant=tools.querySelector("#themeB");
+    if(!b){(ant||tools).insertAdjacentHTML(ant?"beforebegin":"beforeend",`<div class="nt-wrap"><button type="button" class="hd-icon nt-b" id="ntB" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntP">${icon("bell")}<span class="nt-n" id="ntN" hidden></span></button><div class="nt-p" id="ntP" role="dialog" aria-label="Notificações" hidden></div></div>`);
+      b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
+      document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
+      document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
+      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a)marcar([a.dataset.nt]);if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
+    contador();if(!timer)iniciar()}
+  function contador(){const b=botao();if(!b)return;const n=D.nao_lidas,el=document.getElementById("ntN");
+    el.hidden=!n;el.textContent=n>9?"9+":String(n);
+    b.setAttribute("aria-label",n?`Notificações: ${n} nova${n>1?"s":""}`:"Notificações");b.title=b.getAttribute("aria-label")}
+  function lista(){const p=document.getElementById("ntP");if(!p)return;
+    const itens=D.itens.map(x=>{const t=escapeHtml(x.texto),href=x.link?escapeHtml(x.link):"";
+      const corpo=`<span class="nt-i nt-${escapeHtml(x.tipo)}" aria-hidden="true">${ic(ICO[x.tipo]||"bell")}</span><span class="nt-tx"><span>${t}</span><time datetime="${escapeHtml(x.criada_em)}">${quando(x.criada_em)}</time></span>${x.lida?"":`<span class="nt-dot"><span class="sr-only">nova</span></span>`}`;
+      return `<li>${href?`<a class="nt-it${x.lida?"":" nova"}" href="${href}" data-nt="${escapeHtml(x.id)}">${corpo}</a>`:`<div class="nt-it${x.lida?"":" nova"}">${corpo}</div>`}</li>`}).join("");
+    p.innerHTML=`<div class="nt-h"><h2>Notificações</h2>${D.itens.some(x=>!x.lida)?`<button type="button" class="nt-todas" data-nt-todas>Marcar todas como lidas</button>`:""}</div>
+      ${itens?`<ul class="nt-l">${itens}</ul>`:`<div class="nt-vazio">${icon("bell")}<p>Nada por aqui ainda.</p><small>Recados, trocas, memes aprovados e conquistas aparecem aqui.</small></div>`}`}
+  async function buscar(){if(!logado())return;
+    try{const r=await fetch("/api/notificacoes",{credentials:"same-origin",cache:"no-store",headers:{accept:"application/json"}});if(!r.ok)return;
+      const d=await r.json();if(!d||!Array.isArray(d.itens))return;
+      const novas=carregado&&d.nao_lidas>D.nao_lidas&&d.itens[0]&&!d.itens[0].lida;
+      D=d;carregado=true;contador();if(aberto)lista();
+      if(novas&&!aberto&&typeof toast==="function")toast("Nova notificação: "+d.itens[0].texto,3600)}catch(e){}}
+  async function marcar(ids,todas){
+    const alvo=todas?D.itens:D.itens.filter(x=>ids.includes(x.id));if(!alvo.some(x=>!x.lida))return;
+    alvo.forEach(x=>x.lida=true);D.nao_lidas=D.itens.filter(x=>!x.lida).length;contador();if(todas)lista();
+    try{await postComSessao("/api/notificacoes/lidas",todas?{}:{ids})}catch(e){}}
+  function abrir(){const p=document.getElementById("ntP"),b=botao();if(!p)return;aberto=true;lista();p.hidden=false;b.setAttribute("aria-expanded","true");
+    const f=p.querySelector("a,button");f&&f.focus({preventScroll:true});buscar()}
+  function fechar(foco){const p=document.getElementById("ntP"),b=botao();if(!p)return;aberto=false;p.hidden=true;b.setAttribute("aria-expanded","false");if(foco)b.focus()}
+  function iniciar(){buscar();timer=setInterval(()=>{if(!document.hidden)buscar()},90000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)buscar()})}
+  function parar(){clearInterval(timer);timer=null}
+  return {pintar,buscar,get dados(){return D}};
+})();
+

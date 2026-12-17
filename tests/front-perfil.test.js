@@ -194,7 +194,7 @@ test("copiar link do perfil: copia o endereço completo e o botão confirma", op
   await page.click("#btCopiar");
   await page.waitForFunction(() => /copiado/i.test(document.getElementById("btCopiar").textContent));
   const txt = await page.evaluate(() => navigator.clipboard.readText());
-  assert.strictEqual(txt, base + "/perfil.html?u=Beto");
+  assert.strictEqual(txt, base + "/api/og/perfil/Beto", "o link copiado mostra a prévia do perfil no Discord/WhatsApp");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

@@ -1363,10 +1363,10 @@ const SOBRE_PADRAO = {
   chapeu: "Sobre o projeto",
   titulo: "Um museu da *internet brasileira*.",
   chamada: "O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.",
-  ideia_titulo: "De onde veio a ideia",
+  ideia_titulo: "De onde veio a ideia desse site",
   ideia: "Este site é feito por fãs do Cid, da comunidade Xet, sem fins lucrativos. Mas a ideia não é nossa: foi o próprio Cid que, em uma de suas lives na Twitch, falou de um novo site do Não Salvo que fosse um **museu da internet brasileira**, um lugar para guardar a memória dos memes que marcaram o país.\n\nA gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.",
   historia_titulo: "A história do Não Salvo",
-  historia_sub: "O blog de humor que virou vitrine dos virais brasileiros, contado a partir do verbete da Memepédia.",
+  historia_sub: "O blog que virou a vitrine da internet brasileira, e o cara que ensinou um país inteiro a rir junto pela tela.",
   fim: "Quer ajudar a contar essa história? Escreva ou corrija verbetes na Memepédia e envie os memes que ainda não estão no acervo."
 };
 const CAMPOS_SOBRE = [
@@ -1377,7 +1377,7 @@ const CAMPOS_SOBRE = [
   { t: "secao", r: "De onde veio a ideia" },
   { n: "ideia_titulo", r: "Título do quadro", t: "texto", req: true, max: 60 },
   { n: "ideia", r: "Texto", t: "area", req: true, max: 2000, dica: "Parágrafos separados por uma linha em branco. O trecho entre **dois asteriscos** fica em negrito." },
-  { t: "secao", r: "História e fim da página", dica: "As quatro partes da história vêm do verbete \"Cid Não Salvo e o Império do Humor\" da Memepédia." },
+  { t: "secao", r: "História e fim da página", dica: "O texto da homenagem (a história do Não Salvo e do Cid) fica na própria página; aqui mudam o título, o subtítulo e o convite do fim." },
   { n: "historia_titulo", r: "Título da história", t: "texto", req: true, max: 60 },
   { n: "historia_sub", r: "Subtítulo da história", t: "texto", max: 200 },
   { n: "fim", r: "Convite do fim da página", t: "area", max: 300 }

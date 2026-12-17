@@ -186,7 +186,7 @@ test("copiar link: Enter pelo teclado copia, o botão anuncia (aria-live) e volt
   await page.focus("#btCopiar");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /Link copiado!/.test(document.getElementById("btCopiar").textContent));
-  assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), base + "/perfil.html?u=Ana");
+  assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), base + "/api/og/perfil/Ana", "o link copiado mostra a prévia do perfil no Discord/WhatsApp");
   await page.waitForFunction(() => /Link do perfil copiado/.test(document.getElementById("aviso").textContent));
   await page.waitForFunction(() => /Copiar link/.test(document.getElementById("btCopiar").textContent), null, { timeout: 5000 });
   assert.deepStrictEqual(erros, []);
@@ -199,7 +199,7 @@ test("copiar link sem a API de área de transferência: usa execCommand de reser
   await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }); window.__copiado = ""; document.execCommand = (c) => { if (c === "copy") { window.__copiado = document.activeElement && document.activeElement.value; return true; } return false; }; });
   await page.click("#btCopiar");
   await page.waitForFunction(() => /Link copiado!/.test(document.getElementById("btCopiar").textContent));
-  assert.ok(/\/perfil\.html\?u=Ana$/.test(await page.evaluate(() => window.__copiado)));
+  assert.ok(/\/api\/og\/perfil\/Ana$/.test(await page.evaluate(() => window.__copiado)));
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -253,7 +253,7 @@ test("copiar link com falha total: toast com o link e anúncio no #aviso (aria-l
   await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }); document.execCommand = () => false; });
   await page.click("#btCopiar");
   await page.waitForFunction(() => /Não deu para copiar\. O link está na tela\./.test(document.getElementById("aviso").textContent));
-  assert.match(await page.textContent("#toast"), /perfil\.html\?u=Ana/);
+  assert.match(await page.textContent("#toast"), /api\/og\/perfil\/Ana/);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

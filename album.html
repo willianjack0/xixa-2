@@ -4,29 +4,35 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzy"></script>
-<script src="gate.js?v=20261231zzy"></script>
-<script src="cliente-economia.js?v=20261231zzy"></script>
+<script src="erros-site.js?v=20261231zzzh"></script>
+<script src="gate.js?v=20261231zzzh"></script>
+<script src="cliente-economia.js?v=20261231zzzh"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/album.html">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="NÃO SALVO">
 <meta property="og:title" content="NÃO SALVO — Álbum de Figurinhas da Internet">
 <meta property="og:description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
 <meta property="og:url" content="https://naosalvo.fishlab.com.br/album.html">
-<meta property="og:image" content="https://naosalvo.fishlab.com.br/avatar-ns.png">
+<meta property="og:image" content="https://naosalvo.fishlab.com.br/og/album.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Álbum de figurinhas do Não Salvo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NÃO SALVO — Álbum de Figurinhas da Internet">
 <meta name="twitter:description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
-<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/avatar-ns.png">
+<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/album.jpg">
+<meta name="theme-color" content="#0a6a9a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzy">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzy">
-<link rel="stylesheet" href="viewer.css?v=20261231zzy">
+<link rel="stylesheet" href="theme.css?v=20261231zzzh">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzh">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzh">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -165,8 +171,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:1fr;padding:12px}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231zzy">
-<link rel="stylesheet" href="trocas.css?v=20261231zzy">
+<link rel="stylesheet" href="album.css?v=20261231zzzh">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzh">
 </head>
 <body>
 
@@ -174,7 +180,7 @@
 <div class="layout">
   <!-- PC: barra com os números da conta, loja e trocas (no celular esses números ficam na lateral) -->
   <section class="topo" id="topo" aria-label="Seu álbum em números"></section>
-  <aside class="side">
+  <aside class="side" aria-label="Coleções do álbum">
     <h6>Minhas coleções</h6>
     <div id="cols"></div>
     <button class="ghost ib" onclick="openRank()" style="margin-top:6px"><i data-ic="ranking"></i>Ranking de colecionadores</button>
@@ -224,17 +230,17 @@
   <div class="mesa-nav"><button class="mbt" id="btAnt" type="button" aria-label="Página anterior" onclick="virar(-1)">‹</button><span id="mesaN" aria-live="polite"></span><button class="mbt" id="btProx" type="button" aria-label="Próxima página" onclick="virar(1)">›</button></div>
   <p class="dica">Deslize para o lado para virar a página. Deitado, o álbum mostra duas páginas.</p>
 </div>
-<button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
+<button class="pfab" id="pfab" onclick="packFab()"><span class="sr-only">Abrir pacotes</span></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231zzy"></script>
-<script src="conquistas.js?v=20261231zzy"></script>
-<script src="data.js?v=20261231zzy"></script>
-<script src="player.js?v=20261231zzy"></script>
-<script src="viewer.js?v=20261231zzy"></script>
-<script src="alertas.js?v=20261231zzy"></script>
-<script src="trocas.js?v=20261231zzy"></script>
-<script src="sons-pacote.js?v=20261231zzy"></script>
+<script src="common.js?v=20261231zzzh"></script>
+<script src="conquistas.js?v=20261231zzzh"></script>
+<script src="data.js?v=20261231zzzh"></script>
+<script src="player.js?v=20261231zzzh"></script>
+<script src="viewer.js?v=20261231zzzh"></script>
+<script src="alertas.js?v=20261231zzzh"></script>
+<script src="trocas.js?v=20261231zzzh"></script>
+<script src="sons-pacote.js?v=20261231zzzh"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -304,7 +310,7 @@ function renderCols(){
     <div><b>${c.n}${COLOK[c.id]?" "+icon("check","in"):""}</b><small>${n} / ${tot} cartas</small><div class="prow"><div class="bar"><i style="width:${p}%;background:${c.c}"></i></div><span>${p}%</span></div></div></button>`}).join("");
   const tot=CARDS.filter(c=>owned(c)>0);
   $("tn").textContent=tot.length;$("tt").textContent=CARDS.length;
-  $("rar").innerHTML=RARITIES.map(r=>`<button type="button" class="rar-b${FR===r?" on":""}" aria-pressed="${FR===r}" onclick="filtroRar('${r}')" aria-label="${r}: ${tot.filter(c=>c.r===r).length} de ${CARDS.filter(c=>c.r===r).length}. Ver as figurinhas ${r}"><i style="background:var(--${r})"></i>${tot.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}</button>`).join("");
+  $("rar").innerHTML=RARITIES.map(r=>`<button type="button" class="rar-b${FR===r?" on":""}" aria-pressed="${FR===r}" onclick="filtroRar('${r}')" title="Ver as figurinhas ${r}"><i style="background:var(--${r})"></i><span class="sr-only">${r}: </span>${tot.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}<span class="sr-only"> figurinhas. Mostrar só essas</span></button>`).join("");
   renderFab();
   $("coins").textContent=fmt(ECO.moedas);
   renderTopo();
@@ -320,7 +326,7 @@ function renderTopo(){
   const tr=LIM&&typeof LIM.trocas_hoje==="number"&&typeof LIM.trocas_max==="number"?LIM:null;
   const card=(cls,ic,rot,val,extra,tt)=>`<div class="tp-st ${cls}"${tt?` title="${tt}"`:""}><span class="tp-ic" aria-hidden="true">${icon(ic)}</span><span class="tp-tx"><small>${rot}</small><b>${val}</b>${extra||""}</span></div>`;
   el.innerHTML=`<div class="tp-fig"><div class="tp-n"><small>Figurinhas</small><div><b>${tem.length}</b><span>/ ${CARDS.length}</span></div><span class="tp-bar"><i style="width:${pc}%"></i></span></div>
-   <div class="tp-rar" role="group" aria-label="Ver as figurinhas de uma raridade">${RARITIES.map(r=>`<button type="button" class="rar-b${FR===r?" on":""}" aria-pressed="${FR===r}" onclick="filtroRar('${r}')" title="Ver as figurinhas ${r}" aria-label="${r}: ${tem.filter(c=>c.r===r).length} de ${CARDS.filter(c=>c.r===r).length}"><i style="background:var(--${r})"></i><span class="nm">${r}</span><b>${tem.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}</b></button>`).join("")}</div></div>
+   <div class="tp-rar" role="group" aria-label="Ver as figurinhas de uma raridade">${RARITIES.map(r=>`<button type="button" class="rar-b${FR===r?" on":""}" aria-pressed="${FR===r}" onclick="filtroRar('${r}')" title="Ver as figurinhas ${r}"><i style="background:var(--${r})"></i><span class="nm">${r}</span> <b>${tem.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}</b><span class="sr-only"> figurinhas. Mostrar só essas</span></button>`).join("")}</div></div>
    <div class="tp-sts">${card("comp","check","Completas",`${comp} <span>/ ${COLLECTIONS.length}</span>`,`<span class="tp-bar"><i style="width:${Math.max(comp?4:2,Math.round(comp/COLLECTIONS.length*100))}%"></i></span>`,"Coleções completas")}
    ${card("moe","coin","Moedas",fmt(ECO.moedas),min?`<span class="tp-bar"><i style="width:${Math.min(100,Math.round((ECO.moedas||0)/min*100))}%"></i></span>`:"",min?(ECO.moedas>=min?"Dá para comprar um pacote":`Faltam ${fmt(min-(ECO.moedas||0))} para um pacote`):"")}
    ${seq?card("seq","flame","Sequência",`${seq} <span>dia${seq>1?"s":""}</span>`,tiras(7,Math.min(seq,7)),"Dias seguidos entrando no site"):""}</div>
@@ -529,7 +535,8 @@ function detHTML(c,opt={}){
   ${c.meme?`<button class="play" onclick="watch('${c.meme}')"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg> ASSISTIR NO PLAYER DE ${c.y}</button>`:""}
   <button class="bigbtn" onclick="setFav()">${favId()===c.id?'★ É A SUA FAVORITA':'☆ DEFINIR COMO FAVORITA'}</button>
   ${trocaHTML(c,n,opt.mesa)}
-  <button class="shrbtn" onclick="share()"><span class="ci">${icon("share")}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+  <button class="shrbtn" onclick="share()"><span class="ci">${icon("share")}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>
+  <button class="shrbtn shr-discord" onclick="imagemDiscord(this)"><span class="ci">${ICO_DISCORD_BALAO}</span><span class="tx">Imagem para o Discord<small>Arte da figurinha para colar no chat</small></span><span class="chev" aria-hidden="true">›</span></button>`;
 }
 // bloco "Trocar" do detalhe: o motivo aparece no lugar do botão (nada de botão cinza sem explicação)
 function trocaHTML(c,n,mesa){
@@ -560,6 +567,12 @@ async function setFav(){
 // compartilhar: vira uma publicação no seu perfil, no jeito da rede que você escolheu (tweet, story, foto no feed...)
 const COMO_POST={homepage:"uma foto na sua home page",icq:"um arquivo recebido no ICQ",orkut:"uma foto no seu álbum do Orkut",fotolog:"uma foto no seu flog",msn:"um compartilhamento no seu Messenger",twitter:"um tweet",facebook:"uma publicação no seu mural",ask:"uma resposta no seu Ask",vine:"um vine",instagram:"uma foto no seu feed",batepapo:"uma foto mostrada na sala",winamp:"uma faixa na sua playlist",kazaa:"um arquivo compartilhado",flogao:"uma foto no seu Flogão",myspace:"um post no blog do seu MySpace",blog:"uma postagem no seu blog",tumblr:"um post no seu Tumblr",pinterest:"um pin na sua pasta"};
 const textoShare=c=>`Consegui a carta ${c.num} "${c.name}" (${c.r}) no álbum do Não Salvo!`;
+// arte da figurinha para o Discord (compartilhar.js): moldura da raridade, arte, nome, coleção e o seu gatinho
+function imagemDiscord(bt){const c=byId[sel];if(!c||owned(c)<1){toast("Você ainda não tem essa carta.");return}
+  const col=COLLECTIONS[c.ci]||{},cor=getComputedStyle(document.documentElement).getPropertyValue("--"+c.r).trim()||"#4aa3ff",u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;
+  if(bt)bt.disabled=true;
+  carregarCompartilhar().then(C=>{if(bt)bt.disabled=false;C.figurinha({id:c.id,num:c.num,nome:c.name,raridade:c.r,colecao:col.n,bg:col.bg,img:cardArt(c),ano:c.y,copias:owned(c),corRar:/^#[0-9a-f]{3,8}$/i.test(cor)?cor:"#4aa3ff"},{apelido:u?u.apelido:"",gato:u?u.avatar_gato:null,origem:bt})})
+    .catch(()=>{if(bt)bt.disabled=false;toast("Não consegui abrir agora. Tente de novo.")})}
 function copiarShare(){const t=textoShare(byId[sel]);try{navigator.clipboard.writeText(t).then(()=>toast("Texto copiado!"),()=>toast(t))}catch(e){toast(t)}}
 function share(){
   const c=byId[sel];if(owned(c)<1){toast("Você ainda não tem essa carta.");return}
@@ -796,7 +809,7 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="album-mesa.js?v=20261231zzy"></script>
-<script src="/nav.js?v=20261231zzy"></script>
+<script src="album-mesa.js?v=20261231zzzh"></script>
+<script src="/nav.js?v=20261231zzzh"></script>
 </body>
 </html>

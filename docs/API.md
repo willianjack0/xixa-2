@@ -189,6 +189,21 @@ O texto do recado é guardado como texto puro: **o front sempre escapa** antes d
 
 **Boas-vindas (regra fechada).** Na **primeira vez** que o `avatar_gato` é salvo (`cadastro_completo_em` era nulo) o servidor, na mesma transação e com a linha do usuário travada: preenche `cadastro_completo_em` e põe **1** pacote `boas` no estoque. Nunca duas vezes, nem com 10 `PATCH` simultâneos (índice único parcial em `pacotes_estoque` por usuário + origem `boas`). Salvar de novo o gato, trocar apelido ou `usar_foto` **não** dá pacote. `POST /api/visita` não dá boas-vindas.
 
+## Notificações (sininho) 🔒
+
+- `GET /api/notificacoes` → `{ nao_lidas, itens: [{ id, tipo, texto, link, criada_em, lida, ator }] }` (últimas 40, até 90 dias).
+- `POST /api/notificacoes/lidas` (exige `X-CSRF`) `{ ids?: ["12", ...] }` → `{ marcadas }`. Sem `ids`, marca todas.
+- Tipos: `recado`, `troca_proposta`, `troca_aceita`, `troca_recusada`, `envio_aprovado`, `envio_recusado`, `conquista`.
+  Gerados pela própria ação (recado, troca, decisão do envio, conquista nova; na primeira verificação de conquistas, retroativa, não avisa).
+- Quem fez a ação fica como `ator_id`; o texto guarda `{ator}` e o apelido entra na hora de listar (troca de apelido e conta excluída já saem certas).
+- Link só interno (`/...`). A faxina diária apaga as de mais de 90 dias e o que passar de 200 por pessoa; a exclusão da conta apaga as da pessoa.
+
+## Página de cada meme e mapa do site
+
+- `/meme/<id>` (nginx → `meme.html`): página própria do meme. Robôs de prévia de link (Discord, WhatsApp, Telegram...) recebem
+  302 para `GET /api/og/meme/:id`, que tem as metatags do meme e devolve o navegador para `/meme/<id>`.
+- `GET /api/sitemap.xml`: páginas fixas + `/meme/<id>` de cada meme publicado (citado no `robots.txt`).
+
 ## Envio de arte de carta (temporário) 🔒
 
 Página `enviar-arte.html` (botão no rodapé do site): a comunidade manda a arte das cartas sem imagem e a moderação aprova. Migrações 030 (`envios_arte_carta`) e 033 (`reservas_arte_carta`, reserva de carta por 48 h). Tudo exige login; as rotas que alteram dados exigem `X-CSRF` (sessão por cookie). Quando a campanha acabar, a página, o botão do rodapé e as rotas podem sair sem afetar o resto (a tabela fica como histórico).

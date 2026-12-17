@@ -1,5 +1,7 @@
 // Limpeza periódica de eventos_meme_ip (quem já contou hoje). Só o dia corrente importa para o anti-spam;
 // guardamos hoje e 2 dias para trás (margem p/ virada de dia e fuso) e apagamos o resto, em lotes.
+import { limparNotificacoes } from './notificacoes.js';
+
 const MANTER_DIAS = 2;
 const LOTE = 5000;
 const MAX_LOTES = 2000; // trava de segurança por execução (10 milhões de linhas)
@@ -58,6 +60,7 @@ export function agendarLimpezaEventosIp(pool, { log = console, intervaloMs = A_C
     } catch (e) {
       log.error('limpeza de ip_hash falhou: ' + (e && e.message));
     }
+    try { await limparNotificacoes(pool); } catch (e) { log.error('limpeza de notificacoes falhou: ' + (e && e.message)); }
   };
   const primeira = rodar();
   const timer = setInterval(rodar, intervaloMs);

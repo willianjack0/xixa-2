@@ -313,3 +313,26 @@ test("2019 Pinterest: os pins enchem todas as colunas (o mês é etiqueta no flu
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test('"i" da Imersão: explica que a rede da época não segue o claro/noturno; abre ao tocar, fecha com Esc e clique fora, cabe na tela', opts, async () => {
+  for (const w of [1280, 390]) {
+    const { ctx, page, erros } = await abrir({ w, h: 844, ano: "2008" });
+    const vis = () => page.$eval("#imvInfo", (e) => getComputedStyle(e).visibility);
+    assert.strictEqual(await page.getAttribute("#imvI", "aria-label"), "O que é o modo Imersão?");
+    const txt = await page.textContent("#imvInfo");
+    assert.match(txt, /rede social que era famosa na\s+época/); assert.match(txt, /não muda com o modo claro ou noturno/); assert.match(txt, /desligar a Imersão/);
+    await page.mouse.move(5, 5); await page.click("#imvI");
+    assert.strictEqual(await page.getAttribute("#imvI", "aria-expanded"), "true"); assert.strictEqual(await vis(), "visible");
+    const r = await page.$eval("#imvInfo", (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right]; });
+    assert.ok(r[0] >= 0 && r[1] <= w, `dica dentro da tela: ${r}`);
+    await page.keyboard.press("Escape"); await page.waitForTimeout(250);
+    assert.strictEqual(await page.getAttribute("#imvI", "aria-expanded"), "false"); assert.strictEqual(await vis(), "hidden");
+    await page.click("#imvI"); await page.mouse.click(5, 600); await page.waitForTimeout(250);
+    assert.strictEqual(await page.getAttribute("#imvI", "aria-expanded"), "false");
+    // a chave continua funcionando
+    const antes = await page.getAttribute("#imvBtn", "aria-checked"); await page.click("#imvBtn");
+    assert.notStrictEqual(await page.getAttribute("#imvBtn", "aria-checked"), antes);
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  }
+});

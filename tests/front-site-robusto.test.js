@@ -83,3 +83,20 @@ test("sem conexão: faixa discreta embaixo que tenta de novo sozinha e some quan
   await page.waitForFunction(() => !document.getElementById("ecooff"), null, { timeout: 9000 });
   await ctx.close();
 });
+
+test("ala LGBTQIAPN+ no modo noturno: faixas do fundo discretas, texto secundário no tom forte e título da linha do tempo com fundo", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_theme", "dark"); localStorage.setItem("ns_convidado", "1"); } catch (e) { /* sem storage */ } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/memepedia.html?ala=lgbt");
+  await page.waitForFunction(() => document.body.classList.contains("ala"));
+  const r = await page.evaluate(() => { const cs = getComputedStyle(document.body); return { op: getComputedStyle(document.body, "::before").opacity, mut: cs.getPropertyValue("--mut").trim(), forte: cs.getPropertyValue("--mut-strong").trim() }; });
+  assert.strictEqual(r.op, "0.42"); assert.strictEqual(r.mut, r.forte);
+  await page.goto(base + "/linha-do-tempo.html?ala=lgbt");
+  await page.waitForSelector(".lt-top p");
+  const fundo = await page.$eval(".lt-top > p", (p) => getComputedStyle(p).backgroundColor);
+  assert.ok(!/rgba\(0, 0, 0, 0\)|transparent/.test(fundo), "título com fundo: " + fundo);
+  await ctx.close();
+});

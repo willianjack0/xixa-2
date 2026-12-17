@@ -2,6 +2,7 @@
 // não viu (para o site tocar a animação). Retroativo: a primeira verificação já dá as antigas.
 import { CONQUISTAS, POR_ID, RARIDADES, cumpre } from './catalogo.js';
 import { ErroNegocio, sequenciaDeLogin, carregarRegras } from '../economia/servico.js';
+import { notificar } from '../lib/notificacoes.js';
 const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/; // igual ao de perfil/publico.js (sem importar: evita import circular)
 
 export const MAX_DESTAQUE = 3;
@@ -79,6 +80,13 @@ export async function verificar(pool, usuario) {
   const { rows } = await pool.query(
     `INSERT INTO conquistas_usuario (usuario_id, conquista_id) SELECT $1, unnest($2::text[])
      ON CONFLICT DO NOTHING RETURNING conquista_id`, [usuario.id, cumpridas]);
+  // sininho: só para quem já tinha conquistas (a primeira verificação é retroativa e daria uma enxurrada) e no máximo 3 de uma vez
+  if (ja.length) {
+    for (const r of rows.slice(0, 3)) {
+      const x = POR_ID.get(r.conquista_id);
+      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${x.nome}`, '/perfil.html#conquistas');
+    }
+  }
   return { novas: rows.map((r) => r.conquista_id), m };
 }
 

@@ -51,6 +51,7 @@ export async function excluirConta(ctx, confirmar) {
     // conteúdo do perfil e contatos
     await cli.query('DELETE FROM recados WHERE dono_id = $1', [id]);          // o que os outros escreveram NO perfil dela
     await cli.query('DELETE FROM publicacoes WHERE usuario_id = $1', [id]);   // publicações do perfil
+    await cli.query('DELETE FROM notificacoes WHERE usuario_id = $1', [id]);  // o sininho dela
     await cli.query('DELETE FROM envios_arte_carta WHERE usuario_id = $1 AND status = \'pendente\'', [id]); // arte ainda sem decisão
     await cli.query('DELETE FROM reservas_arte_carta WHERE usuario_id = $1', [id]); // cartas reservadas voltam ao normal
     // trocas: as ofertas abertas dela (e as propostas diretas para ela) são canceladas e a reserva das cartas some; o histórico das

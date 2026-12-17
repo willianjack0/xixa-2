@@ -60,7 +60,7 @@
 .pf-form{display:grid;gap:8px;margin-bottom:12px}
 .pf-form textarea{width:100%;min-height:72px;resize:vertical;padding:10px 12px;border-radius:8px;border:1px solid #0003;font:14px/1.4 inherit;font-family:inherit;background:#fff;color:#1d2129}
 .pf-form .ln{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pf-form .ln small{font-size:12px;opacity:.85}
+.pf-form .ln small{font-size:12px}
 .pf-form button{min-height:44px;padding:0 18px;border-radius:8px;border:0;font:700 13px Inter,sans-serif;cursor:pointer}
 .pf-form button[disabled]{opacity:.6;cursor:default}
 .pf-rcs{display:grid;gap:10px;list-style:none;margin:0;padding:0}
@@ -470,3 +470,7 @@ html.pf-previa body{background:#fff}
 /* ajustes por rede: Tumblr tem a lateral escura; no MySpace a caixa não tem respiro interno */
 .tb2-sb .pf-mf,.tb2-sb .pf-mf-vazio{color:#fff}
 .my2-box.pf-mfb>.pf-mf,.my2-box.pf-mfb>.pf-edw-mf,.my2-box.pf-mfb>.pf-mf-vazio{width:auto;margin:10px}
+/* "Imagem para o Discord" na barra do perfil (só para o dono) */
+.pf-tools .pf-tb.pf-tb-dc{background:#5865f2;border-color:#5865f2;color:#fff}
+.pf-tools .pf-tb.pf-tb-dc:hover{background:#4752c4;border-color:#4752c4}
+.pf-tb-dc svg{width:18px;height:18px;flex:none}

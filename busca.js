@@ -41,6 +41,44 @@ const foldB=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const palavra=s=>new RegExp("(^|[^a-z0-9])"+escRe(s)+"($|[^a-z0-9])");
 let BZ_BASE=null,BZ_PES=new Map(),BZ_TXT=new Map();
+// ---------- motor de busca tolerante (sugestões e lista completa usam o mesmo) ----------
+// · sem acento, maiúscula ou pontuação: "taca le pau" acha "Taca-le Pau"
+// · as palavras valem em qualquer ordem: "marcos carrinho"
+// · aceita erro de digitação: 1 letra errada/faltando/trocada em palavras de 4+ letras, 2 em palavras de 8+ ("faustao" → "Faustão", "naza confsa")
+// · o título pesa mais que a descrição; ano e categoria também contam ("gretchen 2009", "tv 2012")
+const normB=x=>foldB(x).replace(/[^a-z0-9]+/g," ").trim();
+const BZ_IDX=new Map();
+function bzIdx(a){let x=BZ_IDX.get(a);if(x&&x.t0===a.t)return x;
+  const t=normB(a.t),o=normB([a.d,a.by,a.canal].filter(Boolean).join(" "));
+  x={t0:a.t,t,tw:t.split(" ").filter(Boolean),ow:[...new Set(o.split(" ").filter(w=>w.length>1))],c:normB((typeof catsDo==="function"?catsDo(a):[a.c]).join(" ")),y:String(a.y||"")};BZ_IDX.set(a,x);return x}
+// distância de edição (troca de duas letras vizinhas conta 1); desiste cedo acima de "max"
+function distB(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let p2=null,p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];let lo=i;for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c.push(v);if(v<lo)lo=v}
+    if(lo>max)return max+1;p2=p;p=c}return p[n]}
+const tolera=w=>w.length>=8?2:w.length>=4?1:0;
+// quanto a palavra digitada casa com uma lista de palavras: 3 igual, 2 começo, 1 parecida (erro de digitação), 0 nada
+function casaB(tok,ws){let best=0;const tl=tolera(tok);
+  for(const w of ws){if(w===tok)return 3;if(tok.length>=2&&w.startsWith(tok))best=Math.max(best,2);
+    else if(tl&&best<1){const d=Math.min(distB(tok,w,tl),w.length>tok.length?distB(tok,w.slice(0,tok.length),tl):9);if(d<=tl)best=1}}
+  return best}
+/** [{a, s, parecido}] do mais relevante para o menos. parecido = só achou por erro de digitação. */
+function buscarMemes(q,lista){
+  const qn=normB(q);if(!qn)return [];const toks=qn.split(" ");const L=lista||ALL,out=[];
+  for(const a of L){const x=bzIdx(a);let s=0,parecido=false,ok=true;
+    if(x.t.startsWith(qn))s+=120;else if((" "+x.t).includes(" "+qn))s+=90;else if(x.t.includes(qn))s+=60;
+    for(const tk of toks){
+      if(/^\d{4}$/.test(tk)&&x.y===tk){s+=25;continue}
+      const ct=casaB(tk,x.tw);if(ct){s+=ct*12;if(ct===1)parecido=true;continue}
+      if(x.c&&casaB(tk,x.c.split(" "))>=2){s+=30;continue}
+      const co=casaB(tk,x.ow);if(co){s+=co*4;if(co===1)parecido=true;continue}
+      ok=false;break}
+    if(!ok||!s)continue;
+    out.push({a,s:s+(a.views||0)/1e6,parecido:parecido&&s<90})}
+  // achou do jeito que foi escrito: os "parecidos" (erro de digitação) só atrapalham
+  const certos=out.filter(x=>!x.parecido);
+  return (certos.length?certos:out).sort((p,q2)=>q2.s-p.s)}
+
 // o acervo mudou (banco chegou, envio aprovado): refaz os índices
 function bzIndice(){if(BZ_BASE===ALL)return;BZ_BASE=ALL;BZ_PES=new Map();BZ_TXT=new Map();for(const m of ALL)BZ_TXT.set(m,{t:foldB(m.t),d:foldB(m.d)})}
 function memesDaPessoa(p){
@@ -53,7 +91,11 @@ function memesDaPessoa(p){
 const corPessoa=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};
 const avPessoa=p=>`<span class="bz-av" style="--c:${corPessoa(p.n)}" aria-hidden="true">${icon("user")}</span>`; // só o bonequinho, na cor da pessoa
 // destaca a parte digitada (sem acento/maiúscula importar)
-function marcar(txt,qf){const t=String(txt),f=foldB(t);const i=qf?f.indexOf(qf):-1;if(i<0)return escapeHtml(t);return escapeHtml(t.slice(0,i))+"<mark>"+escapeHtml(t.slice(i,i+qf.length))+"</mark>"+escapeHtml(t.slice(i+qf.length))}
+function marcar(txt,qf){const t=String(txt),f=foldB(t);if(f.length!==t.length)return escapeHtml(t);
+  // cada palavra digitada é destacada onde aparece (de preferência no começo de uma palavra)
+  const R=[];for(const w of String(qf||"").split(/[^a-z0-9]+/).filter(w=>w.length>=2)){let i=-1;const re=new RegExp("(^|[^a-z0-9])"+escRe(w));const m=re.exec(f);if(m)i=m.index+m[1].length;else i=f.indexOf(w);if(i>=0)R.push([i,i+w.length])}
+  R.sort((a,b)=>a[0]-b[0]);let h="",p=0;for(const [a,b] of R){if(a<p)continue;h+=escapeHtml(t.slice(p,a))+"<mark>"+escapeHtml(t.slice(a,b))+"</mark>";p=b}
+  return h+escapeHtml(t.slice(p))}
 const miniArte=a=>a.cuidado?icon("care"):(a.img||a.yt)?`<img src="${escapeHtml(a.img?miniImg(a.img):"https://i.ytimg.com/vi/"+a.yt+"/default.jpg")}" alt="" loading="lazy" onerror="this.remove()">`:icon(CAT_IC[a.c]||"video");
 
 // monta as sugestões para o texto digitado
@@ -80,12 +122,8 @@ function sugerir(q){
   if(qf.length>=3){const nI=ALL.filter(ehImagem).length;
     if(["videos","video"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"video",c:"Vídeos",n:ALL.length-nI});
     else if(["imagens","imagem","fotos","foto","prints","print"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"imagem",c:"Imagens",n:nI});}
-  // memes: título começando com o texto > palavra do título > meio do título > descrição
-  const pts=[];
-  for(const a of ALL){const t=BZ_TXT.get(a);if(!t)continue;let s=0;
-    if(t.t.startsWith(qf))s=100;else if(t.t.includes(" "+qf))s=70;else if(t.t.includes(qf))s=45;else if(t.d.includes(qf))s=15;else if(String(a.y)===qa)s=10;
-    if(s)pts.push([s+(a.views||0)/1e6,a])}
-  pts.sort((x,y)=>y[0]-x[0]);G.total=pts.length;G.memes=pts.slice(0,6).map(x=>x[1]);
+  // memes: o motor tolerante (título > descrição, palavras em qualquer ordem, aceita erro de digitação)
+  const R=buscarMemes(q);G.total=R.length;G.memes=R.slice(0,6).map(x=>x.a);G.parecido=R.length>0&&R.slice(0,6).every(x=>x.parecido);
   return G;
 }
 
@@ -102,7 +140,7 @@ function pintarSugestoes(q){
   h+=grupo("Linha do tempo",G.anos.map(x=>op(`<span class="bz-ic">${icon("timeline")}</span><span class="bz-tx"><b>${x.dec?"Anos "+x.dec:escapeHtml(yLab(x.k))}</b><small>Ver na linha do tempo · ${x.n} meme${x.n===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>{location.href="linha-do-tempo.html#"+encodeURIComponent(x.k)})).join(""));
   h+=grupo("Pessoas",G.pessoas.map(x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes")).join(""));
   h+=grupo("Categorias",G.cats.map(x=>op(`<span class="bz-ic">${icon(x.f==="imagem"?"photo":CAT_IC[x.c]||"video")}</span><span class="bz-tx"><b>${x.f?(x.f==="video"?"Todos os vídeos":"Todas as imagens"):marcar(x.c,qf)}</b><small>${x.f?"Formato":"Categoria"} · ${x.n} meme${x.n===1?"":"s"}</small></span>`,()=>x.f?pickCat("Todas",x.f):pickCat(x.c))).join(""));
-  h+=grupo("Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
+  h+=grupo(G.parecido?"Memes parecidos":"Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
   if(G.total>G.memes.length)h+=op(`<span class="bz-tx"><b>Ver todos os ${G.total} resultados para “${escapeHtml(q.trim())}”</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>verTodosBusca(q),"bz-tudo");
   if(!BZ_OPC.length)h=`<p class="bz-vazio">Nada encontrado para “${escapeHtml(q.trim())}”.<br>Tente um ano (ex.: 2010), o nome de alguém (ex.: Gretchen) ou parte do nome do meme.</p>`;
   c.innerHTML=h;c.hidden=false;inp.setAttribute("aria-expanded","true");
@@ -120,7 +158,7 @@ function ativar(i,rolar=true){
 function escolher(i){const fn=BZ_OPC[i];if(!fn)return;fecharBuscaToda();fn()}
 // fecha as sugestões e o campo de busca do topo (no celular ele cobre a página)
 function fecharBuscaToda(){fecharSugestoes();const t=document.querySelector(".search-toggle");const s=document.querySelector(".hd .srch");if(s&&t&&!s.hidden){s.hidden=true;t.setAttribute("aria-expanded","false")}}
-function verTodosBusca(q){PESSOA=null;query=q.trim();cat="Todas";formato="todos";view="todos";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+function verTodosBusca(q){PESSOA=null;DEC_F="";query=q.trim();cat="Todas";formato="todos";view="todos";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
 let PESSOA=null;
 function mostrarPessoa(p){PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="Todas";formato="todos";view="pessoa";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
 // cabeçalho da pessoa em cima da lista (chamado pelo renderGrid)

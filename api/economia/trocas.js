@@ -8,6 +8,7 @@
 //  4. Todo número vem de regras_economia (chaves "troca" e "troca_moedas"); os padrões abaixo só cobrem chave ausente.
 //  5. Oferta aberta e vencida expira na leitura (nenhum cron): toda leitura/escrita começa por expirarVencidas().
 import { auditar } from '../lib/auditoria.js';
+import { notificar } from '../lib/notificacoes.js';
 import {
   ErroNegocio, transacao, travarUsuario, criarRazao, carregarRegras, diaNoFuso, pagarColecoesCompletas,
   regrasAtividade, restanteDoDia, sequenciaDeLogin
@@ -165,6 +166,7 @@ export async function criarTroca(pool, usuario, { carta_oferecida, carta_pedida,
       `INSERT INTO trocas (proponente_id, destinatario_id, carta_oferecida, carta_pedida, expira_em)
        VALUES ($1, $2, $3, $4, now() + ($5::float8 * interval '1 hour')) RETURNING id`,
       [usuario.id, destId, oferecida, pedida, troca.validade_horas]);
+    if (destId) await notificar(cli, destId, 'troca_proposta', '{ator} propôs uma troca de figurinhas para você', '/trocas.html#recebidas', usuario.id);
     return { troca: await trocaFormatada(cli, t.id, usuario.id, moedas) };
   });
 }
@@ -347,6 +349,7 @@ export async function aceitarTroca(pool, usuario, trocaId, { agora = new Date() 
     await tira(proponenteId, t.carta_oferecida); await poe(proponenteId, t.carta_pedida);
     await tira(aceitanteId, t.carta_pedida); await poe(aceitanteId, t.carta_oferecida);
     await cli.query("UPDATE trocas SET status = 'aceita', aceito_por = $2, decidido_em = now() WHERE id = $1", [trocaId, aceitanteId]);
+    await notificar(cli, proponenteId, 'troca_aceita', '{ator} aceitou a sua troca: a figurinha nova já está no seu álbum', '/trocas.html#minhas', aceitanteId);
 
     // moeda e XP pelo razão, para os dois lados (a troca já está dentro do limite diário: foi conferido acima)
     const pagar = async (uid, recebida) => {
@@ -383,6 +386,7 @@ async function encerrar(pool, usuario, trocaId, { quem, novoStatus }) {
     if (!dono) throw erro(404, 'oferta_inexistente', 'oferta não encontrada');
     if (t.status !== 'aberta') throw erro(409, t.status === 'expirada' ? 'oferta_expirada' : 'oferta_encerrada', 'essa oferta não está mais aberta');
     await cli.query('UPDATE trocas SET status = $2, decidido_em = now() WHERE id = $1', [trocaId, novoStatus]);
+    if (novoStatus === 'recusada') await notificar(cli, t.proponente_id, 'troca_recusada', '{ator} recusou a sua proposta de troca', '/trocas.html#minhas', usuario.id);
     const { moedas } = await regrasDaTroca(cli);
     return { troca: await trocaFormatada(cli, trocaId, usuario.id, moedas) };
   });

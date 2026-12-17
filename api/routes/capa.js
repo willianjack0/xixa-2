@@ -17,12 +17,20 @@ const CAPA_OK = /^https:\/\/([\w-]+\.)*(tiktokcdn(-[a-z]+)?\.com|tiktokcdn\.us|p
 const tokenX = (id) => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
 async function comTempo(p, ms = 5000) { let t; try { return await Promise.race([p, new Promise((_, n) => { t = setTimeout(() => n(new Error('tempo')), ms); })]); } finally { clearTimeout(t); } }
 const H = { 'user-agent': 'Mozilla/5.0 (compatible; naosalvo)', 'accept-language': 'pt-BR' };
+// a página do vídeo do TikTok só traz os dados para um navegador comum
+const UA_NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
 async function capaDe(u) {
   if (TIKTOK.test(u)) {
+    // 1º o oEmbed oficial; desde 12/2026 ele vem sem thumbnail_url em muitos vídeos, então 2º a página do vídeo,
+    // que traz a capa nos dados da própria página ("cover", "originCover")
     const r = await comTempo(busca(`https://www.tiktok.com/oembed?url=${encodeURIComponent(u)}`, { headers: H }));
-    if (!r.ok) return null;
-    return (await r.json()).thumbnail_url || null;
+    if (r.ok) { const t = (await r.json().catch(() => null))?.thumbnail_url; if (t) return t; }
+    const pg = await comTempo(busca(TIKTOK.exec(u)[0], { headers: { ...H, 'user-agent': UA_NAVEGADOR, accept: 'text/html' } }), 8000);
+    if (!pg.ok) return null;
+    const html = (await pg.text()).slice(0, 1500000);
+    const m = /"(?:cover|originCover)":"(https:[^"]{10,1500})"/.exec(html);
+    return m ? m[1].replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/\\u0026/gi, '&') : null;
   }
   const x = X.exec(u);
   if (x) {

@@ -29,3 +29,19 @@ test('link que não é das redes ou capa de outro domínio: sem capa', async () 
   usarBuscaCapa(async () => { throw new Error('sem rede'); });
   assert.equal(await capaDaRede('https://x.com/a/status/99999'), null);
 });
+
+test('TikTok: oEmbed sem thumbnail_url (mudança do TikTok) → capa tirada da página do vídeo', async () => {
+  const pedidos = [];
+  usarBuscaCapa(async (u, o) => {
+    pedidos.push([u, o && o.headers && o.headers['user-agent']]);
+    if (u.startsWith('https://www.tiktok.com/oembed')) return resp({ version: '1.0', type: 'video', provider_name: 'TikTok' });
+    if (u === 'https://www.tiktok.com/@fulano/video/1234567890123') return resp('<script>{"video":{"id":"1","cover":"https:\\u002F\\u002Fp16-common-sign.tiktokcdn-us.com\\u002Ftos\\u002Fcapa~tplv.image?dr=1\\u0026x-expires=9","originCover":"x"}}</script>');
+    return resp({}, false);
+  });
+  assert.equal(await capaDaRede('https://www.tiktok.com/@fulano/video/1234567890123?is_from_webapp=1'), 'https://p16-common-sign.tiktokcdn-us.com/tos/capa~tplv.image?dr=1&x-expires=9');
+  assert.match(pedidos[1][1], /Chrome/, 'página pedida como navegador comum');
+  // página sem capa (ou de outro domínio): sem capa
+  limparCacheCapa();
+  usarBuscaCapa(async (u) => u.includes('oembed') ? resp({}) : resp('{"cover":"https://malicioso.com/a.jpg"}'));
+  assert.equal(await capaDaRede('https://www.tiktok.com/@fulano/video/1234567890123'), null);
+});

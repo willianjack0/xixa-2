@@ -14,6 +14,7 @@ import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
+import { notificar } from '../lib/notificacoes.js';
 
 const MAX_ABERTOS = 5;
 const XP_ALINHADO_PADRAO = 3; // se regras_economia.xp_ganho não tiver "mod_alinhado"
@@ -68,6 +69,9 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
   await cli.query(
     'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, decidido_em = now() WHERE id = $1',
     [envio.id, resultado, motivo, memeId]);
+  const tit = String(envio.titulo || '').slice(0, 80);
+  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', `Seu meme “${tit}” foi aprovado e já está no acervo!`, `/meme/${encodeURIComponent(memeId)}`);
+  else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${motivo ? ': ' + String(motivo).slice(0, 90) : '.'}`, null);
 
   if (resultado === 'aprovado') {
     const regras = await carregarRegras(cli);

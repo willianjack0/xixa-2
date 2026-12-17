@@ -33,11 +33,12 @@ import videosBloqueados from './routes/videos-bloqueados.js';
 import conquistas from './routes/conquistas.js';
 import sobre from './routes/sobre.js';
 import erros from './routes/erros.js';
+import notificacoes from './routes/notificacoes.js';
 
 // auth = { discord: config | null, fetch, cookieSecure, origemSite }  (ver routes/auth.js e auth/discord.js)
 export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {} } = {}) {
   const cfgAuth = { discord: null, fetch: globalThis.fetch, cookieSecure: true, origemSite: '', ...auth };
   const router = criarRouter({ pool, adminToken, autenticar, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken } });
-  for (const modulo of [saude, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, mcp]) modulo(router);
+  for (const modulo of [saude, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, mcp]) modulo(router);
   return { router, server: http.createServer((req, res) => router.tratar(req, res)) };
 }

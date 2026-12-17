@@ -3,7 +3,7 @@
 //  - GET  /api/admin/sobre                            texto atual + últimas versões (admin)
 //  - POST /api/admin/sobre                            { conteudo } salva uma versão nova (admin)
 //  - POST /api/admin/sobre/versoes/:id/restaurar      vira a atual de novo, como versão nova (nunca apaga histórico)
-// A história do Não Salvo (as quatro partes) é o verbete "cid-naosalvo" da Memepédia: edita-se por lá.
+// A história do Não Salvo (o texto da homenagem) fica no próprio sobre.html; aqui só o título e o subtítulo dela.
 import { send, lerJson, clean, cleanTexto } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 

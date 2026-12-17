@@ -1058,3 +1058,13 @@
 @media(max-width:900px) and (min-width:641px){.ig2-pg{grid-template-columns:minmax(0,600px)}}
 @media(max-width:640px){.ig2-fone{border:0;border-radius:0;box-shadow:none}.ig2-sb{display:none}}
 .pf-blog .pf-esc{background:none;color:#a84e00;border:1px solid #ccc;border-radius:0;font:13px Georgia,serif}
+
+/* ---------- contraste mínimo 4.5:1 (um tom mais escuro da cor da rede; a cara continua a mesma) ---------- */
+.pf-twitter #rcN{color:#5f6061}
+.vn2-top{background:#008564}.vn2-in{background:#00704f;color:#fff}.vn2-top span{color:#fff}
+.vn2-abas .on{color:#006b4e}
+.wa-kb span{color:#3f9a3f}
+.pf-flogao .fg2-fav,.fg2-top .fg2-fav{color:#fff}
+.my2-nav{background:#5078a0}
+.pf-tumblr nav span{color:#c3d0dd}
+.pi2-loc{color:#666}

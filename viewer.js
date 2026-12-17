@@ -406,14 +406,14 @@ const ACERVO_PRONTO=sincronizarAcervo().catch(()=>false).then(async ok=>{
   const n=aplicarLinks();if(ok||n)avisarAcervo();return ok;
 });
 
-// compartilhar: sempre o link do vídeo original no YouTube (desligado em memes com selo de cuidado)
-async function compartilharYT(m){if(m.cuidado){avisoCuidadoOff();return}
-  if(!m.yt&&!m.fb){toast("Este meme ainda não tem o vídeo original do YouTube.",2800);return}
-  // vídeo que só existe no Facebook: compartilha o link de lá
-  const url=m.yt?"https://www.youtube.com/watch?v="+m.yt:m.fb;
-  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:m.t,url});return}catch(e){if(e&&e.name==="AbortError")return}}
-  const onde=m.yt?"do YouTube":"do Facebook";try{await navigator.clipboard.writeText(url);toast("Link "+onde+" copiado: "+url,3200)}catch(e){prompt("Copie o link "+onde+":",url)}
+// compartilhar: o endereço do meme no site (/meme/<id>), que abre a página dele e mostra título, ano e capa na prévia
+// do Discord, WhatsApp etc. Desligado em memes com selo de cuidado.
+async function compartilharMeme(m){if(m.cuidado){avisoCuidadoOff();return}
+  const url=location.origin+"/meme/"+encodeURIComponent(m.id);
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:m.t+" · NÃO SALVO",url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);toast("Link do meme copiado: "+url,3200)}catch(e){prompt("Copie o link do meme:",url)}
 }
+const compartilharYT=compartilharMeme; // nome antigo (o botão "Compartilhar" do player da época)
 
 // ---- abrir / fechar ----
 let VW=null;

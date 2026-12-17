@@ -4,30 +4,36 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzy"></script>
-<script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231zzy"></script>
+<script src="erros-site.js?v=20261231zzzh"></script>
+<script src="gate.js?v=20261231zzzh"></script>
+<script src="cliente-economia.js?v=20261231zzzh"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/linha-do-tempo.html">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="NÃO SALVO">
 <meta property="og:title" content="Linha do tempo · NÃO SALVO">
 <meta property="og:description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
 <meta property="og:url" content="https://naosalvo.fishlab.com.br/linha-do-tempo.html">
-<meta property="og:image" content="https://naosalvo.fishlab.com.br/memes/tapa-na-pantera.webp">
+<meta property="og:image" content="https://naosalvo.fishlab.com.br/og/linha-do-tempo.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Linha do tempo do Não Salvo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Linha do tempo · NÃO SALVO">
 <meta name="twitter:description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
-<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/memes/tapa-na-pantera.webp">
+<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/linha-do-tempo.jpg">
+<meta name="theme-color" content="#0a6a9a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzy">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzy">
-<link rel="stylesheet" href="viewer.css?v=20261231zzy">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzy">
+<link rel="stylesheet" href="theme.css?v=20261231zzzh">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzh">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzh">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzh">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -550,21 +556,27 @@ body.ep-ns .lt-marcas{display:none}
 </head>
 <body>
 <main class="lt-wrap">
-  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Imersão: cada ano vira a rede social da época"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button></div><p>Escolha um ano e veja o que estava bombando, em ordem cronológica, com a cara da internet daquela época.</p></div>
+  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><span class="imv-g"><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><button type="button" class="imv-i" id="imvI" aria-label="O que é o modo Imersão?" aria-expanded="false" aria-controls="imvInfo">i</button>
+    <span class="imv-tip" id="imvInfo" role="tooltip"><b>Modo Imersão</b>
+      <span>Cada ano vira a rede social que era famosa na época (Orkut, MSN, Fotolog, Twitter…), para você ver os memes como eles apareciam naquele tempo.</span>
+      <span>Por isso a imersão <b>não muda com o modo claro ou noturno</b>: a rede aparece sempre com a cara dela, como era de verdade.</span>
+      <span>O modo claro ou noturno muda só as partes do próprio Não Salvo (textos, botões e informações), não o visual da rede social.</span>
+      <span>Quer ver a linha do tempo inteira no modo noturno? É só <b>desligar a Imersão</b>.</span>
+    </span></span></div><p>Escolha um ano e veja o que estava bombando, em ordem cronológica, com a cara da internet daquela época.</p></div>
   <div class="lt-rail"><button class="rl-arr" id="yl" aria-label="Ano anterior">‹</button><nav class="lt-yrs" id="yrs" aria-label="Anos"></nav><button class="rl-arr" id="yr" aria-label="Próximo ano">›</button></div>
   <p id="aviso" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <section class="lt-stage" id="stage" aria-label="Memes do ano escolhido"></section>
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzy"></script>
-<script src="sons-pacote.js?v=20261231zzy"></script>
-<script src="conquistas.js?v=20261231zzy"></script>
+<script src="common.js?v=20261231zzzh"></script>
+<script src="sons-pacote.js?v=20261231zzzh"></script>
+<script src="conquistas.js?v=20261231zzzh"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzy"></script>
-<script src="viewer.js?v=20261231zzy"></script>
-<script src="alertas.js?v=20261231zzy"></script>
-<script src="linha-imersiva.js?v=20261231zzy"></script>
+<script src="player.js?v=20261231zzzh"></script>
+<script src="viewer.js?v=20261231zzzh"></script>
+<script src="alertas.js?v=20261231zzzh"></script>
+<script src="linha-imersiva.js?v=20261231zzzh"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -715,6 +727,20 @@ function anoSorteado(){const vis=anosVistos(),novos=KEYS.filter(k=>!vis.includes
 function alternarImersiva(){const on=!imvOn();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}
   anos();palco();avisar(on?"Imersão ligada: cada ano vira a rede social da época":"Imersão desligada")}
 $("imvBtn").onclick=alternarImersiva;
+// "i" da Imersão: explica por que a rede da época não segue o modo claro/noturno (passar o mouse mostra; tocar abre e fecha)
+(function(){const b=$("imvI"),g=b.parentNode,t=$("imvInfo");
+  const encaixar=()=>{t.style.setProperty("--dx","0px");const r=t.getBoundingClientRect(),m=10;let dx=0;if(r.left<m)dx=m-r.left;else if(r.right>innerWidth-m)dx=innerWidth-m-r.right;t.style.setProperty("--dx",Math.round(dx)+"px")};
+  const por=on=>{b.setAttribute("aria-expanded",String(on));g.classList.toggle("on",on);g.classList.toggle("x",!on);if(on)encaixar()};
+  const solta=()=>g.classList.remove("x"); // Esc/fechar esconde mesmo com o foco ou o mouse no "i"; ao sair dele, volta ao normal
+  b.addEventListener("blur",solta);g.addEventListener("mouseleave",solta);
+  b.onclick=e=>{e.stopPropagation();por(b.getAttribute("aria-expanded")!=="true")};
+  b.addEventListener("mouseenter",encaixar);b.addEventListener("focus",encaixar);
+  document.addEventListener("click",e=>{if(g.classList.contains("on")&&!e.target.closest(".imv-g"))por(false)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&g.classList.contains("on")){por(false);b.focus()}});
+  addEventListener("resize",()=>{if(g.classList.contains("on"))encaixar()});
+  // com a imersão ligada, o "i" veste as cores da rede do ano (as mesmas da chave); desligada, fica no azul do site
+  const sync=()=>{const ib=$("imvBtn");g.hidden=ib.hidden;g.classList.toggle("rede",ib.getAttribute("aria-checked")==="true")};
+  new MutationObserver(sync).observe($("imvBtn"),{attributes:true,attributeFilter:["hidden","aria-checked"]});sync()})();
 document.addEventListener("ns:prefs",()=>{anos();palco()});
 function onEconomiaPronta(){if(imvOn()&&EPOCA(ST.ano)==="kwai")palco()}
 anosAlaLT();

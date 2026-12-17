@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /api/og/
+Allow: /api/sitemap.xml
+Disallow: /api/
+Disallow: /mcp
+Disallow: /seppzone/
+Disallow: /dashboard/
+Disallow: /roteiro-teste.html
+Disallow: /enviar-arte.html
+
+Sitemap: https://naosalvo.fishlab.com.br/api/sitemap.xml

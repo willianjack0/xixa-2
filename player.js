@@ -73,7 +73,6 @@ const REDE_CORTE={instagram:{w:400,h:708,y:54,vw:281,vh:500},tiktok:{w:360,h:124
 // por que o YouTube não deixa tocar aqui (códigos do onError do player embutido)
 function motivoYT(c){c=Number(c);
   if(c===100)return"Este vídeo foi removido ou ficou privado no YouTube.";
-  if(c===101||c===150)return"O YouTube não deixa este vídeo tocar fora do site dele: o dono desligou a incorporação ou o vídeo tem restrição de idade (aí o YouTube pede login para confirmar a idade).";
   if(c===2)return"O link deste vídeo do YouTube está quebrado.";
   return"Este vídeo não pode ser reproduzido fora do YouTube.";
 }
@@ -126,7 +125,11 @@ function initPlayer(root,m,related,onPick,hooks){
     const onMsg=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;let d;try{d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data}catch(x){return}
       if(!d||!d.event)return;
       if(!ready){ready=true;clearTimeout(timer);clearInterval(poke);scr.classList.remove("buffering");send("addEventListener",["onStateChange"]);send("unloadModule",["captions"]);send("unloadModule",["cc"]);send("setVolume",[vol||50]);if(muted)send("mute")}
-      if(d.event==="onError"){avisarBloqueio(m,d.info);return fail(motivoYT(d.info))}
+      if(d.event==="onError"){avisarBloqueio(m,d.info);
+        // 101/150 (dono desligou a incorporação ou restrição de idade): o próprio YouTube já mostra o aviso dele no vídeo,
+        // então nada nosso por cima; o aviso e o link dele ficam visíveis e clicáveis
+        if([101,150].includes(Number(d.info))){clearInterval(poke);clearTimeout(timer);scr.classList.remove("buffering");scr.classList.add("ytbloq");setPlaying(false);return}
+        return fail(motivoYT(d.info))}
       const info=d.info||{};
       if(typeof info.duration==="number"&&info.duration>0)dur=info.duration;
       if(typeof info.currentTime==="number")t=info.currentTime;
@@ -336,6 +339,7 @@ const PLAYER_CSS=`
 .vp-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
 .vp-screen.playing .vp-thumb,.vp-screen.yt .vp-thumb,.vp-screen.yt .vp-emo{display:none}.vp-mp4{visibility:hidden}.vp-screen.yt .vp-mp4{visibility:visible}
 .vp-yt{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none}
+.vp-screen.ytbloq .vp-yt{z-index:6;pointer-events:auto}.vp-screen.ytbloq .vp-big,.vp-screen.ytbloq .vp-buf{display:none}
 .vp-screen .vp-noise{z-index:2}.vp-screen .vp-big,.vp-screen .vp-buf,.vp-screen .vp-end{z-index:3}
 .vp-fbw{display:block;background:#000;overflow:hidden}
 .vp-fbw .fb-video>span,.vp-fbw iframe{display:block}

@@ -140,7 +140,7 @@ html.cq-trava{overflow:hidden}
 .cq-vit-bt:focus-visible{outline:3px solid var(--v-foco);outline-offset:2px}
 .cq-vit-topo{display:flex;align-items:center;gap:8px;padding:8px 12px 2px;background:var(--v-topo-bg);color:var(--v-topo-fg);border-bottom:var(--v-topo-borda)}
 .cq-vit .cq-vit-tit{font:var(--v-tit);color:inherit;flex:1;min-width:0}
-.cq-vit .cq-vit-n{display:inline;font:700 12px var(--v-fonte);color:inherit;opacity:.85}
+.cq-vit .cq-vit-n{display:inline;font:700 12px var(--v-fonte);color:inherit}
 .cq-vit .cq-vit-ver{flex:none;font:700 12px var(--v-fonte);color:var(--v-ver);white-space:nowrap}
 .cq-vit-corpo{display:flex;align-items:center;gap:10px;padding:6px 12px}
 .cq-vit-anel{flex:none;color:var(--v-fg)}
@@ -545,3 +545,19 @@ dialog.cq-zoom::backdrop{background:radial-gradient(60% 60% at 50% 45%,color-mix
 @keyframes cqZgira{to{transform:rotate(360deg)}}@keyframes cqZf{from{opacity:0}}
 @media(max-width:420px){.cq-zoom-palco{width:180px;height:180px}.cq-zoom-palco svg{width:170px;height:170px}.cq-zoom h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.cq-zoom-luz{animation:none}.cq-zoom-e.voa,.cq-zoom-in{transition:none}}
+
+/* contraste mínimo 4.5:1 no topo da vitrine das redes de cores claras (um tom mais escuro da mesma cor) */
+.pf-ask .cq-vit{--v-topo-bg:#277caa}.cq-dlg.cq-lay-ask{--d-head:#277caa;--d-bar:#277caa;--d-ac:#277caa}
+.pf-vine .cq-vit{--v-topo-bg:#008461}.cq-dlg.cq-lay-vine{--d-head:#008461;--d-bar:#008461}
+.pf-flogao .cq-vit{--v-topo-bg:#ba5912}.cq-dlg.cq-lay-flogao{--d-head:#ba5912;--d-bar:#ba5912}
+.pf-myspace .cq-vit{--v-topo-bg:#5078a0}.cq-dlg.cq-lay-myspace{--d-head:#5078a0;--d-bar:#5078a0}
+.pf-batepapo .cq-vit{--v-ver:#8a2e00}
+
+/* ícones soltos (lista, abas, avisos): mesmo traço dos emblemas, sem emoji */
+.cq-ico-s{display:inline-block;vertical-align:-3px;flex:none}
+.cq-gr-ic .cq-ico-s{vertical-align:middle}
+
+/* botão "Imagem para o Discord" no detalhe da conquista */
+.cq-zoom .shr-abrir{display:flex;width:100%;margin:12px 0 0;min-height:44px;border-radius:12px;border:0;background:#5865f2;color:#fff;font:800 14px Inter,sans-serif;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.cq-zoom .shr-abrir svg{width:18px;height:18px}
+.cq-zoom .shr-abrir:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
