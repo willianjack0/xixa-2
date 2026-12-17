@@ -27,7 +27,7 @@ test('publicado_em: hora exata na criação, ordena memes do mesmo dia; ocultar 
   assert.equal((await criar('ordem-a')).status, 201);
   await new Promise((r) => setTimeout(r, 15));
   assert.equal((await criar('ordem-b')).status, 201);
-  const m = Object.fromEntries((await s.get('/api/memes')).json.itens.filter((x) => x.id.startsWith('ordem-')).map((x) => [x.id, x]));
+  const m = Object.fromEntries((await s.get('/api/memes?limite=500')).json.itens.filter((x) => x.id.startsWith('ordem-')).map((x) => [x.id, x]));
   assert.ok(m['ordem-a'].publicado_em && m['ordem-b'].publicado_em, 'a API devolve a hora');
   assert.equal(String(m['ordem-a'].adicionado_em).slice(0, 10), String(m['ordem-b'].adicionado_em).slice(0, 10), 'mesmo dia');
   assert.ok(new Date(m['ordem-b'].publicado_em) > new Date(m['ordem-a'].publicado_em), 'o segundo é mais novo');

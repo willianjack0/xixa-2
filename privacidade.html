@@ -57,7 +57,7 @@
 <main class="lg" id="lg">
 <p class="lg-k">Legal</p>
 <h1>Política de privacidade</h1>
-<p class="em">Atualizada em 02/12/2026</p>
+<p class="em">Atualizada em 17/12/2026</p>
 <div class="resumo"><b>Resumo:</b> só guardamos o que o site precisa para funcionar. O login é pelo Discord e nunca pedimos e-mail nem senha. Não vendemos dados nem usamos rastreadores de publicidade. Você pode pedir a correção ou a exclusão dos seus dados a qualquer momento.</div>
 
 <h2 id="quem">Quem somos</h2>
@@ -95,6 +95,10 @@
 </ul>
 <p>Não vendemos nem alugamos dados, não fazemos perfis para publicidade e não tomamos decisões automatizadas sobre você.</p>
 
+<h2 id="api">API pública do acervo</h2>
+<p>Os memes publicados também podem ser buscados por outros sites e programas, pela <a href="desenvolvedores.html">API pública do acervo</a>: é de graça, não precisa de login nem de chave e só mostra o que já está aberto no site (memes, categorias e eras). Nenhum dado de conta passa por ela.</p>
+<p>Para o servidor não ficar sobrecarregado, cada IP pode fazer até 120 requisições por minuto (até 30 delas de busca), e cada resposta traz no máximo 500 memes (50 na busca). Quem passa do limite recebe o aviso <code>429</code> e espera o minuto virar. Para isso o servidor conta as requisições de cada IP só na memória, por 1 minuto, sem gravar em lugar nenhum. O guia explica como usar, com exemplos.</p>
+
 <h2 id="publico">O que fica público</h2>
 <p>O seu apelido, o seu gato, a patente, as suas estatísticas de ranking, os comentários e as publicações que você fizer aparecem para outras pessoas. Não use dados pessoais seus ou de terceiros em comentários, apelido ou envios.</p>
 
@@ -112,6 +116,7 @@
 <ul>
 <li>Conta, evolução e conteúdo: enquanto a conta existir.</li>
 <li>Sessões: no máximo 90 dias, apagadas ao expirar.</li>
+<li>Contagem de requisições por IP (limite da API e do site): só na memória do servidor, por 1 minuto; nunca é gravada.</li>
 <li>Códigos de IP do anti-spam: cerca de 3 dias. Depois disso o código é apagado (nos links e na Memepédia a linha fica, sem o código).</li>
 <li>Chaves de acesso da equipe (integração MCP): guardam o último IP de uso enquanto a chave existir; ao excluir a conta a chave é revogada e esse IP é apagado.</li>
 <li>Códigos de visitantes únicos: poucos dias; os totais agregados não identificam ninguém.</li>

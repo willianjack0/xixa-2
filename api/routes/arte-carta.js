@@ -34,7 +34,8 @@ export const MAX_RESERVAS = 3; // reservas ativas por pessoa (evita guardar vár
 export const ESPERA_RESERVA_HORAS = 24; // depois de cancelar ou deixar vencer, a mesma pessoa espera para reservar a mesma carta de novo
 export const MAX_POR_DIA = 10; // envios por usuário em 24 h (qualquer situação)
 // conversões de imagem (sharp) simultâneas no processo: a CPU/memória do sharp é o custo mais alto da rota
-const conversoes = criarSemaforo(Math.min(3, Math.max(2, Number(process.env.ARTE_CONVERSOES) || 2)));
+// fila com teto: com 20 esperando (cada uma segura a imagem na memória), a próxima recebe 503 e tenta de novo
+const conversoes = criarSemaforo(Math.min(3, Math.max(2, Number(process.env.ARTE_CONVERSOES) || 2)), { maxEspera: 20 });
 const TIPOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ARQUIVO_PENDENTE = /^pendentes\/arte-[a-f0-9]{24}\.webp$/;
 

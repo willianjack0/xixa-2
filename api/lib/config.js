@@ -8,6 +8,16 @@ export function tamanhoDoPool(env = process.env) {
   return n >= 1 ? Math.min(n, 100) : 10;
 }
 
+/** Inteiro do ambiente entre min e max; ausente ou inválido = padrao. */
+export function inteiroDoAmbiente(nome, padrao, min, max, env = process.env) {
+  const bruto = String(env[nome] ?? '').trim();
+  if (!/^\d+$/.test(bruto)) return padrao;
+  return Math.max(min, Math.min(max, Number(bruto)));
+}
+
+/** Quanto uma requisição espera por conexão do pool cheio: DB_POOL_ESPERA_MS (1 s a 60 s, padrão 10 s). */
+export const esperaDoPool = (env = process.env) => inteiroDoAmbiente('DB_POOL_ESPERA_MS', 10_000, 1_000, 60_000, env);
+
 /** Segredo vindo de arquivo (NOME_FILE, Docker secret) ou, em dev, da variável NOME. Nunca é logado. */
 export const segredo = (nome, env = process.env) => {
   const arq = env[nome + '_FILE'];

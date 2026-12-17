@@ -59,11 +59,14 @@ export const cleanTexto = (v, max) => String(v ?? '')
   .trim().slice(0, max);
 
 // rate limit simples em memória: janela de 10 min por chave (ex.: "f:<ip>")
+// Guarda no máximo max+1 marcas por chave: quem insiste continua bloqueado, mas não enche a memória (antes era 1 por tentativa).
 const hits = new Map();
 export const limited = (chave, max = 8) => {
   const now = Date.now(), win = 10 * 60_000;
   const list = (hits.get(chave) || []).filter((t) => now - t < win);
-  list.push(now); hits.set(chave, list);
+  list.push(now);
+  if (list.length > max + 1) list.splice(0, list.length - (max + 1));
+  hits.set(chave, list);
   return list.length > max;
 };
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some((t) => now - t < 600_000)) hits.delete(k); }, 600_000).unref();

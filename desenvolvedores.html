@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
+<script src="erros-site.js?v=20261231zzzt"></script>
+<script src="gate.js?v=20261231zzzt"></script>
+<script src="cliente-economia.js?v=20261231zzzt"></script>
+<title>API pública do acervo · NÃO SALVO</title>
+<meta name="description" content="API pública e gratuita do Não Salvo para buscar memes do acervo: rotas, exemplos, limites de uso e boas práticas.">
+<link rel="canonical" href="https://naosalvo.fishlab.com.br/desenvolvedores.html">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NÃO SALVO">
+<meta property="og:title" content="API pública do acervo · NÃO SALVO">
+<meta property="og:description" content="API pública e gratuita do Não Salvo para buscar memes do acervo: rotas, exemplos, limites de uso e boas práticas.">
+<meta property="og:url" content="https://naosalvo.fishlab.com.br/desenvolvedores.html">
+<meta property="og:image" content="https://naosalvo.fishlab.com.br/og/padrao.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Não Salvo: o museu da internet brasileira">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API pública do acervo · NÃO SALVO">
+<meta name="twitter:description" content="API pública e gratuita do Não Salvo para buscar memes do acervo: rotas, exemplos, limites de uso e boas práticas.">
+<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/padrao.jpg">
+<meta name="theme-color" content="#0a6a9a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zzzt">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzt">
+<script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
+<style>
+.lg{max-width:760px;margin:0 auto;padding:34px 20px 70px;color:var(--txt)}
+.lg-k{font:800 12px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--brand-ink,#0a6a9a);margin:0}
+.lg h1{font:800 clamp(34px,5vw,48px)/1.05 "Baloo 2",Inter,sans-serif;margin:8px 0 6px;letter-spacing:-.5px}
+.lg .em{color:var(--mut);font-size:14px;margin:0 0 22px}
+.lg .resumo{border:1px solid var(--line2);background:var(--panel);border-radius:14px;padding:16px 18px;margin:0 0 26px;font-size:16px;line-height:1.55}
+.lg h2{font:800 22px/1.2 "Baloo 2",Inter,sans-serif;margin:30px 0 8px;scroll-margin-top:90px}
+.lg p,.lg li{font-size:16px;line-height:1.65}
+.lg p{margin:0 0 12px}
+.lg ul{margin:0 0 12px;padding-left:22px}
+.lg li{margin:4px 0}
+.lg a{color:var(--brand-ink,#0a6a9a);font-weight:600}
+.lg button.lk{font:inherit;font-weight:600;color:var(--brand-ink,#0a6a9a);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+/* no toque, a área clicável do link no meio da frase cresce para 44 px de altura sem mexer no texto */
+@media(pointer:coarse){.lg button.lk{position:relative}.lg button.lk::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}}
+.lg .outro{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line2);font-size:15px}
+.lg .outro a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:560px){.lg{padding:24px 16px 56px}}
+.lg code{font:600 14px ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.lg pre{margin:0 0 14px;background:var(--sunk);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;overflow-x:auto;font:500 13.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--txt)}
+.lg pre code{background:none;border:0;padding:0;font:inherit;overflow-wrap:normal}
+.lg .tab{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
+.lg .tab th,.lg .tab td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line2);line-height:1.5}
+.lg .tab th{font:800 12px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.lg .rolar{overflow-x:auto;margin:0 0 14px}.lg .rolar .tab{margin:0;min-width:520px}
+</style>
+</head>
+<body>
+<main class="lg" id="lg">
+<p class="lg-k">Desenvolvedores</p>
+<h1>API pública do acervo</h1>
+<p class="em">Atualizada em 17/12/2026</p>
+<div class="resumo"><b>Resumo:</b> qualquer pessoa pode buscar e ler os memes publicados no Não Salvo, de graça e sem chave de acesso. A API só lê dados, responde em JSON e aceita chamadas de outros sites (CORS aberto). Em troca, pedimos que você respeite os <a href="#limites">limites de uso</a>, guarde as respostas em cache e dê o crédito ao Não Salvo.</div>
+
+<h2 id="rotas">Rotas</h2>
+<p>Endereço base: <code>https://naosalvo.fishlab.com.br</code>. Todas as rotas são <code>GET</code> e só mostram memes publicados.</p>
+<div class="rolar"><table class="tab">
+<thead><tr><th scope="col">Rota</th><th scope="col">O que devolve</th></tr></thead>
+<tbody>
+<tr><td><code>/api/memes</code></td><td>Lista paginada de memes, em ordem de ano. Aceita os filtros abaixo.</td></tr>
+<tr><td><code>/api/memes/{id}</code></td><td>Um meme pelo id (o mesmo do endereço <code>/meme/{id}</code>). 404 se não existir.</td></tr>
+<tr><td><code>/api/categorias</code></td><td>Categorias com a quantidade de memes de cada uma.</td></tr>
+<tr><td><code>/api/eras</code></td><td>As eras da linha do tempo (ano, rótulo e texto).</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="filtros">Filtros de <code>/api/memes</code></h2>
+<div class="rolar"><table class="tab">
+<thead><tr><th scope="col">Parâmetro</th><th scope="col">Exemplo</th><th scope="col">Como funciona</th></tr></thead>
+<tbody>
+<tr><td><code>q</code></td><td><code>q=havaianas</code></td><td>Busca no título, na descrição e no autor. Ignora acentos e maiúsculas. De 2 a 60 letras, até 5 palavras, e todas precisam aparecer. Quem tem a primeira palavra no título vem primeiro.</td></tr>
+<tr><td><code>ano</code></td><td><code>ano=2008</code></td><td>Só memes daquele ano.</td></tr>
+<tr><td><code>categoria</code></td><td><code>categoria=Vídeos</code></td><td>Nome da categoria, como em <code>/api/categorias</code>.</td></tr>
+<tr><td><code>raridade</code></td><td><code>raridade=Mítico</code></td><td>Raridade da carta do meme.</td></tr>
+<tr><td><code>limite</code></td><td><code>limite=50</code></td><td>Itens por página. Sem busca: padrão 100, máximo 500. Com <code>q</code>: padrão 20, máximo 50. Pedir mais que o máximo devolve o máximo.</td></tr>
+<tr><td><code>offset</code></td><td><code>offset=100</code></td><td>Quantos itens pular, para a próxima página.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="exemplos">Exemplos</h2>
+<p>No terminal:</p>
+<pre><code>curl "https://naosalvo.fishlab.com.br/api/memes?q=sertaozinho&amp;limite=5"</code></pre>
+<p>Em JavaScript (no navegador ou no Node 18+):</p>
+<pre><code>const r = await fetch("https://naosalvo.fishlab.com.br/api/memes?q=" + encodeURIComponent("onde é que eu tô"));
+if (r.status === 429) {
+  const espera = Number(r.headers.get("Retry-After")) || 60; // segundos
+  // espere esse tempo antes de tentar de novo
+}
+const { total, limite, offset, itens } = await r.json();
+console.log(total, itens.map((m) =&gt; m.titulo));</code></pre>
+<p>Resposta da lista (resumida):</p>
+<pre><code>{
+  "total": 1,
+  "limite": 20,
+  "offset": 0,
+  "itens": [{
+    "id": "havaianas-de-pau",
+    "titulo": "Havaianas de Pau",
+    "ano": 2004,
+    "categoria": "Vídeos",
+    "categorias": ["Vídeos"],
+    "descricao": "…",
+    "youtube_id": "I8MC6-BuU28",
+    "midias": [{ "tipo": "imagem", "caminho": "memes/…", "credito_por": "…" }]
+  }]
+}</code></pre>
+<p>Caminhos de mídia como <code>memes/…</code> são relativos ao endereço base. Vídeos com <code>youtube_id</code> devem ser exibidos pelo player oficial do YouTube.</p>
+
+<h2 id="limites">Limites de uso</h2>
+<p>O Não Salvo roda num servidor pequeno, mantido por voluntários. Para ele continuar no ar para todo mundo, cada endereço IP tem estes limites:</p>
+<ul>
+<li><b>120 requisições por minuto</b>, somando todas as rotas desta página.</li>
+<li><b>30 buscas por minuto</b> (chamadas com <code>q</code>), dentro das 120.</li>
+<li><b>Até 500 memes por resposta</b> na lista (padrão 100) e <b>até 50</b> na busca (padrão 20).</li>
+<li>Passou do limite? A resposta é <code>429</code>, com o cabeçalho <code>Retry-After</code> dizendo quantos segundos esperar. A contagem recomeça a cada minuto.</li>
+<li>Servidor ocupado? A resposta é <code>503</code>, com <code>Retry-After</code>. Espere e tente de novo, sem repetir em sequência.</li>
+</ul>
+<p>Os números podem mudar se o site precisar. Quem abusar, tentando derrubar ou burlar os limites, pode ser bloqueado, como dizem os <a href="termos.html#uso">termos de uso</a>.</p>
+
+<h2 id="boas-praticas">Boas práticas</h2>
+<ul>
+<li>Guarde as respostas: o acervo muda pouco e as respostas já vêm com cache de 1 minuto (<code>Cache-Control</code> e <code>ETag</code>). Para baixar o acervo todo, pagine com <code>offset</code>, uma página por vez, e guarde o resultado.</li>
+<li>Respeite o <code>Retry-After</code> e não faça várias chamadas ao mesmo tempo.</li>
+<li>Use um <code>User-Agent</code> com o nome do seu projeto, para a gente saber quem está usando.</li>
+<li>Mostre o crédito: “Fonte: Não Salvo”, com link para o meme em <code>https://naosalvo.fishlab.com.br/meme/{id}</code>.</li>
+</ul>
+
+<h2 id="conteudo">Sobre o conteúdo</h2>
+<p>Os textos da comunidade, as fotos e os vídeos continuam sendo dos seus autores e donos. A API serve para consulta, pesquisa e projetos sem fins lucrativos. Ela é oferecida como está, sem garantia de que fique sempre no ar ou de que o conteúdo esteja completo. Se você é dono de algum conteúdo e quer que ele saia, use o <button class="lk" type="button" onclick="openFeedback('remocao')">pedido de remoção</button>.</p>
+
+<h2 id="privacidade">Privacidade</h2>
+<p>A API não usa login nem cookie. Para aplicar os limites, o servidor conta quantas requisições cada IP fez no último minuto. Essa conta fica só na memória do servidor, some quando o minuto acaba e não é gravada. Mais detalhes na <a href="privacidade.html#api">política de privacidade</a>.</p>
+
+<nav class="outro" aria-label="Outras páginas"><a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos de uso</a><a href="index.html">Voltar ao início</a></nav>
+
+</main>
+<script src="common.js?v=20261231zzzt"></script>
+<script src="sons-pacote.js?v=20261231zzzt"></script>
+<script src="conquistas.js?v=20261231zzzt"></script>
+<script src="data.js?v=20261204a"></script>
+<script>
+renderHeader("legal",{sub:menuSite()});
+renderWallet();
+</script>
+<script src="/nav.js?v=20261129a"></script>
+</body>
+</html>

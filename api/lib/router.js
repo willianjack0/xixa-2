@@ -5,6 +5,10 @@ import { send, ehAdmin, ipDe } from './http.js';
 import { verificarCsrf, METODOS_SEGUROS } from './csrf.js';
 import { exigePatente } from './patente.js';
 import { exigePapel, papelDoUsuario, papelAtinge } from './papel.js';
+import { FilaCheia } from './semaforo.js';
+
+// pg.Pool com connectionTimeoutMillis: "timeout exceeded when trying to connect" quando não há conexão livre a tempo
+const ehSobrecarga = (e) => e instanceof FilaCheia || /timeout exceeded when trying to connect/i.test(String(e?.message));
 
 // Opções de rota: { autenticada: true } exige usuário (sessão do login Discord; stub só em dev/teste);
 //                   { patente: 'moderador' } além disso exige essa patente ou maior (calculada do XP, no servidor).
@@ -61,6 +65,8 @@ export function criarRouter({ pool, adminToken = '', autenticar = null, extras =
       return send(res, 404, { error: 'Não encontrado.' });
     } catch (e) {
       console.error(new Date().toISOString(), e.message);
+      // sobrecarga (pool do banco sem conexão livre a tempo, ou fila de trabalho cheia): 503 com Retry-After, não 500
+      if (ehSobrecarga(e)) return send(res, 503, { erro: 'servidor ocupado, tente de novo em instantes' }, { 'Retry-After': '5' });
       return send(res, 500, { error: 'Erro interno.' });
     }
   };

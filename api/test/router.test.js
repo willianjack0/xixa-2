@@ -79,7 +79,7 @@ test('GET /api/memes monta filtros parametrizados e limita o tamanho', async () 
   const pool = poolFalso((sql) => (/count\(\*\)/.test(sql) ? { rows: [{ total: 0 }] } : { rows: [] }));
   const s = await servidor(pool);
   const r = await s.get('/api/memes?ano=2008&categoria=V%C3%ADdeos&limite=99999');
-  assert.equal(r.status, 200); assert.deepEqual(r.json, { total: 0, itens: [] });
+  assert.equal(r.status, 200); assert.deepEqual(r.json, { total: 0, limite: 500, offset: 0, itens: [] });
   const q = pool.chamadas[0];
   assert.deepEqual(q.val, [2008, 'Vídeos']);
   assert.match(q.sql, /LIMIT 500 OFFSET 0/);

@@ -106,6 +106,16 @@ test("sininho: contador, lista, marcar todas como lidas; some sem login", opts, 
   await fora.ctx.close();
 });
 
+test("nginx: /memepedia/<id> leva os robôs de prévia para /api/og/memepedia/<id> e as pessoas para memepedia.html#<id>", () => {
+  const ng = fs.readFileSync(path.join(RAIZ, "deploy/nginx.conf"), "utf8");
+  assert.match(ng, /location ~ "\^\/memepedia\/\(\[A-Za-z0-9_-\]\{1,100\}\)\/\?\$"/);
+  assert.match(ng, /if \(\$robo_previa\) \{ return 302 \/api\/og\/memepedia\/\$1; \}/);
+  assert.match(ng, /return 302 \/memepedia\.html#\$1;/);
+  const mp = fs.readFileSync(path.join(RAIZ, "memepedia.html"), "utf8");
+  assert.match(mp, /new URL\("\/memepedia\/"\+encodeURIComponent\(id\)/, "o botão copia o link curto, que tem prévia");
+  assert.match(mp, /Copiar link do verbete/);
+});
+
 test("nginx: /meme/<id> abre a página do meme e os robôs de prévia vão para /api/og/meme/<id>", () => {
   const ng = fs.readFileSync(path.join(RAIZ, "deploy/nginx.conf"), "utf8");
   assert.match(ng, /\^\/meme\//); assert.match(ng, /robo_previa/); assert.match(ng, /\/api\/og\/meme\/\$1/);

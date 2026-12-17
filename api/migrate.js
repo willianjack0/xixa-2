@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import pg from 'pg';
-import { tamanhoDoPool, segredo } from './lib/config.js';
+import { tamanhoDoPool, esperaDoPool, segredo } from './lib/config.js';
 export { segredo };
 
 const PASTA = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
@@ -27,6 +27,8 @@ export const criarPoolDoAmbiente = (extra = {}) => new pg.Pool({
   database: process.env.DB_NAME || 'naosalvo',
   password: segredo('DB_PASSWORD'),
   max: tamanhoDoPool(), // DB_POOL_MAX (padrão 10)
+  // pool cheio: espera no máximo DB_POOL_ESPERA_MS (padrão 10 s) por uma conexão e falha (503), em vez de enfileirar para sempre
+  connectionTimeoutMillis: esperaDoPool(),
   ...extra
 });
 

@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
-import { htmlDoMeme, htmlDoPerfil, esc } from '../routes/og.js';
+import { htmlDoMeme, htmlDoPerfil, htmlDoVerbete, textoPuro, esc } from '../routes/og.js';
 
 const skip = semBanco();
 let db, s;
@@ -47,6 +47,50 @@ test('GET /api/og/meme/:id: inexistente, id inválido, , oculto e removido dão 
     assert.equal(r.status, 404); assert.ok(!/Havaianas/.test(String(r.json)), `não vaza o título do meme ${st}`);
   }
   await db.pool.query("UPDATE memes SET status = 'publicado' WHERE id = 'havaianas-de-pau'");
+});
+
+test('htmlDoVerbete: título da Memepédia, resumo do verbete sem marcação, imagem com medidas e vai para memepedia.html#id', () => {
+  const h = htmlDoVerbete({ id: 'estou-sentindo-uma-treta', titulo: 'Estou sentindo uma treta', ano: 2015, descricao: 'desc',
+    verbete: '**Origem**: vídeo do [canal](https://x.test) com *muita* treta', imagem: 'memes/treta.jpg', largura: 640, altura: 360 }, 'https://o.test');
+  assert.match(h, /og:title" content="Estou sentindo uma treta \(2015\) — Memepédia · NÃO SALVO"/);
+  assert.match(h, /og:description" content="Origem: vídeo do canal com muita treta"/);
+  assert.match(h, /og:image" content="https:\/\/o\.test\/memes\/treta\.jpg"/);
+  assert.match(h, /og:image:width" content="640"/); assert.match(h, /og:image:height" content="360"/);
+  assert.match(h, /og:url" content="https:\/\/o\.test\/memepedia\/estou-sentindo-uma-treta"/);
+  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/o\.test\/memepedia\.html#estou-sentindo-uma-treta"/);
+  assert.match(htmlDoVerbete({ id: 'a', titulo: 'A', descricao: 'Só a descrição' }, 'https://o.test'), /og:description" content="Só a descrição"/);
+  assert.match(htmlDoVerbete({ id: 'a', titulo: 'A' }, 'https://o.test'), /og:image" content="https:\/\/o\.test\/og\/memepedia\.jpg"/);
+});
+
+test('selo de cuidado: a prévia nunca mostra a imagem do meme (nem a miniatura do vídeo)', () => {
+  const m = { id: 'a', titulo: 'A', ano: 2000, cuidado_tipo: 'luto', imagem: 'memes/x.jpg', youtube_id: 'I8MC6-BuU28' };
+  for (const h of [htmlDoMeme(m, 'https://o.test'), htmlDoVerbete(m, 'https://o.test')]) {
+    assert.ok(!/memes\/x\.jpg|ytimg/.test(h));
+  }
+});
+
+test('textoPuro: tira negrito, itálico, links e marcadores de lista', () => {
+  assert.equal(textoPuro('**a** *b* _c_ [d](https://e.test)\n- f'), 'a b c d\nf');
+});
+
+test('GET /api/og/memepedia/:id: título, 1º texto aprovado do verbete e imagem; 404 para inexistente e oculto', { skip }, async () => {
+  await db.pool.query(`INSERT INTO memepedia_edicoes (meme_id, campo, texto, autor, status, revisado_em)
+    VALUES ('havaianas-de-pau', 'curiosidades', 'Curiosidade que vem depois da origem.', 'x', 'aprovado', now()),
+           ('havaianas-de-pau', 'origem', '**Origem** do verbete de teste, com [link](https://x.test).', 'x', 'aprovado', now() - interval '1 day'),
+           ('havaianas-de-pau', 'origem', 'Texto pendente nunca aparece na prévia.', 'x', 'pendente', null)`);
+  const r = await s.get('/api/og/memepedia/havaianas-de-pau');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /text\/html/);
+  assert.match(r.json, /og:title" content="Havaianas de Pau \(2004\) — Memepédia/);
+  assert.match(r.json, /og:description" content="Origem do verbete de teste, com link\."/);
+  assert.match(r.json, /og:image" content="https:\/\/naosalvo\.fishlab\.com\.br\/memes\//);
+  assert.match(r.json, /url=https:\/\/naosalvo\.fishlab\.com\.br\/memepedia\.html#havaianas-de-pau/);
+  assert.equal((await s.get('/api/og/memepedia/nao-existe')).status, 404);
+  assert.equal((await s.get('/api/og/memepedia/ID%20RUIM')).status, 404);
+  await db.pool.query("UPDATE memes SET status = 'oculto' WHERE id = 'havaianas-de-pau'");
+  assert.equal((await s.get('/api/og/memepedia/havaianas-de-pau')).status, 404);
+  await db.pool.query("UPDATE memes SET status = 'publicado' WHERE id = 'havaianas-de-pau'");
+  await db.pool.query("DELETE FROM memepedia_edicoes WHERE autor = 'x' AND meme_id = 'havaianas-de-pau'");
 });
 
 test('htmlDoPerfil: apelido, patente, figurinhas, conquistas e meme favorito; escapado e leva para o perfil', () => {

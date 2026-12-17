@@ -16,7 +16,7 @@ test('GET /api/health com banco real', { skip }, async () => {
 });
 
 test('GET /api/memes: todos os memes do data.js publicados com mídias e cache curto', { skip }, async () => {
-  const r = await s.get('/api/memes');
+  const r = await s.get('/api/memes?limite=500');
   assert.equal(r.status, 200); assert.equal(r.json.total, N.memes); assert.equal(r.json.itens.length, N.memes);
   assert.match(r.headers.get('cache-control'), /max-age=60/);
   const h = r.json.itens.find((m) => m.id === 'havaianas-de-pau');
@@ -32,8 +32,23 @@ test('GET /api/memes: filtros e paginação', { skip }, async () => {
   assert.ok(a.json.itens.every((m) => m.ano === 2004));
   const p = await s.get('/api/memes?limite=5&offset=5');
   assert.equal(p.json.itens.length, 5); assert.equal(p.json.total, N.memes);
-  const todos = (await s.get('/api/memes')).json.itens;
+  const todos = (await s.get('/api/memes?limite=500')).json.itens;
+  const padrao = await s.get('/api/memes');
+  assert.equal(padrao.json.itens.length, Math.min(100, N.memes), 'sem ?limite= vêm 100');
   assert.deepEqual(p.json.itens.map((m) => m.id), todos.slice(5, 10).map((m) => m.id));
+});
+
+test('GET /api/memes?q=: busca no banco ignora acento e caixa, exige todas as palavras', { skip }, async () => {
+  const a = await s.get('/api/memes?q=HAVAIANAS');
+  assert.equal(a.status, 200);
+  assert.equal(a.json.itens[0].id, 'havaianas-de-pau', 'título com a palavra vem primeiro');
+  assert.ok(a.json.total >= 1 && a.json.limite === 20);
+  const b = await s.get('/api/memes?q=' + encodeURIComponent('hávaíânas pau'));
+  assert.ok(b.json.itens.some((m) => m.id === 'havaianas-de-pau'), 'acentos na busca não atrapalham');
+  const c = await s.get('/api/memes?q=' + encodeURIComponent('havaianas zzqxw'));
+  assert.equal(c.json.total, 0, 'todas as palavras precisam aparecer');
+  const d = await s.get('/api/memes?q=' + encodeURIComponent('100%'));
+  assert.equal(d.status, 200, 'curinga do LIKE não quebra a consulta');
 });
 
 test('GET /api/memes/:id: 200, 404 e 400; oculto/removido não aparece', { skip }, async () => {
@@ -81,7 +96,7 @@ test('categoria LGBTQIAPN+: existe e os memes marcados aparecem no filtro dela, 
   const cats = (await s.get('/api/categorias')).json.itens;
   const c = cats.find((x) => x.nome === 'LGBTQIAPN+');
   assert.ok(c, 'categoria criada'); assert.ok(c.total >= 3, 'tem memes: ' + c.total);
-  const f = (await s.get('/api/memes?categoria=' + encodeURIComponent('LGBTQIAPN+'))).json.itens.map((m) => m.id);
+  const f = (await s.get('/api/memes?categoria=' + encodeURIComponent('LGBTQIAPN+') + '&limite=500')).json.itens.map((m) => m.id);
   for (const id of ['vera-verao-epa-bicha-nao', 'vai-lacraia', 'clodovil-para-xuxa']) assert.ok(f.includes(id), id);
   const v = (await s.get('/api/memes/vai-lacraia')).json;
   assert.equal(v.categoria, 'Música'); assert.deepEqual(v.categorias, ['LGBTQIAPN+']);

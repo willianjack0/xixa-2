@@ -150,7 +150,7 @@ test('memes: várias categorias (extras), filtro do site inclui as extras, criar
 
   const r = await s.post('/api/admin/memes', { id: 'varias-cats', titulo: 'Várias', ano: 2013, categoria: 'Zoeira', raridade: 'Comum', categorias: ['Novelas', 'Zoeira', 'Novelas'] }, T);
   assert.equal(r.status, 201, JSON.stringify(r.json)); assert.deepEqual(r.json.meme.categorias, ['Novelas'], 'principal não repete e sem duplicadas');
-  const filtrado = await s.get('/api/memes?categoria=Novelas');
+  const filtrado = await s.get('/api/memes?categoria=Novelas&limite=500');
   assert.ok(filtrado.json.itens.some((m) => m.id === 'varias-cats'), 'aparece no filtro da categoria extra');
   const cats = (await s.get('/api/categorias')).json.itens;
   assert.equal(cats.find((x) => x.nome === 'Novelas').total, 1);

@@ -62,6 +62,8 @@
 .wk-box dl{display:grid;grid-template-columns:96px 1fr;margin:0;padding:6px 14px 12px;gap:7px 10px}
 .wk-box dt{color:var(--mut);font-weight:600}.wk-box dd{margin:0;color:var(--txt)}
 .wk-box .wk-play{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 14px 14px;padding:10px;border-radius:10px;background:var(--brand-fill);color:var(--on-brand);font:600 13px Inter,sans-serif;border:0;cursor:pointer;width:calc(100% - 28px)}
+.wk-box .wk-lnk{display:flex;align-items:center;justify-content:center;gap:8px;margin:-6px 14px 14px;padding:9px;min-height:44px;border-radius:10px;background:none;color:var(--brand-ink,#0a6a9a);font:600 13px Inter,sans-serif;border:1px solid var(--line2);cursor:pointer;width:calc(100% - 28px)}
+.wk-box .wk-lnk:hover{background:var(--sunk)}.wk-box .wk-lnk.ok{color:var(--txt)}
 .wk-sec{margin:0 0 22px}
 .wk-sec h2{display:flex;align-items:center;gap:10px;font:700 21px/1.25 "Source Serif 4",Georgia,serif;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--txt)}
 .wk-sec h2 .ed{margin-left:auto;font:600 12px Inter,sans-serif;color:var(--brand-text);background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border-radius:6px}
@@ -269,7 +271,22 @@ function verbete(m){
       ${irmaos.length?`<section class="wk-sec"><h2>Memes da mesma época</h2><div class="wk-rel">${irmaos.map(rel).join("")}</div></section>`:""}</div>
       <aside class="wk-box"><div class="im">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b></span>`:""}${fotoDe(m)?`<img src="${escapeHtml(fotoDe(m))}" alt="" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}</div>
         <h3>${escapeHtml(m.t)}</h3><dl><dt>Ano</dt><dd>${m.y}</dd><dt>Tipo</dt><dd>${m.tipo==="foto"?"Foto":m.vert?"Vídeo vertical":"Vídeo"}</dd><dt>Categoria</dt><dd>${escapeHtml(m.c)}</dd>${m.by?`<dt>Origem</dt><dd>${escapeHtml(m.by)}</dd>`:""}${m.canal?`<dt>Canal</dt><dd>${escapeHtml(m.canal)}</dd>`:""}${m.credit?`<dt>Imagem</dt><dd><a href="${escapeHtml(m.credit.url)}" target="_blank" rel="noopener">${escapeHtml(m.credit.by)}</a></dd>`:""}</dl>
-        <button class="wk-play" onclick="ver('${m.id}')">${icon(m.tipo==="foto"?"photo":"video","in")}Ver meme</button></aside></div>`;
+        <button class="wk-play" onclick="ver('${m.id}')">${icon(m.tipo==="foto"?"photo":"video","in")}Ver meme</button>
+        <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link do verbete</span></button></aside></div>`;
+  $("wkLink").onclick=()=>copiarLinkVerbete(m);
+}
+// link curto do verbete (/memepedia/<id>): o "#id" não chega ao servidor, então só este endereço mostra no Discord/WhatsApp
+// a prévia com o título e a imagem do meme (o nginx manda os robôs para /api/og/memepedia/<id>); quem clica cai no verbete
+const linkVerbete=id=>new URL("/memepedia/"+encodeURIComponent(id),location.href).href;
+async function copiarLinkVerbete(m){
+  const u=linkVerbete(m.id),bt=$("wkLink");let ok=false;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(u);ok=true}}catch(e){}
+  if(!ok){const t=document.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(t);t.select();t.setSelectionRange(0,u.length);try{ok=document.execCommand("copy")}catch(e){}t.remove()}
+  if(!ok){toast("Não deu para copiar sozinho. Copie o link: "+u,8000);return}
+  toast("Link do verbete copiado!");
+  if(bt){bt.classList.add("ok");bt.innerHTML=`${icon("check","in")}<span>Link copiado!</span>`;clearTimeout(bt._t);
+    bt._t=setTimeout(()=>{bt.classList.remove("ok");bt.innerHTML=`${icon("link","in")}<span>Copiar link do verbete</span>`},2200)}
 }
 // ---- texto com formatação simples (escrita estilo Markdown): **negrito**, *itálico*, "- " lista e [texto](link) ----
 function inlineMD(t){return t

@@ -66,7 +66,7 @@ test('migração 043: recupera o minuto dos envios aprovados', { skip }, async (
 test('"Fotos" (nome antigo da 042) continua valendo como "Imagens" na API', { skip }, async () => {
   await q("INSERT INTO categorias (nome, ordem) VALUES ('Imagens', 99) ON CONFLICT DO NOTHING");
   await q("INSERT INTO memes (id, titulo, ano, categoria, raridade, status) VALUES ('alias-img','Alias',2012,'Imagens','Comum','publicado') ON CONFLICT DO NOTHING");
-  const r = await s.get('/api/memes?categoria=Fotos');
+  const r = await s.get('/api/memes?categoria=Fotos&limite=500');
   assert.equal(r.status, 200);
   assert.ok(r.json.itens.some((m) => m.id === 'alias-img'), '?categoria=Fotos acha os memes de Imagens');
   const c = await s.post('/api/admin/memes', { id: 'alias-novo', titulo: 'Alias novo', ano: 2012, categoria: 'Fotos', raridade: 'Comum' }, adm);
