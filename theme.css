@@ -852,3 +852,16 @@ body.ns-treme{animation:ns-treme .8s linear}
 @media(prefers-reduced-motion:reduce){body.ns-treme{animation:none}}
 .nt-toque_atencao{background:#fff1c7;color:#7a5200}.nt-marca_fa,.nt-marca_curtir{background:#fde4ef;color:#8f1d52}
 :root[data-theme="dark"] .nt-toque_atencao{background:#43360f;color:#ffd970}:root[data-theme="dark"] .nt-marca_fa,:root[data-theme="dark"] .nt-marca_curtir{background:#4a1a33;color:#ffb3d1}
+
+/* botão de compartilhar (álbum: figurinha; conquista; perfil): ícone redondo, título + linha pequena e a setinha */
+.shrbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);box-shadow:0 1px 3px #0000000f;cursor:pointer;text-align:left;font:800 13.5px Inter,sans-serif;transition:border-color .15s,background .15s}
+.shrbtn .ci{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-text)}
+.shrbtn .ci .ico{width:18px;height:18px}
+.shrbtn .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.shrbtn .tx small{font-weight:500;font-size:12px;color:var(--mut)}
+.shrbtn .chev{flex:none;font-size:22px;line-height:1;color:var(--mut);font-weight:400;transition:transform .15s}
+.shrbtn:hover{border-color:var(--brand);background:var(--panel2)}.shrbtn:hover .chev{transform:translateX(3px)}
+.shrbtn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.shrbtn .ci svg{width:18px;height:18px}
+.shrbtn.shr-discord .ci{background:#5865f2;color:#fff}
+.shrbtn:disabled{opacity:.7;cursor:progress}

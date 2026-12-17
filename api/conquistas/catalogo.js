@@ -6,12 +6,15 @@
 //  grupo: album | trocas | comunidade | exploracao | frequencia | secretas | especial
 //  meme: id do verbete da Memepédia que deu nome à conquista
 //  secreta: até ganhar, aparece como "???"
+//  em_breve: aparece na lista, bloqueada para todos, e ninguém ganha ainda (a métrica não existe). Fica de fora da platina.
+//    Para lançar: tire o em_breve e passe a contar a métrica em servico.js.
 // Nunca reaproveite um id: ele fica gravado em conquistas_usuario.
 export const RARIDADES = ['comum', 'rara', 'epica', 'lendaria', 'mitica'];
-export const GRUPOS = ['album', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'secretas', 'especial'];
+export const GRUPOS = ['album', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'pixelmeme', 'secretas', 'especial'];
 
 const c = (id, nome, desc, emoji, raridade, grupo, meme, metrica, meta = 1, extra = {}) => ({ id, nome, desc, emoji, raridade, grupo, meme, metrica, meta, ...extra });
 const S = { secreta: true };
+const EB = { em_breve: true };
 
 export const CONQUISTAS = [
   // ---- álbum ----
@@ -73,6 +76,9 @@ export const CONQUISTAS = [
   c('anos-10', 'Indo Ali', 'Passou por 10 anos da linha do tempo.', '🚶', 'comum', 'exploracao', 'indo-ali', 'anos', 10),
   c('decadas', 'Toguro: Em Pleno 2022...', 'Visitou as quatro décadas da Memepédia.', '🕰️', 'rara', 'exploracao', 'toguro-em-pleno-2022', 'decadas', 4),
   c('aleatorio-20', 'A Vida É uma Caixinha de Surpresas', 'Jogou o dado do meme aleatório e caiu em 20 memes diferentes.', '🎲', 'rara', 'exploracao', 'joseph-climber', 'aleatorio', 20),
+  c('ala-lgbt', 'Uns Bons Drinques', 'Entrou na ala LGBTQIAPN+ do museu.', '🏳️‍🌈', 'comum', 'exploracao', 'luisa-marilac-bons-drinques', 'ala', 1),
+  c('categorias-5', 'Aonde É Que Eu Tô?', 'Abriu 5 categorias diferentes na página inicial.', '🧭', 'rara', 'exploracao', 'aonde-e-que-eu-to-sertaozinho', 'categorias', 5),
+  c('compartilhou', 'Gemidão do WhatsApp', 'Mandou a primeira imagem do museu para os amigos (copiou, baixou ou compartilhou a arte).', '📲', 'comum', 'comunidade', 'gemidao-do-whatsapp', 'compartilhou', 1),
   c('sobre', 'Quem Não Tem Dinheiro Conta História', 'Leu a história do Não Salvo em Sobre o projeto.', '📜', 'comum', 'exploracao', 'paulinho-gogo-conta-historia', 'sobre', 1),
   c('dias-100', 'Aguardem Mais 72 Horas', 'Visitou o museu em 100 dias diferentes.', '⏳', 'epica', 'frequencia', 'aguardem-72-horas', 'dias', 100),
   c('dias-365', 'Hoje É Dia de Rock, Bebê!', 'Visitou o museu em 365 dias diferentes.', '🎸', 'mitica', 'frequencia', 'hoje-e-dia-de-rock-bebe', 'dias', 365),
@@ -84,11 +90,19 @@ export const CONQUISTAS = [
   c('todas-raridades', 'Eu Vou Matar o Picomon', 'Tem ao mesmo tempo figurinhas das 6 raridades.', '🐉', 'lendaria', 'secretas', 'eu-vou-matar-o-pokemon', 'raridades', 6, S),
   c('jujuba-1', 'Morango do Amor', 'Achou a jujuba escondida pela primeira vez.', '🍓', 'comum', 'secretas', 'morango-do-amor', 'jujubas', 1, S),
   c('noturno', 'O Lobisomem de Joanópolis', 'Apagou a luz: ligou o modo noturno.', '🐺', 'comum', 'secretas', 'lobisomem-de-joanopolis', 'noturno', 1, S),
+  // ---- Pixel Meme (o jogo de adivinhar o meme pelos pixels, que vai entrar na Memepédia): EM BREVE, bloqueadas para todos ----
+  c('pixel-1', 'Datena: Me Dá Imagens!', 'Acertou o primeiro meme no Pixel Meme.', '🖼️', 'comum', 'pixelmeme', 'datena-me-da-imagens', 'pixel_acertos', 1, EB),
+  c('pixel-partidas-10', 'Tá Tranquilo, Tá Favorável', 'Jogou 10 partidas do Pixel Meme.', '🕹️', 'rara', 'pixelmeme', 'ta-tranquilo-ta-favoravel', 'pixel_partidas', 10, EB),
+  c('pixel-zerou', 'Como Você É Burro, Cara!', 'Errou todas as 7 rodadas de uma partida do Pixel Meme.', '🫏', 'rara', 'pixelmeme', 'caetano-como-voce-e-burro', 'pixel_zerou', 1, EB),
+  c('pixel-sem-zoom', 'Não É Feitiçaria, É Tecnologia', 'Acertou um meme no Pixel Meme sem usar o Zoom-out.', '🔍', 'epica', 'pixelmeme', 'nao-e-feiticaria-e-tecnologia', 'pixel_sem_zoom', 1, EB),
+  c('pixel-acertos-100', 'Oto Patamar', 'Acertou 100 memes no Pixel Meme.', '📈', 'epica', 'pixelmeme', 'bruno-henrique-oto-patamar', 'pixel_acertos', 100, EB),
+  c('pixel-perfeita', 'Que Tiro Foi Esse?', 'Acertou as 7 rodadas de uma partida do Pixel Meme.', '🎯', 'lendaria', 'pixelmeme', 'que-tiro-foi-esse', 'pixel_perfeitas', 1, EB),
+  c('pixel-top10', 'O Pai Tá On', 'Entrou no top 10 do ranking do Pixel Meme.', '🏅', 'mitica', 'pixelmeme', 'o-pai-ta-on', 'pixel_top10', 1, EB),
   // ---- o topo: todas as outras ----
   c('platina', 'Ednaldo Pereira', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'ednaldo-pereira', 'outras', 0)
 ];
-// a platina pede todas as outras
-CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.length - 1;
+// a platina pede todas as outras (menos as que ainda estão em breve)
+CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.filter((x) => x.id !== 'platina' && !x.em_breve).length;
 
 export const POR_ID = new Map(CONQUISTAS.map((x) => [x.id, x]));
-export const cumpre = (x, m) => Number(m[x.metrica] || 0) >= x.meta;
+export const cumpre = (x, m) => !x.em_breve && Number(m[x.metrica] || 0) >= x.meta;

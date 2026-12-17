@@ -87,3 +87,15 @@
 .shr-abrir:hover{background:#4752c4}
 .shr-abrir:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .shr-abrir svg{width:18px;height:18px}
+/* botão do Discord com o logo; escolha entre imagem e GIF */
+.shr-b.shr-dc{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:1 1 100%;min-height:50px;font-size:15px}
+.shr-b.shr-dc svg{flex:none}
+.shr-b.shr-dc:disabled{opacity:.8;cursor:progress}
+.shr-arqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shr-arq{position:relative;display:block;cursor:pointer}
+.shr-arq input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.shr-arq-c{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line2,var(--line));background:var(--panel,#fff)}
+.shr-arq-c b{font:800 13.5px Inter,sans-serif;color:var(--txt)}
+.shr-arq-c small{font:500 12px Inter,sans-serif;color:var(--mut)}
+.shr-arq input:checked+.shr-arq-c{border-color:#5865f2;box-shadow:0 0 0 2px #5865f266;background:color-mix(in srgb,#5865f2 8%,var(--panel,#fff))}
+.shr-arq input:focus-visible+.shr-arq-c{outline:3px solid #ffbf00;outline-offset:2px}

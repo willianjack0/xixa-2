@@ -5,7 +5,8 @@ import { TROCA_PADRAO, ofertasNoMural } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
 import { notificar } from '../lib/notificacoes.js';
 import { visitar, resumo as resumoInteracoes } from './interacoes.js';
-import { listarDe as conquistasDe } from '../conquistas/servico.js';
+import { listarDe as conquistasDe, publica as conquistaPublica } from '../conquistas/servico.js';
+import { POR_ID as CONQUISTA_POR_ID } from '../conquistas/catalogo.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
 export const LIMITE_RECADOS = 50;     // quantos recados o perfil mostra (os mais recentes)
@@ -117,7 +118,7 @@ const cartaDe = (r) => ({ id: r.carta_id, colecao_id: r.colecao_id, numero: r.nu
 /** Publicações do perfil, mais recentes primeiro: figurinhas que a pessoa compartilhou do álbum
  *  e memes que ela enviou e a moderação aprovou (envios.status = 'aprovado'). */
 export async function listarPublicacoes(pool, usuarioId, ehMeu) {
-  const [{ rows: figs }, { rows: envs }] = await Promise.all([
+  const [{ rows: figs }, { rows: envs }, { rows: cqs }] = await Promise.all([
     pool.query(
       `SELECT p.id, p.legenda, p.criado_em, p.carta_id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id AS carta_meme, c.imagem AS carta_imagem
          FROM publicacoes p JOIN cartas c ON c.id = p.carta_id
@@ -126,16 +127,25 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
       `SELECT e.id, e.titulo, e.ano, coalesce(e.decidido_em, e.criado_em) AS em, m.id AS meme_id, m.titulo AS meme_titulo, m.ano AS meme_ano, m.youtube_id, m.emoji,
               (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
          FROM envios e LEFT JOIN memes m ON m.id = e.meme_id AND m.status = 'publicado'
-        WHERE e.usuario_id = $1 AND e.status = 'aprovado' ORDER BY em DESC, e.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
+        WHERE e.usuario_id = $1 AND e.status = 'aprovado' ORDER BY em DESC, e.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
+    // conquistas que a pessoa compartilhou no perfil (só as que ela ainda tem e que ainda existem no catálogo)
+    pool.query(
+      `SELECT p.id, p.conquista_id, p.legenda, p.criado_em, cu.ganha_em
+         FROM publicacoes_conquistas p JOIN conquistas_usuario cu ON cu.usuario_id = p.usuario_id AND cu.conquista_id = p.conquista_id
+        WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
   ]);
   const l = [
     ...figs.map((r) => ({ id: 'f' + r.id, tipo: 'figurinha', em: r.criado_em, legenda: r.legenda || null, carta: cartaDe(r), pode_apagar: !!ehMeu })),
     ...envs.map((r) => ({ id: 'm' + r.id, tipo: 'meme', em: r.em, legenda: null, pode_apagar: false,
-      meme: { id: r.meme_id || null, titulo: r.meme_titulo || r.titulo, ano: r.meme_ano || r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } }))
+      meme: { id: r.meme_id || null, titulo: r.meme_titulo || r.titulo, ano: r.meme_ano || r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } })),
+    ...cqs.filter((r) => CONQUISTA_POR_ID.has(r.conquista_id)).map((r) => pubConquista(r, ehMeu))
   ];
   l.sort((a, b) => new Date(b.em) - new Date(a.em));
   return l.slice(0, LIMITE_PUBLICACOES);
 }
+
+const pubConquista = (r, ehMeu) => ({ id: 'c' + r.id, tipo: 'conquista', em: r.criado_em, legenda: r.legenda || null,
+  conquista: conquistaPublica(CONQUISTA_POR_ID.get(r.conquista_id), { ganha_em: r.ganha_em }), pode_apagar: !!ehMeu });
 
 /** Legenda opcional: mesma limpeza do recado, 1 a 140 caracteres; vazia = sem legenda. */
 function limparLegenda(v) {
@@ -163,11 +173,26 @@ export async function publicarFigurinha(pool, usuario, cartaId, legenda) {
   return { id: 'f' + r.id, tipo: 'figurinha', em: r.criado_em, legenda: r.legenda || null, carta: cartaDe({ ...r, ...c }), pode_apagar: true };
 }
 
-/** Apaga publicação de figurinha: só o dono. Qualquer outro caso = 404. */
+/** Compartilhar conquista no próprio perfil. Só conquista que a pessoa ganhou; compartilhar de novo sobe a publicação. */
+export async function publicarConquista(pool, usuario, conquistaId, legenda) {
+  if (typeof conquistaId !== 'string' || !CONQUISTA_POR_ID.has(conquistaId)) throw new ErroNegocio(422, 'conquista inválida');
+  const leg = limparLegenda(legenda);
+  const { rows: [g] } = await pool.query(
+    'SELECT ganha_em FROM conquistas_usuario WHERE usuario_id = $1 AND conquista_id = $2', [usuario.id, conquistaId]);
+  if (!g) throw new ErroNegocio(422, 'você só pode compartilhar conquistas que ganhou');
+  const { rows: [r] } = await pool.query(
+    `INSERT INTO publicacoes_conquistas (usuario_id, conquista_id, legenda) VALUES ($1, $2, $3)
+     ON CONFLICT (usuario_id, conquista_id) DO UPDATE SET criado_em = now(), legenda = EXCLUDED.legenda
+     RETURNING id, conquista_id, legenda, criado_em`, [usuario.id, conquistaId, leg]);
+  return pubConquista({ ...r, ganha_em: g.ganha_em }, true);
+}
+
+/** Apaga publicação (figurinha "f…" ou conquista "c…"): só o dono. Qualquer outro caso = 404. */
 export async function apagarPublicacao(pool, id, usuario) {
-  const m = /^f?([0-9]{1,18})$/.exec(String(id));
+  const m = /^([fc]?)([0-9]{1,18})$/.exec(String(id));
   if (!m) throw new ErroNegocio(404, 'publicação não encontrada');
-  const { rowCount } = await pool.query('DELETE FROM publicacoes WHERE id = $1 AND usuario_id = $2', [m[1], usuario.id]);
+  const tabela = m[1] === 'c' ? 'publicacoes_conquistas' : 'publicacoes';
+  const { rowCount } = await pool.query(`DELETE FROM ${tabela} WHERE id = $1 AND usuario_id = $2`, [m[2], usuario.id]);
   if (!rowCount) throw new ErroNegocio(404, 'publicação não encontrada');
   return { ok: true };
 }

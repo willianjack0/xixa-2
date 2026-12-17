@@ -47,6 +47,7 @@ export async function metricas(pool, usuario) {
                bool_or(tipo = 'pagina404') AS pagina404, bool_or(tipo = 'konami') AS konami,
                bool_or(tipo = 'sobre') AS sobre, bool_or(tipo = 'mesa') AS mesa, bool_or(tipo = 'noturno') AS noturno,
                count(*) FILTER (WHERE tipo = 'decada')::int AS decadas, count(*) FILTER (WHERE tipo = 'aleatorio')::int AS aleatorio,
+               bool_or(tipo = 'ala') AS ala, bool_or(tipo = 'compartilhou') AS compartilhou, count(*) FILTER (WHERE tipo = 'categoria')::int AS categorias,
                (SELECT count(*) FROM eras)::int AS eras,
                count(*) FILTER (WHERE tipo = 'ano' AND ref ~ '^[0-9]{4}$' AND ref::int IN (SELECT ano FROM eras))::int AS anos
           FROM conquistas_eventos WHERE usuario_id = $1`),
@@ -62,7 +63,7 @@ export async function metricas(pool, usuario) {
     dias: xp.dias || 0, jujubas: xp.jujubas || 0, madrugada: xp.madrugada ? 1 : 0, sequencia: Number(seq) || 0,
     memes: ev.memes || 0, verbetes: ev.verbetes || 0, perfis: ev.perfis || 0,
     pagina404: ev.pagina404 ? 1 : 0, konami: ev.konami ? 1 : 0,
-    sobre: ev.sobre ? 1 : 0, mesa: ev.mesa ? 1 : 0, noturno: ev.noturno ? 1 : 0, decadas: ev.decadas || 0, aleatorio: ev.aleatorio || 0,
+    sobre: ev.sobre ? 1 : 0, ala: ev.ala ? 1 : 0, compartilhou: ev.compartilhou ? 1 : 0, categorias: ev.categorias || 0, mesa: ev.mesa ? 1 : 0, noturno: ev.noturno ? 1 : 0, decadas: ev.decadas || 0, aleatorio: ev.aleatorio || 0,
     linha: ev.eras > 0 && ev.anos >= ev.eras ? 1 : 0, anos: ev.anos || 0, anos_total: ev.eras || 0
   };
   return m;
@@ -75,8 +76,8 @@ export async function verificar(pool, usuario) {
   const tem = new Set(ja.map((r) => r.conquista_id).filter((i) => POR_ID.has(i)));
   for (const x of CONQUISTAS) if (x.metrica !== 'outras' && cumpre(x, m)) tem.add(x.id);
   // a platina conta as outras (as que a pessoa já tinha + as que ganhou agora)
-  m.outras = [...tem].filter((i) => i !== 'platina').length;
-  const cumpridas = CONQUISTAS.filter((x) => (x.metrica === 'outras' ? cumpre(x, m) : tem.has(x.id))).map((x) => x.id);
+  m.outras = [...tem].filter((i) => i !== 'platina' && !POR_ID.get(i).em_breve).length;
+  const cumpridas = CONQUISTAS.filter((x) => !x.em_breve && (x.metrica === 'outras' ? cumpre(x, m) : tem.has(x.id))).map((x) => x.id);
   const { rows } = await pool.query(
     `INSERT INTO conquistas_usuario (usuario_id, conquista_id) SELECT $1, unnest($2::text[])
      ON CONFLICT DO NOTHING RETURNING conquista_id`, [usuario.id, cumpridas]);
@@ -84,16 +85,18 @@ export async function verificar(pool, usuario) {
   if (ja.length) {
     for (const r of rows.slice(0, 3)) {
       const x = POR_ID.get(r.conquista_id);
-      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${x.nome}`, '/perfil.html#conquistas');
+      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${x.nome}`, '/perfil.html#conquista-' + encodeURIComponent(x.id));
     }
   }
   return { novas: rows.map((r) => r.conquista_id), m };
 }
 
-/** Forma pública. Secreta ainda não ganha: só raridade e grupo (nome, texto, emoji e meme escondidos). */
+/** Forma pública. Secreta ainda não ganha: nome e texto escondidos ("???"), com o nome de verdade em `spoiler` para quem pedir para revelar (o texto não vai). */
 export function publica(x, ganha) {
   const base = { id: x.id, raridade: x.raridade, grupo: x.grupo, secreta: !!x.secreta, ganha_em: ganha ? ganha.ganha_em : null };
-  if (x.secreta && !ganha) return { ...base, nome: '???', desc: 'Conquista secreta. Continue explorando o museu.', emoji: null, meme: null };
+  if (x.em_breve) base.em_breve = true;
+  // spoiler: só o nome de verdade (o texto continua secreto), para a lista mostrar quando a pessoa pedir para revelar
+  if (x.secreta && !ganha) return { ...base, nome: '???', desc: 'Conquista secreta. Continue explorando o museu.', emoji: null, meme: null, spoiler: { nome: x.nome } };
   return { ...base, nome: x.nome, desc: x.desc, emoji: x.emoji, meme: x.meme || null };
 }
 
@@ -120,7 +123,7 @@ export async function listarDe(pool, usuarioId, m = null) {
   const itens = CONQUISTAS.map((x) => {
     const g = mapa.get(x.id), it = { ...publica(x, g), pct: rar.total ? Math.round(((rar.por[x.id] || 0) / rar.total) * 1000) / 10 : 0 };
     // progresso (só para o dono, só nas que têm contagem e não são secretas): "37 de 100"
-    if (m && x.meta > 1 && !x.secreta) it.progresso = { atual: Math.min(Number(m[x.metrica] || 0), x.meta), meta: x.meta };
+    if (m && x.meta > 1 && !x.secreta && !x.em_breve) it.progresso = { atual: Math.min(Number(m[x.metrica] || 0), x.meta), meta: x.meta };
     return it;
   });
   let destaque = ((u && u.conquistas_destaque) || []).filter((id) => mapa.has(id)).slice(0, MAX_DESTAQUE);
@@ -128,7 +131,8 @@ export async function listarDe(pool, usuarioId, m = null) {
   // sem escolha: as mais raras (empate: a mais recente)
   if (!escolheu) destaque = [...mapa.values()].sort((a, b) => ordemRara(a.conquista_id) - ordemRara(b.conquista_id) || new Date(b.ganha_em) - new Date(a.ganha_em)).slice(0, MAX_DESTAQUE).map((g) => g.conquista_id);
   return {
-    itens, total: CONQUISTAS.length, ganhas: mapa.size, destaque, destaque_escolhido: escolheu,
+    // as "em breve" aparecem na lista, mas não contam no total
+    itens, total: CONQUISTAS.filter((x) => !x.em_breve).length, ganhas: mapa.size, destaque, destaque_escolhido: escolheu,
     nao_vistas: ganhas.filter((g) => !g.vista_em && POR_ID.has(g.conquista_id)).map((g) => g.conquista_id)
   };
 }
@@ -165,7 +169,9 @@ export async function definirDestaque(pool, usuario, ids) {
   return { destaque: ids };
 }
 
-export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio'];
+export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio', 'ala', 'categoria', 'compartilhou'];
+// nome da categoria no jeito do link ("Vídeos Virais" → "videos-virais", "LGBTQIAPN+" → "lgbtqiapn")
+export const slugCategoria = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const DECADAS = ['90', '2000', '2010', '2020'];
 /** Marca de exploração mandada pelo site. Valida o item no banco (meme publicado, ano da linha do tempo, perfil existente).
  *  Devolve { nova } (false = já tinha essa marca ou o item não vale). */
@@ -192,8 +198,14 @@ export async function registrarEvento(pool, usuario, tipo, ref) {
     // as quatro décadas da Memepédia ("d90", "d2000"... ou só "90", "2000"...)
     r = r.replace(/^d/, '');
     if (!DECADAS.includes(r)) throw new ErroNegocio(422, 'década inválida');
+  } else if (tipo === 'categoria') {
+    // só categoria que existe no acervo (pelo nome, no jeito do link)
+    r = slugCategoria(r);
+    if (!r) throw new ErroNegocio(422, 'categoria inválida');
+    const { rows } = await pool.query('SELECT nome FROM categorias');
+    if (!rows.some((c) => slugCategoria(c.nome) === r)) return { nova: false };
   } else {
-    r = tipo; // pagina404, konami, sobre, mesa e noturno: uma marca só
+    r = tipo; // pagina404, konami, sobre, mesa, noturno, ala e compartilhou: uma marca só
   }
   const { rowCount } = await pool.query(
     'INSERT INTO conquistas_eventos (usuario_id, tipo, ref) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [usuario.id, tipo, r]);

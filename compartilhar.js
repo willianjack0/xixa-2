@@ -33,7 +33,8 @@
     pinterest:{n:"Pinterest",bg:["#f2f0f0","#e2dede"],barra:"#ffffff",bt:"#cb2027",marca:"#cb2027",txt:"#333333",sub:"#666666",card:"#ffffff",borda:"#e2dede",acc:"#cb2027",f:'"Helvetica Neue", Helvetica, Arial, sans-serif',r:12}
   };
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const PREF0={layout:"cartao",fundo:"raridade",apelido:true,gato:true,data:true,pct:true};
+  const PREF0={layout:"cartao",fundo:"raridade",arquivo:"png",apelido:true,gato:true,data:true,pct:true};
+  const LOGO_DC='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.32 4.37A19.79 19.79 0 0 0 15.43 2.86a.07.07 0 0 0-.08.04c-.21.38-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.89.08.08 0 0 0-.04.11c.36.7.77 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg>';
   const pref=()=>{try{return Object.assign({},PREF0,JSON.parse(localStorage.getItem(PREF_K)||"{}"))}catch(e){return Object.assign({},PREF0)}};
   const salvarPref=p=>{try{const {legenda,...r}=p;localStorage.setItem(PREF_K,JSON.stringify(r))}catch(e){}};
   const hex2rgb=h=>{h=String(h).trim().replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h.slice(0,6),16);return [n>>16&255,n>>8&255,n&255]};
@@ -41,9 +42,12 @@
   const lum=h=>{const [r,g,b]=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
   const contra=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const legivel=(fg,bg)=>contra(fg,bg)>=4.5?fg:(lum(bg)>.4?"#111111":"#ffffff");
-  const svgImg=(svg)=>new Promise(ok=>{if(!svg)return ok(null);const s=svg.replace(/^<svg(?![^>]*xmlns=)/,'<svg xmlns="http://www.w3.org/2000/svg"');const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)});
+  const MEMO=new Map(),memo=(k,f)=>{if(!k)return f();if(!MEMO.has(k)){if(MEMO.size>40)MEMO.clear();MEMO.set(k,f())}return MEMO.get(k)};
+  const svgImg=(svg)=>memo(svg&&"s:"+svg,()=>svgImg0(svg));
+  const svgImg0=(svg)=>new Promise(ok=>{if(!svg)return ok(null);const s=svg.replace(/^<svg(?![^>]*xmlns=)/,'<svg xmlns="http://www.w3.org/2000/svg"');const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)});
   const urlImg=(u)=>new Promise(ok=>{if(!u)return ok(null);const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
-  async function imgSegura(u){ // imagem que pode ir para o canvas sem travar a exportação (mesmo site ou com CORS)
+  const imgSegura=u=>memo(u&&"u:"+u,()=>imgSegura0(u));
+  async function imgSegura0(u){ // imagem que pode ir para o canvas sem travar a exportação (mesmo site ou com CORS)
     if(!u)return null;let i=await urlImg(u);
     if(!i&&/\/memes\/p\//.test(u)&&typeof MINI_ORIG!=="undefined"&&MINI_ORIG[u])i=await urlImg(MINI_ORIG[u]); // sem o build: a original
     if(!i)return null;
@@ -72,13 +76,38 @@
     else if(f==="rede"&&rede){a=rede.bg[0];b=rede.bg[1]}else{a=mix(cor,"#05060c",.72);b=mix(cor,"#05060c",.38)}
     const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     const claro=lum(mix(a,b,.5))>.45;
-    if(f!=="rede"){ // raios a partir do destaque
-      ctx.save();ctx.translate(W*.28,H*.5);ctx.fillStyle=f==="noite"?"#ffffff08":"#ffffff10";
-      for(let i=0;i<24;i++){ctx.rotate(Math.PI/12);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.max(W,H)*1.4,-Math.max(W,H)*.09);ctx.lineTo(Math.max(W,H)*1.4,Math.max(W,H)*.09);ctx.fill()}
-      ctx.restore()}
     if(f==="noite"){for(let i=0;i<90;i++){const x=(i*397)%W,y=(i*211)%H,r=i%7===0?2.2:1.1;ctx.fillStyle=`rgba(255,255,255,${.25+(i%5)*.12})`;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
     const txt=f==="rede"&&rede?legivel(rede.txt,mix(a,b,.5)):claro?"#111":"#fff";
     return {txt,sub:f==="rede"&&rede?legivel(rede.sub,mix(a,b,.5)):claro?"#333":"#ffffffdd",fx:0,fy:0,claro}}
+
+  // ---------- enfeites do fundo, desenhados depois de saber onde fica o destaque (emblema ou figurinha) ----------
+  // céu e noite: raios saindo do próprio destaque. raridade: outro desenho — anéis hexagonais (a forma do emblema) em volta
+  // do destaque, colmeia bem clarinha e brilhos; quanto mais rara, mais anéis e mais brilhos.
+  function raios(ctx,W,H,cx,cy,f,t){const L=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))*1.1;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate((t||0)*Math.PI/12);ctx.fillStyle=f==="noite"?"#ffffff0a":"#ffffff14";
+    for(let i=0;i<24;i++){ctx.rotate(Math.PI/12);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(L,-L*.07);ctx.lineTo(L,L*.07);ctx.fill()}
+    ctx.restore()}
+  function hexPath(ctx,cx,cy,r){ctx.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}
+  function brilho(ctx,x,y,r){ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
+  function fundoRaridade(ctx,W,H,cx,cy,hs,cor,nv,fase){const ph=fase==null?.5:fase;
+    // colmeia clarinha por toda a arte
+    const t=Math.max(W,H)*.045,dx=t*Math.sqrt(3),dy=t*1.5;ctx.save();ctx.strokeStyle=mix(cor,"#ffffff",.4)+"1c";ctx.lineWidth=Math.max(1,t*.05);
+    for(let row=-1,y=0;y<H+t;row++,y=row*dy)for(let x=(row%2?dx/2:0)-dx;x<W+dx;x+=dx){hexPath(ctx,x,y,t*.92);ctx.stroke()}
+    ctx.restore();
+    // anéis hexagonais em volta do destaque, cada vez mais fracos
+    const n=3+nv;ctx.save();
+    // os anéis saem do destaque e vão sumindo (no GIF andam um passo por volta: sem emenda)
+    for(let i=0;i<n;i++){const pos=i+ph,r=hs*(.5+pos*.24),av=.46*(1-pos/n)*Math.min(1,pos*1.6);if(av<=.004)continue;
+      const a=Math.round(av*255).toString(16).padStart(2,"0");
+      hexPath(ctx,cx,cy,r);ctx.strokeStyle=mix(cor,"#ffffff",.35)+a;ctx.lineWidth=Math.max(2,hs*Math.max(.006,.018-pos*.0015));ctx.stroke()}
+    ctx.restore();
+    // brilhos espalhados (posição fixa, sem sorteio: a mesma arte sempre sai igual)
+    ctx.save();const q=6+nv*7;
+    for(let i=0;i<q;i++){const x=(i*397+53)%W,y=(i*229+31)%H;if(Math.hypot(x-cx,y-cy)<hs*.7)continue;
+      const k=.35+.65*Math.abs(Math.sin(Math.PI*(ph+i*.37))); // piscam (no GIF)
+      const r=Math.min(W,H)*(i%4===0?.02:.009)*(.6+.4*k);ctx.globalAlpha=k;ctx.fillStyle=i%3?mix(cor,"#ffffff",.6)+"aa":"#ffffffcc";brilho(ctx,x,y,r)}
+    ctx.globalAlpha=1;
+    ctx.restore()}
 
   // ---------- figurinha desenhada (moldura da raridade, arte, nome) ----------
   async function carta(ctx,x,y,w,h,c){
@@ -123,7 +152,7 @@
     const logo=await imgSegura("/avatar-ns.png");const ls=Math.round(fr*1.6),mx=W-fx-pad-mw;
     if(logo)ctx.drawImage(logo,mx-ls-fr*.4,rodY-ls+fr*.3,ls,ls);
     ctx.fillStyle=retro||F.claro?"#111":"#ffffffe6";ctx.fillText(marca,mx,rodY)}
-  async function desenharItem(cv,d,o){
+  async function desenharItem(cv,d,o,fase){
     const L=LAYOUTS[o.layout]||LAYOUTS.cartao,W=L.w,H=L.h;cv.width=W;cv.height=H;const ctx=cv.getContext("2d");await fontes();
     const fd=o.fundo==="rede"?"raridade":o.fundo;
     const cor=d.cor||"#4aa3ff",F=fundo(ctx,W,H,fd,cor,d.tipo==="figurinha"?"figurinha.exe":"conquista.exe"),retro=fd==="retro",ehCarta=d.tipo==="figurinha";
@@ -138,7 +167,9 @@
       tx=hx+hs+pad*(o.layout==="faixa"?1:1.1);tw=W-tx-pad-fx;
       let k=1;for(;;){T=blocos(ctx,d,o,tw,S*k,F,cor,retro);if(T.h<=base-topo||k<.6)break;k-=.06}
       T.y=topo+(base-topo-T.h)/2}
-    if(!retro){const r=ctx.createRadialGradient(hx+hs/2,hy+hs/2,hs*.1,hx+hs/2,hy+hs/2,hs*.75);r.addColorStop(0,cor+"77");r.addColorStop(1,cor+"00");ctx.fillStyle=r;ctx.fillRect(hx-hs,hy-hs,hs*3,hs*3)}
+    if(!retro){const cx=hx+hs/2,cy=hy+hs/2;
+      if(fd==="raridade")fundoRaridade(ctx,W,H,cx,cy,hs,cor,d.nivel||0,fase);else raios(ctx,W,H,cx,cy,fd,fase)}
+    if(!retro){const pulso=fase==null?1:.8+.2*Math.cos(2*Math.PI*fase),r=ctx.createRadialGradient(hx+hs/2,hy+hs/2,hs*.1,hx+hs/2,hy+hs/2,hs*.75*pulso);r.addColorStop(0,cor+"77");r.addColorStop(1,cor+"00");ctx.fillStyle=r;ctx.fillRect(hx-hs,hy-hs,hs*3,hs*3)}
     if(ehCarta){const cw=hs*.74;await carta(ctx,hx+(hs-cw)/2,hy,cw,hs,d)}
     else{const im=await svgImg(d.emblema||"");if(im){ctx.save();if(!retro){ctx.shadowColor=cor;ctx.shadowBlur=hs*.12}const ew=hs*148/150;ctx.drawImage(im,hx+(hs-ew)/2,hy,ew,hs);ctx.restore()}}
     escrever(ctx,T.B,tx,T.y,cent);
@@ -368,7 +399,56 @@
       [...dig].forEach((c,i)=>ctx.fillText(c,x+i*dw+dw*.12,cy+fr*.12))}
     await rodape(ctx,W,H,{apelido:""},{apelido:false,gato:false},F.claro||rede&&lum(mix(R.bg[0],R.bg[1],.5))>.45?Object.assign({},F,{claro:true,txt:"#111"}):F,fr,pad,retro);
     return cv}
-  const desenhar=(cv,d,o)=>d.tipo==="perfil"?desenharPerfil(cv,d,o):desenharItem(cv,d,o);
+  const desenhar=(cv,d,o,fase)=>d.tipo==="perfil"?desenharPerfil(cv,d,o):desenharItem(cv,d,o,fase);
+
+  // ---------- abrir o Discord da pessoa: o app (celular), o programa (PC) ou, sem eles, o Discord no navegador ----------
+  // Android: intent com o endereço do navegador de reserva (o próprio sistema decide). iPhone: discord://. PC: discord:// num
+  // iframe escondido (a página não sai do lugar); se a janela não perder o foco em 2,2 s, o programa não abriu: abre o navegador.
+  // Depois que o programa abriu uma vez, fica lembrado neste navegador e o navegador de reserva não abre mais.
+  const DC_WEB="https://discord.com/channels/@me";
+  function abrirDiscord(){const ua=navigator.userAgent||"";
+    if(/Android/i.test(ua)){location.href="intent://-/channels/@me#Intent;scheme=discord;package=com.discord;S.browser_fallback_url="+encodeURIComponent(DC_WEB)+";end";return}
+    let saiu=false,app=false;const m=()=>{saiu=true};try{app=localStorage.getItem("ns_discord")==="app"}catch(e){}
+    window.addEventListener("blur",m);document.addEventListener("visibilitychange",m);
+    if(/iPhone|iPad|iPod/i.test(ua))location.href="discord://-/channels/@me";
+    else{const f=document.createElement("iframe");f.hidden=true;f.setAttribute("aria-hidden","true");document.body.appendChild(f);try{f.contentWindow.location.href="discord://-/channels/@me"}catch(e){}setTimeout(()=>f.remove(),3000)}
+    setTimeout(()=>{window.removeEventListener("blur",m);document.removeEventListener("visibilitychange",m);
+      if(saiu){try{localStorage.setItem("ns_discord","app")}catch(e){}return}
+      if(!app)window.open(DC_WEB,"_blank","noopener")},2200)}
+
+  // ---------- GIF animado (codificador próprio: paleta de 256 cores por corte mediano + LZW) ----------
+  // a arte é desenhada em QUADROS fases (raios girando, anéis saindo, brilhos piscando) na metade do tamanho, para o arquivo ficar leve
+  const QUADROS=20,ATRASO=7; // 20 quadros de 70 ms: uma volta de 1,4 s
+  async function gifDe(d,o,aoAndar){
+    const L=LAYOUTS[o.layout]||LAYOUTS.cartao,esc=.5,w=Math.round(L.w*esc),h=Math.round(L.h*esc),big=document.createElement("canvas"),pq=document.createElement("canvas");
+    pq.width=w;pq.height=h;const px=pq.getContext("2d",{willReadFrequently:true});px.imageSmoothingQuality="high";const fr=[];
+    for(let i=0;i<QUADROS;i++){await desenharItem(big,d,o,i/QUADROS);px.clearRect(0,0,w,h);px.drawImage(big,0,0,w,h);fr.push(px.getImageData(0,0,w,h).data);if(aoAndar)aoAndar(i/QUADROS*.6);await new Promise(r=>setTimeout(r,0))}
+    const pal=paleta(fr),lut=new Uint8Array(32768),feito=new Uint8Array(32768);
+    const idx=(r,g,b)=>{const k=(r>>3)<<10|(g>>3)<<5|b>>3;if(feito[k])return lut[k];let m=0,md=1e9;for(let j=0;j<pal.length;j+=3){const a=pal[j]-r,c=pal[j+1]-g,e=pal[j+2]-b,dd=a*a*3+c*c*4+e*e*2;if(dd<md){md=dd;m=j/3}}feito[k]=1;lut[k]=m;return m};
+    const B=[];const u8=(...v)=>B.push(...v),u16=v=>B.push(v&255,v>>8&255),txt=s=>{for(const c of s)B.push(c.charCodeAt(0))};
+    txt("GIF89a");u16(w);u16(h);u8(0xf7,0,0);for(let j=0;j<768;j++)B.push(pal[j]||0);
+    u8(0x21,0xff,11);txt("NETSCAPE2.0");u8(3,1,0,0,0); // repete para sempre
+    for(let i=0;i<fr.length;i++){const p=fr[i],ix=new Uint8Array(w*h);for(let q=0,z=0;q<ix.length;q++,z+=4)ix[q]=idx(p[z],p[z+1],p[z+2]);
+      u8(0x21,0xf9,4,0);u16(ATRASO);u8(0,0);u8(0x2c);u16(0);u16(0);u16(w);u16(h);u8(0);lzw(ix,8,B);
+      if(aoAndar)aoAndar(.6+(i+1)/fr.length*.4);await new Promise(r=>setTimeout(r,0))}
+    B.push(0x3b);return new Blob([new Uint8Array(B)],{type:"image/gif"})}
+  function paleta(frames){ // corte mediano numa amostra dos pixels de todos os quadros
+    let px=[];for(const f of frames){const passo=Math.max(4,Math.floor(f.length/4/6000)*4);for(let z=0;z<f.length;z+=passo)px.push([f[z],f[z+1],f[z+2]])}
+    let caixas=[px];
+    while(caixas.length<256){let bi=-1,bs=-1,bc=0;caixas.forEach((c,i)=>{if(c.length<2)return;for(let k=0;k<3;k++){let mn=255,mx=0;for(const p of c){if(p[k]<mn)mn=p[k];if(p[k]>mx)mx=p[k]}const sp=(mx-mn)*Math.sqrt(c.length);if(sp>bs){bs=sp;bi=i;bc=k}}});
+      if(bi<0)break;const c=caixas[bi].sort((a,b)=>a[bc]-b[bc]),m=c.length>>1;caixas.splice(bi,1,c.slice(0,m),c.slice(m))}
+    const out=[];for(const c of caixas){let r=0,g=0,b=0;for(const p of c){r+=p[0];g+=p[1];b+=p[2]}const n=c.length||1;out.push(Math.round(r/n),Math.round(g/n),Math.round(b/n))}
+    while(out.length<768)out.push(0);return out}
+  function lzw(ix,min,B){ // LZW do GIF, em blocos de até 255 bytes
+    const clear=1<<min,eoi=clear+1;let dict=new Map(),next=eoi+1,size=min+1,buf=0,nb=0;const bytes=[];
+    const put=c=>{buf|=c<<nb;nb+=size;while(nb>=8){bytes.push(buf&255);buf>>=8;nb-=8}};
+    put(clear);let cur=ix[0];
+    for(let i=1;i<ix.length;i++){const k=ix[i],key=cur<<8|k;const v=dict.get(key);
+      if(v!==undefined){cur=v;continue}
+      put(cur);if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++}else{put(clear);dict=new Map();next=eoi+1;size=min+1}
+      cur=k}
+    put(cur);put(eoi);if(nb>0)bytes.push(buf&255);
+    B.push(min);for(let i=0;i<bytes.length;i+=255){const n=Math.min(255,bytes.length-i);B.push(n);for(let j=0;j<n;j++)B.push(bytes[i+j])}B.push(0)}
 
   // ---------- diálogo ----------
   // miniaturas desenhadas em CSS para escolher o formato e o fundo (sem texto em imagem)
@@ -377,13 +457,13 @@
   const svgIco=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
   function amostra(k,d){const R=REDE[d.rede]||null;
     if(k==="rede"&&R)return `linear-gradient(135deg,${R.bg[0]},${R.bg[1]})`;
-    if(k==="raridade")return `linear-gradient(135deg,${mix(d.cor||"#4aa3ff","#05060c",.72)},${mix(d.cor||"#4aa3ff","#05060c",.3)})`;
+    if(k==="raridade")return `repeating-radial-gradient(circle at 28% 50%,${mix(d.cor||"#4aa3ff","#ffffff",.3)}66 0 2px,transparent 2px 9px),linear-gradient(135deg,${mix(d.cor||"#4aa3ff","#05060c",.72)},${mix(d.cor||"#4aa3ff","#05060c",.3)})`;
     if(k==="ceu")return "repeating-conic-gradient(from 0deg at 25% 50%,#ffffff1c 0 8deg,transparent 8deg 16deg),linear-gradient(135deg,#0a6a9a,#25aae3)";
     if(k==="noite")return "radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#0b1020,#1d2550)";
     return "linear-gradient(#000080 0 30%,#c0c0c0 30% 100%)"}
   let dlg=null;
   function abrir(d){
-    dlg?.remove();const o=Object.assign(pref(),{legenda:""});
+    dlg?.remove();const o=Object.assign(pref(),{legenda:""}),anima=d.tipo!=="perfil";if(!anima)o.arquivo="png";
     const fundos=Object.keys(FUNDOS).filter(k=>d.tipo==="perfil"?k!=="raridade":k!=="rede");
     if(!fundos.includes(o.fundo))o.fundo=fundos[0];
     const temOp={apelido:!!d.apelido,gato:!!d.gato,data:!!d.data||!!d.desde,pct:!!d.pct};
@@ -396,10 +476,11 @@
         <div class="shr-prev">
           <div class="shr-chat" aria-hidden="true"><span class="shr-chat-av">${d.gatoHTML||""}</span><div class="shr-chat-c"><p class="shr-chat-h"><b>${esc(d.apelido||"Você")}</b><small>hoje às ${esc(agora)}</small></p>
             <p class="shr-chat-t">${esc(d.texto||"")}</p><canvas class="shr-cv"></canvas></div></div>
-          <p class="shr-dica">${matchMedia("(pointer:coarse)").matches?"No celular: toque em <b>Compartilhar…</b> e escolha o Discord, ou baixe o PNG e envie pelo app.":"Prévia de como fica no chat. Copie e cole no Discord com <kbd>Ctrl</kbd>+<kbd>V</kbd> (no Mac, <kbd>⌘</kbd>+<kbd>V</kbd>)."}</p>
+          <p class="shr-dica">${matchMedia("(pointer:coarse)").matches?"Toque em <b>Compartilhar no Discord</b>: a imagem é copiada e o app do Discord abre (o GIF vai pela lista de compartilhar do celular).":"Clique em <b>Compartilhar no Discord</b>: a imagem é copiada (o GIF é baixado) e o seu Discord abre, no programa ou no navegador. Na conversa, cole com <kbd>Ctrl</kbd>+<kbd>V</kbd> (no Mac, <kbd>⌘</kbd>+<kbd>V</kbd>)."}</p>
         </div>
         <div class="shr-op">
           <fieldset class="shr-sec"><legend>Formato</legend><div class="shr-lays">${Object.entries(LAYOUTS).map(([k,v])=>`<label class="shr-lay"><input type="radio" name="layout" value="${k}"${k===o.layout?" checked":""}><span class="shr-lay-c"><i class="shr-mini shr-mini-${k}" aria-hidden="true"><b></b><em></em><em></em><em></em></i><span class="shr-lay-t"><b>${v.n}</b><small>${v.d}</small></span></span></label>`).join("")}</div></fieldset>
+          ${anima?`<fieldset class="shr-sec"><legend>Arquivo</legend><div class="shr-arqs">${[["png","Imagem","PNG: cola direto no chat"],["gif","GIF animado","raios e brilhos se mexendo"]].map(([k,n,dd])=>`<label class="shr-arq"><input type="radio" name="arquivo" value="${k}"${k===o.arquivo?" checked":""}><span class="shr-arq-c"><b>${n}</b><small>${dd}</small></span></label>`).join("")}</div></fieldset>`:""}
           <fieldset class="shr-sec"><legend>Fundo</legend><div class="shr-fds">${fundos.map(k=>`<label class="shr-fd"><input type="radio" name="fundo" value="${k}"${k===o.fundo?" checked":""}><span class="shr-fd-c"><i class="shr-sw${k==="retro"?" shr-sw-retro":""}" style="background:${amostra(k,d)}" aria-hidden="true"></i><small>${FUNDOS[k]}</small></span></label>`).join("")}</div></fieldset>
           <fieldset class="shr-sec"><legend>O que aparece</legend><div class="shr-sws">${Object.keys(temOp).filter(k=>temOp[k]).map(k=>`<label class="shr-swl"><span class="shr-swl-ic">${svgIco(k)}</span><span class="shr-swl-t">${rotOp[k]}</span><input type="checkbox" role="switch" name="${k}"${o[k]?" checked":""}><i class="shr-sw-k" aria-hidden="true"></i></label>`).join("")}</div></fieldset>
           <label class="shr-sec shr-leg"><span class="shr-leg-t">Legenda <small>opcional</small></span><span class="shr-leg-c"><input type="text" name="legenda" maxlength="80" placeholder="${d.tipo==="perfil"?"Ex.: vem trocar figurinha comigo!":"Ex.: finalmente!!!"}" autocomplete="off"><small class="shr-leg-n" aria-live="polite">80</small></span></label>
@@ -407,35 +488,50 @@
       </div>
       <p class="shr-msg" role="status" aria-live="polite"></p>
       <footer class="shr-acts">
-        <button type="button" class="shr-b pri" data-acao="copiar">Copiar imagem</button>
-        <button type="button" class="shr-b" data-acao="baixar">Baixar PNG</button>
-        <button type="button" class="shr-b" data-acao="nativo" hidden>Compartilhar…</button>
+        <button type="button" class="shr-b pri shr-dc" data-acao="discord">${LOGO_DC}<span>Compartilhar no Discord</span></button>
+        <button type="button" class="shr-b" data-acao="baixar">Baixar</button>
         <button type="button" class="shr-b" data-acao="texto">Copiar texto com link</button>
       </footer></form>`;
     document.body.appendChild(dlg);dlg.showModal();
     const cv=dlg.querySelector("canvas"),msg=t=>{dlg.querySelector(".shr-msg").textContent=t};
-    let fila=0;const redesenhar=async()=>{const n=++fila;const tmp=document.createElement("canvas");await desenhar(tmp,d,o);if(n!==fila)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);cv.style.aspectRatio=tmp.width+"/"+tmp.height;cv.dataset.layout=o.layout};
+    let fila=0;let redesenhar=async()=>{const n=++fila;const tmp=document.createElement("canvas");await desenhar(tmp,d,o);if(n!==fila)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);cv.style.aspectRatio=tmp.width+"/"+tmp.height;cv.dataset.layout=o.layout};
+    // o arquivo fica pronto antes do clique (o navegador só deixa copiar e abrir o Discord logo depois do toque)
+    let pronto=null,prep=0,prontoP=Promise.resolve();const btDc=dlg.querySelector('[data-acao="discord"]'),txDc=btDc.querySelector("span");
+    const preparar=()=>(prontoP=preparar0());const preparar0=async()=>{const n=++prep;pronto=null;
+      if(o.arquivo==="gif"&&anima){btDc.disabled=true;txDc.textContent="Preparando o GIF… 0%";
+        let b=null;try{b=await gifDe(d,o,p=>{if(n===prep)txDc.textContent=`Preparando o GIF… ${Math.round(p*100)}%`})}catch(e){}
+        if(n!==prep)return;btDc.disabled=false;txDc.textContent="Compartilhar no Discord";if(b)pronto={blob:b,tipo:"gif"};else msg("Não consegui montar o GIF. Tente a imagem.");return}
+      const b=await blob();if(n!==prep)return;btDc.disabled=false;txDc.textContent="Compartilhar no Discord";if(b)pronto={blob:b,tipo:"png"}};
+    const redesenhar0=redesenhar;redesenhar=async()=>{await redesenhar0();preparar()};
     redesenhar();
     dlg.querySelector("form").addEventListener("input",e=>{const t=e.target;if(!t.name)return;o[t.name]=t.type==="checkbox"?t.checked:t.value;
       if(t.name==="legenda")dlg.querySelector(".shr-leg-n").textContent=String(80-[...t.value].length);else salvarPref(o);
       clearTimeout(dlg._t);dlg._t=setTimeout(redesenhar,t.name==="legenda"?180:0)});
     const blob=()=>new Promise(ok=>cv.toBlob(b=>ok(b),"image/png"));
-    const nomeArq=()=>"naosalvo-"+d.tipo+"-"+String(d.id||"arte").replace(/[^a-z0-9-]+/gi,"-").toLowerCase()+".png";
-    const nativo=dlg.querySelector('[data-acao="nativo"]');
-    try{if(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"a.png",{type:"image/png"})]})&&matchMedia("(pointer:coarse)").matches)nativo.hidden=false}catch(e){}
+    const nomeArq=t=>"naosalvo-"+d.tipo+"-"+String(d.id||"arte").replace(/[^a-z0-9-]+/gi,"-").toLowerCase()+"."+(t||"png");
+    const baixarArq=(bl,nome)=>{const u=URL.createObjectURL(bl);const l=document.createElement("a");l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+    const marcou=()=>{try{if(window.Conquistas)Conquistas.evento("compartilhou")}catch(e){}}; // conquista: mandou a primeira imagem
     dlg.querySelector(".shr-acts").addEventListener("click",async e=>{const b=e.target.closest("[data-acao]");if(!b)return;const a=b.dataset.acao;
-      if(a==="copiar"){
-        try{if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw 0;
-          await navigator.clipboard.write([new ClipboardItem({"image/png":blob()})]);msg("Imagem copiada! Agora é só colar no Discord (Ctrl+V).");b.textContent="Copiada!";setTimeout(()=>b.textContent="Copiar imagem",2500)}
-        catch(er){msg("Este navegador não deixa copiar imagem. Use \"Baixar PNG\" e arraste para o Discord.")}}
-      if(a==="baixar"){const bl=await blob();if(!bl)return msg("Não consegui gerar a imagem.");const u=URL.createObjectURL(bl);const l=document.createElement("a");l.href=u;l.download=nomeArq();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg("PNG baixado. Arraste o arquivo para o Discord.")}
-      if(a==="nativo"){try{const bl=await blob();await navigator.share({files:[new File([bl],nomeArq(),{type:"image/png"})],text:d.texto||""})}catch(er){if(er&&er.name!=="AbortError")msg("Não deu para abrir o compartilhar. Use \"Baixar PNG\".")}}
+      if(a==="discord"){if(!pronto)await prontoP;if(!pronto)return msg("Ainda preparando o arquivo… um instante.");
+        const bl=pronto.blob,tipo=pronto.tipo,arq=new File([bl],nomeArq(tipo),{type:bl.type}),celular=matchMedia("(pointer:coarse)").matches;
+        const podeShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[arq]}))}catch(er){return false}};
+        // celular com GIF: a lista de compartilhar do sistema manda o arquivo direto para o app do Discord
+        if(celular&&tipo==="gif"&&podeShare()){try{await navigator.share({files:[arq]});marcou();msg("Pronto! Se não escolheu o Discord na lista, toque de novo e escolha ele.")}catch(er){if(er&&er.name!=="AbortError")msg("Não deu para abrir o compartilhar. Use \"Baixar\".")}return}
+        let copiou=false;
+        if(tipo==="png")try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);copiou=true}}catch(er){}
+        if(!copiou&&celular&&podeShare()){try{await navigator.share({files:[arq]});marcou();return}catch(er){if(er&&er.name==="AbortError")return}}
+        if(!copiou)baixarArq(bl,arq.name);
+        marcou();
+        msg(copiou?(celular?"Imagem copiada! Abrindo o Discord: na conversa, segure o campo de mensagem e toque em Colar.":"Imagem copiada! Abrindo o Discord: na conversa, é só colar (Ctrl+V; no Mac, ⌘+V).")
+          :(tipo==="gif"?"GIF baixado! Abrindo o Discord: arraste o arquivo para a conversa (no celular, anexe pelo +).":"Imagem baixada! Abrindo o Discord: arraste o arquivo para a conversa."));
+        abrirDiscord();return}
+      if(a==="baixar"){if(!pronto)await prontoP;if(!pronto)return msg("Ainda preparando o arquivo… um instante.");baixarArq(pronto.blob,nomeArq(pronto.tipo));marcou();msg((pronto.tipo==="gif"?"GIF":"PNG")+" baixado. Arraste o arquivo para o Discord.")}
       if(a==="texto"){const t=(d.texto||d.titulo)+(d.link?"\n"+d.link:"");try{await navigator.clipboard.writeText(t);msg("Texto copiado: "+t.replace(/\n/g," "))}catch(er){msg(t)}}
     });
     const fechar=()=>{if(dlg&&dlg.open)dlg.close()};
     dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))fechar()});
     dlg.addEventListener("close",()=>{const x=dlg;setTimeout(()=>x&&x.remove(),30);if(d.origem&&d.origem.isConnected)try{d.origem.focus({preventScroll:true})}catch(e){}});
-    dlg.querySelector('[data-acao="copiar"]').focus({preventScroll:true});
+    dlg.querySelector('[data-acao="discord"]').focus({preventScroll:true});
     return dlg}
 
   // dados prontos para cada tipo (quem chama só passa o que tem)
@@ -444,12 +540,13 @@
   const origemSite=()=>location.origin;
   const linkPerfil=ap=>ap?origemSite()+"/api/og/perfil/"+encodeURIComponent(ap):origemSite();
   function conquista(x,o){o=o||{};const r=COR_CQ[x.raridade]?x.raridade:"comum",g=gatoDe(o.gato);
-    return abrir({tipo:"conquista",id:x.id,titulo:x.nome,desc:x.desc,raridade:NOME_CQ[r],cor:COR_CQ[r],emblema:window.Conquistas?Conquistas.emblema(x,{tam:600}):"",
+    return abrir({tipo:"conquista",id:x.id,titulo:x.nome,desc:x.desc,raridade:NOME_CQ[r],cor:COR_CQ[r],nivel:Object.keys(COR_CQ).indexOf(r),emblema:window.Conquistas?Conquistas.emblema(x,{tam:600}):"",
       data:x.ganha_em?"Desbloqueada em "+dataBR(x.ganha_em):"",pct:typeof x.pct==="number"&&x.pct>0?String(x.pct).replace(".",",")+"% dos colecionadores têm":"",
       apelido:o.apelido||"",gato:g,gatoHTML:g||"",origem:o.origem,
       texto:`${o.eu===false&&o.apelido?o.apelido+" desbloqueou":"Desbloqueei"} a conquista "${x.nome}" (${NOME_CQ[r]}) no Não Salvo!`,link:linkPerfil(o.apelido)})}
   function figurinha(c,o){o=o||{};const g=gatoDe(o.gato);
     return abrir({tipo:"figurinha",id:c.id,titulo:c.nome,desc:[c.colecao,c.ano].filter(Boolean).join(" · "),raridade:c.raridade,num:c.num,nome:c.nome,colecao:c.colecao,
+      nivel:Math.max(0,["Comum","Relevante","Raro","Relíquia","Lendário","Mítico"].indexOf(c.raridade)*4/5),
       cor:c.corRar||"#4aa3ff",corRar:c.corRar,bg:c.bg,img:c.img,data:c.copias>1?`Tenho ${c.copias} cópias`:c.copias===1?"Tenho esta figurinha":"",pct:"",
       apelido:o.apelido||"",gato:g,gatoHTML:g||"",origem:o.origem,
       texto:`Consegui a figurinha Nº ${c.num} "${c.nome}" (${c.raridade}) no álbum do Não Salvo!`,link:linkPerfil(o.apelido)})}

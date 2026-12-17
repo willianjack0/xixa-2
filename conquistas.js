@@ -10,8 +10,8 @@
   "use strict";
   const RAR=["comum","rara","epica","lendaria","mitica"];
   const NOME_RAR={comum:"Comum",rara:"Rara",epica:"Épica",lendaria:"Lendária",mitica:"Mítica"};
-  const GRUPO={album:"Álbum e pacotes",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",secretas:"Secretas",especial:"O topo do museu"};
-  const ORDEM_GRUPO=["especial","album","trocas","comunidade","exploracao","frequencia","secretas"];
+  const GRUPO={album:"Álbum e pacotes",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
+  const ORDEM_GRUPO=["especial","album","trocas","comunidade","exploracao","frequencia","pixelmeme","secretas"];
   // moldura (3 tons), miolo (2 tons) e brilho de cada raridade
   const COR={
     comum:{f:["#f4f7fb","#aeb9c7","#5d6878"],m:["#5f708a","#27303f"],g:"#9fb0c8"},
@@ -104,7 +104,18 @@
     pata:f("M24 25C18 25 13 32 13 37C13 41 17 42 20 41C22 40 26 40 28 41C31 42 35 41 35 37C35 32 30 25 24 25Z")+cf(11,20,3.8)+cf(19,12,4.2)+cf(29,12,4.2)+cf(37,20,3.8),
     diamante:p("M14 8H34L43 19L24 42L5 19Z")+p("M5 19H43")+p("M14 8L19 19L24 42L29 19L34 8")+p("M19 19L24 8L29 19"),
     cadeado:p("M11 22H37V42H11Z")+p("M16 22V16A8 8 0 0 1 32 16V22")+cf(24,30,3.4)+f("M22.5 31H25.5L26.5 37H21.5Z"),
-    interroga:p("M16 16A8 8 0 1 1 28 22.5C25.5 24 24 25.5 24 29V31")+cf(24,38.5,3)
+    interroga:p("M16 16A8 8 0 1 1 28 22.5C25.5 24 24 25.5 24 29V31")+cf(24,38.5,3),
+    // Pixel Meme (em breve): quadradinhos, tela, lupa, mira, gráfico, alvo de pixels e pódio
+    pixel:f("M8 8H18V18H8ZM30 8H40V18H30ZM19 19H29V29H19ZM8 30H18V40H8ZM30 30H40V40H30Z")+p("M8 8H40V40H8Z"),
+    fliper:p("M14 42V10L18 5H30L34 10V42Z")+p("M17 11H31V24H17Z")+f("M20 14H23V17H20ZM25 18H28V21H25Z")+cf(20,31,2.4)+p("M27 29V33")+p("M10 42H38"),
+    chapeu_burro:p("M24 4L37 38H11Z")+p("M7 38H41V43H7Z")+f("M20.5 22H27.5L29 26.5H19Z")+p("M13 22L7 18M35 22L41 18"),
+    lupa_pixel:c(20,20,13)+p("M30 30L42 42")+f("M13 13H18V18H13ZM18 18H23V23H18ZM23 13H27V18H23ZM13 23H18V27H13Z"),
+    grafico:p("M6 42H42M6 42V6")+f("M11 32H17V42H11ZM20 25H26V42H20ZM29 16H35V42H29Z")+p("M11 24L21 15L28 19L41 6")+p("M35 6H41V12"),
+    mira:c(24,24,15)+p("M24 3V13M24 35V45M3 24H13M35 24H45")+f("M21 21H27V27H21Z"),
+    arco_iris:p("M5 36A19 19 0 0 1 43 36")+p("M11 36A13 13 0 0 1 37 36")+p("M17 36A7 7 0 0 1 31 36")+f("M3 37H11V41H3ZM37 37H45V41H37Z"),
+    placa:p("M24 44V6")+f("M24 9H39L43 14L39 19H24Z")+f("M24 22H9L5 27L9 32H24Z")+p("M17 44H31"),
+    aviao:p("M43 6L4 21L19 27L25 43L43 6Z")+p("M19 27L43 6")+f("M19 27L22 36L25 31Z"),
+    podio:f("M18 20H30V42H18Z")+p("M5 29H18V42H5ZM30 33H43V42H30Z")+est(24,10,6.5,2.8)+p("M3 42H45")
   };
   // cada conquista com o seu desenho (as que vierem depois sem desenho usam a estrela)
   const ICO_ID={"primeiro-pacote":"pacote","pacotes-25":"fogo","pacotes-100":"caca","pacotes-250":"tenda","figurinhas-50":"halter","figurinhas-150":"chapeu",
@@ -115,7 +126,7 @@
     "envio-aprovado":"vhs","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
     "verbetes-200":"lampada","linha-completa":"mapa","anos-10":"pegadas",decadas:"relogio","aleatorio-20":"dado",sobre:"pergaminho","sequencia-3":"caneca",
     "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
-    "pagina-404":"chinelo",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
+    "pagina-404":"chinelo","pixel-1":"pixel","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"placa",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
   const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
   // ícone solto (lista, abas, avisos): o mesmo traço dos emblemas, na cor do texto ao lado
   const ico=(nome,tam,cls)=>`<svg class="cq-ico-s${cls?" "+cls:""}" viewBox="0 0 48 48" width="${tam||16}" height="${tam||16}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${G[nome]||G.estrela}</svg>`;
@@ -210,7 +221,7 @@
   // comum e rara: aviso que desce no topo
   function aviso(x){const r=rarOk(x.raridade);marcar(x.id);
     let host=document.getElementById("cqAvisos");if(!host){host=document.createElement("div");host.id="cqAvisos";host.className="cq-avisos";host.setAttribute("aria-live","polite");document.body.appendChild(host)}
-    const a=document.createElement("a");a.className="cq-aviso cq-av-"+r;a.href="perfil.html#conquistas";
+    const a=document.createElement("a");a.className="cq-aviso cq-av-"+r;a.href="perfil.html#conquista-"+encodeURIComponent(x.id);
     a.innerHTML=`<span class="cq-av-e">${emblema(x,{tam:58})}</span><span class="cq-av-t"><small>Conquista desbloqueada · ${esc(NOME_RAR[r])}</small><b>${esc(x.nome)}</b><span>${esc(x.desc)}</span></span>`;
     host.appendChild(a);requestAnimationFrame(()=>a.classList.add("on"));som("conquista",r);
     const dur=r==="rara"?5600:4600;
@@ -290,16 +301,23 @@
   function donoConquistas(){const d=window.Conquistas&&Conquistas.dono;if(d&&d.apelido)return d;
     const u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;return u?{apelido:u.apelido,gato:u.avatar_gato,eu:true}:{apelido:"",gato:null,eu:true}}
   // "Imagem para o Discord" só para quem ganhou: no perfil de outra pessoa a conquista abre normal, sem compartilhar
+  // efeitos do detalhe: quanto mais rara, mais coisa acontece (brilhos, brasas, aurora, partículas em órbita)
+  const FX_N={comum:0,rara:6,epica:12,lendaria:18,mitica:26};
+  function efeitos(r){const n=FX_N[r]||0;let h="";
+    for(let i=0;i<n;i++){const a=(i*137.5)%360,dist=38+((i*29)%48),tam=r==="mitica"?3+(i%4)*1.6:2.5+(i%3)*1.5;
+      h+=`<i style="--a:${a.toFixed(1)}deg;--d:${dist}%;--t:${tam.toFixed(1)}px;--atraso:${((i*.37)%3).toFixed(2)}s;--dur:${(2.6+(i%5)*.55).toFixed(2)}s"></i>`}
+    return `<span class="cq-zoom-fx" aria-hidden="true">${r==="lendaria"||r==="mitica"?'<span class="cq-zoom-aura"></span>':""}${r==="mitica"?'<span class="cq-zoom-aurora"></span>':""}<span class="cq-zoom-pts">${h}</span></span>`}
   function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
     document.querySelector("dialog.cq-zoom")?.remove();
     const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
-    d.innerHTML=`<div class="cq-zoom-in"><button type="button" class="cq-x" data-x aria-label="Fechar">✕</button>
-      <div class="cq-zoom-palco"><span class="cq-zoom-luz" aria-hidden="true"></span><span class="cq-zoom-e">${emblema(x,{tam:200,bloqueada:!g})}</span></div>
+    d.innerHTML=`<div class="cq-zoom-in">${g?efeitos(r):""}<button type="button" class="cq-x" data-x aria-label="Fechar">✕</button>
+      <div class="cq-zoom-palco">${g&&RAR.indexOf(r)>=2?'<span class="cq-zoom-luz cq-zoom-luz2" aria-hidden="true"></span>':""}<span class="cq-zoom-luz" aria-hidden="true"></span><span class="cq-zoom-e">${emblema(x,{tam:200,bloqueada:!g})}</span></div>
       <p class="cq-zoom-r"><span class="cq-pill cq-pill-${r}">${esc(NOME_RAR[r])}</span><span>${esc(GRUPO[x.grupo]||"")}</span></p>
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
-      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",15)} Ainda bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
-      ${g&&donoConquistas().eu&&typeof carregarCompartilhar==="function"?`<button type="button" class="shr-abrir" data-shr>${typeof ICO_DISCORD_BALAO==="string"?ICO_DISCORD_BALAO:""}Imagem para o Discord</button>`:""}
+      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",15)} Em breve: chega com o jogo Pixel Meme, na Memepédia`:`${ico("cadeado",15)} Ainda bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
+      ${g&&donoConquistas().eu?`<div class="cq-shr">${logado()&&window.Api&&Api.publicar?`<button type="button" class="shrbtn" data-pub><span class="ci">${typeof icon==="function"?icon("share"):ico("camera",18)}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}
+        ${typeof carregarCompartilhar==="function"?`<button type="button" class="shrbtn shr-discord" data-shr><span class="ci">${typeof ICO_DISCORD==="string"?ICO_DISCORD:""}</span><span class="tx">Compartilhar no Discord<small>Imagem ou GIF da conquista</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}</div>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
     document.body.appendChild(d);d.showModal();som("conquistaPassa");
     // FLIP: o emblema sai do tamanho e da posição de onde foi tocado
@@ -310,6 +328,19 @@
         requestAnimationFrame(()=>requestAnimationFrame(()=>{alvo.classList.add("voa");alvo.style.transform="";caixa.classList.remove("entrando")}))}}
     const fechar=()=>{if(!d.open)return;d.classList.add("sai");setTimeout(()=>d.close(),reduz()?0:180)};
     d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar();
+      // compartilhar no perfil: o mesmo caminho do álbum (aviso de como vai aparecer, legenda opcional, publicar)
+      if(e.target.closest("[data-pub]")){const caixa=d.querySelector(".cq-shr"),u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;
+        caixa.innerHTML=`<div class="cq-pubf"><h3>Compartilhar no seu perfil</h3><p>A conquista <b>${esc(x.nome)}</b> vai aparecer nas publicações do seu perfil, para quem visitar.</p>
+          <label for="cqPubL">Legenda (opcional)</label><textarea id="cqPubL" maxlength="140" rows="3" placeholder="Escreva algo sobre essa conquista…"></textarea><small id="cqPubN" aria-live="polite">140 caracteres restantes</small>
+          <div class="cq-pubf-bt"><button type="button" class="cq-bt pri" data-pubok>Publicar no meu perfil</button><button type="button" class="cq-bt" data-pubx>Cancelar</button></div><p class="cq-pub-msg" role="status" aria-live="polite"></p></div>`;
+        const t=caixa.querySelector("textarea");t.oninput=()=>{caixa.querySelector("#cqPubN").textContent=`${140-[...t.value].length} caracteres restantes`};t.focus();
+        caixa.querySelector("[data-pubx]").onclick=()=>{d.close();detalhe(x,origem)};
+        caixa.querySelector("[data-pubok]").onclick=async ev=>{const b=ev.currentTarget,m=caixa.querySelector(".cq-pub-msg");b.disabled=true;m.textContent="Publicando…";
+          try{await Api.publicar({conquista_id:x.id,legenda:t.value.trim()||null},{silencioso:true});som("conquistaPassa");
+            try{document.dispatchEvent(new CustomEvent("ns:publicou",{detail:{tipo:"conquista",id:x.id}}))}catch(er){}
+            m.textContent="Publicado no seu perfil!";if(typeof toast==="function")toast("Publicado no seu perfil!");
+            caixa.querySelector(".cq-pubf-bt").innerHTML=`${u&&!/perfil\.html/.test(location.pathname)?`<a class="cq-bt pri" href="perfil.html?u=${encodeURIComponent(u.apelido)}">Ver no meu perfil</a>`:""}<button type="button" class="cq-bt" data-x>Fechar</button>`}
+          catch(er){b.disabled=false;m.textContent=(er&&er.erro)||"Não consegui publicar agora."}};return}
       const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();if(!dono.eu)return;sb.disabled=true;
         carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:dono.apelido,gato:dono.gato,eu:dono.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
     d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
@@ -318,7 +349,7 @@
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
-  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",secretas:"interroga"};
+  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",pixelmeme:"pixel",secretas:"interroga"};
   const icGrupo=(gk,tam)=>ico(IC_GRUPO_N[gk]||"estrela",tam||18);
   const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
     kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,
@@ -326,27 +357,32 @@
     flogao:a=>`flog de ${a} › conquistas`,myspace:a=>`${a}'s Conquistas`,blog:a=>`Blog de ${a} › Conquistas`,tumblr:a=>`${a} › conquistas`,pinterest:a=>`${a} › Pasta: Conquistas`};
   function abrirLista(cq,o){o=o||{};if(!cq||!cq.itens)return;
     const eu=!!o.eu,max=3;let dest=(cq.destaque_escolhido?cq.destaque:[]).slice(0,max),filtro="todas";
+    const revelados=new Set(); // secretas que a pessoa pediu para revelar o nome (uma por uma)
+    // lista ou grade: a escolha fica guardada neste navegador
+    let modo="lista";try{modo=localStorage.getItem("ns_cq_modo")==="grade"?"grade":"lista"}catch(e){}
     const lay=(o.layout||"").replace(/[^a-z]/g,""),apel=esc(o.apelido||"você");
     let d=document.querySelector("dialog.cq-dlg");if(d)d.remove();
     d=document.createElement("dialog");d.className="cq-dlg"+(lay?" cq-lay-"+lay:"");d.setAttribute("aria-labelledby","cqLT");
     const pct=cq.total?Math.round(cq.ganhas/cq.total*100):0;
-    const cont={},tot={};cq.itens.forEach(x=>{const r=rarOk(x.raridade);tot[r]=(tot[r]||0)+1;if(x.ganha_em)cont[r]=(cont[r]||0)+1});
+    const cont={},tot={};cq.itens.forEach(x=>{if(x.em_breve)return;const r=rarOk(x.raridade);tot[r]=(tot[r]||0)+1;if(x.ganha_em)cont[r]=(cont[r]||0)+1});
     const pctPg=x=>x.progresso&&x.progresso.meta?Math.min(1,x.progresso.atual/x.progresso.meta):0;
     let n=0;
-    const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso;
-      return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
+    const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso,pode=!g&&x.secreta&&x.spoiler,sp=pode&&revelados.has(x.id),id0=x.id;
+      if(sp)x=Object.assign({},x,{nome:x.spoiler.nome});
+      return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}${x.em_breve?" breve":""}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
         <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
         <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
-        <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
+        <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}${sp?` · <span class="cq-card-sp">revelada</span>`:""}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
-          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",13)} Bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
+          ${pode?`<button type="button" class="cq-revela" data-revelar="${esc(id0)}" aria-pressed="${sp}">${ico("olho",16)}<span>${sp?"Esconder o nome":"Revelar o nome"}</span></button>`:""}
+          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",13)} Em breve: chega com o jogo Pixel Meme`:`${ico("cadeado",13)} Bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
           ${g&&x.meme?`<a class="cq-card-m" href="memepedia.html#${encodeURIComponent(x.meme)}">Ver o meme na Memepédia</a>`:""}</span>
         ${eu&&g?`<button type="button" class="cq-est" data-est="${esc(x.id)}" aria-pressed="${dest.includes(x.id)}" title="Mostrar na vitrine do perfil">${dest.includes(x.id)?"★":"☆"}<span class="cq-sr">Destacar no perfil</span></button>`:""}</li>`};
     const ordenar=l=>l.slice().sort((a,b)=>(!!b.ganha_em-!!a.ganha_em)||RAR.indexOf(b.raridade)-RAR.indexOf(a.raridade));
     // "quase lá": as bloqueadas com mais progresso (só o dono vê progresso)
     const quase=cq.itens.filter(x=>!x.ganha_em&&pctPg(x)>0&&x.id!=="platina").sort((a,b)=>pctPg(b)-pctPg(a)).slice(0,3);
     const quaseHTML=()=>filtro!=="todas"||!quase.length?"":`<section class="cq-quase" aria-label="Quase lá"><h3>${ico("fogo",18)} Quase lá</h3><ul>${quase.map(x=>{const p=Math.round(pctPg(x)*100);
-      return `<li class="cq-c-${rarOk(x.raridade)}"><span class="cq-quase-e">${emblema(x,{tam:40,bloqueada:true})}</span><span class="cq-quase-t"><b>${esc(x.nome)}</b><span class="cq-barra" role="progressbar" aria-label="Progresso de ${esc(x.nome)}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(3,p)}%"></i></span><small>${p}% · ${x.progresso.atual.toLocaleString("pt-BR")} de ${x.progresso.meta.toLocaleString("pt-BR")}</small></span></li>`}).join("")}</ul></section>`;
+      return `<li class="cq-c-${rarOk(x.raridade)}"><span class="cq-quase-e">${emblema(x,{tam:40,bloqueada:true})}</span><span class="cq-quase-t"><b>${esc(x.nome)}</b><span class="cq-quase-d">${esc(x.desc)}</span><span class="cq-barra" role="progressbar" aria-label="Progresso de ${esc(x.nome)}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(3,p)}%"></i></span><small>${p}% · ${x.progresso.atual.toLocaleString("pt-BR")} de ${x.progresso.meta.toLocaleString("pt-BR")}</small></span></li>`}).join("")}</ul></section>`;
     const grupos=()=>{n=0;return quaseHTML()+ORDEM_GRUPO.filter(gk=>filtro==="todas"||filtro===gk).map(gk=>{const l=cq.itens.filter(x=>x.grupo===gk);if(!l.length)return "";const t=l.filter(x=>x.ganha_em).length;
       return `<section class="cq-gr"><h3><span class="cq-gr-ic" aria-hidden="true">${icGrupo(gk,20)}</span><span class="cq-gr-n">${esc(GRUPO[gk])}</span><small>${t} de ${l.length}</small><span class="cq-gr-b" aria-hidden="true"><i style="width:${Math.round(t/l.length*100)}%"></i></span></h3><ul>${ordenar(l).map(card).join("")}</ul></section>`}).join("")};
     const abas=["todas",...ORDEM_GRUPO.filter(gk=>cq.itens.some(x=>x.grupo===gk))];
@@ -366,16 +402,27 @@
         ${vit.length?`<div class="cq-dlg-vit" role="group" aria-label="Em destaque"><span class="cq-dlg-vit-t">Em destaque</span><span class="cq-dlg-vit-m">${vit.map(x=>`<span title="${esc(x.nome)}">${emblema(x,{tam:58})}</span>`).join("")}</span></div>`:""}
         <button type="button" class="cq-x" data-x aria-label="Fechar">✕</button></header>
       <nav class="cq-abas" role="tablist" aria-label="Filtrar conquistas">${abas.map(a=>`<button type="button" role="tab" aria-selected="${a===filtro}" data-aba="${a}">${a==="todas"?`${ico("brilhos",16)} Todas`:`${icGrupo(a,16)} ${esc(GRUPO[a])}`}</button>`).join("")}</nav>
+      <div class="cq-ferr"><div class="cq-modo" role="group" aria-label="Ver as conquistas em">
+          <button type="button" data-modo="lista" aria-pressed="${modo==="lista"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>Lista</button>
+          <button type="button" data-modo="grade" aria-pressed="${modo==="grade"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Grade</button></div></div>
       ${eu?`<p class="cq-dica">Toque na ☆ para escolher até ${max} conquistas para a vitrine. Sem escolha, aparecem as mais raras.</p>`:""}
-      <div class="cq-grs">${grupos()}</div>
+      <div class="cq-grs cq-${modo}">${grupos()}</div>
       ${eu?`<footer><span class="cq-msg" role="status" aria-live="polite"></span><button type="button" class="cq-bt pri" data-salvar>Salvar vitrine</button></footer>`:""}</div>`;
     document.body.appendChild(d);
     const msg=d.querySelector(".cq-msg"),nEl=d.querySelector("#cqDestN"),grs=d.querySelector(".cq-grs");
     d.addEventListener("click",async e=>{
       if(e.target===d||e.target.closest("[data-x]")){d.close();return}
-      const zv=e.target.closest("[data-cq-ver]");if(zv){detalhe(cq.itens.find(x=>x.id===zv.dataset.cqVer),zv);return}
+      const zv=e.target.closest("[data-cq-ver]");if(zv){let it=cq.itens.find(x=>x.id===zv.dataset.cqVer);
+        if(it&&revelados.has(it.id)&&!it.ganha_em&&it.spoiler)it=Object.assign({},it,{nome:it.spoiler.nome});detalhe(it,zv);return}
       const ab=e.target.closest("[data-aba]");
-      if(ab){filtro=ab.dataset.aba;d.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-selected",String(b===ab)));grs.innerHTML=grupos();grs.scrollTop=0;return}
+      if(ab){filtro=ab.dataset.aba;d.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-selected",String(b===ab)));
+        grs.innerHTML=grupos();grs.scrollTop=0;return}
+      const mb=e.target.closest("[data-modo]");
+      if(mb){modo=mb.dataset.modo;try{localStorage.setItem("ns_cq_modo",modo)}catch(er){}
+        d.querySelectorAll("[data-modo]").forEach(b=>b.setAttribute("aria-pressed",String(b===mb)));grs.classList.toggle("cq-lista",modo==="lista");grs.classList.toggle("cq-grade",modo==="grade");return}
+      const rv=e.target.closest("[data-revelar]");
+      if(rv){const id=rv.dataset.revelar;if(revelados.has(id))revelados.delete(id);else revelados.add(id);const y=grs.scrollTop;grs.innerHTML=grupos();grs.scrollTop=y;
+        const nb=grs.querySelector(`[data-revelar="${CSS.escape(id)}"]`);nb&&nb.focus({preventScroll:true});return}
       const b=e.target.closest("[data-est]");
       if(b){const id=b.dataset.est,on=dest.includes(id);
         if(!on&&dest.length>=max){msg.textContent=`Você já escolheu ${max}. Tire uma estrela antes.`;return}

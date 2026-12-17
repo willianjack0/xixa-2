@@ -348,7 +348,9 @@ function carregarCompartilhar(){if(window.Compartilhar)return Promise.resolve(wi
   SHR_PRONTO=new Promise((ok,erro)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="/compartilhar.css?v="+v;document.head.appendChild(l);
     const s=document.createElement("script");s.src="/compartilhar.js?v="+v;s.onload=()=>ok(window.Compartilhar);s.onerror=()=>{SHR_PRONTO=null;erro(new Error("falhou"))};document.head.appendChild(s)});
   return SHR_PRONTO}
-const ICO_DISCORD_BALAO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>';
+// logo do Discord (para o botão de mandar a imagem para o Discord)
+const ICO_DISCORD='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.32 4.37A19.79 19.79 0 0 0 15.43 2.86a.07.07 0 0 0-.08.04c-.21.38-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.89.08.08 0 0 0-.04.11c.36.7.77 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg>';
+const ICO_DISCORD_BALAO=ICO_DISCORD;
 // miniatura leve das imagens de memes/ (WebP de 480px gerado no build em memes/p/). Grades e listas pedem a miniatura;
 // se ela não existir (site rodando sem o build), o <img> volta sozinho para a imagem original (ouvinte de erro abaixo).
 const MINI_ORIG={};
@@ -632,6 +634,7 @@ const foraDaAla=id=>!!(ALA&&MEMES_TODOS&&!MEMES.some(m=>m.id===id)&&MEMES_TODOS.
 function montarAla(){
   if(!ALA||document.querySelector(".ala-faixa"))return;
   document.body.classList.add("ala");
+  if(window.Conquistas)Conquistas.evento("ala"); // conquista: entrou na ala
   const f=document.createElement("div");f.className="ala-faixa";f.setAttribute("role","region");f.setAttribute("aria-label",ALA_CAT);
   f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><button class="ala-volta" type="button">← Voltar para todos os memes</button>`;
   f.querySelector(".ala-volta").onclick=sairDaAla;

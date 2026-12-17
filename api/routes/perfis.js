@@ -1,9 +1,9 @@
 // Perfil público e recados: GET /api/perfil/:apelido, GET|POST /api/perfil/:apelido/recados, DELETE /api/recados/:id.
-// Publicações (figurinha compartilhada do álbum): POST /api/publicacoes, DELETE /api/publicacoes/:id.
+// Publicações (figurinha compartilhada do álbum ou conquista): POST /api/publicacoes { carta_id | conquista_id }, DELETE /api/publicacoes/:id.
 // Tudo exige login (o site inteiro é fechado). Escrita com CSRF (router). Recado: 10 por usuário a cada 10 min.
 import { send, lerJson, limited } from '../lib/http.js';
 import { ErroNegocio } from '../economia/servico.js';
-import { perfilPublico, listarRecados, criarRecado, apagarRecado, publicarFigurinha, apagarPublicacao } from '../perfil/publico.js';
+import { perfilPublico, listarRecados, criarRecado, apagarRecado, publicarFigurinha, publicarConquista, apagarPublicacao } from '../perfil/publico.js';
 import { darNota, marcar, tocar } from '../perfil/interacoes.js';
 
 const A = { autenticada: true };
@@ -54,6 +54,7 @@ export default function registrar(r) {
     if (limited('pub:' + usuario.id, LIMITE_PUBLICACOES_10MIN)) return send(res, 429, { erro: 'Muitas publicações seguidas. Aguarde um pouco.' });
     const b = await lerJson(req);
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
+    if (b.conquista_id !== undefined) return send(res, 201, await publicarConquista(pool, usuario, b.conquista_id, b.legenda));
     return send(res, 201, await publicarFigurinha(pool, usuario, b.carta_id, b.legenda));
   }), A);
 

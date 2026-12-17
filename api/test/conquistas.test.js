@@ -19,7 +19,7 @@ test('catálogo: ids únicos, raridade e grupo válidos, nome de verbete, platin
     assert.equal(cumpre(x, {}), false, x.id + ': sem métricas não ganha');
   }
   for (const r of RARIDADES) assert.ok(CONQUISTAS.some((x) => x.raridade === r), 'tem ' + r);
-  assert.equal(CONQUISTAS.find((x) => x.id === 'platina').meta, CONQUISTAS.length - 1);
+  assert.equal(CONQUISTAS.find((x) => x.id === 'platina').meta, CONQUISTAS.filter((x) => x.id !== 'platina' && !x.em_breve).length);
   const sec = publica(CONQUISTAS.find((x) => x.secreta), null);
   assert.equal(sec.nome, '???'); assert.equal(sec.emoji, null); assert.equal(sec.meme, null);
 });
@@ -62,7 +62,8 @@ test('conta nova: nada ganho, catálogo inteiro, progresso começa em zero', { s
   const a = await novo();
   const r = await GET('/api/conquistas', a.u);
   assert.equal(r.status, 200);
-  assert.equal(r.json.total, CONQUISTAS.length); assert.equal(r.json.itens.length, CONQUISTAS.length);
+  assert.equal(r.json.total, CONQUISTAS.filter((x) => !x.em_breve).length); assert.equal(r.json.itens.length, CONQUISTAS.length);
+  for (const x of r.json.itens.filter((i) => i.id.startsWith('pixel-'))) { assert.equal(x.em_breve, true); assert.equal(x.ganha_em, null); assert.ok(!('progresso' in x)); }
   assert.deepEqual(r.json.nao_vistas, []); assert.deepEqual(r.json.destaque, []);
   assert.deepEqual(item(r, 'pacotes-25').progresso, { atual: 0, meta: 25 });
   for (const x of r.json.itens.filter((i) => i.secreta)) { assert.equal(x.nome, '???'); assert.ok(!('progresso' in x)); }
@@ -192,4 +193,20 @@ test('vistas e vitrine: só da própria pessoa, até 3, sem repetir; perfil púb
   const p2 = (await GET('/api/perfil/' + a.u, b.u)).json;
   assert.equal(p2.conquistas.destaque[0], 'pacotes-25', 'sem escolha: a mais rara primeiro');
   assert.equal(p2.conquistas.destaque_escolhido, false);
+});
+
+test('novas marcas: ala LGBTQIAPN+, categorias (só as que existem, uma vez cada) e primeira imagem compartilhada', { skip }, async () => {
+  const a = await novo();
+  for (const t of ['ala', 'compartilhou']) {
+    assert.equal((await POST('/api/conquistas/evento', { tipo: t }, a.u)).json.nova, true, t);
+    assert.equal((await POST('/api/conquistas/evento', { tipo: t }, a.u)).json.nova, false, t + ': uma marca só');
+  }
+  const cats = (await q('SELECT nome FROM categorias ORDER BY nome LIMIT 5')).map((x) => x.nome);
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'categoria', ref: 'nao-existe-zz' }, a.u)).json.nova, false, 'categoria que não existe');
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'categoria', ref: '' }, a.u)).status, 422);
+  for (const c of cats) assert.equal((await POST('/api/conquistas/evento', { tipo: 'categoria', ref: c }, a.u)).json.nova, true, c);
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'categoria', ref: cats[0].toUpperCase() }, a.u)).json.nova, false, 'mesma categoria de novo');
+  const r = await GET('/api/conquistas', a.u);
+  for (const id of ['ala-lgbt', 'compartilhou']) assert.ok(ganhas(r).includes(id), id);
+  assert.equal(ganhas(r).includes('categorias-5'), cats.length >= 5, '5 categorias');
 });

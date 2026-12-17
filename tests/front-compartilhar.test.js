@@ -45,7 +45,7 @@ async function abrirPerfil({ ehMeu = true } = {}) {
   return { ctx, page, erros };
 }
 
-test("conquista: o detalhe tem \"Imagem para o Discord\" (só ganha), o diálogo desenha cada layout no tamanho certo e baixa o PNG", opts, async () => {
+test("conquista: o detalhe tem \"Compartilhar no Discord\" (só ganha), o diálogo desenha cada layout no tamanho certo e baixa o PNG", opts, async () => {
   const { ctx, page, erros } = await abrirPerfil();
   await page.click(".cq-vit-i");
   await page.waitForSelector("dialog.cq-zoom [data-shr]");
@@ -73,6 +73,26 @@ test("conquista: o detalhe tem \"Imagem para o Discord\" (só ganha), o diálogo
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-acao="baixar"]')]);
   assert.strictEqual(dl.suggestedFilename(), "naosalvo-conquista-konami.png");
   assert.match(await page.textContent(".shr-msg"), /baixado/);
+  // GIF animado: 20 quadros que repetem, baixado como .gif
+  await page.click(".shr-arq:has(input[value=gif])");
+  await page.waitForFunction(() => { const b = document.querySelector('[data-acao="discord"]'); return b && !b.disabled; }, null, { timeout: 60000 });
+  const [dg] = await Promise.all([page.waitForEvent("download"), page.click('[data-acao="baixar"]')]);
+  assert.strictEqual(dg.suggestedFilename(), "naosalvo-conquista-konami.gif");
+  const gif = fs.readFileSync(await dg.path());
+  assert.strictEqual(gif.subarray(0, 6).toString(), "GIF89a");
+  let quadros = 0; for (let i = 0; i < gif.length - 1; i++) if (gif[i] === 0x21 && gif[i + 1] === 0xf9 && gif[i + 2] === 4) quadros++;
+  assert.ok(quadros >= 20, "quadros: " + quadros);
+  assert.ok(gif.length < 8 * 1024 * 1024, "cabe no Discord: " + gif.length);
+  await page.click(".shr-arq:has(input[value=png])");
+  await page.waitForFunction(() => !document.querySelector('[data-acao="discord"]').disabled);
+  // Discord: botão com o logo; copia a imagem e abre o Discord (sem o programa, cai no Discord do navegador)
+  assert.ok(await page.$('[data-acao="discord"] svg path'));
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
+  await page.evaluate(() => { window.open = (u) => { window.__aberto = u; return null; }; });
+  await page.click('[data-acao="discord"]');
+  await page.waitForFunction(() => window.__aberto, null, { timeout: 8000 });
+  assert.match(await page.evaluate(() => window.__aberto), /^https:\/\/discord\.com\/channels\/@me$/);
+  assert.match(await page.textContent(".shr-msg"), /Abrindo o Discord/);
   // controles com nome e alvo de toque
   const pequenos = await page.$$eval("dialog.shr-dlg button, dialog.shr-dlg .shr-lay-c, dialog.shr-dlg .shr-fd-c, dialog.shr-dlg .shr-swl", (l) => l.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()));
   assert.deepStrictEqual(pequenos, []);

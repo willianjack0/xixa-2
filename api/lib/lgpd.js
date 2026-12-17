@@ -51,6 +51,7 @@ export async function excluirConta(ctx, confirmar) {
     // conteúdo do perfil e contatos
     await cli.query('DELETE FROM recados WHERE dono_id = $1', [id]);          // o que os outros escreveram NO perfil dela
     await cli.query('DELETE FROM publicacoes WHERE usuario_id = $1', [id]);   // publicações do perfil
+    await cli.query('DELETE FROM publicacoes_conquistas WHERE usuario_id = $1', [id]); // conquistas compartilhadas no perfil
     await cli.query('DELETE FROM notificacoes WHERE usuario_id = $1', [id]);  // o sininho dela
     // visitas, notas, marcas e toques: os que ela recebeu e os que ela deu
     for (const t of ['perfil_visitas', 'perfil_notas', 'perfil_marcas', 'perfil_toques']) {

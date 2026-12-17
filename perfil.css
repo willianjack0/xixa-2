@@ -474,3 +474,13 @@ html.pf-previa body{background:#fff}
 .pf-tools .pf-tb.pf-tb-dc{background:#5865f2;border-color:#5865f2;color:#fff}
 .pf-tools .pf-tb.pf-tb-dc:hover{background:#4752c4;border-color:#4752c4}
 .pf-tb-dc svg{width:18px;height:18px;flex:none}
+/* conquista compartilhada no perfil: emblema + nome e legenda, na cor da raridade */
+#pf .pf-post .pmid.pcq,.pf-post .pcq{display:flex;align-items:center;gap:12px;max-width:min(100%,460px);width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--pcq) 55%,#0000001f);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--pcq) 18%,#fff),#fff 70%);color:#1b1f2e;font:inherit;text-align:left;cursor:zoom-in}
+.pf-post .pcq svg{flex:none;width:76px;height:auto;filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--pcq) 45%,transparent))}
+.pf-post .pcq>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-post .pcq small{font:800 11.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--pcq) 55%,#000)}
+.pf-post .pcq b{font:800 16px/1.2 "Baloo 2",Inter,sans-serif;color:#1b1f2e}
+.pf-post .pcq>span>span{font-size:13px;line-height:1.35;color:#3a4152}
+.pf-post .pcq:focus-visible{outline:3px solid #0a6a9a;outline-offset:2px}
+.pcq-comum{--pcq:#9fb0c8}.pcq-rara{--pcq:#4aa3ff}.pcq-epica{--pcq:#b07cff}.pcq-lendaria{--pcq:#e0a800}.pcq-mitica{--pcq:#ff7ae6}
