@@ -177,10 +177,12 @@ test("abrir pacote sem spoiler: carteira e álbum só são buscados depois da re
   await page.waitForFunction(() => document.getElementById("paCnt").textContent === "3 de 5");
   await page.click("#paPular"); // pula para o resumo
   await page.waitForFunction(() => getComputedStyle(document.getElementById("pkS")).visibility === "visible");
-  await page.waitForFunction(() => /Colaborador/.test(document.getElementById("wallet").textContent));
+  // espera o saldo NOVO no cabeçalho: "Colaborador" já estava lá antes de abrir o pacote, então esperar por ele
+  // passava na hora e a conferência do saldo às vezes pegava a carteira antiga (123) — o teste "instável" do pacote
+  await page.waitForFunction(() => /\b173\b/.test(document.getElementById("wallet").textContent + "|" + (document.getElementById("coins")?.textContent || "")));
   assert.strictEqual(api.n("GET /api/carteira"), cart0 + 1);
   assert.strictEqual(api.n("GET /api/album"), alb0 + 1);
-  assert.match(await carteiraTxt(page), /173|173\b|\b173\b/);
+  assert.match(await carteiraTxt(page), /\b173\b/);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

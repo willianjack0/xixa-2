@@ -90,7 +90,8 @@ export function htmlDoVerbete(meme, origem) {
   const id = encodeURIComponent(meme.id);
   return htmlDePrevia({
     titulo: `${resumo(meme.titulo, 90)}${meme.ano ? ` (${meme.ano})` : ''} — Memepédia · NÃO SALVO`,
-    descricao: resumo(textoPuro(meme.verbete), 200) || resumo(meme.descricao, 200) || 'Verbete da Memepédia, a enciclopédia dos memes brasileiros do NÃO SALVO.',
+    descricao: resumo(textoPuro(meme.verbete), 200) || resumo(meme.descricao, 200)
+      || `${resumo(meme.titulo, 90)}${meme.ano ? `, meme de ${meme.ano}` : ''}: de onde veio, por que viralizou e por onde anda. Verbete da Memepédia do NÃO SALVO.`,
     img: imagemDaPrevia(meme, origem, { url: `${origem}/og/memepedia.jpg`, largura: 1200, altura: 630 }),
     alvo: `${origem}/memepedia.html#${id}`,
     pagina: `${origem}/memepedia/${id}`

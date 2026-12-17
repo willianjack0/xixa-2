@@ -108,9 +108,12 @@ test("sininho: contador, lista, marcar todas como lidas; some sem login", opts, 
 
 test("nginx: /memepedia/<id> leva os robôs de prévia para /api/og/memepedia/<id> e as pessoas para memepedia.html#<id>", () => {
   const ng = fs.readFileSync(path.join(RAIZ, "deploy/nginx.conf"), "utf8");
-  assert.match(ng, /location ~ "\^\/memepedia\/\(\[A-Za-z0-9_-\]\{1,100\}\)\/\?\$"/);
-  assert.match(ng, /if \(\$robo_previa\) \{ return 302 \/api\/og\/memepedia\/\$1; \}/);
-  assert.match(ng, /return 302 \/memepedia\.html#\$1;/);
+  // captura nomeada: o map $robo_previa tem regex com grupo e, avaliado no if, troca o $1 pelo nome do robô
+  assert.match(ng, /location ~ "\^\/memepedia\/\(\?<verbete>\[A-Za-z0-9_-\]\{1,100\}\)\/\?\$"/);
+  assert.match(ng, /if \(\$robo_previa\) \{ return 302 \/api\/og\/memepedia\/\$verbete; \}/);
+  assert.match(ng, /return 302 \/memepedia\.html#\$verbete;/);
+  const bloco = ng.slice(ng.indexOf("location ~ \"^/memepedia/"), ng.indexOf("}", ng.indexOf("return 302 /memepedia.html")));
+  assert.doesNotMatch(bloco, /\$1\b/, "nada de $1 depois do if com $robo_previa");
   const mp = fs.readFileSync(path.join(RAIZ, "memepedia.html"), "utf8");
   assert.match(mp, /new URL\("\/memepedia\/"\+encodeURIComponent\(id\)/, "o botão copia o link curto, que tem prévia");
   assert.match(mp, /Copiar link do verbete/);

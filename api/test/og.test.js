@@ -60,6 +60,7 @@ test('htmlDoVerbete: título da Memepédia, resumo do verbete sem marcação, im
   assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/o\.test\/memepedia\.html#estou-sentindo-uma-treta"/);
   assert.match(htmlDoVerbete({ id: 'a', titulo: 'A', descricao: 'Só a descrição' }, 'https://o.test'), /og:description" content="Só a descrição"/);
   assert.match(htmlDoVerbete({ id: 'a', titulo: 'A' }, 'https://o.test'), /og:image" content="https:\/\/o\.test\/og\/memepedia\.jpg"/);
+  assert.match(htmlDoVerbete({ id: 'a', titulo: 'Treta', ano: 2009 }, 'https://o.test'), /og:description" content="Treta, meme de 2009: de onde veio, por que viralizou/);
 });
 
 test('selo de cuidado: a prévia nunca mostra a imagem do meme (nem a miniatura do vídeo)', () => {
