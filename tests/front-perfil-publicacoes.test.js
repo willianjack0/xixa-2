@@ -75,6 +75,10 @@ async function abrir(layout, vp, { recados = [], tema = null, meu = true, pubs =
   return { ctx, page, st, erros };
 }
 
+// o perfil mostra só o início; posts (memes) e fotos (figurinhas compartilhadas) abrem pelo menu.
+// Aqui o foco é o conteúdo das publicações, então revela todas as partes de uma vez.
+const mostrarTudo = (page) => page.evaluate(() => document.querySelectorAll("#pf .pf-oculto").forEach((e) => e.classList.remove("pf-oculto")));
+
 // ---- contraste calculado (WCAG) no navegador: cor efetiva do texto (com opacity) sobre o primeiro fundo opaco acima ----
 async function contrastes(page, raiz = "#pf") {
   return page.evaluate((raiz) => {
@@ -109,6 +113,7 @@ for (const vp of VPS) {
       for (const layout of TODOS) {
         const { ctx, page, erros } = await abrir(layout, vp, { tema });
         await page.waitForSelector(".pf-tools");
+        await mostrarTudo(page);
         const txt = await page.$eval("#pf", (e) => e.innerText);
         assert.match(txt, /Fazer sopa pá nóis/, layout + ": meme aprovado aparece");
         assert.ok(await page.$$eval("#pf [aria-label^='Figurinha'], #pf .pf-post .pf-carta", (l) => l.length) >= 2, layout + ": figurinhas publicadas aparecem");
@@ -129,10 +134,12 @@ for (const vp of VPS) {
 test("visitante: vê as publicações, mas sem botão de apagar; sem publicações não aparece seção vazia", opts, async () => {
   for (const layout of ["orkut", "twitter", "instagram", "facebook"]) {
     let { ctx, page } = await abrir(layout, VPS[1], { meu: false });
+    await mostrarTudo(page);
     assert.match(await page.$eval("#pf", (e) => e.innerText), /Fazer sopa pá nóis/);
     assert.strictEqual(await page.$$eval("[data-apub]", (l) => l.length), 0, layout);
     await ctx.close();
     ({ ctx, page } = await abrir(layout, VPS[1], { meu: false, pubs: [] }));
+    await mostrarTudo(page);
     assert.strictEqual(await page.$$eval(".pf-posts, .ig-grade", (l) => l.length), 0, layout + ": sem seção vazia");
     await ctx.close();
   }
@@ -140,13 +147,18 @@ test("visitante: vê as publicações, mas sem botão de apagar; sem publicaçõ
 
 test("dono sem publicações: dica para compartilhar no álbum", opts, async () => {
   const { ctx, page } = await abrir("orkut", VPS[1], { pubs: [] });
-  assert.match(await page.$eval(".pf-posts", (e) => e.innerText), /Compartilhe uma figurinha no álbum/);
+  await mostrarTudo(page);
+  // dono sem nada: "Fotos" (figurinhas compartilhadas) explica o álbum; "Posts" explica os memes aprovados
+  const textos = await page.$$eval(".pf-posts", (l) => l.map((e) => e.innerText).join("\n"));
+  assert.match(textos, /Compartilhe uma figurinha no álbum/);
+  assert.match(textos, /Quando um meme que você enviou entrar no acervo/);
   assert.ok(await page.$('.pf-posts a[href="album.html"]'));
   await ctx.close();
 });
 
 test("apagar publicação: 2 cliques confirmam, chama DELETE e some do perfil", opts, async () => {
   const { ctx, page, st, erros } = await abrir("twitter", VPS[1]);
+  await mostrarTudo(page);
   await page.click('[data-apub="f2"]');
   assert.deepStrictEqual(st.apagados, [], "o 1º clique só pede confirmação");
   await page.click('[data-apub="f2"]');

@@ -291,3 +291,21 @@ test("convidado: saveOldLink chamado direto pede login (sem 'tem 0 XP')", opts, 
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("tela de login: botão leva ao Sobre, que abre sem login (sem marca de convidado) e mostra o Login no cabeçalho", opts, async () => {
+  const { ctx, page, erros } = await abrir("/entrar.html", { convidado: false });
+  const bt = page.locator("a.ent-sobre");
+  assert.strictEqual(await bt.getAttribute("href"), "/sobre.html");
+  const r = await bt.boundingBox();
+  assert.ok(r.height >= 44, "alvo de toque >= 44px");
+  await bt.click();
+  await page.waitForURL(/\/sobre\.html$/);
+  await prontoConvidado(page);
+  await page.waitForTimeout(1200); // se o gate ou o cliente redirecionassem, a URL já teria mudado
+  assert.strictEqual(new URL(page.url()).pathname, "/sobre.html", "o Sobre não manda de volta ao login");
+  assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).visibility), "visible");
+  assert.strictEqual(await page.$$eval("#acct .account-login", (l) => l.length), 1, "botão Login no cabeçalho");
+  assert.strictEqual(await marca(page), null, "não grava a marca de convidado: as outras páginas continuam pedindo login");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});

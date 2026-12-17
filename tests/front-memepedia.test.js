@@ -65,8 +65,9 @@ test("home por década e página do ano (#ano/2012) com os verbetes do ano em gr
   assert.ok((await page.$$(".wk-dc")).length >= 3);
   await page.click('.wk-dc[href="#decada/2010"]'); await page.waitForSelector(".wk-dch");
   await page.click('.wk-dca a[href="#ano/2012"]');
-  await page.waitForSelector(".wk-anoh h1");
-  assert.strictEqual(await page.textContent(".wk-anoh h1"), "2012");
+  // a página da década também usa .wk-anoh (com .wk-dch): espera o cabeçalho do ano, não o da década que ainda está saindo
+  await page.waitForSelector(".wk-anoh:not(.wk-dch) h1");
+  assert.strictEqual(await page.textContent(".wk-anoh:not(.wk-dch) h1"), "2012");
   const n = await page.evaluate(() => MEMES.filter((m) => m.y === 2012).length);
   assert.strictEqual(await page.$$eval(".wk-rel a", (l) => l.length), n);
   assert.match(await page.textContent(".wk-anon"), /2011.*2013/);

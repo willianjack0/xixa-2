@@ -198,6 +198,18 @@ O texto do recado é guardado como texto puro: **o front sempre escapa** antes d
 - Quem fez a ação fica como `ator_id`; o texto guarda `{ator}` e o apelido entra na hora de listar (troca de apelido e conta excluída já saem certas).
 - Link só interno (`/...`). A faxina diária apaga as de mais de 90 dias e o que passar de 200 por pessoa; a exclusão da conta apaga as da pessoa.
 
+## Interações no perfil 🔒 (exigem `X-CSRF`)
+
+- `POST /api/perfil/:apelido/nota` `{ confiavel, legal, sexy }` (0 a 3 cada): avaliação do Orkut, uma por pessoa (pode mudar).
+- `POST /api/perfil/:apelido/marca` `{ tipo: fa|seguir|curtir|amigo|favorito, on: true|false }`: liga/desliga.
+- `POST /api/perfil/:apelido/toque` `{ tipo: cutucar|atencao|uhoh|sorrir }`: avisa no sininho; o mesmo toque à mesma pessoa só a cada 10 min (429).
+- Nunca no próprio perfil (422). Limite: 40 interações a cada 10 min por pessoa. Respostas de nota/marca trazem o resumo novo.
+- `GET /api/perfil/:apelido` agora traz `visitas: { total, hoje }` (uma por visitante por dia; o dono não conta) e
+  `interacoes: { notas: { votos, confiavel, legal, sexy, minha }, marcas: {tipo: n}, minhas_marcas: [], toques: {tipo: n} }`.
+- Cada rede mostra só as suas: Orkut (notas + virar fã), MSN (chamar a atenção; a tela de quem recebe treme), Facebook (cutucar), ICQ (uh-oh!),
+  Bate-papo (sorrir), Twitter/Vine/Instagram/Tumblr/Pinterest/Blog (seguir), MySpace/ICQ/MSN/Facebook (amigo), Ask/Winamp (curtir),
+  Home page/Fotolog/Flogão/Kazaa (favoritos). Exclusão de conta apaga as visitas, notas, marcas e toques dados e recebidos.
+
 ## Página de cada meme e mapa do site
 
 - `/meme/<id>` (nginx → `meme.html`): página própria do meme. Robôs de prévia de link (Discord, WhatsApp, Telegram...) recebem

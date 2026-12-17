@@ -102,10 +102,15 @@ async function abrir(layout, vp, { meu = false, mostrar = true } = {}) {
   return { ctx, page, st, erros };
 }
 
+// a vitrine fica na página "trocas" do perfil (fora do início em alguns visuais): abre pelo menu
+const abrirTrocas = (page) => page.waitForFunction(() => { const p = document.getElementById("pfs-trocas"); if (!p || !p.closest(".pf-oculto")) return true; const b = [...document.querySelectorAll('[data-ir="pfs-trocas"]')].find((x) => x.offsetParent); if (b) b.click(); return false; }, null, { polling: 200 });
+
 for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
   test(`vitrine de trocas nos 18 visuais ${vp.width}px: repetidas com ×N, "Você já tem" pelo álbum de quem visita, sem overflow, 44px e contraste`, opts, async () => {
     for (const layout of TODOS) {
       const { ctx, page, erros } = await abrir(layout, vp);
+      // a vitrine fica na página "trocas" do perfil (fora do início em alguns visuais): abre pelo menu
+      await abrirTrocas(page);
       await page.waitForSelector("#pf-vit .vit-tag"); // o álbum de quem visita chegou: marca a que já tem
       const r = await page.evaluate(() => ({
         n: document.querySelectorAll("#pf-vit .vit-it").length, sobra: [...document.querySelectorAll("#pf-vit .vit-n")].map((e) => e.textContent),
@@ -129,6 +134,7 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
 
 test('"Quero essa" abre a proposta com a figurinha já escolhida; sem vitrine ligada, quem visita não vê nada', opts, async () => {
   let { ctx, page } = await abrir("orkut", { width: 1280, height: 900 });
+  await abrirTrocas(page);
   await page.waitForSelector("#pf-vit .vit-tag");
   await page.click('[data-quero="orkut-3"]');
   await page.waitForSelector(".tr-dlg[open]");
@@ -144,6 +150,7 @@ test('"Quero essa" abre a proposta com a figurinha já escolhida; sem vitrine li
 
 test("dono: prévia só para ele, botão mostra/esconde salva na conta; no diálogo a escolha só vai no PATCH quando muda", opts, async () => {
   const { ctx, page, st, erros } = await abrir("kazaa", { width: 1280, height: 900 }, { meu: true, mostrar: false });
+  await abrirTrocas(page);
   await page.waitForSelector("#pf-vit");
   assert.match(await page.textContent("#pf-vit .vit-dono"), /Só você vê esta prévia/);
   assert.strictEqual(await page.$("#pf-vit [data-quero]"), null, "dono não propõe troca pra si");

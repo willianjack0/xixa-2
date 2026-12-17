@@ -44,6 +44,22 @@ export async function limparIpHash(pool, { lote = LOTE, maxLotes = MAX_LOTES } =
   return out;
 }
 
+// ---- visitas de perfil: "quem visitou quem" fica 90 dias; o contador acumulado (perfil_visitas_total) não muda ----
+export const VISITAS_DIAS = 90;
+
+/** Apaga linhas de perfil_visitas com mais de 90 dias (America/Sao_Paulo), em lotes. Devolve o total apagado. */
+export async function limparVisitas(pool, { lote = LOTE, maxLotes = MAX_LOTES, dias = VISITAS_DIAS } = {}) {
+  let total = 0;
+  for (let i = 0; i < maxLotes; i++) {
+    const r = await pool.query(
+      `DELETE FROM perfil_visitas WHERE ctid = ANY (ARRAY(
+         SELECT ctid FROM perfil_visitas WHERE dia < (now() AT TIME ZONE 'America/Sao_Paulo')::date - $2::int LIMIT $1))`, [lote, dias]);
+    total += r.rowCount;
+    if (r.rowCount < lote) break;
+  }
+  return total;
+}
+
 /** Roda já e depois a cada 6h. Nunca lança: erro vai para o log. Devolve o timer (unref: não segura o processo). */
 export function agendarLimpezaEventosIp(pool, { log = console, intervaloMs = A_CADA_MS } = {}) {
   const rodar = async () => {
@@ -59,6 +75,12 @@ export function agendarLimpezaEventosIp(pool, { log = console, intervaloMs = A_C
       if (n) log.log(`limpeza: ip_hash anulado em ${n} registros (${Object.entries(o).map(([t, v]) => t + ' ' + v).join(', ')})`);
     } catch (e) {
       log.error('limpeza de ip_hash falhou: ' + (e && e.message));
+    }
+    try {
+      const n = await limparVisitas(pool);
+      if (n) log.log(`limpeza: ${n} visitas de perfil com mais de ${VISITAS_DIAS} dias removidas`);
+    } catch (e) {
+      log.error('limpeza de perfil_visitas falhou: ' + (e && e.message));
     }
     try { await limparNotificacoes(pool); } catch (e) { log.error('limpeza de notificacoes falhou: ' + (e && e.message)); }
   };

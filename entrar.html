@@ -28,10 +28,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzh">
-<link rel="stylesheet" href="entrar.css?v=20261231zzzh">
+<link rel="stylesheet" href="theme.css?v=20261231zzzm">
+<link rel="stylesheet" href="entrar.css?v=20261231zzzm">
 <!-- esta tela não carrega o script da barreira de login (senão entra em laço de redirecionamento) -->
-<script src="/erros-site.js?v=20261231zzzh"></script>
+<script src="/erros-site.js?v=20261231zzzm"></script>
 <script>/* esta tela costuma redirecionar logo ao abrir: sem animação de entrada, para a troca de página não ficar pela metade */addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){});t.skipTransition()}})</script>
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
@@ -46,8 +46,14 @@
   <section class="ent-box" aria-labelledby="ent-h">
     <picture><source srcset="logo-hero.webp?v=4" type="image/webp"><img class="ent-logo" src="logo-hero.png?v=4" alt="Não Salvo" width="640" height="528"></picture>
     <span class="ent-kicker">Museu da internet brasileira</span>
-    <h1 id="ent-h">E no fim, o plano do <b>Não Salvo</b> era salvar.</h1>
+    <h1 id="ent-h">E no fim, o plano do <b>Não&nbsp;Salvo</b> era salvar.</h1>
     <p class="ent-lead">Os memes, os virais e as figurinhas estão te esperando. Entre com o seu Discord para visitar o museu e guardar o seu álbum.</p>
+
+    <a class="ent-sobre" href="/sobre.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7M8.5 11h5"/></svg>
+      <span>Primeira vez aqui? <b>Conheça a história do Não Salvo</b></span>
+      <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
 
     <div class="ent-aviso" id="aviso" role="alert" aria-live="assertive"></div>
 

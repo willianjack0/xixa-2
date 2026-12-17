@@ -157,7 +157,8 @@ for (const vp of VPS) {
   test(`cartas do perfil: textos >= 11px (${vp.width}px)`, opts, async () => {
     // o Orkut agora mostra as figurinhas como "amigos" (fotos quadradas); o MSN mantém a grade de cartas
     const { ctx, page, erros } = await abrir("msn", vp);
-    // as figurinhas ficam guardadas: abre a grade no botão "Mostrar todas"
+    // as figurinhas ficam numa página própria do perfil: abre pelo menu e depois em "Mostrar todas"
+    await page.locator('[data-ir="pfs-figurinhas"]:visible').first().click();
     await page.click("[data-todas]");
     await page.waitForSelector(".pf-carta .ft");
     const menores = await page.$$eval(".pf-carta .tp, .pf-carta .tp em, .pf-carta .nm, .pf-carta .ft", (l) => l.map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((n) => n < 11));
@@ -190,9 +191,9 @@ for (const vp of VPS) {
     assert.ok(!/Pesquisar/.test(await page.textContent(".pf-top")), "sem o campo Pesquisar decorativo");
     const abas = await page.$$eval(".abas a", (l) => l.map((a) => ({ cur: a.getAttribute("aria-current"), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width })));
     assert.ok(abas.every((a) => a.h >= 44 && a.w >= 44), JSON.stringify(abas));
-    assert.deepStrictEqual(abas.map((a) => a.cur), ["location", null, null]);
+    assert.deepStrictEqual(abas.map((a) => a.cur), ["location", null, null, null]); // Mural, Informações, Curtiu (favoritos), Fotos
     await page.click(".abas a:nth-child(3)");
-    assert.deepStrictEqual(await page.$$eval(".abas a", (l) => l.map((a) => a.getAttribute("aria-current"))), [null, null, "location"]);
+    assert.deepStrictEqual(await page.$$eval(".abas a", (l) => l.map((a) => a.getAttribute("aria-current"))), [null, null, "location", null]);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem overflow horizontal");
     assert.deepStrictEqual(erros, []);
     await ctx.close();

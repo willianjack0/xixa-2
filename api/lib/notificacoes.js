@@ -1,7 +1,9 @@
 // Notificações do sininho. `notificar` nunca derruba a ação principal: se gravar falhar, só registra no console.
 // O texto pode ter "{ator}", trocado pelo apelido atual de quem fez a ação na hora de listar.
 const MAX_TEXTO = 200, MAX_LINK = 300, DIAS = 90, POR_USUARIO = 200;
-export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusada', 'envio_aprovado', 'envio_recusado', 'conquista'];
+export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusada', 'envio_aprovado', 'envio_recusado', 'conquista',
+  // interações no perfil (perfil/interacoes.js)
+  'toque_cutucar', 'toque_atencao', 'toque_uhoh', 'toque_sorrir', 'marca_fa', 'marca_seguir', 'marca_curtir', 'marca_amigo', 'marca_favorito', 'nota'];
 
 /** Link só interno (começa com / e não é //algo nem javascript:). */
 export const linkInterno = (l) => {

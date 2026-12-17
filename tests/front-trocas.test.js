@@ -273,6 +273,9 @@ test("perfil: ofertas da pessoa no mural aparecem mesmo sem vitrine e dá pra ac
   const { ctx, page, api, erros } = await abrir("/perfil.html?u=ana_flogueira", { ofertasDela: [
     { id: 11, status: "aberta", proponente: "ana_flogueira", oferecida: carta(RAROS[1]), pedida: carta(RAROS[0]), expira_em: exp, pode_aceitar: true, bloqueio: null },
     { id: 13, status: "aberta", proponente: "ana_flogueira", oferecida: carta(RAROS[2]), pedida: carta(RAROS[4]), expira_em: exp, pode_aceitar: false, bloqueio: { codigo: "sem_a_carta", erro: "x" } }] });
+  // perfil por páginas (#296): as ofertas ficam na parte da vitrine, aberta pelo menu do visual
+  await page.waitForSelector(".vit-of", { state: "attached" });
+  await page.click('#pf [data-ir="pfs-trocas"]');
   await page.waitForSelector(".vit-of");
   assert.strictEqual(await page.$$eval(".vit-of", (l) => l.length), 2);
   assert.match(await page.$eval("#pf-vit", (e) => e.textContent), /No mural agora \(2\)/);

@@ -11,7 +11,9 @@
 
   function aviso(msg) { if (typeof toast === 'function') toast(msg, 3600); }
 
-  function convidado() { try { return localStorage.getItem('ns_convidado') === '1'; } catch (e) { return false; } }
+  // o Sobre é aberto a quem ainda não entrou (atalho da tela de login): lá o 401 não redireciona, como no modo convidado
+  function paginaAberta() { return /^\/sobre(\.html)?$/.test(location.pathname); }
+  function convidado() { if (paginaAberta()) return true; try { return localStorage.getItem('ns_convidado') === '1'; } catch (e) { return false; } }
   function limparConvidado() { try { localStorage.removeItem('ns_convidado'); } catch (e) { /* sem storage */ } }
 
   function irParaEntrar() {

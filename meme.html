@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzh"></script>
-<script src="gate.js?v=20261231zzzh"></script>
-<script src="cliente-economia.js?v=20261231zzzh"></script>
+<script src="erros-site.js?v=20261231zzzm"></script>
+<script src="gate.js?v=20261231zzzm"></script>
+<script src="cliente-economia.js?v=20261231zzzm"></script>
 <title>Meme · NÃO SALVO</title>
 <meta name="description" content="Um meme do museu da internet brasileira. Veja no NÃO SALVO.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/">
@@ -25,9 +25,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzh">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzh">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzh">
+<link rel="stylesheet" href="theme.css?v=20261231zzzm">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzm">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzm">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* Página própria de cada meme (/meme/<id>): capa grande, ficha, botões e memes da mesma época */
@@ -79,13 +79,13 @@
 </head>
 <body>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
-<script src="common.js?v=20261231zzzh"></script>
-<script src="sons-pacote.js?v=20261231zzzh"></script>
-<script src="conquistas.js?v=20261231zzzh"></script>
-<script src="data.js?v=20261231zzzh"></script>
-<script src="player.js?v=20261231zzzh"></script>
-<script src="viewer.js?v=20261231zzzh"></script>
-<script src="alertas.js?v=20261231zzzh"></script>
+<script src="common.js?v=20261231zzzm"></script>
+<script src="sons-pacote.js?v=20261231zzzm"></script>
+<script src="conquistas.js?v=20261231zzzm"></script>
+<script src="data.js?v=20261231zzzm"></script>
+<script src="player.js?v=20261231zzzm"></script>
+<script src="viewer.js?v=20261231zzzm"></script>
+<script src="alertas.js?v=20261231zzzm"></script>
 <script>
 renderHeader("meme",{sub:menuSite()});
 renderWallet();
@@ -96,8 +96,10 @@ const ORIGEM="https://naosalvo.fishlab.com.br";
 const RAR={"Comum":["#e7edf5","#243042"],"Relevante":["#dcf3e4","#155c31"],"Raro":["#dcebff","#0f4a8a"],"Relíquia":["#efe2ff","#5b2a99"],"Lendário":["#fff0c2","#6b4b00"],"Mítico":["#ffe0f4","#8a1663"]};
 const anoTxt=y=>{y=parseInt(y);return y<2000?"Anos 90":String(y)};
 const yKeyM=y=>{y=parseInt(y)||2020;return y<2000?"1995–1999":y>=2026?"2026":String(y)};
-const capaDe=m=>m.img?miniImg("/"+String(m.img).replace(/^\/+/,"")):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
-const capaGrande=m=>m.img?"/"+String(m.img).replace(/^\/+/,""):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
+// capa: arquivo do site (memes/...), capa de rede já com endereço completo (pbs.twimg.com) ou a do YouTube
+const caminho=i=>/^https?:\/\//i.test(String(i))?String(i):"/"+String(i).replace(/^\/+/,"");
+const capaDe=m=>m.img?miniImg(caminho(m.img)):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
+const capaGrande=m=>m.img?caminho(m.img):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 const linkMeme=id=>"/meme/"+encodeURIComponent(id);
 const dur=s=>s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
 const ehFoto=m=>m.tipo==="foto";
@@ -164,6 +166,6 @@ function pintar(){
 if(!ID||MEMES.find(x=>x.id===ID))pintar();else setTimeout(()=>{if(!PINTADO)pintar()},6000);
 document.addEventListener("ns:acervo",pintar);
 </script>
-<script src="/nav.js?v=20261231zzzh"></script>
+<script src="/nav.js?v=20261231zzzm"></script>
 </body>
 </html>

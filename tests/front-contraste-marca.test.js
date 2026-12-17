@@ -177,11 +177,13 @@ for (const tema of ["light", "dark"]) {
   });
 }
 
-test("hover dos links e botões de marca mantém >= 4,5:1 (claro e escuro)", opts, async () => {
+// o ano inicial da linha do tempo é sorteado e, com a imersão, cada década pinta as setas (.side) do seu jeito:
+// mede o texto do ano (.side b) e roda uma década de cada vez para não depender do sorteio
+for (const ano of ["", "#1998", "#2005", "#2012", "#2022"]) test(`hover dos links e botões de marca mantém >= 4,5:1 (claro e escuro)${ano ? " · linha em " + ano.slice(1) : ""}`, opts, async () => {
   for (const tema of ["light", "dark"]) {
-    const { ctx, page } = await abrir("/index.html", { w: 1280, h: 900, tema });
+    const { ctx, page } = await abrir("/index.html" + ano, { w: 1280, h: 900, tema });
     const falhas = [];
-    for (const sel of [".sec-title a", ".lnk", ".ft-cols button", ".side", ".chip:not(.on)"]) {
+    for (const sel of [".sec-title a", ".lnk", ".ft-cols button", ".side b", ".chip:not(.on)"]) {
       let el = null; for (const x of await page.$$(sel)) if (await x.isVisible()) { el = x; break; } if (!el) continue; // o primeiro visível (links da equipe ficam escondidos)
       await el.scrollIntoViewIfNeeded(); await el.hover(); await page.waitForTimeout(350);
       const r = await el.evaluate((e) => {

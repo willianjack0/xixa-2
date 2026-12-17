@@ -834,3 +834,10 @@ a.nt-it:hover,a.nt-it:focus-visible{background:var(--brand-soft)}
 /* selo da patente no ranking: cores calculadas para ler bem em cada tema (corSelo, common.js) */
 .selo-pat{color:var(--sl-tx)!important;background:var(--sl-bg)!important;box-shadow:inset 0 0 0 1px var(--sl-bd)}
 :root[data-theme="dark"] .selo-pat{color:var(--sd-tx)!important;background:var(--sd-bg)!important;box-shadow:inset 0 0 0 1px var(--sd-bd)}
+
+/* "chamar a atenção" (MSN): a página treme */
+@keyframes ns-treme{0%,100%{transform:none}10%,50%,90%{transform:translate(-7px,2px)}30%,70%{transform:translate(7px,-2px)}}
+body.ns-treme{animation:ns-treme .8s linear}
+@media(prefers-reduced-motion:reduce){body.ns-treme{animation:none}}
+.nt-toque_atencao{background:#fff1c7;color:#7a5200}.nt-marca_fa,.nt-marca_curtir{background:#fde4ef;color:#8f1d52}
+:root[data-theme="dark"] .nt-toque_atencao{background:#43360f;color:#ffd970}:root[data-theme="dark"] .nt-marca_fa,:root[data-theme="dark"] .nt-marca_curtir{background:#4a1a33;color:#ffb3d1}

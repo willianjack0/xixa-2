@@ -4,6 +4,7 @@ import { ErroNegocio, transacao, carregarRegras } from '../economia/servico.js';
 import { TROCA_PADRAO, ofertasNoMural } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
 import { notificar } from '../lib/notificacoes.js';
+import { visitar, resumo as resumoInteracoes } from './interacoes.js';
 import { listarDe as conquistasDe } from '../conquistas/servico.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
@@ -44,6 +45,7 @@ export async function perfilPublico(pool, apelido, visitante) {
   // conquistas: catálogo com as ganhas (secretas não ganhas ficam como "???") e a vitrine de até 3
   const cq = await conquistasDe(pool, u.id);
   const meme_favorito = await memeFavorito(pool, u.meme_favorito);
+  const [visitas, interacoes] = await Promise.all([visitar(pool, u.id, visitante), resumoInteracoes(pool, u.id, visitante)]);
   const porCol = {};
   for (const c of cartas) (porCol[c.colecao_id] ||= []).push(c);
   const colecoes = cols.map((k) => {
@@ -76,6 +78,7 @@ export async function perfilPublico(pool, apelido, visitante) {
       colecoes, cartas: minhas
     },
     recados: rc.n,
+    visitas, interacoes,
     publicacoes,
     conquistas: { total: cq.total, ganhas: cq.ganhas, destaque: cq.destaque, destaque_escolhido: cq.destaque_escolhido, itens: cq.itens }
   };

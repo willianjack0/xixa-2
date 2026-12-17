@@ -4,6 +4,7 @@
 import { send, lerJson, limited } from '../lib/http.js';
 import { ErroNegocio } from '../economia/servico.js';
 import { perfilPublico, listarRecados, criarRecado, apagarRecado, publicarFigurinha, apagarPublicacao } from '../perfil/publico.js';
+import { darNota, marcar, tocar } from '../perfil/interacoes.js';
 
 const A = { autenticada: true };
 const PERFIL = /^\/api\/perfil\/([^/]{1,60})$/;
@@ -11,6 +12,8 @@ const RECADOS = /^\/api\/perfil\/([^/]{1,60})\/recados$/;
 const UM_RECADO = /^\/api\/recados\/([^/]{1,30})$/;
 export const LIMITE_RECADOS_10MIN = 10;
 export const LIMITE_PUBLICACOES_10MIN = 20;
+export const LIMITE_INTERACOES_10MIN = 40;
+const INTERACAO = /^\/api\/perfil\/([^/]{1,60})\/(nota|marca|toque)$/;
 const PUBLICACAO = /^\/api\/publicacoes\/([^/]{1,30})$/;
 
 const ouErro = async (res, fn) => {
@@ -33,6 +36,15 @@ export default function registrar(r) {
     const b = await lerJson(req);
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
     return send(res, 201, await criarRecado(pool, dec(params[0]), usuario, b.texto));
+  }), A);
+
+  // interações no perfil de outra pessoa (notas do Orkut, marcas e toques): ver perfil/interacoes.js
+  r.post(INTERACAO, ({ req, res, pool, params, usuario }) => ouErro(res, async () => {
+    if (limited('interacao:' + usuario.id, LIMITE_INTERACOES_10MIN)) return send(res, 429, { erro: 'Muitas interações seguidas. Aguarde um pouco.' });
+    const b = await lerJson(req);
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
+    const fn = { nota: darNota, marca: marcar, toque: tocar }[params[1]];
+    return send(res, 200, await fn(pool, dec(params[0]), usuario, b));
   }), A);
 
   r.delete(UM_RECADO, ({ res, pool, params, usuario }) => ouErro(res, async () =>

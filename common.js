@@ -1230,7 +1230,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 // Só para quem entrou. Atualiza ao abrir a página, a cada 90 s com a aba visível e ao voltar para a aba.
 const Notif=(()=>{
   let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
-  const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",conquista:"star"};
+  const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",conquista:"star",
+    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star"};
   const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
     if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;
     const d=Math.floor(s/86400);return d===1?"ontem":d<7?`há ${d} dias`:new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})};
@@ -1263,6 +1264,9 @@ const Notif=(()=>{
       const d=await r.json();if(!d||!Array.isArray(d.itens))return;
       const novas=carregado&&d.nao_lidas>D.nao_lidas&&d.itens[0]&&!d.itens[0].lida;
       D=d;carregado=true;contador();if(aberto)lista();
+      // "chamar a atenção" do MSN: a tela treme uma vez para cada aviso novo (fica marcado neste navegador)
+      try{const at=d.itens.find(x=>x.tipo==="toque_atencao"&&!x.lida),vis=localStorage.getItem("ns_atencao_vista");
+        if(at&&at.id!==vis){localStorage.setItem("ns_atencao_vista",at.id);tremerTela();if(typeof toast==="function")toast(at.texto,3600)}}catch(e){}
       if(novas&&!aberto&&typeof toast==="function")toast("Nova notificação: "+d.itens[0].texto,3600)}catch(e){}}
   async function marcar(ids,todas){
     const alvo=todas?D.itens:D.itens.filter(x=>ids.includes(x.id));if(!alvo.some(x=>!x.lida))return;
@@ -1276,3 +1280,9 @@ const Notif=(()=>{
   return {pintar,buscar,get dados(){return D}};
 })();
 
+
+// tela tremendo, como o "chamar a atenção" do MSN (sem movimento para quem pediu menos animação)
+function tremerTela(){const b=document.body;if(!b)return;
+  try{if(typeof sndNudge==="function")sndNudge()}catch(e){}
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  b.classList.remove("ns-treme");void b.offsetWidth;b.classList.add("ns-treme");setTimeout(()=>b.classList.remove("ns-treme"),900)}

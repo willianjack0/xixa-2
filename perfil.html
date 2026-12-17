@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzh"></script>
-<script src="gate.js?v=20261231zzzh"></script>
-<script src="cliente-economia.js?v=20261231zzzh"></script>
+<script src="erros-site.js?v=20261231zzzm"></script>
+<script src="gate.js?v=20261231zzzm"></script>
+<script src="cliente-economia.js?v=20261231zzzm"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzh">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzh">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzh">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzh">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzh">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzh">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzh">
+<link rel="stylesheet" href="theme.css?v=20261231zzzm">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzm">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzm">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzm">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzm">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzm">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzm">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzh"></script>
-<script src="sons-pacote.js?v=20261231zzzh"></script>
-<script src="conquistas.js?v=20261231zzzh"></script>
-<script src="data.js?v=20261231zzzh"></script>
-<script src="player.js?v=20261231zzzh"></script>
-<script src="viewer.js?v=20261231zzzh"></script>
-<script src="alertas.js?v=20261231zzzh"></script>
-<script src="trocas.js?v=20261231zzzh"></script>
-<script src="perfil-classicos.js?v=20261231zzzh"></script>
+<script src="common.js?v=20261231zzzm"></script>
+<script src="sons-pacote.js?v=20261231zzzm"></script>
+<script src="conquistas.js?v=20261231zzzm"></script>
+<script src="data.js?v=20261231zzzm"></script>
+<script src="player.js?v=20261231zzzm"></script>
+<script src="viewer.js?v=20261231zzzm"></script>
+<script src="alertas.js?v=20261231zzzm"></script>
+<script src="trocas.js?v=20261231zzzm"></script>
+<script src="perfil-classicos.js?v=20261231zzzm"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -132,7 +132,7 @@ const linkPerfil=ap=>`perfil.html?u=${encodeURIComponent(ap)}`;
 const dataBR=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("pt-BR")};
 const quando=d=>{const x=new Date(d);if(isNaN(x))return"";const s=(Date.now()-x)/1000;if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;return x.toLocaleDateString("pt-BR")};
 // arte: imagem enviada no painel (carta ou meme) > imagem do meme no acervo > miniatura do vídeo
-const caminhoImg=p=>p?"/"+String(p).replace(/^\/+/,""):"";
+const caminhoImg=p=>p?(/^https?:\/\//i.test(String(p))?String(p):"/"+String(p).replace(/^\/+/,"")):""; // capa de rede (pbs.twimg.com...) já vem com endereço completo
 const THUMB_YT=y=>`https://i.ytimg.com/vi/${y}/mqdefault.jpg`;
 function urlArte(imagem,meme,yt){
   if(imagem)return miniImg(caminhoImg(imagem));
@@ -163,6 +163,115 @@ function mfHTML(){
   const foto=m.tipo==="foto",t=esc(m.titulo);
   const card=`<button type="button" class="pf-mf" data-mf="${esc(m.id)}" aria-label="${foto?"Ver":"Assistir"}: ${t}${m.ano?` (${esc(m.ano)})`:""}"><span class="pf-mf-c">${capaMeme(m)}${foto?"":`<span class="pf-mf-play" aria-hidden="true"></span>`}</span><span class="pf-mf-t"><b>${t}</b>${m.ano?`<small>${esc(m.ano)}</small>`:""}</span></button>`;
   return eu?`<div class="pf-edw pf-edw-mf">${card}${lapis("mfav","Trocar o meme favorito")}</div>`:card}
+// ---- interações no perfil de outra pessoa, no jeito de cada rede (notas do Orkut, cutucar, chamar a atenção, seguir...) ----
+// marcas: [tipo, texto do botão, texto quando já marcado]; toques: [tipo, texto do botão]. O dono vê só os números.
+const INTER={
+  homepage:{marcas:[["favorito","Adicionar aos Favoritos!!!","Está nos seus Favoritos!!!"]]},
+  icq:{toques:[["uhoh","Mandar um uh-oh!"]],marcas:[["amigo","Adicionar à lista de contatos","Na sua lista de contatos"]]},
+  orkut:{notas:true,marcas:[["fa","virar fã","você é fã"]]},
+  fotolog:{marcas:[["favorito","+ adicionar aos favoritos","nos seus favoritos"]]},
+  msn:{toques:[["atencao","Chamar a atenção"]],marcas:[["amigo","Adicionar contato","Na sua lista de contatos"]]},
+  twitter:{marcas:[["seguir","Seguir","Seguindo"]]},
+  facebook:{toques:[["cutucar","Cutucar"]],marcas:[["amigo","Adicionar como amigo","Amigos"]]},
+  ask:{marcas:[["curtir","♥ Curtir","♥ Curtido"]]},
+  vine:{marcas:[["seguir","Seguir","Seguindo"]]},
+  instagram:{marcas:[["seguir","Seguir","Seguindo"]]},
+  batepapo:{toques:[["sorrir","Sorrir para"]]},
+  winamp:{marcas:[["curtir","Curtir a playlist","Playlist curtida"]]},
+  kazaa:{marcas:[["favorito","Adicionar aos favoritos","Nos seus favoritos"]]},
+  flogao:{marcas:[["favorito","+ favoritos","nos seus favoritos"]]},
+  myspace:{marcas:[["amigo","Adicionar aos amigos","Na sua rede de amigos"]]},
+  blog:{marcas:[["seguir","Seguir este blog","Seguindo"]]},
+  tumblr:{marcas:[["seguir","Seguir","Seguindo"]]},
+  pinterest:{marcas:[["seguir","Seguir","Seguindo"]]}
+};
+const CONTA_MARCA={fa:["fã","fãs"],seguir:["seguidor","seguidores"],curtir:["curtida","curtidas"],amigo:["amigo","amigos"],favorito:["favorito","favoritos"]};
+const CONTA_TOQUE={cutucar:["cutucada","cutucadas"],atencao:["chamada de atenção","chamadas de atenção"],uhoh:["uh-oh!","uh-oh!"],sorrir:["sorriso","sorrisos"]};
+const NOTA_ROT={confiavel:["confiável","ok2-sm"],legal:["legal","ok2-cb"],sexy:["sexy","ok2-co"]};
+const plural=(n,[um,mais])=>`${fmt(n)} ${n===1?um:mais}`;
+function interacoesHTML(layout){
+  const C=INTER[layout];if(!C||!P)return"";
+  const I=P.interacoes||{notas:{votos:0},marcas:{},minhas_marcas:[],toques:{}},eu=P.perfil.eh_meu,ap=esc(P.perfil.apelido);
+  let h="";
+  if(C.notas){const n=I.notas||{votos:0},m=n.minha||{confiavel:0,legal:0,sexy:0};
+    h+=`<div class="pf-notas${!eu&&!n.minha?" pf-nt-med":""}" role="group" aria-label="${eu?"Como avaliaram você":"Avalie "+ap}">${Object.entries(NOTA_ROT).map(([k,[rot,cls]])=>{
+      // quem visita e ainda não avaliou vê a média (mais clarinha); depois de avaliar, vê a própria nota
+      const med=n[k]||0,cheio=eu||!n.minha?Math.round(med):m[k];
+      const ics=[1,2,3].map(v=>eu?`<i class="${cls}${v<=cheio?"":" off"}" aria-hidden="true"></i>`:`<button type="button" class="pf-nt-b" data-nota="${k}" data-v="${v}" aria-pressed="${v<=m[k]}" aria-label="${rot}: ${v} de 3"><i class="${cls}${v<=cheio?"":" off"}" aria-hidden="true"></i></button>`).join("");
+      return `<div class="pf-nt"><b>${rot}</b><span class="pf-nt-ic">${ics}</span><small>${n.votos?String(med).replace(".",","):"–"}</small></div>`}).join("")}
+      <p class="pf-nt-v">${n.votos?`média de ${plural(n.votos,["voto","votos"])}`:eu?"ninguém avaliou ainda":"seja o primeiro a avaliar"}${eu?"":n.minha?" · marcada: a sua avaliação (toque de novo para tirar)":" · toque nos ícones para dar a sua nota"}</p></div>`}
+  const bts=[];
+  for(const [t,txt,on] of C.marcas||[]){const tem=(I.minhas_marcas||[]).includes(t),q=(I.marcas||{})[t]||0;
+    bts.push(eu?`<span class="pf-int-n">${plural(q,CONTA_MARCA[t])}</span>`:`<button type="button" class="pf-bt pf-int-b${tem?" on":""}" data-marca="${t}" aria-pressed="${tem}">${esc(tem?on:txt)}</button><span class="pf-int-n">${plural(q,CONTA_MARCA[t])}</span>`)}
+  for(const [t,txt] of C.toques||[]){const q=(I.toques||{})[t]||0;
+    bts.push(eu?(q?`<span class="pf-int-n">${plural(q,CONTA_TOQUE[t])} recebid${t==="uhoh"?"o":"a"}s</span>`:""):`<button type="button" class="pf-bt pf-int-b" data-toque="${t}">${esc(txt)}${t==="sorrir"?" "+ap:""}</button>`)}
+  if(bts.length)h+=`<div class="pf-int-l">${bts.join("")}</div>`;
+  return h?`<div class="pf-int pf-int-${esc(layout)}">${h}</div>`:"";
+}
+async function interagir(tipo,corpo,foco){
+  if(!nsLogado()){if(typeof needAccount==="function")needAccount("interagir com o perfil");return}
+  try{const r=await postComSessao(`/api/perfil/${encodeURIComponent(P.perfil.apelido)}/${tipo}`,corpo);
+    if(tipo!=="toque"){P.interacoes=Object.assign({},P.interacoes,r);montar();const b=foco&&document.querySelector(foco);b&&b.focus({preventScroll:true})}
+    const msg=tipo==="toque"?{cutucar:"Você cutucou "+P.perfil.apelido+"!",atencao:"Você chamou a atenção de "+P.perfil.apelido+"!",uhoh:"Uh-oh! enviado para "+P.perfil.apelido+".",sorrir:"Você sorriu para "+P.perfil.apelido+" :)"}[corpo.tipo]
+      :tipo==="nota"?"Avaliação salva!":corpo.on?"Pronto!":"Desfeito.";
+    toast(msg);avisar(msg);
+    if(tipo==="toque"&&corpo.tipo==="atencao"&&typeof tremerTela==="function")tremerTela();
+    if(tipo==="toque")P.interacoes=Object.assign({},P.interacoes,{toques:Object.assign({},(P.interacoes||{}).toques,{[corpo.tipo]:(((P.interacoes||{}).toques||{})[corpo.tipo]||0)+1})})}
+  catch(e){if(e&&e.status===401)return;toast((e&&e.erro)||"Não consegui agora. Tente de novo.")}
+}
+// ---- páginas do perfil: a inicial mostra o que combina com cada rede; o resto abre pelo menu dela ----
+// partes (data-parte): fav (figurinha e meme favoritos), posts (memes da pessoa que entraram no acervo), fotos (figurinhas que ela
+// compartilhou), figurinhas (o álbum), colecoes, trocas, recados, links. Apresentação (foto, nome, patente, interações) sempre aparece.
+const PARTES=["fav","posts","fotos","figurinhas","colecoes","trocas","recados","links"];
+const HOME={homepage:["fav","posts"],icq:["fav","posts"],orkut:["fav","posts","figurinhas","colecoes"],fotolog:["fav","recados","colecoes"],msn:["fav","recados"],
+  twitter:["fav","posts","colecoes"],facebook:["fav","posts","recados","colecoes"],ask:["fav","recados","posts","colecoes"],vine:["fav","posts"],instagram:["fav","fotos"],
+  batepapo:["fav","figurinhas","recados"],winamp:["fav","figurinhas","colecoes","recados"],kazaa:["fav","figurinhas","recados"],flogao:["fav","recados","colecoes"],
+  myspace:["fav","figurinhas","recados","colecoes"],blog:["fav","posts","colecoes"],tumblr:["fav","posts","colecoes"],pinterest:["fav","colecoes"]};
+// nome de cada parte no jeito da rede (para os itens que o menu dela ainda não tinha)
+const NOME_PARTE={fav:"Favoritos",posts:"Publicações",fotos:"Fotos",figurinhas:"Figurinhas",colecoes:"Coleções",trocas:"Trocas",links:"Links"};
+const NOMES={homepage:{posts:"» Novidades!!!",fotos:"» Minhas fotos",figurinhas:"» Minhas figurinhas",trocas:"» Trocas"},icq:{posts:"Mensagens enviadas",fotos:"Fotos"},
+  orkut:{posts:"vídeos",fotos:"fotos",figurinhas:"amigos",trocas:"trocas"},fotolog:{posts:"vídeos",fotos:"fotos",figurinhas:"álbum",trocas:"troco!"},msn:{posts:"Compartilhados",fotos:"Fotos"},
+  twitter:{fotos:"Fotos",figurinhas:"Figurinhas",trocas:"#TrocoFigurinha"},facebook:{fotos:"Fotos postadas",trocas:"Grupo de trocas"},ask:{fotos:"Fotos",trocas:"Trocas"},
+  vine:{fotos:"Fotos",trocas:"Troco"},instagram:{posts:"Vídeos",trocas:"Destaque: troco"},batepapo:{posts:"Vídeos na sala",fotos:"Fotos na sala",trocas:"Sala de trocas"},
+  winamp:{posts:"FAIXAS+",fotos:"CAPAS",trocas:"REPETIDAS"},kazaa:{posts:"Vídeos",fotos:"Imagens"},flogao:{posts:"vídeos",fotos:"fotos",figurinhas:"álbum",trocas:"troco!!!"},
+  myspace:{posts:"Blog",fotos:"Fotos",trocas:"Bulletins"},blog:{fotos:"Fotos",figurinhas:"Coleção",trocas:"Trocas"},tumblr:{fotos:"Fotos",figurinhas:"Arquivo",trocas:"#troco"},
+  pinterest:{posts:"Vídeos",fotos:"Fotos fixadas",figurinhas:"Todos os pins",trocas:"Pra trocar"}};
+let PAG="inicio";
+const homeDe=()=>HOME[P&&P.perfil.layout]||HOME.orkut;
+const parteDoAlvo=id=>{const x=document.getElementById(id),d=x&&x.closest("[data-parte]");return d&&d.dataset.parte||String(id).replace(/^pfs-/,"")};
+function aplicarPagina(){
+  const pf=$("pf");if(!pf||!P)return;const home=homeDe();
+  // item de menu para toda parte que não fica na inicial e que o menu da rede ainda não tinha
+  const nav=pf.querySelector("nav[aria-label]:not(.abas)");
+  if(nav)for(const k of PARTES){const el=pf.querySelector(`[data-parte="${k}"]`);if(!el||home.includes(k)||pf.querySelector(`[data-ir="pfs-${k}"],[data-ir="${el.id}"]`))continue;
+    const lay=P.perfil.layout,nome=(NOMES[lay]||{})[k]||(k==="recados"?(LAYOUTS[lay]||LAYOUTS.orkut).recados:NOME_PARTE[k]);
+    const bt=`<button type="button" class="pf-ir pf-ir-extra" data-ir="${esc(el.id)}">${esc(nome)}</button>`,ult=[...nav.querySelectorAll(".pf-ir")].pop();
+    if(ult)ult.insertAdjacentHTML("afterend",bt);else nav.insertAdjacentHTML("beforeend",bt)}
+  pf.querySelectorAll("[data-parte]").forEach(e=>{const k=e.dataset.parte;if(!PARTES.includes(k))return;e.classList.toggle("pf-oculto",PAG==="inicio"?!home.includes(k):k!==PAG)});
+  pf.querySelectorAll("[data-ir]").forEach(b=>{const k=parteDoAlvo(b.dataset.ir),cur=PAG==="inicio"?(!PARTES.includes(k)||home.includes(k))&&(k==="inicio"||k==="sobre"):k===PAG;
+    if(b.closest(".abas"))return;if(cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  // fora da inicial: um "voltar" logo antes da parte aberta
+  pf.querySelectorAll(".pf-volta").forEach(x=>x.remove());
+  if(PAG!=="inicio"){const alvo=pf.querySelector(`[data-parte="${PAG}"]`);if(alvo)alvo.insertAdjacentHTML("beforebegin",`<button type="button" class="pf-volta" data-volta>‹ Voltar para o início do perfil</button>`)}
+}
+function irParaParte(id,rolar=true){
+  const k=parteDoAlvo(id),home=homeDe();
+  PAG=PARTES.includes(k)&&!home.includes(k)?k:"inicio";aplicarPagina();
+  const x=PAG!=="inicio"?document.querySelector(`#pf .pf-volta`):document.getElementById(id);
+  if(!x){toast("Essa parte ainda está vazia neste perfil.");return}
+  if(rolar)x.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  const f=PAG!=="inicio"?document.querySelector(`#pf [data-parte="${PAG}"]`):x;if(f){if(!f.hasAttribute("tabindex"))f.setAttribute("tabindex","-1");f.focus({preventScroll:true})}
+  avisar(PAG==="inicio"?"Início do perfil":"Mostrando: "+(document.querySelector(`#pf [data-ir="${CSS.escape(id)}"]`)||{textContent:k}).textContent.replace(/^[»\s]+/,""))
+}
+document.addEventListener("click",ev=>{
+  if(ev.target.closest("#pf [data-volta]")){PAG="inicio";aplicarPagina();const t=document.querySelector("#pf h1,#pf .pf-nome");t&&t.scrollIntoView({block:"start"});return}
+  const b=ev.target.closest("#pf [data-ir]");if(!b)return;ev.preventDefault();irParaParte(b.dataset.ir)});
+document.addEventListener("click",ev=>{const b=ev.target.closest("#pf [data-marca],#pf [data-toque],#pf [data-nota]");if(!b||!P)return;
+  if(b.dataset.marca)return interagir("marca",{tipo:b.dataset.marca,on:b.getAttribute("aria-pressed")!=="true"},`[data-marca="${b.dataset.marca}"]`);
+  if(b.dataset.toque){b.disabled=true;setTimeout(()=>{b.disabled=false},1500);return interagir("toque",{tipo:b.dataset.toque})}
+  const n=Object.assign({confiavel:0,legal:0,sexy:0},(P.interacoes&&P.interacoes.notas&&P.interacoes.notas.minha)||{}),k=b.dataset.nota,v=+b.dataset.v;
+  n[k]=n[k]===v?0:v; // tocar de novo na mesma nota tira
+  interagir("nota",n,`[data-nota="${k}"][data-v="${v}"]`)});
 const lapis=(k,t)=>`<button type="button" class="pf-lapis" data-ed="${k}" title="${esc(t)}" aria-label="${esc(t)}">${icon("edit")}</button>`;
 // foto do perfil (gatinho) com o lápis no cantinho para o dono
 function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<span class="pf-edw pf-edw-av" role="button" tabindex="0" aria-expanded="false" aria-label="Sua foto de perfil: toque para mostrar o botão de editar o gatinho" title="Editar o gatinho">${g}${lapis("gato","Editar gatinho e apelido")}</span>`:g}
@@ -275,14 +384,21 @@ const RODPUB_NOVAS={batepapo:"reservadamente · sorri para",winamp:"▶ tocar ·
 const RODPUB={orkut:"comentários (0)",fotolog:"0 comentários · livro de visitas",twitter:"↩ Responder · ⟲ Retweetar · ★ Favoritar",facebook:"Curtir · Comentar · Compartilhar",instagram:"♥ curtir · 💬 comentar",vine:"🔁 loops · revine",msn:"(Y) curtiu",icq:"uh-oh! arquivo recebido",ask:"👍 Curtir",homepage:"✨ NOVO! ✨"};
 function postHTML(x,lay){
   const ap=esc(P.perfil.apelido),q=esc(quando(x.em)),fig=x.tipo==="figurinha",c=fig?x.carta:null,m=x.meme||{};
-  const txt=x.legenda?esc(x.legenda):fig?`Consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum!`:`Meu meme <b>${esc(m.titulo||"")}</b>${m.ano?` (${esc(m.ano)})`:""} foi aprovado no acervo!`;
-  const mid=fig?`<div class="pmid">${carta(c)}</div>`:`<${m.id?`a href="memepedia.html#${encodeURIComponent(m.id)}"`:"div"} class="pmid pmeme">${midia(m)||`<span class="em" aria-hidden="true">${esc(m.emoji||"🎬")}</span>`}<span><b>${esc(m.titulo||"Meme")}</b>${m.id?"<small>Ver na Memepédia</small>":""}</span></${m.id?"a":"div"}>`;
+  // meme enviado e aprovado: aparece como uma publicação normal da pessoa (o meme dela), não como aviso de aprovação
+  const txt=x.legenda?esc(x.legenda):fig?`Consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum!`:`${esc(m.titulo||"Meme")}${m.ano?` (${esc(m.ano)})`:""}`;
+  const mid=fig?`<div class="pmid">${carta(c)}</div>`:`<${m.id?`a href="/meme/${encodeURIComponent(m.id)}"`:"div"} class="pmid pmeme">${midia(m)||`<span class="em" aria-hidden="true">${esc(m.emoji||"🎬")}</span>`}<span><b>${esc(m.titulo||"Meme")}</b>${m.id?"<small>Assistir</small>":""}</span></${m.id?"a":"div"}>`;
   return `<article class="pf-post"><header class="ph">${gato(P.perfil.avatar_gato,P.perfil.apelido,"pf-mini")}<div><b>${ap}</b>${lay==="twitter"?` <span class="ar">@${ap}</span>`:""}<time datetime="${esc(x.em)}">${q}</time></div>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</header>
    <p class="ptx">${txt}</p>${mid}<footer class="prod" aria-hidden="true">${esc(RODPUB[lay]||RODPUB_NOVAS[lay]||"")}</footer></article>`;
 }
-function postsHTML(lay){
-  const l=PUBS(),eu=P.perfil.eh_meu,[tit,um]=PUB[lay]||PUB_NOVAS[lay]||PUB.orkut;
-  if(!l.length)return eu?`<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)}</h2><p class="pf-vazio">Compartilhe uma figurinha no <a href="album.html">álbum</a> e ela aparece aqui como ${esc((/^(publicação|story|foto|faixa|resposta)$/.test(um)?"uma ":"um ")+um)}. Seus memes aprovados também.</p></div>`:"";
+// "Fotos" = figurinhas que a pessoa compartilhou do álbum; "publicações" = os memes dela que entraram no acervo (posts normais)
+const TIT_FOTOS={homepage:"Minhas fotos",icq:"Fotos enviadas",orkut:"fotos",fotolog:"fotos postadas",msn:"Fotos compartilhadas",twitter:"Fotos",facebook:"Fotos",ask:"Fotos",vine:"Fotos",instagram:"Fotos",
+  batepapo:"Fotos na sala",winamp:"Capas de álbum",kazaa:"Imagens compartilhadas",flogao:"fotos postadas",myspace:"Fotos",blog:"Fotos",tumblr:"Fotos",pinterest:"Pins"};
+const TIT_POSTS={homepage:"Novidades!!!",icq:"Mensagens enviadas",orkut:"vídeos",fotolog:"vídeos",msn:"Compartilhados",twitter:"Tweets",facebook:"Publicações",ask:"Vídeos",vine:"Vines",instagram:"Vídeos",
+  batepapo:"Vídeos na sala",winamp:"Faixas adicionadas",kazaa:"Vídeos compartilhados",flogao:"vídeos",myspace:"Blog",blog:"Postagens",tumblr:"Posts",pinterest:"Pins de vídeo"};
+const pubsDe=tipo=>PUBS().filter(x=>tipo==="figurinha"?x.tipo==="figurinha":x.tipo!=="figurinha");
+function postsHTML(lay,tipo){
+  const fotos=tipo==="figurinha",l=pubsDe(fotos?"figurinha":"meme"),eu=P.perfil.eh_meu,tit=(fotos?TIT_FOTOS:TIT_POSTS)[lay]||(fotos?"Fotos":"Publicações");
+  if(!l.length)return eu?`<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)}</h2><p class="pf-vazio">${fotos?`Compartilhe uma figurinha no <a href="album.html">álbum</a> e ela aparece aqui.`:`Quando um meme que você enviou entrar no acervo, ele aparece aqui como uma publicação sua.`}</p></div>`:"";
   return `<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)} (${l.length})</h2><div class="pf-feed">${l.map(x=>postHTML(x,lay)).join("")}</div></div>`;
 }
 // coleções como "destaques" redondos (Instagram, TikTok etc.)
@@ -355,13 +471,13 @@ function carregarMeuAlbum(){if(VIT_PEDIDO||!P||P.perfil.eh_meu||!nsLogado()||!(P
 function montar(){
   if(window.Conquistas)Conquistas.dono={apelido:P.perfil.apelido,gato:P.perfil.avatar_gato,eu:!!P.perfil.eh_meu};
   const p=P.perfil,L=LAYOUTS[p.layout]||LAYOUTS.orkut,ap=esc(p.apelido),desde=dataBR(p.membro_desde),nRec=REC.length;
-  const a=P.album,figs=figsHTML(12),cols=colsHTML(),rec=recadosHTML(L),pat=patHTML(),fav=favHTML(),posts=postsHTML(p.layout),caixa=(cls,h)=>h?`<div class="${cls}">${h}</div>`:"",vit=vitrineHTML();
+  const a=P.album,figs=figsHTML(12),cols=colsHTML(),rec=recadosHTML(L),pat=patHTML(),fav=favHTML(),posts=postsHTML(p.layout,"meme"),fotosP=postsHTML(p.layout,"figurinha"),caixa=(cls,h)=>h?`<div class="${cls}">${h}</div>`:"",vit=vitrineHTML();
   // grade/story de publicações (Instagram, Snapchat): quadradinhos, com "apagar" para o dono
-  const grade=(cls,vazio)=>{const l=PUBS();if(!l.length)return p.eh_meu?`<p class="pf-vazio">${vazio}</p>`:"";
+  const grade=(cls,vazio)=>{const l=pubsDe("figurinha");if(!l.length)return p.eh_meu?`<p class="pf-vazio">${vazio}</p>`:"";
     return `<div class="${cls}">${l.map(x=>`<div class="qw">${quadro(x,"q")}<time datetime="${esc(x.em)}">${esc(quando(x.em))}</time>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</div>`).join("")}</div>`};
   // ---------- 15 redes clássicas (perfil-classicos.js) e as 5 que vieram da linha do tempo (abaixo) ----------
   const ordem=P.album.cartas.slice().sort((x,y)=>RORD.indexOf(x.raridade)-RORD.indexOf(y.raridade)||String(x.id).localeCompare(String(y.id)));
-  const visitas=String(120+a.tenho*7+nRec*3);
+  const V=P.visitas||{total:0,hoje:0},visitas=String(V.hoje),inter=interacoesHTML(p.layout);
   const topN=n=>ordem.slice(0,n);
   const T={};
   // pin/foto/post: a figurinha como foto (quadradinho com a arte), com a legenda da rede
@@ -415,9 +531,9 @@ function montar(){
       <div class="pf-c">${caixa("pi-box pi-troca",vit)}<div class="pi-box"><h2 class="pf-h">Pin favorito</h2>${fav}</div><div class="pi-box"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></div></div>`
   });
   // os visuais refeitos (perfil-classicos.js) valem por cima dos antigos
-  Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,mf:mfHTML(),posts,vit,caixa,grade,ordem,visitas}));
+  Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,mf:mfHTML(),posts,vit,caixa,grade,ordem,visitas,inter,V,I:P.interacoes,fotosP}));
   const el=$("pf");el.className="pf pf-"+(LAYOUTS[p.layout]?p.layout:"orkut");el.innerHTML=(T[p.layout]||T.orkut)();
-  ligar(L);
+  ligar(L);aplicarPagina();
   carregarMeuAlbum();
 }
 // "sorte do dia" do Orkut: muda por dia e por pessoa, sem servidor
@@ -565,7 +681,7 @@ function contaLgpd(){
 }
 
 // vindo do sininho ("deixou um recado no seu perfil"): rola até os recados
-function irParaRecados(){setTimeout(()=>{const el=document.querySelector(".pf-rcs,#rcF");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})},350)}
+function irParaRecados(){setTimeout(()=>{const r=document.querySelector('#pf [data-parte="recados"]');if(r)irParaParte(r.id)},350)}
 // endereço completo do perfil (funciona em qualquer pasta do site)
 const urlPerfil=ap=>new URL(linkPerfil(ap),location.href).href;
 // imagem do perfil para o Discord (compartilhar.js): no visual da rede escolhida, com gatinho, patente, números,
@@ -694,6 +810,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzh"></script>
+<script src="/nav.js?v=20261231zzzm"></script>
 </body>
 </html>

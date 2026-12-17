@@ -11,6 +11,8 @@
   if(!recente)h.style.visibility="hidden";
   var mostrar=function(){h.style.visibility=""};
   var convidado=false;try{convidado=localStorage.getItem("ns_convidado")==="1"}catch(e){}
+  // páginas abertas a quem ainda não entrou (o botão "Conheça o Não Salvo" da tela de login leva ao Sobre)
+  if(/^\/sobre(\.html)?$/.test(location.pathname))convidado=true;
   var timer=setTimeout(mostrar,6000); // rede morta: não deixa a tela em branco para sempre
   fetch("/api/eu",{credentials:"same-origin",cache:"no-store"}).then(function(r){
     clearTimeout(timer);
