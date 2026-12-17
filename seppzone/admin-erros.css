@@ -1,0 +1,7 @@
+/* Aba "Erros do site" (abaErros em admin.js): erros de JavaScript dos visitantes. Só tokens do tema. */
+#p-erros .intro{margin:0 0 14px;color:var(--mut);font-size:13.5px;max-width:70ch}
+#p-erros .erro-msg{font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word;color:var(--txt)}
+#p-erros .item.feito{opacity:.8}
+#p-erros details{margin-top:6px}
+#p-erros summary{cursor:pointer;font-size:13px;color:var(--mut-strong);min-height:32px;display:flex;align-items:center}
+#p-erros .erro-pilha{margin:6px 0 0;padding:10px;border-radius:8px;background:var(--sunk);color:var(--txt);font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}

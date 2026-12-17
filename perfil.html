@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zzx"></script>
-<script src="cliente-economia.js?v=20261231zzx"></script>
+<script src="erros-site.js?v=20261231zzy"></script>
+<script src="gate.js?v=20261231zzy"></script>
+<script src="cliente-economia.js?v=20261231zzy"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,13 +25,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzx">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzx">
-<link rel="stylesheet" href="viewer.css?v=20261231zzx">
-<link rel="stylesheet" href="perfil.css?v=20261231zzx">
-<link rel="stylesheet" href="trocas.css?v=20261231zzx">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzx">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzx">
+<link rel="stylesheet" href="theme.css?v=20261231zzy">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzy">
+<link rel="stylesheet" href="viewer.css?v=20261231zzy">
+<link rel="stylesheet" href="perfil.css?v=20261231zzy">
+<link rel="stylesheet" href="trocas.css?v=20261231zzy">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzy">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzy">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -69,15 +70,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzx"></script>
-<script src="sons-pacote.js?v=20261231zzx"></script>
-<script src="conquistas.js?v=20261231zzx"></script>
-<script src="data.js?v=20261231zzx"></script>
-<script src="player.js?v=20261231zzx"></script>
-<script src="viewer.js?v=20261231zzx"></script>
-<script src="alertas.js?v=20261231zzx"></script>
-<script src="trocas.js?v=20261231zzx"></script>
-<script src="perfil-classicos.js?v=20261231zzx"></script>
+<script src="common.js?v=20261231zzy"></script>
+<script src="sons-pacote.js?v=20261231zzy"></script>
+<script src="conquistas.js?v=20261231zzy"></script>
+<script src="data.js?v=20261231zzy"></script>
+<script src="player.js?v=20261231zzy"></script>
+<script src="viewer.js?v=20261231zzy"></script>
+<script src="alertas.js?v=20261231zzy"></script>
+<script src="trocas.js?v=20261231zzy"></script>
+<script src="perfil-classicos.js?v=20261231zzy"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -128,8 +129,8 @@ const quando=d=>{const x=new Date(d);if(isNaN(x))return"";const s=(Date.now()-x)
 const caminhoImg=p=>p?"/"+String(p).replace(/^\/+/,""):"";
 const THUMB_YT=y=>`https://i.ytimg.com/vi/${y}/mqdefault.jpg`;
 function urlArte(imagem,meme,yt){
-  if(imagem)return caminhoImg(imagem);
-  if(meme&&meme.img)return caminhoImg(meme.img);
+  if(imagem)return miniImg(caminhoImg(imagem));
+  if(meme&&meme.img)return miniImg(caminhoImg(meme.img));
   const y=yt||(meme&&meme.yt);return y&&/^[A-Za-z0-9_-]{11}$/.test(y)?THUMB_YT(y):"";
 }
 function colecao(id){return (typeof COLLECTIONS!=="undefined"&&COLLECTIONS.find(c=>c.id===id))||null}
@@ -666,6 +667,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzx"></script>
+<script src="/nav.js?v=20261231zzy"></script>
 </body>
 </html>

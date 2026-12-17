@@ -34,6 +34,9 @@ api
 .secrets
 
 # Ferramentas internas: nao precisam ir para a web root publica
-scripts
+# (scripts/build entra só no estágio de otimização do Dockerfile e é apagado antes do nginx)
+scripts/*
+!scripts/build
+scripts/build/node_modules
 tests
 CONTRIBUTING.md

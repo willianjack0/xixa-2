@@ -5,6 +5,15 @@ import { chaveDoCabecalho, verificarChave } from '../mcp/chaves.js';
 import { FERRAMENTAS, schemaDe } from '../mcp/registro.js';
 import { FERRAMENTAS_MAP } from '../mcp/ferramentas.js';
 
+// Escritas por chave a cada 10 min. Padrão 60. MCP_LIMITE_ESCRITAS no ambiente muda o valor sem novo deploy
+// (ex.: subir verbetes da Memepédia em massa e depois voltar a 60). Valor inválido = 60; teto 600, o mesmo
+// limite geral de requisições por chave, que continua valendo.
+export const LIMITE_ESCRITAS_PADRAO = 60;
+export function limiteEscritasMcp(env = process.env) {
+  const n = Number.parseInt(env.MCP_LIMITE_ESCRITAS, 10);
+  return Number.isFinite(n) && n >= 1 ? Math.min(n, 600) : LIMITE_ESCRITAS_PADRAO;
+}
+
 const MCP_INSTRUCTIONS =
   'Use conferir_duplicado antes de criar qualquer meme. Consulte o llms.txt na aba MCP do painel para regras completas.';
 
@@ -164,8 +173,8 @@ export default function registrar(r) {
           return send(res, 200, jsonRpcSucesso(id, resultado));
         }
 
-        // Limite extra para ferramentas de escrita (escopo !== 'ler'): 60 escritas / 10 min
-        if (def.escopo !== 'ler' && limited('mcpw:' + autenticado.chave_id, 60)) {
+        // Limite extra para ferramentas de escrita (escopo !== 'ler'): 60 escritas / 10 min por padrão (MCP_LIMITE_ESCRITAS)
+        if (def.escopo !== 'ler' && limited('mcpw:' + autenticado.chave_id, limiteEscritasMcp())) {
           const resultado = {
             content: [{ type: 'text', text: 'limite de escritas da chave, espere e tente de novo' }],
             isError: true

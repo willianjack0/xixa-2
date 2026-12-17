@@ -54,6 +54,9 @@ services:
       # Saltos de proxy confiáveis entre o cliente e a API: 2 = Cloudflare + Traefik (registro com nuvem laranja).
       # Se o DNS ficar SÓ DNS (nuvem cinza), troque para 1, senão o IP do cliente pode ser forjado.
       TRUSTED_PROXY_HOPS: "2"
+      # Escritas por chave do MCP a cada 10 min (padrão 60, teto 600). Para uma carga em massa, defina
+      # MCP_LIMITE_ESCRITAS nas variáveis da stack no Portainer (ex.: 600) e depois remova para voltar a 60.
+      MCP_LIMITE_ESCRITAS: "${MCP_LIMITE_ESCRITAS:-60}"
       # Mídias enviadas pelo MCP/painel: MinIO (bucket naosalvo, prefixo midias/). O site serve /midias/ por proxy (nginx).
       # Domínio público, não minio_minio:9000: o MinIO recusa nome com "_" (400 "invalid hostname").
       S3_ENDPOINT: https://s3.fishlab.com.br

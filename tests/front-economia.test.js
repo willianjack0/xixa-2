@@ -245,8 +245,13 @@ test("repetida mostra “Trocar” no lugar de converter, avisa carta única e r
 
 test("401 da API redireciona para /entrar.html?voltar=", opts, async () => {
   const { ctx, page } = await abrirPagina("/album.html", { carteiraStatus: 401 });
-  await page.waitForURL(/\/entrar\.html\?voltar=/, { timeout: 8000 });
-  assert.match(decodeURIComponent(page.url()), /voltar=\/album\.html/);
+  // a tela de entrar pode devolver para o álbum logo em seguida (o /api/eu deste teste responde 200): vale ter passado por ela
+  const urls = [page.url()]; page.on("framenavigated", (f) => { if (f === page.mainFrame()) urls.push(f.url()); });
+  await page.waitForFunction(() => true);
+  for (let i = 0; i < 80 && !urls.some((u) => /\/entrar\.html\?voltar=/.test(u)); i++) await page.waitForTimeout(100);
+  const u = urls.find((x) => /\/entrar\.html\?voltar=/.test(x));
+  assert.ok(u, "passou pela tela de entrar: " + urls.join(" > "));
+  assert.match(decodeURIComponent(u), /voltar=\/album\.html/);
   await ctx.close();
 });
 

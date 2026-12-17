@@ -5,6 +5,17 @@ import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { atorDe } from '../lib/auditoria.js';
+import { limiteEscritasMcp } from '../routes/mcp.js';
+
+// ---- limite de escritas configurável (MCP_LIMITE_ESCRITAS) ----
+test('limiteEscritasMcp: padrão 60, lê MCP_LIMITE_ESCRITAS, ignora valor inválido e respeita o teto de 600', () => {
+  assert.equal(limiteEscritasMcp({}), 60);
+  assert.equal(limiteEscritasMcp({ MCP_LIMITE_ESCRITAS: '300' }), 300);
+  assert.equal(limiteEscritasMcp({ MCP_LIMITE_ESCRITAS: '5000' }), 600);
+  assert.equal(limiteEscritasMcp({ MCP_LIMITE_ESCRITAS: '0' }), 60);
+  assert.equal(limiteEscritasMcp({ MCP_LIMITE_ESCRITAS: 'abc' }), 60);
+  assert.equal(limiteEscritasMcp({ MCP_LIMITE_ESCRITAS: '' }), 60);
+});
 
 // ---- teste unitário puro de auditoria com ator MCP ----
 test('auditoria: atorDe reconhece ctx.mcp e devolve { usuario_id, via: "mcp", chave_id }', () => {

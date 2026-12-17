@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
+<script src="erros-site.js?v=20261231zzy"></script>
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231zzx"></script>
+<script src="cliente-economia.js?v=20261231zzy"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,10 +24,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzx">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzx">
-<link rel="stylesheet" href="viewer.css?v=20261231zzx">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzx">
+<link rel="stylesheet" href="theme.css?v=20261231zzy">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzy">
+<link rel="stylesheet" href="viewer.css?v=20261231zzy">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzy">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -556,14 +557,14 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzx"></script>
-<script src="sons-pacote.js?v=20261231zzx"></script>
-<script src="conquistas.js?v=20261231zzx"></script>
+<script src="common.js?v=20261231zzy"></script>
+<script src="sons-pacote.js?v=20261231zzy"></script>
+<script src="conquistas.js?v=20261231zzy"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzx"></script>
-<script src="viewer.js?v=20261231zzx"></script>
-<script src="alertas.js?v=20261231zzx"></script>
-<script src="linha-imersiva.js?v=20261231zzx"></script>
+<script src="player.js?v=20261231zzy"></script>
+<script src="viewer.js?v=20261231zzy"></script>
+<script src="alertas.js?v=20261231zzy"></script>
+<script src="linha-imersiva.js?v=20261231zzy"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -637,7 +638,7 @@ const rodape={"ns":()=>"","95":()=>`${fi("link")}Adicionar aos Favoritos · Assi
 
 if(typeof LTI!=="undefined")Object.assign(rodape,LTI.rodape);
 const COR={"ns":"#1597d3","flogao":"#ff7a00","mysp":"#2a4fae","blog":"#f57d00","tumb":"#36465d","pin":"#e60023","yt":"#e00000","tw19":"#1d9bf0","live":"#d40000","thr":"#555","95":"#00a3a3","xp":"#2a6bff","uol":"#1d3c78","icq":"#3f9a2a","wamp":"#9aa000","ork":"#e3007a","msn":"#4caf2a","fb":"#3b5998","zap":"#25d366","ig":"#dc2743","tt":"#fe2c55","flog":"#8cc63f","tw":"#33ccff","ask":"#2ea8d6","vine":"#00a478","snap":"#e6d800","kwai":"#ff6a00","bsky":"#0a7aff","koo":"#e0b400"};
-const thumbHTML=m=>`<div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(foto(m))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>`;
+const thumbHTML=m=>`<div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(miniImg(foto(m)))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>`;
 function itemPadrao(m,e){return `<article class="lt-it">
        ${thumbHTML(m)}
        <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}</button></h3><p>${escapeHtml(m.d||"")}</p>

@@ -445,6 +445,7 @@ const ABAS = [
   { id: "sobre", nome: "Sobre o projeto", grupo: "Acervo", papeis: ["admin"], montar: abaSobre },
   { id: "usuarios", nome: "Usuários", grupo: "Pessoas", papeis: ["admin"], montar: abaUsuarios },
   { id: "comunidade", nome: "Comunidade", grupo: "Pessoas", papeis: ["admin"], montar: abaComunidade },
+  { id: "erros", nome: "Erros do site", grupo: "Sistema", papeis: ["admin"], montar: abaErros },
   { id: "log", nome: "Log", grupo: "Sistema", papeis: ["admin"], montar: abaLog },
   { id: "mcp", nome: "MCP", grupo: "Sistema", papeis: ["admin"], montar: abaMcp }
 ];
@@ -457,6 +458,7 @@ const ICONES = {
   cartas: "M7 4h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6",
   eras: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
   sobre: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.6v.4",
+  erros: "M12 3 2 20h20zM12 10v4M12 17v.5",
   usuarios: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6",
   comunidade: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
@@ -1420,6 +1422,44 @@ function abaSobre(p) {
     const r = await api("POST", "/api/admin/sobre/versoes/" + encodeURIComponent(v.id) + "/restaurar", {});
     if (!r.ok) return aviso(msgErro(r), "erro");
     aviso("Versão restaurada.", "ok"); carregar();
+  }
+  trocar(p, box); carregar();
+}
+
+// ---------- Erros do site: erros de JavaScript nos aparelhos dos visitantes (erros-site.js) ----------
+function abaErros(p) {
+  const box = h("div", { class: "erros-adm" });
+  async function carregar() {
+    trocar(box, carregando("Carregando os erros…"));
+    const r = await api("GET", "/api/admin/erros");
+    if (!r.ok) return trocar(box, erroEstado(msgErro(r), carregar));
+    const itens = r.data.itens || [], abertos = itens.filter((x) => !x.resolvido_em), feitos = itens.filter((x) => x.resolvido_em);
+    const cartao = (x) => h("li", { class: "item" + (x.resolvido_em ? " feito" : "") },
+      h("div", { class: "item-h" }, h("h3", { class: "erro-msg" }, x.mensagem), chip((x.vezes === 1 ? "1 vez" : x.vezes + " vezes"))),
+      h("p", { class: "mini" }, [x.arquivo ? x.arquivo + (x.linha != null ? ":" + x.linha + (x.coluna != null ? ":" + x.coluna : "") : "") : "sem arquivo",
+        x.pagina ? "na página " + x.pagina : null, x.navegador].filter(Boolean).join(" · ")),
+      h("p", { class: "mini" }, "Última vez " + quando(x.ultimo_em) + (x.vezes > 1 ? " · primeira " + quando(x.primeiro_em) : "") + (x.resolvido_em ? " · resolvido " + quando(x.resolvido_em) : "")),
+      x.pilha ? h("details", null, h("summary", null, "Ver a pilha"), h("pre", { class: "erro-pilha" }, x.pilha.replace(/ ⏎ /g, "\n"))) : null,
+      x.resolvido_em ? null : h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => resolver(x) } }, "Marcar como resolvido")));
+    trocar(box,
+      h("p", { class: "intro" }, "Erros de JavaScript que aconteceram nos aparelhos de quem usa o site. O mesmo erro aparece uma vez só, com quantas vezes aconteceu. Sem dado pessoal: só a mensagem, o arquivo, a página e o tipo de navegador. Se um erro resolvido voltar a acontecer, ele reabre sozinho."),
+      h("h3", { class: "secao" }, "Em aberto (" + abertos.length + ")"),
+      abertos.length ? h("ul", { class: "lista" }, abertos.map(cartao)) : vazio("Nenhum erro em aberto. Tudo funcionando."),
+      feitos.length ? h("h3", { class: "secao" }, "Resolvidos (" + feitos.length + ")") : null,
+      feitos.length ? h("ul", { class: "lista" }, feitos.map(cartao)) : null,
+      feitos.length ? h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: limpar } }, "Apagar os resolvidos")) : null);
+  }
+  async function resolver(x) {
+    const r = await api("POST", "/api/admin/erros/" + encodeURIComponent(x.id) + "/resolver", {});
+    if (!r.ok) return aviso(msgErro(r), "erro");
+    aviso("Erro marcado como resolvido.", "ok"); carregar();
+  }
+  async function limpar() {
+    const ok = await confirmar({ titulo: "Apagar os erros resolvidos?", texto: "Eles saem da lista. Se algum voltar a acontecer, aparece de novo em aberto.", ok: "Apagar" });
+    if (!ok) return;
+    const r = await api("POST", "/api/admin/erros/limpar", {});
+    if (!r.ok) return aviso(msgErro(r), "erro");
+    aviso("Resolvidos apagados.", "ok"); carregar();
   }
   trocar(p, box); carregar();
 }

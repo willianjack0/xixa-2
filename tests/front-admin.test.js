@@ -96,6 +96,8 @@ function criarApi(over = {}) {
       }
       if ((x = p.match(/^\/api\/admin\/mcp\/chaves\/(\d+)$/)) && m === "DELETE") { const k = st.chaves.find((c) => String(c.id) === x[1]); if (k) { k.estado = "revogada"; k.revogada_em = "2026-11-25T11:00:00Z"; } return json(route, 200, { ok: true }); }
       if (p === "/api/admin/mcp/llms.txt") return route.fulfill({ status: 200, contentType: "text/plain; charset=utf-8", body: "# Não Salvo · MCP do acervo\n\n## Ferramentas\nNenhuma ferramenta está ativa ainda: <b>x</b>\n" });
+      if (p === "/api/admin/erros" && m === "GET") return json(route, 200, { abertos: 1, itens: [{ id: 3, mensagem: XSS, arquivo: "/viewer.js", linha: 42, coluna: 7, pilha: "at f (/viewer.js:42:7)", pagina: "/index.html", navegador: "Chrome 120 · Android · celular", vezes: 4, primeiro_em: "2026-11-19T10:00:00Z", ultimo_em: "2026-11-20T10:00:00Z", resolvido_em: null }, { id: 4, mensagem: "ReferenceError: x is not defined", arquivo: "/common.js", linha: 9, coluna: 1, pilha: null, pagina: "/perfil.html", navegador: "Safari 17 · iOS · celular", vezes: 1, primeiro_em: "2026-11-18T10:00:00Z", ultimo_em: "2026-11-18T10:00:00Z", resolvido_em: "2026-11-19T10:00:00Z" }] });
+      if (/^\/api\/admin\/erros\/\d+\/resolver$/.test(p) || p === "/api/admin/erros/limpar") return json(route, 200, { ok: true, apagados: 1 });
       if (p === "/api/admin/log") return json(route, 200, { items: [{ id: 9, usuario_id: 1, apelido: "Ana", acao: "meme.editar", alvo: "memes:nyan-cat", detalhe: { campos: { titulo: { de: "Antigo", para: "Novo" } } }, criado_em: "2026-11-20T10:00:00Z" }], proximo: null });
       if (p === "/api/admin/memes" && m === "GET") { const s = q.get("status"); const it = st.memes.filter((a) => !s || a.status === s); return json(route, 200, { total: it.length, itens: it }); }
       if (p === "/api/admin/memes" && m === "POST") { if (!/^[a-z0-9-]+$/.test(corpo.id || "")) return json(route, 422, { erro: "campos inválidos", campos: { id: "slug a-z, 0-9 e hífen, até 80" }, desconhecidos: [] }); return json(route, 201, { ok: true, meme: { ...corpo, status: "publicado" } }); }
@@ -170,7 +172,7 @@ test("moderador: só a aba Moderação; fila ausente (404) vira aviso, sem quebr
 test("admin: todas as abas, visão geral só com números das rotas, sem Ver como/Reiniciar/banner", opts, async () => {
   const { ctx, page, erros } = await abrir();
   await page.waitForSelector("#p-visao .num");
-  assert.deepStrictEqual(await abas(page), ["Visão geral", "Moderação", "Memepédia", "Memes", "Cartas e coleções", "Eras", "Sobre o projeto", "Usuários", "Comunidade", "Log", "MCP"]);
+  assert.deepStrictEqual(await abas(page), ["Visão geral", "Moderação", "Memepédia", "Memes", "Cartas e coleções", "Eras", "Sobre o projeto", "Usuários", "Comunidade", "Erros do site", "Log", "MCP"]);
   await page.waitForFunction(() => [...document.querySelectorAll("#p-visao .num")].every((n) => n.textContent !== "…"));
   const nums = await page.$$eval("#p-visao .card:has(h2)", (c) => c.map((x) => x.querySelector("h2").textContent + "=" + x.querySelector(".num").textContent));
   assert.deepStrictEqual(nums, ["Memes=1", "Moderação=1", "Remoções=2", "Links sugeridos=1", "Feedback=1"]);
@@ -453,7 +455,7 @@ test("sessão que expira no meio (401) leva à tela de entrar", opts, async () =
 
 test("celular 390px: sem rolagem horizontal, fonte >= 12px e alvos >= 44px em todas as abas", opts, async () => {
   const { ctx, page, erros } = await abrir({}, { largura: 390 });
-  for (const nome of ["Visão geral", "Moderação", "Memepédia", "Memes", "Cartas e coleções", "Eras", "Sobre o projeto", "Usuários", "Comunidade", "Log", "MCP"]) {
+  for (const nome of ["Visão geral", "Moderação", "Memepédia", "Memes", "Cartas e coleções", "Eras", "Sobre o projeto", "Usuários", "Comunidade", "Erros do site", "Log", "MCP"]) {
     await irPara(page, nome);
     await page.waitForTimeout(300);
     await page.waitForFunction(() => !document.querySelector(".spin"));
@@ -599,7 +601,7 @@ test("shell: abas agrupadas (Moderação, Acervo, Pessoas, Sistema), role=tablis
   const grupos = await page.$$eval(".nav-grupo", (g) => g.map((x) => [(x.querySelector(".nav-rot") || {}).textContent || null, [...x.querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim())]));
   assert.deepStrictEqual(grupos, [
     [null, ["Visão geral"]], ["Moderação", ["Moderação", "Memepédia"]], ["Acervo", ["Memes", "Cartas e coleções", "Eras", "Sobre o projeto"]],
-    ["Pessoas", ["Usuários", "Comunidade"]], ["Sistema", ["Log", "MCP"]]]);
+    ["Pessoas", ["Usuários", "Comunidade"]], ["Sistema", ["Erros do site", "Log", "MCP"]]]);
   assert.strictEqual(await page.textContent("#titulo"), "Memes");
   assert.strictEqual(await page.getAttribute("#t-memes", "aria-selected"), "true");
   await irPara(page, "Eras");

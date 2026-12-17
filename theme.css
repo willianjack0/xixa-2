@@ -756,3 +756,17 @@ small{font-size:max(12px,.83em)}
   .hd .busca-pc .search-toggle{min-width:0;width:40px;padding:0;justify-content:center}
   .busca-pc .search-toggle .st-tx{display:none}
 }
+
+/* faixa de "sem conexão com o servidor" (common.js avisoEconomiaOff): fina, embaixo no centro, sem cobrir o menu */
+.ecooff{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:calc(100vw - 16px);padding:6px 6px 6px 12px;border-radius:999px;background:var(--panel,#fff);color:var(--txt,#111);
+  border:1px solid var(--line2,#bbb);box-shadow:0 6px 20px #0003;font:600 13px/1.3 Inter,sans-serif;animation:ecoEntra .3s ease}
+.ecooff.sai{opacity:0;transform:translate(-50%,8px);transition:opacity .25s,transform .25s}
+.ecooff-p{flex:none;width:8px;height:8px;border-radius:50%;background:#e8a400;animation:ecoPisca 1.4s ease-in-out infinite}
+.ecooff-t{min-width:0}
+.ecooff button{flex:none;min-height:32px;padding:4px 12px;border-radius:999px;border:0;background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);font:700 12.5px Inter,sans-serif;cursor:pointer}
+.ecooff button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+@media(max-width:600px){.ecooff{border-radius:14px;font-size:12.5px;align-items:center}}
+@keyframes ecoEntra{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes ecoPisca{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.ecooff,.ecooff-p{animation:none}}

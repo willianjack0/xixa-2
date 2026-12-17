@@ -52,14 +52,62 @@ jobs:
       - run: node scripts/ci/check-asset-versions.mjs
 
   api-tests:
-    name: Testes da api (node:test)
+    name: Testes da api (node:test, com Postgres)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:14   # mesma versão do servidor 2
+        env:
+          POSTGRES_USER: naosalvo
+          POSTGRES_PASSWORD: ci-descartavel
+          POSTGRES_DB: naosalvo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U naosalvo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DB_HOST: localhost
+      TEST_DB_PORT: 5432
+      TEST_DB_USER: naosalvo
+      TEST_DB_PASSWORD: ci-descartavel
+      TEST_DB_NAME: naosalvo_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: bash scripts/ci/run-api-tests.sh
+
+  site-tests:
+    # cada PR mostra se algo quebrou no site: as páginas abrem num Chromium de verdade (API simulada), dividido em 6 partes
+    name: Testes do site (parte ${{ matrix.parte }} de 6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright e Chromium
+        run: npm install -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
+      - run: bash scripts/ci/run-site-tests.sh ${{ matrix.parte }} 6
+
+  site-build:
+    # a imagem do site sobe: minifica JS/CSS e gera as miniaturas WebP (scripts/build/otimizar.mjs) e o nginx aceita a config
+    name: Imagem do site sobe (build otimizado)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -q -t naosalvo-site-ci .
+      - run: docker run --rm naosalvo-site-ci nginx -t
 
   migrations:
     name: Migrações sobem do zero (Postgres)

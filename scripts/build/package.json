@@ -1,0 +1,10 @@
+{
+  "name": "naosalvo-otimizar",
+  "private": true,
+  "description": "Otimização do site no build da imagem (minifica JS/CSS e gera miniaturas WebP). Usado só pelo Dockerfile.",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.25.10",
+    "sharp": "0.34.4"
+  }
+}

@@ -278,16 +278,27 @@ function avisoLogin(acao){
   openLogin(`Entre para ${acao}.`);
 }
 let economiaEmCurso=false;
+// sem conexão com o servidor: faixa fina embaixo, no centro (não cobre o menu nem a página) que tenta de novo sozinha, cada vez esperando um
+// pouco mais (5s, 10s, 20s, 30s...). Volta na hora quando a internet do aparelho volta. Some quando o servidor responde.
+let ecoRetry=0,ecoTentativa=0;
 function avisoEconomiaOff(on){
   let b=document.getElementById("ecooff");
-  if(!on){if(b)b.remove();return}
-  if(b)return;
-  b=document.createElement("div");b.id="ecooff";b.setAttribute("role","alert");
-  b.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:var(--panel,#fff);color:var(--txt,#111);border:1px solid var(--line2,#bbb);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px #0004;display:flex;gap:12px;align-items:center;font:600 14px Inter,sans-serif;max-width:calc(100vw - 24px)";
-  b.innerHTML='<span>Não consegui falar com o servidor: moedas, álbum e pacotes estão indisponíveis.</span><button type="button" style="flex:none;min-height:44px;padding:7px 14px;border-radius:8px;border:0;background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);font:700 13px Inter,sans-serif;cursor:pointer">Tentar de novo</button>';
-  b.querySelector("button").onclick=()=>iniciarEconomia();
-  document.body.appendChild(b);
+  clearTimeout(ecoRetry);
+  if(!on){ecoTentativa=0;if(b){b.classList.add("sai");setTimeout(()=>b.remove(),260)}return}
+  const espera=[5,10,20,30][Math.min(ecoTentativa,3)];ecoTentativa++;
+  if(!b){
+    b=document.createElement("div");b.id="ecooff";b.className="ecooff";b.setAttribute("role","status");b.setAttribute("aria-live","polite");
+    b.innerHTML='<i class="ecooff-p" aria-hidden="true"></i><span class="ecooff-t"></span><button type="button">Tentar agora</button>';
+    b.querySelector("button").onclick=()=>{clearTimeout(ecoRetry);b.querySelector(".ecooff-t").textContent="Tentando…";iniciarEconomia()};
+    document.body.appendChild(b);
+  }
+  b.querySelector(".ecooff-t").textContent=navigator.onLine===false
+    ?"Você está sem internet. Tentando de novo…"
+    :`Sem conexão com o servidor. Tentando de novo em ${espera}s…`;
+  b.title="Moedas, álbum e pacotes ficam indisponíveis até o servidor responder.";
+  ecoRetry=setTimeout(()=>{if(document.getElementById("ecooff"))iniciarEconomia()},espera*1000);
 }
+window.addEventListener("online",()=>{if(document.getElementById("ecooff")){clearTimeout(ecoRetry);iniciarEconomia()}});
 // login diário: quando o servidor paga moeda e informa a sequência, avisa ("Login de hoje · +5 moedas · sequência de 6 dias")
 function avisoLoginDiario(v){
   const lg=v&&v.login;if(!lg||!lg.pago)return;
@@ -321,6 +332,12 @@ async function iniciarEconomia(){
 // ---- UI compartilhada ----
 function toast(m,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}
   t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",ms||2400)}
+// miniatura leve das imagens de memes/ (WebP de 480px gerado no build em memes/p/). Grades e listas pedem a miniatura;
+// se ela não existir (site rodando sem o build), o <img> volta sozinho para a imagem original (ouvinte de erro abaixo).
+const MINI_ORIG={};
+function miniImg(u){const m=/^\/?memes\/([^/?#]+)\.(jpe?g|png|webp)$/i.exec(String(u||""));if(!m)return u;const p="/memes/p/"+m[1]+".webp";MINI_ORIG[p]=u;return p}
+document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const o=MINI_ORIG[t.getAttribute("src")];if(!o)return;
+  e.stopImmediatePropagation();t.src=o},true);
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const fmt=n=>Number(n).toLocaleString("pt-BR");
 
