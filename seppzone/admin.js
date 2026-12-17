@@ -174,7 +174,7 @@ function ligarSlug(el) {
   });
 }
 /** Formulário em diálogo. campos: [{n,r,t:'texto|area|num|data|sel|lista|midias',ops,max,dica,req,nulo,ro}] */
-function formulario({ titulo, intro, campos, valores, ok, salvar }) {
+function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
   valores = valores || {};
   return new Promise((resolve) => {
     let feito = false;
@@ -190,7 +190,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
       let entrada, ler;
       const desc = [dicaEl ? id + "-d" : null, id + "-e"].filter(Boolean).join(" ");
       const v0 = valores[c.n];
-      if (c.t === "area") { entrada = h("textarea", { id, maxLength: c.max, value: norm(v0), "aria-describedby": desc, rows: 5 }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
+      if (c.t === "area") { entrada = h("textarea", { id, maxLength: c.max, value: norm(v0), "aria-describedby": desc, rows: c.rows || 5 }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
       else if (c.t === "sel") { entrada = h("select", { id, value: norm(v0), "aria-describedby": desc }, (c.ops || []).map((o) => { const [v, r] = Array.isArray(o) ? o : [o, o]; return h("option", { value: v }, r); })); ler = () => entrada.value; }
       else if (c.t === "num") { entrada = h("input", { id, type: "number", inputmode: "numeric", value: norm(v0), "aria-describedby": desc }); ler = () => (entrada.value.trim() === "" ? (c.nulo ? null : undefined) : Number(entrada.value)); }
       else if (c.t === "data") { entrada = h("input", { id, type: "date", value: norm(v0), "aria-describedby": desc }); ler = () => entrada.value || null; }
@@ -233,7 +233,8 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
         (primeiro && primeiro.focus && primeiro.focus());
       } } },
         h("header", null, h("h2", { id: idT }, titulo)), corpo,
-        h("footer", null, h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, "Cancelar"), salvarBtn)));
+        h("footer", null, extra ? h("button", { class: "b fora", type: "button", on: { click: () => { feito = true; resolve({ extra: true }); dlg.close(); } } }, extra) : null,
+          h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, "Cancelar"), salvarBtn)));
     dlg.addEventListener("close", () => { if (!feito) resolve(null); });
     abrirDialogo(dlg);
     const primeiro = $("input:not([disabled]):not([type=file]),textarea,select", corpo); if (primeiro) primeiro.focus();
@@ -771,7 +772,17 @@ async function carregarFila(box) {
 function cartaoEnvio(i, box) {
   const idM = uid("motivo"), url = seguro(i.url);
   const motivo = h("textarea", { id: idM, maxLength: 300, rows: 2 });
-  const botoes = Object.entries(VOTOS).map(([v, rot]) => h("button", { class: "b " + (v === "aprovado" ? "ok" : v === "rejeitado" ? "bad" : ""), type: "button", on: { click: () => votar(v) } }, rot));
+  const botoes = Object.entries(VOTOS).map(([v, rot]) => h("button", { class: "b " + (v === "aprovado" ? "ok" : v === "rejeitado" ? "bad" : ""), type: "button",
+    on: { click: () => (v === "ajuste" ? editar() : votar(v)) } }, v === "ajuste" ? "Ajustar envio" : rot));
+  // "Ajustar envio": quem modera corrige o envio na hora (título, ano, link…); pedir ajuste ao autor fica como opção dentro do editor
+  async function editar() {
+    const r = await editarEnvio(i);
+    if (!r) return;
+    if (r.extra) return votar("ajuste");
+    if (r.data && r.data.semMudanca) return aviso("Nada mudou no envio.", "ok");
+    aviso("Envio ajustado. Ele continua na fila: agora é só votar." + (r.data && r.data.votos_ajuste_removidos ? " Os pedidos de ajuste anteriores caíram." : ""), "ok");
+    carregarFila(box);
+  }
   async function votar(v) {
     botoes.forEach((b) => (b.disabled = true));
     const corpo = { voto: v }; if (motivo.value.trim()) corpo.motivo = motivo.value.trim();
@@ -786,7 +797,8 @@ function cartaoEnvio(i, box) {
     i.tipo === "imagem" && i.imagem ? h("a", { class: "mod-img", href: "/" + i.imagem, target: "_blank", rel: "noopener" }, h("img", { src: "/" + i.imagem, alt: "Imagem enviada: " + i.titulo, loading: "lazy" })) : null,
     h("div", { class: "item-h" }, h("h3", null, i.titulo), chip(i.tipo === "imagem" ? "Imagem" : "Vídeo", "info"), i.ano ? chip(i.ano) : null, i.categoria ? chip(i.categoria) : null,
       ...(i.categorias || []).map((c) => chip(c)), i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
-      i.meu_voto ? chip("Seu voto: " + (VOTO_PASSADO[i.meu_voto] || i.meu_voto).toLowerCase(), "info") : null),
+      i.meu_voto ? chip("Seu voto: " + (VOTO_PASSADO[i.meu_voto] || i.meu_voto).toLowerCase(), "info") : null,
+      i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação") + " · " + quando(i.editado_em), "warn") : null),
     h("div", { class: "meta" }, h("span", null, "Enviado por " + (i.autor || "—") + " · " + quando(i.criado_em)), h("span", null, (i.votos || 0) + (i.votos === 1 ? " voto" : " votos"))),
     url ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.tipo === "imagem" ? "Origem: " + url : url)) : (i.url && i.tipo !== "imagem" ? h("p", { class: "mini" }, "Link inválido: " + i.url) : null),
     i.credito_por || i.credito_url ? h("p", { class: "mini" }, "Fonte: ", i.credito_por || "", i.credito_url && seguro(i.credito_url) ? [" · ", h("a", { href: seguro(i.credito_url), target: "_blank", rel: "noopener noreferrer" }, i.credito_url)] : null) : null,
@@ -795,6 +807,55 @@ function cartaoEnvio(i, box) {
     i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
     i.meu_voto ? h("p", { class: "mini" }, "Você já votou neste envio. Aguardando os outros votos.")
       : h("div", null, h("div", { class: "campo" }, h("label", { for: idM }, "Motivo (opcional, até 300 caracteres)"), motivo), h("div", { class: "acts" }, botoes)));
+}
+
+/** Editor do envio para quem modera (PATCH /api/mod/fila/:id). Resolve com a resposta, { extra: true } (só pedir ajuste) ou null. */
+async function editarEnvio(i) {
+  const img = i.tipo === "imagem", cats = await carregaCategorias();
+  const temCat = (c) => c && !cats.includes(c) ? [c] : [];
+  const ops = [...new Set([...cats, ...temCat(i.categoria), ...(i.categorias || [])])];
+  const orig = { titulo: i.titulo, ano: i.ano, categoria: i.categoria || "", data: i.data || null, categorias: i.categorias || [], descricao: i.descricao || null,
+    cuidado_tipo: i.cuidado_tipo || "",
+    ...(img ? { origem_url: /^https?:\/\//.test(i.url || "") ? i.url : null, credito_por: i.credito_por || null, credito_url: i.credito_url || null }
+      : { url: i.url, inicio: i.inicio ? tempoTexto(Number(i.inicio)) : null, vertical: i.vertical == null ? "" : String(i.vertical) }) };
+  const campos = [
+    { t: "secao", r: "O meme" },
+    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, dica: "Título em CAIXA ALTA é corrigido sozinho ao salvar." },
+    { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", ops: [["", img ? "Imagens (padrão)" : "Vídeos (padrão)"], ...ops], meia: true },
+    { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano." },
+    { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops },
+    ...(img ? [
+      { t: "secao", r: "A imagem" },
+      { n: "origem_url", r: "Link de onde a imagem veio (opcional)", t: "texto", nulo: true, max: 500 },
+      { n: "credito_por", r: "Fonte: nome (opcional)", t: "texto", nulo: true, max: 120, meia: true },
+      { n: "credito_url", r: "Fonte: link (opcional)", t: "texto", nulo: true, max: 500, meia: true }
+    ] : [
+      { t: "secao", r: "O vídeo" },
+      { n: "url", r: "Link do vídeo", t: "texto", req: true, max: 500, dica: "YouTube, TikTok, X (Twitter) ou Instagram." },
+      { n: "inicio", r: "Começar em (opcional)", t: "texto", nulo: true, max: 10, meia: true, dica: "Ex.: 1:30. Só para YouTube." },
+      { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]] }
+    ]),
+    { t: "secao", r: "Contexto e cuidado" },
+    { n: "descricao", r: "Descrição", t: "area", nulo: true, max: 2000 },
+    { n: "cuidado_tipo", r: "Selo de cuidado", t: "sel", ops: TEMAS_CUIDADO }
+  ];
+  return formulario({ titulo: "Ajustar envio: " + i.titulo, ok: "Salvar ajuste", valores: orig, campos,
+    intro: "Corrija o que estiver errado e salve: o envio continua na fila para votar, e " + (i.autor || "quem enviou") + " recebe um aviso. Se preferir que a própria pessoa corrija, use “Só pedir ajuste ao autor”.",
+    extra: "Só pedir ajuste ao autor",
+    salvar: async (v) => {
+      const corpo = {};
+      for (const k of Object.keys(orig)) {
+        let x = v[k];
+        if (k === "vertical") x = x === "" ? null : x === "true";
+        if (k === "cuidado_tipo" || k === "categoria") x = x || null;
+        const o = k === "vertical" ? (orig.vertical === "" ? null : orig.vertical === "true") : (k === "cuidado_tipo" || k === "categoria") ? orig[k] || null : orig[k];
+        if (JSON.stringify(x ?? null) !== JSON.stringify(o ?? null)) corpo[k] = x;
+      }
+      if (corpo.ano !== undefined && (corpo.ano === null || Number.isNaN(corpo.ano))) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { ano: "ano entre 1990 e o atual" } } };
+      if (corpo.categoria === null) corpo.categoria = "";
+      if (!Object.keys(corpo).length) return { ok: true, data: { semMudanca: true } };
+      return api("PATCH", "/api/mod/fila/" + encodeURIComponent(i.id), corpo);
+    } });
 }
 
 async function carregarRemocoes(box) {
@@ -1441,62 +1502,96 @@ function abaEras(p) {
   trocar(p, box); carregar();
 }
 
-// ---------- Sobre o projeto (sobre.html): texto da equipe, com versões ----------
-// Sem versão salva, a página mostra este texto (o mesmo que está no sobre.html).
-const SOBRE_PADRAO = {
-  chapeu: "Sobre o projeto",
-  titulo: "Um museu da *internet brasileira*.",
-  chamada: "O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.",
-  ideia_titulo: "De onde veio a ideia desse site",
-  ideia: "Este site é feito por fãs do Cid, da comunidade Xet, sem fins lucrativos. Mas a ideia não é nossa: foi o próprio Cid que, em uma de suas lives na Twitch, falou de um novo site do Não Salvo que fosse um **museu da internet brasileira**, um lugar para guardar a memória dos memes que marcaram o país.\n\nA gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.",
-  historia_titulo: "A história do Não Salvo",
-  historia_sub: "O blog que virou a vitrine da internet brasileira, e o cara que ensinou um país inteiro a rir junto pela tela.",
-  fim: "Quer ajudar a contar essa história? Escreva ou corrija verbetes na Memepédia e envie os memes que ainda não estão no acervo."
-};
+// ---------- Sobre o projeto (sobre.html): o texto da página inteira, com versões ----------
+// O texto padrão é lido do próprio sobre.html (assim o painel nunca fica atrás da página); uma versão salva aqui vale por cima dele.
+// A história (homenagem) usa o formato simples de /sobre-historia.js e só é salva quando muda: sem mudança, a página segue o texto dela.
+const SOBRE_RESERVA = { chapeu: "Sobre o projeto", titulo: "Um museu da *internet brasileira*.", ideia_titulo: "De onde veio a ideia desse site", historia_titulo: "A história do Não Salvo" };
+let sobrePagina = null;
+async function lerSobrePagina() {
+  if (sobrePagina) return sobrePagina;
+  try {
+    const r = await fetch("/sobre.html", { cache: "no-store", credentials: "same-origin" });
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    const $ = (id) => doc.getElementById(id), txt = (id) => ($(id) ? $(id).textContent.replace(/\s+/g, " ").trim() : "");
+    const forte = (el) => { let s = ""; el.childNodes.forEach((n) => { s += n.nodeType === 3 ? n.textContent : n.tagName === "B" || n.tagName === "STRONG" ? "**" + n.textContent + "**" : n.textContent; }); return s.replace(/\s+/g, " ").trim(); };
+    const tit = $("sbT"); let titulo = "";
+    if (tit) tit.childNodes.forEach((n) => { titulo += n.nodeType === 1 && n.tagName === "EM" ? "*" + n.textContent + "*" : n.textContent; });
+    await carregarScript("/sobre-historia.js?v=" + VERSAO_SOBRE);
+    sobrePagina = {
+      chapeu: txt("sbK"), titulo: titulo.replace(/\s+/g, " ").trim(), chamada: txt("sbLead"),
+      historia_titulo: txt("historia"), historia_sub: txt("sbHistSub"), historia: window.SobreHistoria ? SobreHistoria.daPagina($("sbHist")) : "",
+      ideia_titulo: txt("sbIdeiaT"), ideia: $("sbIdeiaTx") ? [...$("sbIdeiaTx").querySelectorAll("p")].map(forte).join("\n\n") : "",
+      fim: txt("sbFim")
+    };
+  } catch (e) { sobrePagina = { ...SOBRE_RESERVA }; }
+  return sobrePagina;
+}
+const VERSAO_SOBRE = "20261231zzzo";
+function carregarScript(src) {
+  return new Promise((ok) => { if (document.querySelector('script[data-src="' + src + '"]')) return ok(); const sc = document.createElement("script"); sc.src = src; sc.dataset.src = src; sc.onload = ok; sc.onerror = ok; document.head.append(sc); });
+}
+// na mesma ordem em que aparece na página
 const CAMPOS_SOBRE = [
-  { t: "secao", r: "Topo da página" },
+  { t: "secao", r: "1. Topo da página" },
   { n: "chapeu", r: "Chapéu (texto pequeno acima do título)", t: "texto", max: 40 },
   { n: "titulo", r: "Título", t: "texto", req: true, max: 90, dica: "O trecho entre *asteriscos* aparece em azul." },
   { n: "chamada", r: "Chamada", t: "area", req: true, max: 400 },
-  { t: "secao", r: "De onde veio a ideia" },
-  { n: "ideia_titulo", r: "Título do quadro", t: "texto", req: true, max: 60 },
-  { n: "ideia", r: "Texto", t: "area", req: true, max: 2000, dica: "Parágrafos separados por uma linha em branco. O trecho entre **dois asteriscos** fica em negrito." },
-  { t: "secao", r: "História e fim da página", dica: "O texto da homenagem (a história do Não Salvo e do Cid) fica na própria página; aqui mudam o título, o subtítulo e o convite do fim." },
+  { t: "secao", r: "2. A história do Não Salvo (homenagem)" },
   { n: "historia_titulo", r: "Título da história", t: "texto", req: true, max: 60 },
   { n: "historia_sub", r: "Subtítulo da história", t: "texto", max: 200 },
+  { n: "historia", r: "Texto da história", t: "area", max: 20000, rows: 18,
+    dica: "Um bloco por parágrafo, com uma linha em branco entre eles. Começos especiais: “# 2007 | No Orkut” (marco do ano), “! star | Título” e o texto na linha de baixo (curiosidade), “% 8 | 46 milhões” e a legenda embaixo (salto de números), “= 1 milhão | de visitas por dia” (um número por linha), “> citação” e “— quem disse” embaixo, “^ ” (abertura), “~ ” (selo do começo), “+ ” e “++ ” (agradecimento final e a frase de destaque). **negrito** e *itálico*. Apague tudo para voltar ao texto da página." },
+  { t: "secao", r: "3. De onde veio a ideia" },
+  { n: "ideia_titulo", r: "Título do quadro", t: "texto", req: true, max: 60 },
+  { n: "ideia", r: "Texto", t: "area", req: true, max: 2000, rows: 6, dica: "Parágrafos separados por uma linha em branco. O trecho entre **dois asteriscos** fica em negrito." },
+  { t: "secao", r: "4. Fim da página" },
   { n: "fim", r: "Convite do fim da página", t: "area", max: 300 }
 ];
+const ROT_RESUMO = { marco: "Ano", curiosidade: "Curiosidade", destaque: "Destaque", numeros: "Números", citacao: "Citação", obrigado: "Fim" };
 function abaSobre(p) {
   const box = h("div", { class: "sobre-adm" });
-  let dados = null;
+  let dados = null, pagina = null;
   async function carregar() {
     trocar(box, carregando("Carregando o Sobre…"));
-    const r = await api("GET", "/api/admin/sobre");
+    const [r, pg] = await Promise.all([api("GET", "/api/admin/sobre"), lerSobrePagina()]);
     if (!r.ok) return trocar(box, erroEstado(msgErro(r), carregar));
-    dados = r.data;
-    const c = (dados.atual && dados.atual.conteudo) || SOBRE_PADRAO;
+    dados = r.data; pagina = pg;
+    const salvo = (dados.atual && dados.atual.conteudo) || {};
+    const c = { ...pagina, ...salvo };
     const linha = (rot, v) => v ? h("div", { class: "sobre-l" }, h("span", { class: "mini" }, rot), h("p", { class: "txt" }, v)) : null;
+    const partes = window.SobreHistoria ? SobreHistoria.resumo(c.historia) : [];
     trocar(box,
       h("div", { class: "item" },
-        h("div", { class: "item-h" }, h("h3", null, "Texto da página"), chip(dados.atual ? "editado por " + (dados.atual.autor || "admin") + " · " + quando(dados.atual.em) : "texto padrão")),
-        linha("Chapéu", c.chapeu), linha("Título", c.titulo), linha("Chamada", c.chamada), linha("De onde veio a ideia: título", c.ideia_titulo),
-        linha("De onde veio a ideia: texto", c.ideia), linha("Título da história", c.historia_titulo), linha("Subtítulo da história", c.historia_sub), linha("Convite do fim", c.fim),
+        h("div", { class: "item-h" }, h("h3", null, "Texto da página"), chip(dados.atual ? "editado por " + (dados.atual.autor || "admin") + " · " + quando(dados.atual.em) : "texto da página")),
+        h("h4", { class: "sobre-sec" }, "1. Topo"), linha("Chapéu", c.chapeu), linha("Título", c.titulo), linha("Chamada", c.chamada),
+        h("h4", { class: "sobre-sec" }, "2. A história do Não Salvo"), linha("Título", c.historia_titulo), linha("Subtítulo", c.historia_sub),
+        h("div", { class: "sobre-l" }, h("span", { class: "mini" }, "Texto da história " + (salvo.historia ? "(versão do painel)" : "(o que está na página)")),
+          partes.length ? h("ol", { class: "sobre-res" }, partes.map((x) => h("li", null, h("b", null, ROT_RESUMO[x.tipo] + ": "), x.texto))) : h("p", { class: "mini" }, "—")),
+        h("h4", { class: "sobre-sec" }, "3. De onde veio a ideia"), linha("Título", c.ideia_titulo), linha("Texto", c.ideia),
+        h("h4", { class: "sobre-sec" }, "4. Fim"), linha("Convite", c.fim),
         h("div", { class: "acts" },
           h("button", { class: "b pri", type: "button", on: { click: editar } }, "Editar texto"),
-          h("a", { class: "b", href: "/sobre.html", target: "_blank", rel: "noopener" }, "Ver a página"),
-          h("a", { class: "b", href: "/memepedia.html#cid-naosalvo", target: "_blank", rel: "noopener" }, "Editar a história (verbete)"))),
+          h("a", { class: "b", href: "/sobre.html", target: "_blank", rel: "noopener" }, "Ver a página"))),
       h("h3", { class: "secao" }, "Versões"),
       dados.versoes.length
         ? h("ul", { class: "lista" }, dados.versoes.map((v, i) => h("li", { class: "item" },
             h("div", { class: "item-h" }, h("h3", null, (i === 0 ? "Atual · " : "") + quando(v.criado_em)), chip(v.autor || "admin")),
             i === 0 ? null : h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => restaurar(v) } }, "Restaurar esta versão")))))
-        : vazio("Nenhuma versão salva ainda: a página mostra o texto padrão."));
+        : vazio("Nenhuma versão salva ainda: a página mostra o texto que está no sobre.html."));
   }
   async function editar() {
-    const valores = Object.assign({}, SOBRE_PADRAO, (dados.atual && dados.atual.conteudo) || {});
+    const salvo = (dados.atual && dados.atual.conteudo) || {};
+    const valores = { ...pagina, ...salvo };
     const r = await formulario({ titulo: "Editar o Sobre o projeto", ok: "Salvar e publicar", valores, campos: CAMPOS_SOBRE,
-      intro: "O texto entra no ar assim que você salvar. Cada salvamento vira uma versão; dá para voltar a uma antiga.",
-      salvar: async (v) => { const conteudo = {}; for (const c of CAMPOS_SOBRE) if (c.n && v[c.n]) conteudo[c.n] = v[c.n]; return api("POST", "/api/admin/sobre", { conteudo }); } });
+      intro: "Os campos já vêm com o texto que está no ar. Ele muda assim que você salvar; cada salvamento vira uma versão e dá para voltar a uma antiga.",
+      salvar: async (v) => {
+        const conteudo = {};
+        for (const c of CAMPOS_SOBRE) if (c.n && v[c.n]) conteudo[c.n] = v[c.n];
+        // a história só é guardada quando muda: assim, se ninguém mexer, a página segue com o texto dela mesma
+        const norm = (t) => String(t || "").replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        if (conteudo.historia && norm(conteudo.historia) === norm(pagina.historia) && !salvo.historia) delete conteudo.historia;
+        return api("POST", "/api/admin/sobre", { conteudo });
+      } });
     if (!r) return;
     aviso("Sobre o projeto atualizado.", "ok"); carregar();
   }

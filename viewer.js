@@ -35,8 +35,10 @@ async function sendVote(id,patch){
 
 // ---- formatos de data e números por época ----
 const ago=y=>{const n=Math.max(1,new Date().getFullYear()-(parseInt(y)||2020));return`há ${n} ano${n>1?"s":""}`};
-const dExt=d=>{const x=new Date((d||"2010-01-01")+"T12:00:00");return`${x.getDate()} de ${MESES[x.getMonth()]} de ${x.getFullYear()}`};
-const dNum=d=>{const x=new Date((d||"2010-01-01")+"T12:00:00");return x.toLocaleDateString("pt-BR")};
+// data do meme nos players: a data certa quando ela existe e é do ano do meme; sem ela (ou de outro ano), 1º de janeiro do ano do meme
+const dataDoMeme=m=>{const d=m&&m.date,y=parseInt(m&&m.y);if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&(!y||+d.slice(0,4)===y))return d;return y?`${y}-01-01`:(d||"")};
+const dExt=m=>{const d=dataDoMeme(m);if(!d)return"data desconhecida";const x=new Date(d+"T12:00:00");return`${x.getDate()} de ${MESES[x.getMonth()]} de ${x.getFullYear()}`};
+const dNum=m=>{const d=dataDoMeme(m);if(!d)return"—";return new Date(d+"T12:00:00").toLocaleDateString("pt-BR")};
 const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(".",",")+" mi":n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(".",",")+" mil":String(n);
 
 // ---- sons da época (gerados na hora, sem arquivos) ----
@@ -122,12 +124,12 @@ function videoPage(m,rel){
     <div class="xpw wmp"><div class="xtb"><span>${icon("video","xi")}${escapeHtml(m.id)}.wmv - Reprodutor de Mídia</span><span class="xc"><i>_</i><i>□</i><b data-act="close">✕</b></span></div>
       <div class="xmn"><span>Arquivo</span><span>Exibir</span><span>Reproduzir</span><span>Ferramentas</span><span>Ajuda</span><span class="xctl">${ctlBtns(m)}</span></div>
       <div class="xbody">${pl}</div>
-      <div class="xinfo"><h2>${T}</h2><p>${descTxt(m)}</p><div class="xmeta">Recebido por e-mail em ${dNum(m.date)} · ${escapeHtml(m.c)} · ${vw}</div>
+      <div class="xinfo"><h2>${T}</h2><p>${descTxt(m)}</p><div class="xmeta">Recebido por e-mail em ${dNum(m)} · ${escapeHtml(m.c)} · ${vw}</div>
         <div class="xrt"><b>Gostou? Dê sua nota antes de encaminhar para 10 amigos:</b><div data-rt></div><button class="xsh" data-act="share">${icon("mail","in")}Encaminhar link</button></div>${linkBox(m)}${btns(m.y)}</div></div>
     <div class="xtask"><span class="xstart">iniciar</span><span class="xt on">${icon("video","xi")}Reprodutor de Mídia</span><span class="xtray">${icon("culture","xi")}Conectado a 52,0 Kbps <b data-clock></b></span></div></div>`;
   const chan=(k)=>{
-    if(k===1)return`<div class="cb1"><img src="${avSrc(m)}" alt=""><div><small>De:</small> <a>${canal(m)}</a><br><small>Adicionado: ${dExt(m.date)}</small><br><span class="vs1">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p><dl><dt>Categoria:</dt><dd><a>${escapeHtml(m.c)}</a></dd><dt>Tags:</dt><dd><a>meme</a> <a>${m.y}</a> <a>viral</a> <a>naosalvo</a></dd></dl></div>`;
-    if(k===2)return`<div class="cb2"><div class="r"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a><small>${dNum(m.date)}</small></div><span class="vs2">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p></div>`;
+    if(k===1)return`<div class="cb1"><img src="${avSrc(m)}" alt=""><div><small>De:</small> <a>${canal(m)}</a><br><small>Adicionado: ${dExt(m)}</small><br><span class="vs1">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p><dl><dt>Categoria:</dt><dd><a>${escapeHtml(m.c)}</a></dd><dt>Tags:</dt><dd><a>meme</a> <a>${m.y}</a> <a>viral</a> <a>naosalvo</a></dd></dl></div>`;
+    if(k===2)return`<div class="cb2"><div class="r"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a><small>${dNum(m)}</small></div><span class="vs2">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p></div>`;
   };
   if(e===1)return`<div class="ytp e1">${headBar(1,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub1"><div data-rt></div><div class="vw1">Exibições: <b>${vw}</b></div></div>
@@ -138,11 +140,11 @@ function videoPage(m,rel){
   if(e===3)return`<div class="ytp e3">${headBar(3,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub3"><div class="cr"><img src="${avSrc(m)}" alt=""><a>${canal(m)}</a><span class="vs3">${icon("check","in")}Inscrito</span></div><div class="vw3">${vw}</div></div>
     <div class="ac3"><div data-rt></div><span class="a">Adicionar a</span><span class="a" data-act="share" role="button" tabindex="0">Compartilhar</span></div>
-    <div class="ds3"><b>Enviado em ${dExt(m.date)}</b><p>${descTxt(m)}</p><small>Categoria: <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="ds3"><b>Enviado em ${dExt(m)}</b><p>${descTxt(m)}</p><small>Categoria: <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
   if(e===4)return`<div class="ytp e4">${headBar(4,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub4"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a></div><span class="vs4">${icon("check","in")}Inscrito</span></div><div class="vw4">${vw}</div></div>
     <div class="ac4"><span data-act="share" role="button" tabindex="0">${icon("share","in")}Compartilhar</span><span>${icon("more","in")}Mais</span><div data-rt></div></div>
-    <div class="ds4"><b>Publicado em ${dExt(m.date)}</b><p>${descTxt(m)}</p><small>Categoria <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="ds4"><b>Publicado em ${dExt(m)}</b><p>${descTxt(m)}</p><small>Categoria <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
   return`<div class="ytp e5">${headBar(5,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub5"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)} ${icon("check","vf")}</a></div><span class="vs5">${icon("bell","in")}Inscrito</span></div><div class="ac5"><div data-rt></div><span class="p" data-act="share" role="button" tabindex="0">${icon("share","in")}Compartilhar</span><span class="p">${icon("more","in")}</span></div></div>
     <div class="ds5"><b>${vw} ${ago(m.y)}</b> <span class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y}</span><p>${descTxt(m)}</p></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
@@ -191,7 +193,7 @@ function shortPage(m){
     <div class="tkw"><div class="tkv">${pl}
       <div class="tko"><b>${escapeHtml(h)}</b><p>${T}</p><small>♫ som original · ${c}</small></div>
       <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><span class="tki">${icon("comment")}<small>${short(Math.round((m.saves||100)*1.3))}</small></span><span class="tki" data-act="share" role="button" tabindex="0">${icon("share")}<small>Compartilhar</small></span></div></div>
-      <div class="tkd"><div class="tkc"><img src="${avSrc(m)}" alt=""><div><b>${c}</b><small>${escapeHtml(h)} · ${dNum(m.date)}</small></div><span class="tkf">${A.seguir}</span></div>
+      <div class="tkd"><div class="tkc"><img src="${avSrc(m)}" alt=""><div><b>${c}</b><small>${escapeHtml(h)} · ${dNum(m)}</small></div><span class="tkf">${A.seguir}</span></div>
         <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${btns(m.y)}</div></div></div>`;
 }
 
@@ -202,7 +204,7 @@ function photoPage(m,rel){
   const img=m.img?`<img class="pimg" src="${escapeHtml(m.img)}" alt="${T}" referrerpolicy="no-referrer">${photoCredit(m)}`:`<div class="pimg ph" style="background:${vpGrad(m.t)}">${m.art||""}<small>foto do acervo</small></div>`;
   const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
   if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">fotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
-    <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m.date)} ~*~ flash no espelho não ~*~</i></p>
+    <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
       <div class="gb"><h4>livro de visitas</h4><div data-like-photo></div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">orkut</b><nav><a>Início</a><a>Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
@@ -214,19 +216,19 @@ function photoPage(m,rel){
   const RL=(n,c)=>relList(rel,n).map(r=>`<a class="ri ${c}" href="#" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b></a>`).join("");
   const nv=Math.max(12,Math.round((m.saves||100)*4.2));
   if(k==="flogao")return`<div class="pg flogao"><header><b class="fgl">flog<span>ão</span></b><span class="fgu">flogao.com.br/naosalvo</span><span class="fgp">PLUS</span>${x}</header>
-    <div class="fgw"><main><div class="fgd">${dNum(m.date)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
+    <div class="fgw"><main><div class="fgd">${dNum(m)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
       <div class="fgr"><h4>recados</h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><img src="${AV}" alt=""><b>naosalvo</b><small>Brasil · online agora</small><h5>flogs favoritos</h5><div class="fgg">${RL(6,"fgi")}</div></aside></div></div>`;
   if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><i></i><i></i>flickr</b><nav><a>Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
     <div class="fks">${img}</div>
     <div class="fkw"><main><div class="fka"><img src="${AV}" alt=""><div><b>${T}</b><small>por <u>${CANAL}</u></small></div></div><p>${descTxt(m)}</p>
-      <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div data-like-photo></div><span>Tirada em ${dNum(m.date)}</span></div>
+      <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div data-like-photo></div><span>Tirada em ${dNum(m)}</span></div>
       <div class="fkt"><h4>Tags</h4><span>meme</span><span>${m.y}</span><span>brasil</span><span>${escapeHtml((m.c||"humor").toLowerCase())}</span></div>
       <div class="fkc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><h5>Mais fotos de ${CANAL}</h5><div class="fkg">${RL(9,"fki")}</div></aside></div></div>`;
   if(k==="weheartit")return`<div class="pg weheartit"><header><b class="whl">we <i>${icon("heart","in")}</i> it</b><div class="sr"><input placeholder="Buscar imagens"></div><nav><a>Início</a><a>Coleções</a></nav>${x}</header>
     <div class="whw"><main><div class="whc">${img}<div class="whb"><div data-like-photo></div><span>${icon("share","in")}</span></div></div>
-      <div class="whx"><div class="wha"><img src="${AV}" alt=""><div><b>naosalvo</b><small>postou em ${dNum(m.date)}</small></div></div><h2>${T}</h2><p>${descTxt(m)}</p>
+      <div class="whx"><div class="wha"><img src="${AV}" alt=""><div><b>naosalvo</b><small>postou em ${dNum(m)}</small></div></div><h2>${T}</h2><p>${descTxt(m)}</p>
       <div class="wht"><span>#meme</span><span>#brasil</span><span>#${m.y}</span><span>#lol</span></div>
       <div class="whm"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></main>
       <aside><h5>Mais imagens como esta</h5><div class="whg">${RL(8,"whi")}</div></aside></div></div>`;

@@ -104,3 +104,28 @@ export function videoDeRede(bruto) {
   }
   return null;
 }
+
+// ---- título em CAIXA ALTA (capslock): o site corrige sozinho ----
+// Só mexe quando quase todas as letras são maiúsculas (6+ letras e 80%+ maiúsculas): "BBB 2024: Karol" fica como está.
+// Vira "Título Assim", com as palavrinhas (de, da, e, o…) em minúscula no meio da frase e as siglas conhecidas mantidas.
+const MINUSCULAS = new Set('a o as os e é de da do das dos em na no nas nos num numa um uma com por pra pro pras pros para que se ou à ao aos às'.split(' '));
+const SIGLAS = new Set('MC DJ TV BBB SBT MTV GTA EUA CEO ONU FIFA CBF UFC PT SP RJ MG BH RS SC PR BA PE CE DF USP ENEM MSN ICQ NBA NFL FBI CIA PS2 PS3 PS4 PS5 XP OK LOL WTF VMA COVID'.split(' '));
+export function semCapsLock(titulo) {
+  const t = String(titulo ?? '');
+  const letras = t.match(/\p{L}/gu) || [];
+  const maiusc = letras.filter((c) => /\p{Lu}/u.test(c)).length;
+  if (letras.length < 6 || maiusc / letras.length < 0.8) return t;
+  let inicioFrase = true;
+  return t.split(/(\s+)/).map((pedaco) => {
+    if (/^\s*$/.test(pedaco)) return pedaco;
+    const nucleo = pedaco.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    let saida;
+    if (SIGLAS.has(nucleo.toUpperCase()) || nucleo.length > 1 && /^X{0,3}(IX|IV|V?I{0,3})$/.test(nucleo)) saida = pedaco.toUpperCase();
+    else {
+      const baixo = pedaco.toLocaleLowerCase('pt-BR');
+      saida = !inicioFrase && MINUSCULAS.has(nucleo.toLocaleLowerCase('pt-BR')) ? baixo : baixo.replace(/\p{L}/u, (c) => c.toLocaleUpperCase('pt-BR'));
+    }
+    inicioFrase = /[.!?:…]["”’)]*$/.test(pedaco);
+    return saida;
+  }).join('');
+}

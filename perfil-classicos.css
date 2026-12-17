@@ -1180,6 +1180,34 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf [aria-current="page"].pf-ir{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .bp-salas{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:2px 12px;background:#1b2a44;color:#ffe066;font:bold 12px Verdana,sans-serif}
 .bp-salas .pf-ir{color:#fff}.bp-salas .pf-ir[aria-current="page"]{color:#ffe066}
+
+/* ---- menus dos perfis alinhados: itens centrados na mesma linha e, no celular, em colunas iguais ---- */
+.mn-menu,.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas,.pi2-bar{align-items:center}
+#pf :is(.mn-menu,.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas,.pi2-bar)>:is(.pf-ir,span,b){display:inline-flex;align-items:center;min-height:44px;line-height:1.2}
+.vn2-top nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-left:auto}
+/* MSN: janela estreita, os itens ficam numa grade de colunas iguais (em vez de linhas tortas) */
+.mn-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:0 8px}
+#pf .mn-menu .pf-ir{justify-content:flex-start;text-align:left;padding:0 4px}
+/* Instagram: todas as abas com ícone, do mesmo tamanho */
+.ig2-abas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.ig2-abas .v{clip-path:polygon(18% 6%,94% 50%,18% 94%)}
+.ig2-abas .r{clip-path:polygon(0 50%,30% 14%,30% 38%,70% 38%,70% 14%,100% 50%,70% 86%,70% 62%,30% 62%,30% 86%)}
+/* Winamp: fica o alinhamento do #305 (mais abaixo), já no ar */
+@media(max-width:640px){
+  /* menus de texto viram grade de 3 colunas iguais; os "links" de enfeite (sem função) saem para não bagunçar a grade */
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;width:100%;margin-left:0}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav)>span[aria-hidden]{display:none}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar)>.pf-ir{justify-content:flex-start;text-align:left}
+  .bp-salas{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:0 10px}
+  .bp-salas>b{grid-row:span 2}
+  .hp-frame{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  #pf .hp-frame>.pf-ir{display:flex;align-items:center;justify-content:flex-start;text-align:left}
+  .hp-frame>:not(.pf-ir):not(.hp-fl):not(.hp-88){grid-column:1/-1;justify-self:center}
+  #pf .pi2-bar>span.pi2-sep{display:none}
+  .vn2-top{flex-wrap:wrap}
+  .tw2-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pf .tw2-abas .pf-ir{justify-content:center;text-align:center;padding:6px 4px}
+}
 @media(max-width:600px){.mn-favs .mn-tit i{display:none}}
 /* Winamp: barra de controle alinhada. Todos os botões (os de enfeite e os que abrem partes do perfil) com a mesma
    altura de 44px e dividindo a largura da linha por igual; os de texto (FAIXAS+, CAPAS, REPETIDAS) no mesmo jeito;
@@ -1202,3 +1230,39 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf .my2-cont .pf-int-n{font-weight:normal;cursor:default}
 #pf .my2-cont :is(.pf-ir,.pf-int-b):hover{text-decoration:underline}
 #pf .my2-cont .pf-int-b.on{color:#063}
+/* menus da home page anos 90 e do Orkut: itens juntinhos como antes (a área de toque continua com 44px, sem sobrar espaço entre eles) */
+#pf .hp-frame{gap:4px}
+#pf .hp-frame button.pf-ir{margin:-11px 0}
+#pf .hp-frame .hp-fl{margin-bottom:12px}
+#pf .hp-frame .hp-mail{margin-top:12px}
+#pf .ok2-menu li{padding-block:0}
+#pf .ok2-menu button.pf-ir{margin:-9px 0}
+#pf .ok2-menu li:first-child{padding-top:9px}
+#pf .ok2-menu li:last-child{padding-bottom:9px}
+/* home page: uma linha colorida só entre as partes (a linha vai dentro de cada parte e some junto com ela) */
+.hp-main [data-parte]>.hp-hr:first-child{margin-top:16px}
+/* home page: títulos dos favoritos centralizados com a carta e o meme */
+#pf .hp-duas .pf-mfb>h2.hp-h2{display:block;text-align:center}
+/* Twitter antigo: carta e meme favoritos lado a lado */
+.tw2-favs.tw2-favs2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tw2-fc{min-width:0}
+.tw2-favs2 .tw2-fav .pf-carta.grande,.tw2-favs2 .tw2-fav .pf-semfav,.tw2-favs2 .tw2-fav .pf-edw-fav{max-width:170px}
+@media(max-width:420px){.tw2-favs.tw2-favs2{grid-template-columns:minmax(0,1fr)}}
+/* MSN: no quadro "você" aparece o gatinho de quem está visitando */
+.mn-dp2{position:relative;overflow:hidden}
+.mn-dp2 .mn-voce{position:absolute;inset:4px;padding:0;background:none;border-radius:5px}
+.mn-dp2 .mn-voce:empty{display:none}
+.mn-dp2 .mn-voce .pf-gato{display:block;width:100%;height:100%;border-radius:5px;background:#fff}
+.mn-dp2 .mn-voce svg{display:block;width:100%;height:100%}
+.mn-dp2>span:last-child{position:relative;z-index:1;margin-bottom:2px}
+/* adicionar/seguir no jeito de cada rede */
+.pf-int-orkut [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;color:#2e8b20;font-weight:900}
+.pf-int-msn [data-marca="amigo"]::before,.pf-int-icq [data-marca="amigo"]::before{content:"+" / "";display:inline-grid;place-items:center;width:15px;height:15px;margin-right:6px;border-radius:50%;background:#3cae2a;color:#fff;font-size:12px;line-height:1;font-weight:900}
+.pf-int-facebook [data-marca="amigo"]{background:#eceff5;color:#333;border-color:#94a3c4}
+.pf-int-facebook [data-marca="amigo"]::before{content:"+" / "";margin-right:6px;color:#3b5998;font-weight:900}
+.pf-int-facebook [data-marca="amigo"].on{background:#e9ecef}
+.pf-int-twitter [data-marca="seguir"]:not(.on){background:linear-gradient(#fff,#dde8ee);color:#333;border-color:#999}
+.pf-int-twitter [data-marca="seguir"]:not(.on)::before{content:"+" / "";margin-right:5px;color:#2b9c2b;font-weight:900}
+.pf-int-myspace [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;color:#c00;font-weight:900}
+.pf-int-batepapo [data-marca="amigo"]::before,.pf-int-kazaa [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;font-weight:900}
+.pf-int-homepage [data-marca="amigo"]::before{content:"☺" / "";margin-right:5px}

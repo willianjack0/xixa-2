@@ -182,7 +182,7 @@ erDiagram
 | Economia | `GET /api/carteira` (saldo e XP, do razão) | Logado |
 | Ranking | `GET /api/ranking?metrica=xp\|envios\|cartas` | Todos |
 | Envios | `POST /api/envios`, `GET /api/envios/meus` | Banda larga ou mais |
-| Moderação | `GET /api/mod/fila`, `POST /api/mod/fila/:id/voto`, `GET /api/mod/edicoes`, `POST /api/mod/edicoes/:id/patrulhar`, `POST /api/mod/edicoes/:id/reverter` | Moderador ou mais |
+| Moderação | `GET /api/mod/fila`, `POST /api/mod/fila/:id/voto`, `PATCH /api/mod/fila/:id` (ajustar o envio), `GET /api/mod/edicoes`, `POST /api/mod/edicoes/:id/patrulhar`, `POST /api/mod/edicoes/:id/reverter` | Moderador ou mais |
 | Remoções | `POST /api/remocoes` (público), `GET/POST /api/mod/remocoes` | Público / Moderador |
 | Usuários | `GET /api/admin/usuarios`, `POST /api/admin/usuarios/:id/patente`, `POST /api/admin/usuarios/:id/banir` | Dono de comunidade ou mais |
 | Feedback e contribuidores | rotas `/api/admin/*` que já existem | Moderador ou mais |

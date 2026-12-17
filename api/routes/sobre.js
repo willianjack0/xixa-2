@@ -3,7 +3,7 @@
 //  - GET  /api/admin/sobre                            texto atual + últimas versões (admin)
 //  - POST /api/admin/sobre                            { conteudo } salva uma versão nova (admin)
 //  - POST /api/admin/sobre/versoes/:id/restaurar      vira a atual de novo, como versão nova (nunca apaga histórico)
-// A história do Não Salvo (o texto da homenagem) fica no próprio sobre.html; aqui só o título e o subtítulo dela.
+// A história do Não Salvo (o texto da homenagem) fica no sobre.html; o painel pode salvar uma versão dela no campo historia (formato de sobre-historia.js).
 import { send, lerJson, clean, cleanTexto } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 
@@ -16,7 +16,8 @@ export const CAMPOS_SOBRE = {
   ideia: [2000, true, true],           // parágrafos separados por linha em branco; **trecho** em negrito
   historia_titulo: [60, true, false],
   historia_sub: [200, false, false],
-  fim: [300, false, true]
+  fim: [300, false, true],
+  historia: [20000, false, true]       // a história inteira (sobre-historia.js); vazio = fica o texto que está no sobre.html
 };
 const VERSOES = 20;
 

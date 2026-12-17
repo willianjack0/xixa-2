@@ -50,15 +50,11 @@ function perfilClassicos(x){
         <table class="hp-tab"${S("sobre")}><caption><span class="hp-h2">Sobre mim</span></caption><tr><td class="hp-foto">${fotoPerfil(p)}<p class="hp-leg">Este sou eu!!! :)</p></td>
           <td class="hp-sobre"><p><b>Apelido:</b> ${ap}</p><p><b>Figurinhas:</b> ${a.tenho} de ${a.total}</p><p><b>Coleções completas:</b> ${a.colecoes_completas}</p><p><b>No Não Salvo desde:</b> ${esc(desde)}</p>${pat}</td></tr></table>
         ${inter}
-        <hr class="hp-hr">
-        <div class="hp-duas"${S("fav")}><section class="hp-sec"><h2 class="pf-h hp-h2">Minha figurinha favorita</h2>${fav}</section>${mfBox("section","hp-sec","pf-h hp-h2","Meu meme favorito!!!")}</div>
-        <hr class="hp-hr">
-        <section class="hp-sec"${S("figurinhas")}><h2 class="pf-h hp-h2">Minhas figurinhas (${a.tenho})</h2>${lista(1).length?`<div class="hp-gal">${lista(12).map(c=>`<figure class="hp-fig">${quadro(c,"q")}<figcaption>${esc(c.nome)}</figcaption></figure>`).join("")}</div>${mais(12,"Ver todas as fotos!!!")}`:semFig()}</section>
-        <hr class="hp-hr">
-        <section class="hp-sec"${S("links")}><h2 class="pf-h hp-h2">Meus links legais (coleções)</h2>${cols}</section>
-        ${vit?`<hr class="hp-hr"><div${S("trocas")}>${vit?`<section class="hp-sec">${vit}</section>`:""}</div>`:""}${posts?`<hr class="hp-hr"><div${S("posts")}>${posts?`<section class="hp-sec">${posts}</section>`:""}</div>`:""}${fotosP?`<hr class="hp-hr"><div${S("fotos")}>${fotosP?`<section class="hp-sec">${fotosP}</section>`:""}</div>`:""}
-        <hr class="hp-hr">
-        <section class="hp-sec"${S("recados")}><h2 class="pf-h hp-h2">Livro de visitas (${nRec})</h2>${rec}</section>
+        <div${S("fav")}><hr class="hp-hr"><div class="hp-duas"><section class="hp-sec"><h2 class="pf-h hp-h2">Minha figurinha favorita</h2>${fav}</section>${mfBox("section","hp-sec","pf-h hp-h2","Meu meme favorito!!!")}</div></div>
+        <section class="hp-sec"${S("figurinhas")}><hr class="hp-hr"><h2 class="pf-h hp-h2">Minhas figurinhas (${a.tenho})</h2>${lista(1).length?`<div class="hp-gal">${lista(12).map(c=>`<figure class="hp-fig">${quadro(c,"q")}<figcaption>${esc(c.nome)}</figcaption></figure>`).join("")}</div>${mais(12,"Ver todas as fotos!!!")}`:semFig()}</section>
+        <section class="hp-sec"${S("links")}><hr class="hp-hr"><h2 class="pf-h hp-h2">Meus links legais (coleções)</h2>${cols}</section>
+        ${vit?`<div${S("trocas")}><hr class="hp-hr"><section class="hp-sec">${vit}</section></div>`:""}${posts?`<div${S("posts")}><hr class="hp-hr"><section class="hp-sec">${posts}</section></div>`:""}${fotosP?`<div${S("fotos")}><hr class="hp-hr"><section class="hp-sec">${fotosP}</section></div>`:""}
+        <section class="hp-sec"${S("recados")}><hr class="hp-hr"><h2 class="pf-h hp-h2">Livro de visitas (${nRec})</h2>${rec}</section>
         <div class="hp-ring" aria-hidden="true"><span>« anterior</span><b>WebRing dos Colecionadores</b><span>próximo »</span><span>aleatório</span></div>
       </div>
     </div>
@@ -137,7 +133,7 @@ function perfilClassicos(x){
       ${vit?`<div${S("trocas")}>${vit?mnJan("Compartilhando para troca",`<div class="mn-pasta">${vit}</div>`):""}</div>`:""}${posts?`<div${S("posts")}>${posts?mnJan("Compartilhados",`<div class="mn-pasta">${posts}</div>`):""}</div>`:""}${fotosP?`<div${S("fotos")}>${fotosP?mnJan("Compartilhados",`<div class="mn-pasta">${fotosP}</div>`):""}</div>`:""}
       <div${S("recados")}>${mnJan(`${ap} - Conversa`,`<div class="mn-tool" aria-hidden="true">${["Convidar","Enviar arquivos","Vídeo","Voz","Atividades","Jogos"].map((t,i)=>`<span><i class="mn-ti mn-t${i}"></i>${t}</span>`).join("")}</div>
         <div class="mn-corpo"><div class="mn-papo"><p class="mn-para" aria-hidden="true">Para: <b>${ap}</b> &lt;${ap.toLowerCase()}@naosalvo&gt;</p><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}<div class="mn-emo"><span aria-hidden="true">☺</span><span aria-hidden="true">;)</span><span aria-hidden="true">(Y)</span><span aria-hidden="true">♫</span><span aria-hidden="true">(K)</span>${eu?`<b aria-hidden="true">Chamar a atenção</b>`:`<button type="button" class="mn-atencao" data-toque="atencao">Chamar a atenção</button>`}</div></div>
-        <div class="mn-dps" aria-hidden="true"><div class="mn-dp">${gato(p.avatar_gato,p.apelido)}</div><div class="mn-dp mn-dp2"><span>você</span></div></div></div>`,"mn-conv")}</div>
+        <div class="mn-dps" aria-hidden="true"><div class="mn-dp">${gato(p.avatar_gato,p.apelido)}</div><div class="mn-dp mn-dp2"><span class="mn-voce" data-voce></span><span>você</span></div></div></div>`,"mn-conv")}</div>
     </div>
     <div class="mn-toast" aria-hidden="true">${gato(p.avatar_gato,p.apelido,"pf-mini")}<span><b>${ap}</b> acabou de entrar.</span></div>
   </div>`;
@@ -259,7 +255,7 @@ function perfilClassicos(x){
     return `<div class="tw2-pg"><div class="tw2-topo"><b class="tw2-logo" aria-hidden="true">twitter</b><nav aria-label="Partes do perfil">${ir("inicio","Início")}${ir("sobre","Perfil")}${ir("colecoes","Encontrar pessoas")}<span aria-hidden="true">Configurações</span><span aria-hidden="true">Ajuda</span><span aria-hidden="true">Sair</span></nav></div>
     <div class="tw2-cx"><div class="tw2-main">
       <div class="tw2-cab"${S("inicio")}>${fotoPerfil(p)}<div class="tw2-nm"><h1 class="pf-nome">${ap}</h1></div></div>${inter}
-      <div class="tw2-favs"${S("fav")}><h2 class="tw2-sh">Favorito</h2><div class="tw2-fav">${fav}</div>${mf?`<h2 class="tw2-sh">Meme favorito</h2><div class="tw2-fav pf-mfb">${mf}</div>`:""}</div>
+      <div class="tw2-favs${mf?" tw2-favs2":""}"${S("fav")}><div class="tw2-fc"><h2 class="tw2-sh">Favorito</h2><div class="tw2-fav">${fav}</div></div>${mf?`<div class="tw2-fc"><h2 class="tw2-sh">Meme favorito</h2><div class="tw2-fav pf-mfb">${mf}</div></div>`:""}</div>
       <nav class="tw2-abas" aria-label="Abas do perfil">${ir("posts","Atualizações","on")}${ir("fotos","Fotos")}${ir("figurinhas","Figurinhas")}${ir("fav","Favoritos")}${ir("recados","Menções")}</nav>
       <div${S("figurinhas")}>${!top&&ordem.length?`<div class="tw2-atual">${figsGuardadas()}</div>`:top?`<div class="tw2-atual"><p>consegui a figurinha <b>${esc(top.nome)}</b> (${esc(top.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span></p><span class="tw2-meta" aria-hidden="true">via álbum do Não Salvo</span></div>`:`<div class="tw2-atual vazio"><p>${eu?"Você ainda não tem figurinhas. Abra um pacote no <a href=\"album.html\">álbum</a>!":`${ap} ainda não atualizou.`}</p></div>`}
       ${resto.length?`<h2 class="sr-only">Figurinhas de ${ap} (${a.tenho})</h2><ol class="tw2-tl">${resto.map(tw).join("")}</ol>`:""}${f.length?mais(12,"mais"):""}</div>
@@ -413,7 +409,7 @@ function perfilClassicos(x){
      <div class="ig2-cab"${S("inicio")}>${fotoPerfil(p)}<div class="ig2-r"><div class="ig2-num">${ir("fotos",`<b>${pubsDe("figurinha").length}</b>fotos`)}${ir("figurinhas",`<b>${a.tenho}</b>figurinhas`)}${ir("colecoes",`<b>${a.colecoes_completas}/${a.colecoes.length}</b>coleções`)}<span><b>${esc(short(I.marcas.seguir||0))}</b>seguidores</span></div>${inter}</div></div>
      <div class="ig2-bio"><h1 class="pf-nome">${ap}</h1><p>Colecionando a internet brasileira desde ${esc(desde)}. <span class="ig2-tag">#naosalvo</span></p>${detalheHTML(p,a,nRec)}${pat}</div>
      <div class="ig2-favs"${S("fav")}><div class="ig2-box"><h2 class="pf-h">Carta favorita</h2>${fav}</div>${mfBox("div","ig2-box","pf-h","Meme favorito")}</div>
-     <nav class="ig2-abas" aria-label="Partes do perfil">${ir("fotos",'<i class="g" aria-hidden="true"></i><span class="sr-only">Fotos</span>',"on")}${ir("figurinhas",'<i class="l" aria-hidden="true"></i><span class="sr-only">Figurinhas</span>')}${ir("colecoes",'<i class="m" aria-hidden="true"></i><span class="sr-only">Coleções</span>')}${ir("recados",'<i class="t" aria-hidden="true"></i><span class="sr-only">Comentários</span>')}</nav>
+     <nav class="ig2-abas" aria-label="Partes do perfil">${ir("fotos",'<i class="g" aria-hidden="true"></i><span class="sr-only">Fotos</span>',"on")}${ir("figurinhas",'<i class="l" aria-hidden="true"></i><span class="sr-only">Figurinhas</span>')}${ir("colecoes",'<i class="m" aria-hidden="true"></i><span class="sr-only">Coleções</span>')}${ir("recados",'<i class="t" aria-hidden="true"></i><span class="sr-only">Comentários</span>')}${pubsDe("meme").length?ir("posts",'<i class="v" aria-hidden="true"></i><span class="sr-only">Vídeos</span>'):""}${vit?ir("trocas",'<i class="r" aria-hidden="true"></i><span class="sr-only">Destaque: troco</span>'):""}</nav>
      ${pubsDe("figurinha").length||eu?`<div${S("fotos")}><h2 class="ig2-h">Fotos</h2>${grade("ig2-gr","Compartilhe uma figurinha no <a href=\"album.html\">álbum</a> e ela aparece aqui como uma foto no seu feed.")}</div>`:""}
      ${posts?`<div${S("posts")}>${posts}</div>`:""}
      <div${S("figurinhas")}><h2 class="ig2-h">Figurinhas (${a.tenho})</h2>${f.length?`<div class="ig2-gr">${f.map(c=>quadro(c,"q")).join("")}</div>${mais(12,"Carregar mais")}`:semFig()}</div>

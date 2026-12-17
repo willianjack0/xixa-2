@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzr"></script>
-<script src="gate.js?v=20261231zzzr"></script>
-<script src="cliente-economia.js?v=20261231zzzr"></script>
+<script src="erros-site.js?v=20261231zzzt"></script>
+<script src="gate.js?v=20261231zzzt"></script>
+<script src="cliente-economia.js?v=20261231zzzt"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzr">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzr">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzr">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzr">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzr">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzr">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzr">
+<link rel="stylesheet" href="theme.css?v=20261231zzzt">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzt">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzt">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzt">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzt">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzt">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzt">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzr"></script>
-<script src="sons-pacote.js?v=20261231zzzr"></script>
-<script src="conquistas.js?v=20261231zzzr"></script>
-<script src="data.js?v=20261231zzzr"></script>
-<script src="player.js?v=20261231zzzr"></script>
-<script src="viewer.js?v=20261231zzzr"></script>
-<script src="alertas.js?v=20261231zzzr"></script>
-<script src="trocas.js?v=20261231zzzr"></script>
-<script src="perfil-classicos.js?v=20261231zzzr"></script>
+<script src="common.js?v=20261231zzzt"></script>
+<script src="sons-pacote.js?v=20261231zzzt"></script>
+<script src="conquistas.js?v=20261231zzzt"></script>
+<script src="data.js?v=20261231zzzt"></script>
+<script src="player.js?v=20261231zzzt"></script>
+<script src="viewer.js?v=20261231zzzt"></script>
+<script src="alertas.js?v=20261231zzzt"></script>
+<script src="trocas.js?v=20261231zzzt"></script>
+<script src="perfil-classicos.js?v=20261231zzzt"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -166,20 +166,20 @@ function mfHTML(){
 // ---- interações no perfil de outra pessoa, no jeito de cada rede (notas do Orkut, cutucar, chamar a atenção, seguir...) ----
 // marcas: [tipo, texto do botão, texto quando já marcado]; toques: [tipo, texto do botão]. O dono vê só os números.
 const INTER={
-  homepage:{marcas:[["favorito","Adicionar aos Favoritos!!!","Está nos seus Favoritos!!!"]]},
+  homepage:{marcas:[["amigo","Me adicione como amigo!!!","Somos amigos!!!"],["favorito","Adicionar aos Favoritos!!!","Está nos seus Favoritos!!!"]]},
   icq:{toques:[["uhoh","Mandar um uh-oh!"]],marcas:[["amigo","Adicionar à lista de contatos","Na sua lista de contatos"]]},
-  orkut:{notas:true,marcas:[["fa","virar fã","você é fã"]]},
-  fotolog:{marcas:[["favorito","+ adicionar aos favoritos","nos seus favoritos"]]},
+  orkut:{notas:true,marcas:[["amigo","adicionar como amigo","amigos"],["fa","virar fã","você é fã"]]},
+  fotolog:{marcas:[["amigo","+ adicionar como amigo","amigo do seu flog"],["favorito","+ adicionar aos favoritos","nos seus favoritos"]]},
   msn:{toques:[["atencao","Chamar a atenção"]],marcas:[["amigo","Adicionar contato","Na sua lista de contatos"]]},
   twitter:{marcas:[["seguir","Seguir","Seguindo"]]},
   facebook:{toques:[["cutucar","Cutucar"]],marcas:[["amigo","Adicionar como amigo","Amigos"]]},
-  ask:{marcas:[["curtir","♥ Curtir","♥ Curtido"]]},
+  ask:{marcas:[["seguir","+ Seguir","Seguindo"],["curtir","♥ Curtir","♥ Curtido"]]},
   vine:{marcas:[["seguir","Seguir","Seguindo"]]},
   instagram:{marcas:[["seguir","Seguir","Seguindo"]]},
-  batepapo:{toques:[["sorrir","Sorrir para"]]},
-  winamp:{marcas:[["curtir","Curtir a playlist","Playlist curtida"]]},
-  kazaa:{marcas:[["favorito","Adicionar aos favoritos","Nos seus favoritos"]]},
-  flogao:{marcas:[["favorito","+ favoritos","nos seus favoritos"]]},
+  batepapo:{toques:[["sorrir","Sorrir para"]],marcas:[["amigo","Adicionar aos amigos","Nos seus amigos"]]},
+  winamp:{marcas:[["seguir","+ SEGUIR","SEGUINDO"],["curtir","Curtir a playlist","Playlist curtida"]]},
+  kazaa:{marcas:[["amigo","Adicionar à lista de amigos","Na sua lista de amigos"],["favorito","Adicionar aos favoritos","Nos seus favoritos"]]},
+  flogao:{marcas:[["amigo","+ adicionar amigo","amigo do flog"],["favorito","+ favoritos","nos seus favoritos"]]},
   myspace:{marcas:[["amigo","Adicionar aos amigos","Na sua rede de amigos"]]},
   blog:{marcas:[["seguir","Seguir este blog","Seguindo"]]},
   tumblr:{marcas:[["seguir","Seguir","Seguindo"]]},
@@ -470,6 +470,10 @@ async function mostrarTrocas(on){
 let VIT_PEDIDO=false;
 function carregarMeuAlbum(){if(VIT_PEDIDO||!P||P.perfil.eh_meu||!nsLogado()||!(P.trocas&&P.trocas.mostrar))return;VIT_PEDIDO=true;meuAlbum().then(()=>montar()).catch(()=>{})}
 // ---- cada rede monta o perfil do seu jeito ----
+// MSN: no quadro "você" da janela de conversa vai o gatinho de quem está vendo o perfil (a sessão pode chegar depois do perfil)
+function pintarVoce(){const u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;
+  document.querySelectorAll("#pf [data-voce]").forEach(e=>{e.innerHTML=u?gato(u.avatar_gato,u.apelido):""})}
+document.addEventListener("ns:prefs",pintarVoce);
 function montar(){
   if(window.Conquistas)Conquistas.dono={apelido:P.perfil.apelido,gato:P.perfil.avatar_gato,eu:!!P.perfil.eh_meu};
   const p=P.perfil,L=LAYOUTS[p.layout]||LAYOUTS.orkut,ap=esc(p.apelido),desde=dataBR(p.membro_desde),nRec=REC.length;
@@ -535,7 +539,7 @@ function montar(){
   // os visuais refeitos (perfil-classicos.js) valem por cima dos antigos
   Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,mf:mfHTML(),posts,vit,caixa,grade,ordem,visitas,inter,V,I:P.interacoes,fotosP}));
   const el=$("pf");el.className="pf pf-"+(LAYOUTS[p.layout]?p.layout:"orkut");el.innerHTML=(T[p.layout]||T.orkut)();
-  ligar(L);aplicarPagina();
+  ligar(L);aplicarPagina();pintarVoce();
   carregarMeuAlbum();
 }
 // "sorte do dia" do Orkut: muda por dia e por pessoa, sem servidor
@@ -812,6 +816,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzr"></script>
+<script src="/nav.js?v=20261231zzzt"></script>
 </body>
 </html>

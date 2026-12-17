@@ -159,6 +159,7 @@ dialog::backdrop{background:var(--overlay)}
 .dlg>header h2{font-size:22px}
 .dlg .corpo{padding:6px 18px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .dlg>footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.dlg>footer .fora{margin-right:auto} /* ação secundária (ex.: "Só pedir ajuste ao autor") fica à esquerda */
 .dlg .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
 .midia{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
 .erro-geral{color:var(--bad);font-weight:600;font-size:13px}
@@ -253,8 +254,13 @@ dialog::backdrop{background:var(--overlay)}
   .dlg .corpo h3.secao{position:sticky;top:-10px;z-index:2;margin:6px -14px 0;padding:10px 14px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
   .dlg>footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px;flex-wrap:nowrap}
   .dlg>footer .b{flex:1 1 0;min-height:48px}
+  .dlg>footer:has(.fora){flex-wrap:wrap}.dlg>footer .fora{flex-basis:100%;margin-right:0}
   .dlg .diames .dm-ano{font-size:13px;font-weight:600}
   .multi-op{min-height:44px;padding:0 14px}
   .dlg .multi-op input{width:22px;height:22px}
   #p-memes .mem-filtros .mem-novo{order:-1;flex:1 1 100%;min-height:48px;background:var(--btn-b);border-color:var(--btn-b);color:var(--on-brand);font-size:15px}
 }
+/* Sobre o projeto: o texto na ordem da página */
+.sobre-adm .sobre-sec{margin:18px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.sobre-adm .sobre-l{margin:0 0 10px}
+.sobre-adm .sobre-res{margin:4px 0 0;padding-left:22px;display:grid;gap:4px;font-size:14px;line-height:1.45}

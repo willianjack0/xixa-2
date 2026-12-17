@@ -656,6 +656,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .f .env-lb{display:block;font-size:12px;letter-spacing:1px;color:var(--mut);margin:12px 0 5px;font-weight:700;text-transform:uppercase}
 .env .env-hint{margin:5px 0 0;font-size:12px;color:var(--mut)}
 .env .env-err{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--bad)}.env .env-err:empty{display:none}
+.env .env-dica{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--mut-strong)}
 .env [aria-invalid="true"]{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
 .env-link{position:relative}.env-link input{padding-right:150px}
 .env-rede{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:3px 10px;border-radius:99px;font:700 12px Inter,sans-serif;pointer-events:none}
