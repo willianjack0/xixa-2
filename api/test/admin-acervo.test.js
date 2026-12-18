@@ -177,6 +177,8 @@ test('selo de cuidado: tema e nota pelo painel, aparece no site, filtro do paine
   // tema de suicídio (piada ou menção): o banco aceita (migração 050)
   const su = await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: 'suicidio' }, T);
   assert.equal(su.status, 200, JSON.stringify(su.json)); assert.equal(su.json.meme.cuidado_tipo, 'suicidio');
+  const ad = await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: 'adulto' }, T);
+  assert.equal(ad.status, 200, JSON.stringify(ad.json)); assert.equal(ad.json.meme.cuidado_tipo, 'adulto');
   assert.equal((await s.patch('/api/admin/memes/com-selo', { cuidado_nota: 'x'.repeat(601) }, T)).status, 422);
   const p = await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: null, cuidado_nota: null }, T);
   assert.equal(p.status, 200); assert.equal(p.json.meme.cuidado_tipo, null);

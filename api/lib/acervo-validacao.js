@@ -11,7 +11,7 @@ export const STATUS = ['publicado', 'oculto', 'removido'];
 export const TIPOS_MEME = ['video', 'foto'];
 export const TIPOS_MIDIA = ['imagem', 'video_arquivo'];
 // temas do selo de cuidado (o texto, a lei e as ONGs de cada um ficam no site: viewer.js, CUIDADO)
-export const TEMAS_CUIDADO = ['racismo', 'lgbtfobia', 'machismo', 'capacitismo', 'xenofobia', 'intolerancia_religiosa', 'gordofobia', 'etarismo', 'suicidio'];
+export const TEMAS_CUIDADO = ['racismo', 'lgbtfobia', 'machismo', 'capacitismo', 'xenofobia', 'intolerancia_religiosa', 'gordofobia', 'etarismo', 'suicidio', 'adulto'];
 
 export class Erro422 extends Error {}
 export const falha = (msg) => { throw new Erro422(msg); };

@@ -414,3 +414,18 @@ test('troca de apelido com sessão: 5 PATCH simultâneos = 1 sucesso e 4 x 429',
   const certo = rs.find((x) => x.status === 200);
   assert.equal((await eu(r.cookie)).json.usuario.apelido, certo.json.usuario.apelido);
 });
+
+test('aviso de cargo: /api/eu manda aviso_cargo até a pessoa ver o pop-up; papel novo avisa de novo', { skip }, async () => {
+  const r = await login(perfilDe(novoId(), 'Cargo Novo'));
+  const [{ usuario_id: uid }] = await q('SELECT usuario_id FROM sessoes WHERE id = $1', [createHash('sha256').update(r.token).digest('hex')]);
+  assert.equal((await eu(r.cookie)).json.aviso_cargo, null); // usuário comum: nada
+  await q("UPDATE usuarios SET papel = 'moderador', cargo_avisado = NULL WHERE id = $1", [uid]);
+  assert.equal((await eu(r.cookie)).json.aviso_cargo, 'moderador');
+  const visto = (h) => s.post('/api/eu/cargo-visto', {}, { headers: { Cookie: r.cookie, ...h } });
+  assert.equal((await visto({})).status, 403); // sem CSRF não grava
+  const v = await visto({ 'X-CSRF': await csrfDe(r.cookie), Origin: SITE });
+  assert.equal(v.status, 200); assert.equal(v.json.cargo_avisado, 'moderador');
+  assert.equal((await eu(r.cookie)).json.aviso_cargo, null);
+  await q("UPDATE usuarios SET papel = 'admin' WHERE id = $1", [uid]); // moderador → admin: explica a Área Admin
+  assert.equal((await eu(r.cookie)).json.aviso_cargo, 'admin');
+});

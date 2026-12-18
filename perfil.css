@@ -171,7 +171,7 @@
 /* Kwai */
 /* Bluesky */
 /* nome na letra típica de cada época (não é logo: só a fonte do período) */
-.l-homepage .nm{font-family:"Comic Sans MS","Comic Sans",cursive;color:#800080}
+.l-homepage .nm{font-family:"NS Comic","Comic Sans MS","Comic Sans",cursive;color:#800080}
 .l-icq .nm{font-family:Tahoma,Verdana,sans-serif}
 .l-orkut .nm,.l-fotolog .nm{font-family:Verdana,Tahoma,sans-serif;font-size:14px}
 .l-msn .nm{font-family:"Segoe UI",Tahoma,sans-serif;font-weight:600}
@@ -277,7 +277,7 @@
 .pf-tb .ico{width:17px;height:17px}
 .pf-tb.ok{background:#17703d;color:#fff;border-color:#17703d}
 /* cada rede com o seu botão */
-.t-homepage{--tf:"Comic Sans MS","Comic Sans",cursive;--tbg:#c0c0c0;--tfg:#000;--tbd:2px outset #fff;--trad:0;--tsh:none}
+.t-homepage{--tf:"NS Comic","Comic Sans MS","Comic Sans",cursive;--tbg:#c0c0c0;--tfg:#000;--tbd:2px outset #fff;--trad:0;--tsh:none}
 .t-icq{--tf:Tahoma;--tbg:linear-gradient(#fff,#ece9d8);--tfg:#0a246a;--tbd:1px solid #003c74;--trad:3px}
 .t-orkut{--tf:Verdana;--tbg:#fff;--tfg:#2f4f8f;--tbd:1px solid #b9c9e6;--trad:6px}
 .t-fotolog{--tf:Verdana;--tbg:#262626;--tfg:#cfe9a8;--tbd:0;--trad:0;--tsh:inset 0 -3px #8cc63f}
@@ -287,6 +287,14 @@
 .t-ask{--tf:"Helvetica Neue",Arial;--tbg:#fff;--tfg:#1673a0;--tbd:1px solid #c6dce6;--trad:4px}
 .t-vine{--tf:"Helvetica Neue",Arial;--tbg:#00805d;--tfg:#fff;--tbd:0;--trad:999px}
 .t-instagram{--tf:-apple-system,"Segoe UI";--tbg:#fff;--tfg:#262626;--tbd:1px solid #dbdbdb;--trad:8px}
+.t-batepapo{--tf:Verdana;--tbg:#1d3c78;--tfg:#ffe066;--tbd:1px solid #0f2552;--trad:3px}
+.t-winamp{--tf:Tahoma;--tbg:linear-gradient(#3b3b4f,#22222e);--tfg:#00e600;--tbd:1px solid #55556a;--trad:2px}
+.t-flogao{--tf:Verdana;--tbg:#d81b6a;--tfg:#fff;--tbd:0;--trad:4px;--tsh:inset 0 -3px #ffd400}
+.t-myspace{--tf:Verdana,Arial;--tbg:#fff;--tfg:#003399;--tbd:1px solid #6699cc;--trad:0}
+.t-blog{--tf:Georgia,serif;--tbg:#fdf2e3;--tfg:#8a4500;--tbd:1px solid #f0c48f;--trad:3px}
+.t-tumblr{--tf:"Helvetica Neue",Arial;--tbg:#2c4762;--tfg:#fff;--tbd:0;--trad:3px}
+.t-pinterest{--tf:"Helvetica Neue",Arial;--tbg:#cb2027;--tfg:#fff;--tbd:0;--trad:999px}
+.t-kazaa{--tf:Tahoma;--tbg:linear-gradient(#fff,#dfe9fb);--tfg:#0a3a9c;--tbd:1px solid #0a54d6;--trad:3px}
 /* lápis no cantinho (foto, carta favorita) */
 .pf-edw{position:relative;display:block}
 .pf-edw-av{flex:none}
@@ -470,9 +478,7 @@ html.pf-previa body{background:#fff}
 /* ajustes por rede: Tumblr tem a lateral escura; no MySpace a caixa não tem respiro interno */
 .tb2-sb .pf-mf,.tb2-sb .pf-mf-vazio{color:#fff}
 .my2-box.pf-mfb>.pf-mf,.my2-box.pf-mfb>.pf-edw-mf,.my2-box.pf-mfb>.pf-mf-vazio{width:auto;margin:10px}
-/* "Imagem para o Discord" na barra do perfil (só para o dono) */
-.pf-tools .pf-tb.pf-tb-dc{background:#5865f2;border-color:#5865f2;color:#fff}
-.pf-tools .pf-tb.pf-tb-dc:hover{background:#4752c4;border-color:#4752c4}
+/* "Compartilhar no Discord" na barra do perfil (só para o dono): segue o visual da rede, como os outros botões */
 .pf-tb-dc svg{width:18px;height:18px;flex:none}
 /* conquista compartilhada no perfil: emblema + nome e legenda, na cor da raridade */
 #pf .pf-post .pmid.pcq,.pf-post .pcq{display:flex;align-items:center;gap:12px;max-width:min(100%,460px);width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--pcq) 55%,#0000001f);

@@ -2,6 +2,7 @@
 // Tabela `equipe` (migração 019). Papel aplicado uma vez; patente fixa e edição direta são lidas a cada chamada.
 import { papelDoUsuario, papelAtinge } from './papel.js';
 import { auditar } from './auditoria.js';
+import { notificar, avisoCargo } from './notificacoes.js';
 
 const DA_EQUIPE = `FROM contas_oauth c JOIN equipe e ON e.discord_id = c.provedor_id
   WHERE c.provedor = 'discord' AND c.usuario_id = $1 LIMIT 1`;
@@ -29,6 +30,8 @@ export async function aplicarEquipe(db, usuarioId) {
       motivo: 'papel concedido pela lista da equipe',
       discord_id: rows[0].discord_id
     });
+    const av = avisoCargo(rows[0].papel);
+    if (av) await notificar(db, usuarioId, 'cargo', av.texto, av.link);
   }
 }
 

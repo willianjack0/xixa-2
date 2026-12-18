@@ -278,7 +278,7 @@ function perfilClassicos(x){
      <aside class="tw3-s1"${S("inicio")}>
       <div class="tw3-eu">${fotoPerfil(p)}<div><h1 class="pf-nome">${ap}</h1><small>${fmt(a.tenho)} atualizaç${a.tenho===1?"ão":"ões"}${P.patente?` · ${esc(P.patente.nome)}`:""}</small></div></div>
       ${inter?`<div class="tw3-inter">${inter}</div>`:""}
-      <nav class="tw3-menu" aria-label="Menu do perfil">${ir("inicio","Início")}${ir("recados",`@${ap}<b>${nRec}</b>`)}${ir("fav","Favoritos")}${posts?ir("posts","Compartilhados"):""}${fotosP?ir("fotos","Fotos"):""}${vit?ir("trocas","Trocas"):""}${ir("colecoes","Coleções")}</nav>
+      <nav class="tw3-menu" aria-label="Menu do perfil">${ir("inicio","Início")}${ir("recados",`Menções<b>${nRec}</b>`)}${ir("fav","Favoritos")}${posts?ir("posts","Compartilhados"):""}${fotosP?ir("fotos","Fotos"):""}${vit?ir("trocas","Trocas"):""}${ir("colecoes","Coleções")}</nav>
      </aside>
      <div class="tw3-main">
       <div class="tw3-cmp">${recForm?`<div class="tw2-q">${recForm}</div>`:`<h2 class="tw3-q">O que está acontecendo?</h2><div class="tw3-box">${ultima?`<p>${ultima}</p>`:`<p class="vazio">${eu?"Abra um pacote no <a href=\"album.html\">álbum</a> e a sua primeira figurinha aparece aqui.":"Nada por aqui ainda."}</p>`}</div>`}

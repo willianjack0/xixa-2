@@ -118,27 +118,34 @@ const cartaDe = (r) => ({ id: r.carta_id, colecao_id: r.colecao_id, numero: r.nu
 /** Publicações do perfil, mais recentes primeiro: figurinhas que a pessoa compartilhou do álbum
  *  e memes que ela enviou e a moderação aprovou (envios.status = 'aprovado'). */
 export async function listarPublicacoes(pool, usuarioId, ehMeu) {
-  const [{ rows: figs }, { rows: envs }, { rows: cqs }] = await Promise.all([
+  const [{ rows: figs }, { rows: envs }, { rows: cqs }, { rows: mms }] = await Promise.all([
     pool.query(
       `SELECT p.id, p.legenda, p.criado_em, p.carta_id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id AS carta_meme, c.imagem AS carta_imagem
          FROM publicacoes p JOIN cartas c ON c.id = p.carta_id
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
     pool.query(
       `SELECT e.id, e.titulo, e.ano, coalesce(e.decidido_em, e.criado_em) AS em, m.id AS meme_id, m.titulo AS meme_titulo, m.ano AS meme_ano, m.youtube_id, m.emoji,
-              (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
+              CASE WHEN m.cuidado_tipo IS NULL THEN (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) END AS meme_imagem
          FROM envios e LEFT JOIN memes m ON m.id = e.meme_id AND m.status = 'publicado'
         WHERE e.usuario_id = $1 AND e.status = 'aprovado' ORDER BY em DESC, e.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
     // conquistas que a pessoa compartilhou no perfil (só as que ela ainda tem e que ainda existem no catálogo)
     pool.query(
       `SELECT p.id, p.conquista_id, p.legenda, p.criado_em, cu.ganha_em
          FROM publicacoes_conquistas p JOIN conquistas_usuario cu ON cu.usuario_id = p.usuario_id AND cu.conquista_id = p.conquista_id
+        WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
+    // memes do acervo que a pessoa compartilhou no perfil pelo player (só os que continuam publicados)
+    pool.query(
+      `SELECT p.id, p.legenda, p.criado_em, m.id AS meme_id, m.titulo, m.ano, m.youtube_id, m.emoji,
+              (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
+         FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado' AND m.cuidado_tipo IS NULL
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
   ]);
   const l = [
     ...figs.map((r) => ({ id: 'f' + r.id, tipo: 'figurinha', em: r.criado_em, legenda: r.legenda || null, carta: cartaDe(r), pode_apagar: !!ehMeu })),
     ...envs.map((r) => ({ id: 'm' + r.id, tipo: 'meme', em: r.em, legenda: null, pode_apagar: false,
       meme: { id: r.meme_id || null, titulo: r.meme_titulo || r.titulo, ano: r.meme_ano || r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } })),
-    ...cqs.filter((r) => CONQUISTA_POR_ID.has(r.conquista_id)).map((r) => pubConquista(r, ehMeu))
+    ...cqs.filter((r) => CONQUISTA_POR_ID.has(r.conquista_id)).map((r) => pubConquista(r, ehMeu)),
+    ...mms.map((r) => pubMeme(r, ehMeu))
   ];
   l.sort((a, b) => new Date(b.em) - new Date(a.em));
   return l.slice(0, LIMITE_PUBLICACOES);
@@ -146,6 +153,9 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
 
 const pubConquista = (r, ehMeu) => ({ id: 'c' + r.id, tipo: 'conquista', em: r.criado_em, legenda: r.legenda || null,
   conquista: conquistaPublica(CONQUISTA_POR_ID.get(r.conquista_id), { ganha_em: r.ganha_em }), pode_apagar: !!ehMeu });
+
+const pubMeme = (r, ehMeu) => ({ id: 's' + r.id, tipo: 'meme', compartilhado: true, em: r.criado_em, legenda: r.legenda || null, pode_apagar: !!ehMeu,
+  meme: { id: r.meme_id, titulo: r.titulo, ano: r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } });
 
 /** Legenda opcional: mesma limpeza do recado, 1 a 140 caracteres; vazia = sem legenda. */
 function limparLegenda(v) {
@@ -187,11 +197,30 @@ export async function publicarConquista(pool, usuario, conquistaId, legenda) {
   return pubConquista({ ...r, ganha_em: g.ganha_em }, true);
 }
 
-/** Apaga publicação (figurinha "f…" ou conquista "c…"): só o dono. Qualquer outro caso = 404. */
+/** Compartilhar um meme do acervo no próprio perfil (botão Compartilhar do player). Só meme publicado;
+ *  compartilhar de novo sobe a publicação. */
+export async function publicarMeme(pool, usuario, memeId, legenda) {
+  if (typeof memeId !== 'string' || !/^[A-Za-z0-9_.:-]{1,120}$/.test(memeId)) throw new ErroNegocio(422, 'meme inválido');
+  const leg = limparLegenda(legenda);
+  const { rows: [m] } = await pool.query(
+    `SELECT m.id, m.titulo, m.ano, m.youtube_id, m.emoji, m.cuidado_tipo,
+            (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
+       FROM memes m WHERE m.id = $1 AND m.status = 'publicado'`, [memeId]);
+  if (!m) throw new ErroNegocio(422, 'este meme não está no acervo');
+  // meme com selo de cuidado (inclusive +18) fica borrado no site e não é compartilhável: o perfil mostraria a imagem sem o aviso
+  if (m.cuidado_tipo) throw new ErroNegocio(422, 'meme com selo de cuidado não pode ser compartilhado');
+  const { rows: [r] } = await pool.query(
+    `INSERT INTO publicacoes_memes (usuario_id, meme_id, legenda) VALUES ($1, $2, $3)
+     ON CONFLICT (usuario_id, meme_id) DO UPDATE SET criado_em = now(), legenda = EXCLUDED.legenda
+     RETURNING id, legenda, criado_em`, [usuario.id, memeId, leg]);
+  return pubMeme({ ...m, ...r, meme_id: m.id }, true);
+}
+
+/** Apaga publicação (figurinha "f…", conquista "c…" ou meme compartilhado "s…"): só o dono. Qualquer outro caso = 404. */
 export async function apagarPublicacao(pool, id, usuario) {
-  const m = /^([fc]?)([0-9]{1,18})$/.exec(String(id));
+  const m = /^([fcs]?)([0-9]{1,18})$/.exec(String(id));
   if (!m) throw new ErroNegocio(404, 'publicação não encontrada');
-  const tabela = m[1] === 'c' ? 'publicacoes_conquistas' : 'publicacoes';
+  const tabela = m[1] === 'c' ? 'publicacoes_conquistas' : m[1] === 's' ? 'publicacoes_memes' : 'publicacoes';
   const { rowCount } = await pool.query(`DELETE FROM ${tabela} WHERE id = $1 AND usuario_id = $2`, [m[2], usuario.id]);
   if (!rowCount) throw new ErroNegocio(404, 'publicação não encontrada');
   return { ok: true };

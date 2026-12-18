@@ -5,7 +5,9 @@ export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusad
   // interações no perfil (perfil/interacoes.js)
   'toque_cutucar', 'toque_atencao', 'toque_uhoh', 'toque_sorrir', 'marca_fa', 'marca_seguir', 'marca_curtir', 'marca_amigo', 'marca_favorito', 'nota',
   // feedback aceito pela equipe (routes/admin.js)
-  'feedback_aceito', 'feedback_implementado'];
+  'feedback_aceito', 'feedback_implementado',
+  // virou moderador(a) ou admin (routes/admin-usuarios.js e lib/equipe.js): o link abre o pop-up que explica onde fica a área
+  'cargo'];
 
 /** Link só interno (começa com / e não é //algo nem javascript:). */
 export const linkInterno = (l) => {
@@ -66,4 +68,11 @@ export async function limparNotificacoes(pool) {
     `DELETE FROM notificacoes n USING (
        SELECT id FROM (SELECT id, row_number() OVER (PARTITION BY usuario_id ORDER BY criada_em DESC, id DESC) AS k FROM notificacoes) x WHERE k > $1
      ) v WHERE n.id = v.id`, [POR_USUARIO]);
+}
+
+/** Texto e link do aviso de cargo novo (moderador | admin). */
+export function avisoCargo(papel) {
+  if (papel === 'admin') return { texto: 'Agora você é admin! Veja onde fica a Área Admin.', link: '/#cargo' };
+  if (papel === 'moderador') return { texto: 'Agora você é moderador(a)! Veja onde fica a Moderação.', link: '/#cargo' };
+  return null;
 }

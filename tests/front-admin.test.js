@@ -754,7 +754,7 @@ test("memes: selo de cuidado no cadastro (tema + porquê), pergunta quando o tex
   await page.click('#p-memes button:has-text("Novo meme")');
   await page.click('dialog .tipo-op:has-text("Vídeo")');
   const temas = await page.$$eval('dialog select[id^="f-cuidado_tipo-"] option', (l) => l.map((o) => o.value));
-  assert.deepStrictEqual(temas, ["", "racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo", "suicidio"]);
+  assert.deepStrictEqual(temas, ["", "racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo", "suicidio", "adulto"]);
   await page.fill('dialog input[id^="f-id-"]', "piada-de-baiano");
   await page.fill('dialog input[id^="f-titulo-"]', "Piada de baiano");
   await page.fill('dialog input[id^="f-ano-"]', "2008");

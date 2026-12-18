@@ -24,6 +24,19 @@ test('eventos: 1 visita por meme, IP e dia; clique conta à parte', { skip: pula
   assert.equal(c.json.desce.length, 5);
 });
 
+test('eventos/totais: soma de sempre por meme, ids inválidos ignorados', { skip: pular }, async () => {
+  await db.pool.query(`INSERT INTO eventos_meme_dia (meme_id, tipo, dia, total) VALUES ('ronaldinho-gaucho-de-mendigo','visita','2020-01-01',4),('ronaldinho-gaucho-de-mendigo','visita','2020-01-02',3)
+    ON CONFLICT DO NOTHING`).catch(() => {});
+  const r = await api.get('/api/eventos/totais?ids=para-nossa-alegria,calma-calabreso,X%20mau,nao-tem-esse');
+  assert.equal(r.status, 200);
+  assert.ok(r.json['para-nossa-alegria'].visita >= 2);
+  assert.equal(r.json['calma-calabreso'].clique, 1);
+  assert.deepEqual(r.json['nao-tem-esse'], { visita: 0, clique: 0 });
+  assert.ok(!('X mau' in r.json));
+  const t = await api.get('/api/eventos/totais?site=1');
+  assert.ok(t.json._site.visita >= 3 && t.json._site.clique >= 1);
+});
+
 test('eventos: rejeita tipo ou meme inválido', { skip: pular }, async () => {
   assert.equal((await api.post('/api/eventos', { id: 'para-nossa-alegria', tipo: 'like' })).status, 400);
   assert.equal((await api.post('/api/eventos', { id: 'nao-existe-esse', tipo: 'visita' })).status, 404);

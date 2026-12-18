@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzm"></script>
-<script src="gate.js?v=20261231zzzzm"></script>
-<script src="cliente-economia.js?v=20261231zzzzm"></script>
+<script src="erros-site.js?v=20261231zzzzs"></script>
+<script src="gate.js?v=20261231zzzzs"></script>
+<script src="cliente-economia.js?v=20261231zzzzs"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -30,10 +30,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzm">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzm">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzm">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzs">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzs">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzs">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzs">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -570,14 +570,14 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzzzm"></script>
-<script src="sons-pacote.js?v=20261231zzzzm"></script>
-<script src="conquistas.js?v=20261231zzzzm"></script>
+<script src="common.js?v=20261231zzzzs"></script>
+<script src="sons-pacote.js?v=20261231zzzzs"></script>
+<script src="conquistas.js?v=20261231zzzzs"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzzzm"></script>
-<script src="viewer.js?v=20261231zzzzm"></script>
-<script src="alertas.js?v=20261231zzzzm"></script>
-<script src="linha-imersiva.js?v=20261231zzzzm"></script>
+<script src="player.js?v=20261231zzzzs"></script>
+<script src="viewer.js?v=20261231zzzzs"></script>
+<script src="alertas.js?v=20261231zzzzs"></script>
+<script src="linha-imersiva.js?v=20261231zzzzs"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -647,11 +647,12 @@ const foto=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:""
 const dataTxt=m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;if(!d||isNaN(d))return String(m.y);return d.getDate()===1?`${MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)} de ${d.getFullYear()}`:`${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`};
 // rodapé de cada tela de época: ícones desenhados (no lugar de emoji), na cor do tema
 const fi=k=>icon(k,"fi");
-const rodape={"ns":()=>"","95":()=>`${fi("link")}Adicionar aos Favoritos · Assinar livro de visitas`,"uol":()=>`${fi("lock")}reservadamente · ${fi("smile")}sorri para · ${fi("mute")}ignorar`,"icq":m=>`${fi("mail")}mensagem de #${31415+m.id.length*7} · uh-oh!`,"wamp":m=>`${fi("music")}${1+m.id.length%4}:${String(10+m.id.length*7%50)} · 128 kbps · arrastou pra playlist`,"xp":()=>`${fi("download")}100% · baixado pelo Kazaa · ${fi("clip")}FW: FW: olha isso kkkk`,"ork":m=>`${fi("comment")}${1+m.id.length%9} scraps · ${fi("star")}fã`,"msn":()=>`${fi("user")}compartilhar no MSN`,"fb":()=>(ST.ano==="2011"?`${fi("cursor")}Cutucar · ${fi("comment")}Comentar · ${fi("share")}Compartilhar`:`${fi("thumbUp")}Curtir · ${fi("comment")}Comentar · ${fi("share")}Compartilhar`),"zap":m=>`${String(8+m.id.length%12).padStart(2,"0")}:${String(m.id.length*7%60).padStart(2,"0")} ${fi("check")}${fi("check")}`,"ig":m=>`${fi("heart")}${fmt(m.saves||100)} curtidas`,"tt":m=>`${fi("heart")}${short(Math.round((m.views||1000)/3))} · ${fi("comment")}${short(m.saves||100)} · ${fi("share")}compartilhar`,"flog":m=>`${fi("book")}livro de visitas (${1+m.id.length%14}) · ${fi("star")}adicionar aos flogs favoritos`,"tw":m=>`há ${1+m.id.length%11} horas via web · ${fi("back")}Responder · ${fi("reblog")}Retweetar · ${fi("star")}Favoritar`,"ask":m=>`${fi("thumbUp")}${short(m.saves||100)} curtidas · respondida há ${1+m.id.length%9} horas`,"vine":m=>`${fi("reblog")}${short((m.views||1000)*12)} loops · ${fi("heart")}${short(m.saves||100)} · ${fi("reblog")}revine`,"snap":m=>`${fi("clock")}10s · ${fi("eye")}visto por ${short(m.views||1000)} · some em 24h`,"kwai":m=>`${fi("coin")}ganhe moedas assistindo · ${fi("heart")}${short(m.saves||100)} · ${fi("share")}${short(Math.round((m.views||1000)/9))}`,"bsky":m=>`${fi("comment")}${short(Math.round((m.saves||100)/7))} · ${fi("reblog")}${short(Math.round((m.saves||100)/2))} · ${fi("heart")}${short(m.saves||100)}`,"koo":m=>`${fi("reblog")}${1+m.id.length%30} reKoos · ${fi("heart")}${short(m.saves||100)} · todo mundo achou o nome engraçado`};
+const LKr=m=>typeof LTI!=="undefined"?LTI.lk(m):0,VWr=m=>typeof LTI!=="undefined"?LTI.vw(m):0; // curtidas e visualizações reais
+const rodape={"ns":()=>"","95":()=>`${fi("link")}Adicionar aos Favoritos · Assinar livro de visitas`,"uol":()=>`${fi("lock")}reservadamente · ${fi("smile")}sorri para · ${fi("mute")}ignorar`,"icq":m=>`${fi("mail")}mensagem de #${31415+m.id.length*7} · uh-oh!`,"wamp":m=>`${fi("music")}${1+m.id.length%4}:${String(10+m.id.length*7%50)} · 128 kbps · arrastou pra playlist`,"xp":()=>`${fi("download")}100% · baixado pelo Kazaa · ${fi("clip")}FW: FW: olha isso kkkk`,"ork":m=>`${fi("comment")}${1+m.id.length%9} scraps · ${fi("star")}fã`,"msn":()=>`${fi("user")}compartilhar no MSN`,"fb":()=>(ST.ano==="2011"?`${fi("cursor")}Cutucar · ${fi("comment")}Comentar · ${fi("share")}Compartilhar`:`${fi("thumbUp")}Curtir · ${fi("comment")}Comentar · ${fi("share")}Compartilhar`),"zap":m=>`${String(8+m.id.length%12).padStart(2,"0")}:${String(m.id.length*7%60).padStart(2,"0")} ${fi("check")}${fi("check")}`,"ig":m=>`${fi("heart")}${fmtLKr(m)} curtidas`,"tt":m=>`${fi("heart")}${short(Math.round(VWr(m)/3))} · ${fi("comment")}${shortLKr(m)} · ${fi("share")}compartilhar`,"flog":m=>`${fi("book")}livro de visitas (${1+m.id.length%14}) · ${fi("star")}adicionar aos flogs favoritos`,"tw":m=>`há ${1+m.id.length%11} horas via web · ${fi("back")}Responder · ${fi("reblog")}Retweetar · ${fi("star")}Favoritar`,"ask":m=>`${fi("thumbUp")}${shortLKr(m)} curtidas · respondida há ${1+m.id.length%9} horas`,"vine":m=>`${fi("reblog")}${short(VWr(m)*12)} loops · ${fi("heart")}${shortLKr(m)} · ${fi("reblog")}revine`,"snap":m=>`${fi("clock")}10s · ${fi("eye")}visto por ${shortVWr(m)} · some em 24h`,"kwai":m=>`${fi("coin")}ganhe moedas assistindo · ${fi("heart")}${shortLKr(m)} · ${fi("share")}${short(Math.round(VWr(m)/9))}`,"bsky":m=>`${fi("comment")}${short(Math.round(LKr(m)/7))} · ${fi("reblog")}${short(Math.round(LKr(m)/2))} · ${fi("heart")}${shortLKr(m)}`,"koo":m=>`${fi("reblog")}${1+m.id.length%30} reKoos · ${fi("heart")}${shortLKr(m)} · todo mundo achou o nome engraçado`};
 
 if(typeof LTI!=="undefined")Object.assign(rodape,LTI.rodape);
 const COR={"ns":"#1597d3","flogao":"#ff7a00","mysp":"#2a4fae","blog":"#f57d00","tumb":"#36465d","pin":"#e60023","yt":"#e00000","tw19":"#1d9bf0","live":"#d40000","thr":"#555","95":"#00a3a3","xp":"#2a6bff","uol":"#1d3c78","icq":"#3f9a2a","wamp":"#9aa000","ork":"#e3007a","msn":"#4caf2a","fb":"#3b5998","zap":"#25d366","ig":"#dc2743","tt":"#fe2c55","flog":"#8cc63f","tw":"#33ccff","ask":"#2ea8d6","vine":"#00a478","snap":"#e6d800","kwai":"#ff6a00","bsky":"#0a7aff","koo":"#e0b400"};
-const thumbHTML=m=>`<div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(miniImg(foto(m)))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>`;
+const thumbHTML=m=>`<div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${seloIc(m)}<b>${seloNome(m)}</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(miniImg(foto(m)))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>`;
 function itemPadrao(m,e){return `<article class="lt-it">
        ${thumbHTML(m)}
        <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}</button></h3><p>${escapeHtml(m.d||"")}</p>
@@ -666,6 +667,7 @@ function anos(){
 function palco(){
   const k=ST.ano,i=KEYS.indexOf(k),p=KEYS[i-1],n=KEYS[i+1],e=EPOCA(k),det=Object.hasOwn(DETALHE,k)?DETALHE[k].slice():["",""];
   if(e!=="ns"&&e!==EPOCA_BASE(k)&&Object.hasOwn(DETALHE_IMV,k))det[0]=DETALHE_IMV[k];
+  if(det[0]&&typeof LTI!=="undefined"&&LTI.contador)det[0]=det[0].replace("000.031.415",LTI.contador()); // contador de visitantes real
   const info=Object.assign({},temAno(k)?YEAR_INFO[k]:{lema:"",txt:""},imvOn()&&typeof LTI!=="undefined"&&LTI.cab&&LTI.cab[e]||{});
   const L=doAno(k).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const cats=["Todas",...new Set(L.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));if(!cats.includes(ST.cat))ST.cat="Todas";
@@ -677,6 +679,7 @@ function palco(){
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
   const imv=imvOn();let idx=0;
   if(imv&&LTI.precisaYt&&LTI.precisaYt[e])LTI.carregarYt(L,()=>{if(ST.ano===k)palco()});
+  if(imv&&LTI.carregarReais){LTI.carregarReais(L,()=>{if(ST.ano===k)palco()});if(e==="95")LTI.carregarVisitantes(()=>{if(ST.ano===k)palco()})}
   const ctx={k,e,L:F,todos:L,lab:yLab(k),H:{esc:escapeHtml,th:thumbHTML,icon,fi,short,fmt,data:dataTxt,rod:m=>rodape[e]?rodape[e](m):""}};
   const ex=imv?{topo:LTI.topo[e]?LTI.topo[e](ctx):"",lado:LTI.lado[e]?LTI.lado[e](ctx):"",fim:LTI.fim[e]?LTI.fim[e](ctx):"",esq:!!LTI.esq[e]}:{topo:"",lado:"",fim:""};
   const st=$("stage");st.className="lt-stage th-"+e+(imv?" ii-on":"");document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;

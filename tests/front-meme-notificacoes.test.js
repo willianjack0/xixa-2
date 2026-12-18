@@ -75,12 +75,13 @@ test("/meme/<id> inexistente: aviso de não encontrado e noindex", opts, async (
   await ctx.close();
 });
 
-test("compartilhar do player copia o endereço do meme no site", opts, async () => {
+test("página do meme: Copiar link do YouTube copia o vídeo no YouTube", opts, async () => {
   const { ctx, page } = await abrir("/meme/havaianas-de-pau");
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
   await page.waitForSelector(".mm-card");
+  assert.match(await page.textContent("#mmLink"), /YouTube/);
   await page.click("#mmLink");
-  assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), base + "/meme/havaianas-de-pau");
+  assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), "https://www.youtube.com/watch?v=I8MC6-BuU28");
   await ctx.close();
 });
 

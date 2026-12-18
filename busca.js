@@ -96,7 +96,7 @@ function marcar(txt,qf){const t=String(txt),f=foldB(t);if(f.length!==t.length)re
   const R=[];for(const w of String(qf||"").split(/[^a-z0-9]+/).filter(w=>w.length>=2)){let i=-1;const re=new RegExp("(^|[^a-z0-9])"+escRe(w));const m=re.exec(f);if(m)i=m.index+m[1].length;else i=f.indexOf(w);if(i>=0)R.push([i,i+w.length])}
   R.sort((a,b)=>a[0]-b[0]);let h="",p=0;for(const [a,b] of R){if(a<p)continue;h+=escapeHtml(t.slice(p,a))+"<mark>"+escapeHtml(t.slice(a,b))+"</mark>";p=b}
   return h+escapeHtml(t.slice(p))}
-const miniArte=a=>a.cuidado?icon("care"):(a.img||a.yt)?`<img src="${escapeHtml(a.img?miniImg(a.img):"https://i.ytimg.com/vi/"+a.yt+"/default.jpg")}" alt="" loading="lazy" onerror="this.remove()">`:icon(CAT_IC[a.c]||"video");
+const miniArte=a=>a.cuidado?(ehMais18(a)?'<i class="cdo-18b" aria-hidden="true">+18</i>':icon("care")):(a.img||a.yt)?`<img src="${escapeHtml(a.img?miniImg(a.img):"https://i.ytimg.com/vi/"+a.yt+"/default.jpg")}" alt="" loading="lazy" onerror="this.remove()">`:icon(CAT_IC[a.c]||"video");
 
 // monta as sugestões para o texto digitado
 function sugerir(q){

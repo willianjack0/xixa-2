@@ -611,6 +611,8 @@ body.vw-open{overflow:hidden}
 .cdo-selo{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff4d6;color:#7a4b00;border:1px solid #f0c060;font-size:12px}
 .cdo-selo .ico.in{width:16px;height:16px;margin:0}
 .cdo-selo span{opacity:.8}
+/* +18: selo vermelho com o número, nas telas do player e nas miniaturas (.cdo-t) */
+.cdo-selo.cdo-18{background:#ffe3e6;color:#8a0a1f;border-color:#f08a98}
 .cdo-lei{background:#f6f7fb;border-left:3px solid #d33;padding:8px 10px;border-radius:6px;font-size:13px}
 /* selo de suicídio: o apoio (CVV 188) vem antes da lei, em verde-água acolhedor */
 .cdo-apoio{background:#e6f7f2;border-left:3px solid #13856b;color:#0b3d32;padding:8px 10px;border-radius:6px;font-size:13px}
@@ -960,3 +962,71 @@ body.vw-open{overflow:hidden}
 :root[data-theme="dark"] .pni{background:#262626}
 :root[data-theme="dark"] .pnx>p{color:#ccc}
 :root[data-theme="dark"] :is(.pna small,.pnr){color:#aaa}
+
+/* ---- busca do player: o resultado aparece no lugar do vídeo/foto, na lista da própria época/rede ---- */
+.vsr-on>:not(header):not(.vsr):not(.tkh){display:none!important}
+.vsr{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.vw-win .vsr :is(.rel1,.rel2,.rel3,.rel4,.rel5){display:block!important}
+.vsr :is(.rel1,.rel2,.rel3,.rel4,.rel5) .ri{display:grid;gap:10px;align-items:start;text-decoration:none;color:inherit}
+.vsr .rel5 h5,.vsr .rel3 h5{font:bold 16px Arial;margin:0 0 10px}
+.vsr-x{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px;border-radius:999px;border:1px solid #8884;background:#8881;color:inherit;font:600 13px Arial,sans-serif;cursor:pointer}
+.vsr-x:hover{background:#8882}
+.vsr-0{padding:10px 2px;font-size:13px;opacity:.8}
+.vsr-f h5{font:bold 15px inherit;margin:0 0 12px}
+.vsr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vsr-g .ri{display:grid;grid-template-columns:1fr;gap:4px;text-decoration:none;color:inherit;font-size:12px}
+.vsr-g .pth{display:block;width:100%;aspect-ratio:1;background-size:cover;background-position:center;border-radius:4px}
+.vsr-g b{display:block;font-size:12.5px;line-height:1.25}
+.vsr-g small{opacity:.7}
+.vsr-ig .pth,.vsr-ig15 .pth{border-radius:0}.vsr-pinterest .pth{border-radius:16px;aspect-ratio:3/4}.vsr-weheartit .pth{border-radius:10px}
+.vsr-orkut .pth,.vsr-fotolog .pth,.vsr-flogao .pth{border:3px solid #fff;box-shadow:0 0 0 1px #bbb;border-radius:0}
+.vsr-orkut b{color:#3b5998}.vsr-flickr b{color:#0063dc}.vsr-tumblr h5{color:#fff}
+/* botão do perfil no topo (YouTube 2013+ e Instagram): o gatinho da pessoa */
+.pfi{display:inline-grid;place-items:center;cursor:pointer}
+.pfg{display:block;width:30px;height:30px;border-radius:50%;overflow:hidden}.pfg svg{width:100%;height:100%;display:block}
+.yh2 .lk .pf,.yh3 .lk .pf{font-size:12px;color:#03c;text-decoration:underline}
+[data-act=env],[data-act=perf]{cursor:pointer}
+
+/* ---- menu do Compartilhar (no meu perfil / copiar o link), no jeito do player ---- */
+.vsh{--b:#fff;--f:#222;--s:#666;--a:#03c;--h:#eef3ff;--l:#ccc;--r:4px;position:fixed;z-index:60;padding:6px;border-radius:var(--r);background:var(--b);color:var(--f);border:1px solid var(--l);box-shadow:0 10px 28px #0004;font:13px Arial,Helvetica,sans-serif;display:grid;gap:2px}
+.vsh-t{margin:2px 6px 4px;font-weight:bold;font-size:12px;color:var(--s);text-transform:uppercase;letter-spacing:.5px}
+.vsh [role=menuitem]{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:calc(var(--r) - 1px);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vsh [role=menuitem][hidden]{display:none}
+.vsh [role=menuitem]:hover,.vsh [role=menuitem]:focus-visible{background:var(--h);outline:none}
+.vsh [role=menuitem] .ico{width:20px;height:20px;flex:none;color:var(--a)}
+.vsh [role=menuitem] b{display:block;color:var(--a)}.vsh [role=menuitem] small{display:block;color:var(--s);font-size:11.5px}
+.vsh-pub{display:grid;gap:8px;padding:4px 6px 6px}
+.vsh-pub[hidden]{display:none}
+.vsh-pub label{display:grid;gap:4px;font-weight:bold}.vsh-pub label small{font-weight:normal;color:var(--s)}
+.vsh-pub input{width:100%;padding:7px 9px;border:1px solid var(--l);border-radius:calc(var(--r) - 1px);background:var(--b);color:var(--f);font:inherit}
+.vsh-pub div{display:flex;gap:6px;justify-content:flex-end}
+.vsh-pub button{padding:6px 14px;border-radius:calc(var(--r) - 1px);border:1px solid var(--l);background:var(--h);color:var(--f);font:bold 12.5px Arial,sans-serif;cursor:pointer}
+.vsh-pub .vsh-ok{background:var(--a);border-color:var(--a);color:var(--b)}
+.vsh-pub .vsh-ok:disabled{opacity:.6}
+.vsh-m{margin:0;font-size:12px;color:var(--s);min-height:1em}
+/* épocas do vídeo */
+.vsh-e0{--b:#ece9d8;--f:#000;--s:#444;--a:#0a246a;--h:#316ac5;--l:#7f9db9;--r:3px;font-family:Tahoma,Arial,sans-serif;font-size:12px}
+.vsh-e0 [role=menuitem]:hover,.vsh-e0 [role=menuitem]:focus-visible{color:#fff}.vsh-e0 [role=menuitem]:hover :is(b,small,.ico),.vsh-e0 [role=menuitem]:focus-visible :is(b,small,.ico){color:#fff}
+.vsh-e1,.vsh-e2{--b:#fff;--f:#000;--s:#666;--a:#03c;--h:#ddeeff;--l:#999;--r:0}
+.vsh-e1 [role=menuitem] b,.vsh-e2 [role=menuitem] b{text-decoration:underline}
+.vsh-e3{--b:#fff;--f:#333;--s:#777;--a:#1c62b9;--h:#e9f0fb;--l:#c6c6c6;--r:3px}
+.vsh-e4{--b:#fff;--f:#222;--s:#767676;--a:#167ac6;--h:#f1f1f1;--l:#e2e2e2;--r:2px}
+.vsh-e5{--b:#282828;--f:#f1f1f1;--s:#aaa;--a:#f1f1f1;--h:#3e3e3e;--l:#3a3a3a;--r:12px;font-family:Roboto,Arial,sans-serif}
+.vsh-e5 [role=menuitem] .ico{color:#f1f1f1}.vsh-e5 .vsh-ok{color:#0f0f0f!important}
+.vsh-tk{--b:#1f1f1f;--f:#fff;--s:#aaa;--a:#fe2c55;--h:#2f2f2f;--l:#333;--r:14px;font-family:-apple-system,"Segoe UI",Roboto,Inter,sans-serif}
+.vsh-tk [role=menuitem] b{color:#fff}.vsh-tk .vsh-ok{color:#fff!important}
+/* redes de foto */
+.vsh-fotolog{--b:#fff;--f:#222;--s:#666;--a:#ff6600;--h:#fff1e6;--l:#ccc;--r:0;font-family:Verdana,Tahoma,sans-serif;font-size:11.5px}
+.vsh-flogao{--b:#fff;--f:#222;--s:#7a5230;--a:#c45100;--h:#fff3e6;--l:#ffb27a;--r:3px;font-family:Verdana,Tahoma,sans-serif;font-size:11.5px}
+.vsh-orkut{--b:#fff;--f:#222;--s:#666;--a:#3b5998;--h:#e5ecf4;--l:#bfd0ea;--r:6px;font-family:Verdana,Tahoma,sans-serif;font-size:11.5px}
+.vsh-flickr{--b:#fff;--f:#212124;--s:#777;--a:#0063dc;--h:#f3f5f6;--l:#ddd;--r:3px}
+.vsh-weheartit{--b:#fff;--f:#333;--s:#888;--a:#ff4477;--h:#fff0f4;--l:#f2d4dc;--r:10px;font-family:"Helvetica Neue",Arial,sans-serif}
+.vsh-tumblr{--b:#fff;--f:#444;--s:#888;--a:#529ecc;--h:#eef5fa;--l:#d8e2ea;--r:6px;font-family:"Helvetica Neue",Arial,sans-serif}
+.vsh-ig15,.vsh-ig{--b:#fff;--f:#262626;--s:#8e8e8e;--a:#0095f6;--h:#fafafa;--l:#dbdbdb;--r:12px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.vsh-ig15{--a:#3f729b;--r:4px}
+.vsh-pinterest{--b:#fff;--f:#111;--s:#767676;--a:#e60023;--h:#efefef;--l:#e9e9e9;--r:16px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.vsh-pinterest [role=menuitem] b{color:#111}
+@media (prefers-reduced-motion:no-preference){.vsh{animation:vshIn .14s ease-out}}
+@keyframes vshIn{from{opacity:0;transform:translateY(-4px)}}
+/* tema escuro do site: as páginas antigas do YouTube escurecem; o menu acompanha */
+:root[data-theme="dark"] :is(.vsh-e1,.vsh-e2,.vsh-e3,.vsh-e4){--b:#232323;--f:#eee;--s:#aaa;--a:#8ab4ff;--h:#333;--l:#444}

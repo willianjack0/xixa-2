@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzm"></script>
-<script src="gate.js?v=20261231zzzzm"></script>
-<script src="cliente-economia.js?v=20261231zzzzm"></script>
+<script src="erros-site.js?v=20261231zzzzs"></script>
+<script src="gate.js?v=20261231zzzzs"></script>
+<script src="cliente-economia.js?v=20261231zzzzs"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzm">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzm">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzzm">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzzm">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzm">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzm">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzs">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzs">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzs">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzzs">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzs">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzs">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzs">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzzm"></script>
-<script src="sons-pacote.js?v=20261231zzzzm"></script>
-<script src="conquistas.js?v=20261231zzzzm"></script>
-<script src="data.js?v=20261231zzzzm"></script>
-<script src="player.js?v=20261231zzzzm"></script>
-<script src="viewer.js?v=20261231zzzzm"></script>
-<script src="alertas.js?v=20261231zzzzm"></script>
-<script src="trocas.js?v=20261231zzzzm"></script>
-<script src="perfil-classicos.js?v=20261231zzzzm"></script>
+<script src="common.js?v=20261231zzzzs"></script>
+<script src="sons-pacote.js?v=20261231zzzzs"></script>
+<script src="conquistas.js?v=20261231zzzzs"></script>
+<script src="data.js?v=20261231zzzzs"></script>
+<script src="player.js?v=20261231zzzzs"></script>
+<script src="viewer.js?v=20261231zzzzs"></script>
+<script src="alertas.js?v=20261231zzzzs"></script>
+<script src="trocas.js?v=20261231zzzzs"></script>
+<script src="perfil-classicos.js?v=20261231zzzzs"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -397,7 +397,7 @@ function postHTML(x,lay){
   const ap=esc(P.perfil.apelido),q=esc(quando(x.em)),fig=x.tipo==="figurinha",c=fig?x.carta:null,m=x.meme||{};
   if(x.tipo==="conquista")return postConquistaHTML(x,lay,ap,q);
   // meme enviado e aprovado: aparece como uma publicação normal da pessoa (o meme dela), não como aviso de aprovação
-  const txt=x.legenda?esc(x.legenda):fig?`Consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum!`:`${esc(m.titulo||"Meme")}${m.ano?` (${esc(m.ano)})`:""}`;
+  const txt=x.legenda?esc(x.legenda):fig?`Consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum!`:x.compartilhado?`Olha esse meme: <b>${esc(m.titulo||"Meme")}</b>${m.ano?` (${esc(m.ano)})`:""}`:`${esc(m.titulo||"Meme")}${m.ano?` (${esc(m.ano)})`:""}`;
   const mid=fig?`<div class="pmid">${carta(c)}</div>`:`<${m.id?`a href="/meme/${encodeURIComponent(m.id)}"`:"div"} class="pmid pmeme">${midia(m)||`<span class="em" aria-hidden="true">${esc(m.emoji||"🎬")}</span>`}<span><b>${esc(m.titulo||"Meme")}</b>${m.id?"<small>Assistir</small>":""}</span></${m.id?"a":"div"}>`;
   return `<article class="pf-post"><header class="ph">${gato(P.perfil.avatar_gato,P.perfil.apelido,"pf-mini")}<div><b>${ap}</b>${lay==="twitter"?` <span class="ar">@${ap}</span>`:""}<time datetime="${esc(x.em)}">${q}</time></div>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</header>
    <p class="ptx">${txt}</p>${mid}<footer class="prod" aria-hidden="true">${esc(RODPUB[lay]||RODPUB_NOVAS[lay]||"")}</footer></article>`;
@@ -420,7 +420,7 @@ const TIT_POSTS={homepage:"Novidades!!!",icq:"Mensagens enviadas",orkut:"vídeos
 const pubsDe=tipo=>PUBS().filter(x=>tipo==="figurinha"?x.tipo==="figurinha":x.tipo!=="figurinha");
 function postsHTML(lay,tipo){
   const fotos=tipo==="figurinha",l=pubsDe(fotos?"figurinha":"meme"),eu=P.perfil.eh_meu,tit=(fotos?TIT_FOTOS:TIT_POSTS)[lay]||(fotos?"Fotos":"Publicações");
-  if(!l.length)return eu?`<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)}</h2><p class="pf-vazio">${fotos?`Compartilhe uma figurinha no <a href="album.html">álbum</a> e ela aparece aqui.`:`Quando um meme que você enviou entrar no acervo, ele aparece aqui como uma publicação sua. As conquistas que você compartilhar no perfil também.`}</p></div>`:"";
+  if(!l.length)return eu?`<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)}</h2><p class="pf-vazio">${fotos?`Compartilhe uma figurinha no <a href="album.html">álbum</a> e ela aparece aqui.`:`Quando um meme que você enviou entrar no acervo, ele aparece aqui como uma publicação sua. Os memes e as conquistas que você compartilhar no perfil também.`}</p></div>`:"";
   return `<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)} (${l.length})</h2><div class="pf-feed">${l.map(x=>postHTML(x,lay)).join("")}</div></div>`;
 }
 // coleções como "destaques" redondos (Instagram, TikTok etc.)
@@ -836,6 +836,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzzm"></script>
+<script src="/nav.js?v=20261231zzzzs"></script>
 </body>
 </html>

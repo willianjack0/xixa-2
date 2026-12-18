@@ -30,6 +30,22 @@ export default function registrar(r) {
     return send(res, 202, { ok: true });
   });
 
+  // totais de sempre por meme (até 60 ids): { [id]: { visita, clique } }; com site=1 vem também _site (soma do site todo). Usado nos contadores "reais" da linha do tempo.
+  r.get('/api/eventos/totais', async ({ res, url, pool }) => {
+    const ids = [...new Set((url.searchParams.get('ids') || '').split(',').filter((i) => VOTE_ID.test(i)))].slice(0, 60);
+    const out = {}; ids.forEach((i) => { out[i] = { visita: 0, clique: 0 }; });
+    if (url.searchParams.get('site') === '1') {
+      const { rows: [t] } = await pool.query(`SELECT coalesce(sum(total) FILTER (WHERE tipo = 'visita'),0)::int AS visita, coalesce(sum(total) FILTER (WHERE tipo = 'clique'),0)::int AS clique FROM eventos_meme_dia`);
+      out._site = { visita: Number(t.visita), clique: Number(t.clique) };
+    }
+    if (ids.length) {
+      const { rows } = await pool.query(
+        `SELECT meme_id, tipo, sum(total)::int AS total FROM eventos_meme_dia WHERE meme_id = ANY($1) GROUP BY meme_id, tipo`, [ids]);
+      for (const x of rows) if (out[x.meme_id] && (x.tipo === 'visita' || x.tipo === 'clique')) out[x.meme_id][x.tipo] = Number(x.total);
+    }
+    return send(res, 200, out, { 'Cache-Control': 'public, max-age=60' });
+  });
+
   // ?tipo=visitados|clicados & periodo=hoje|sempre
   // hoje: sobe = mais acessados hoje (com a variação contra ontem); desce = os que mais caíram contra ontem
   // sempre: sobe = mais acessados de todos os tempos; desce = os menos acessados (que precisam de carinho)

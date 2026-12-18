@@ -647,6 +647,10 @@ const ALA=(()=>{if(ALA_FORA)return false;try{const q=new URLSearchParams(locatio
   if(q==="lgbt")sessionStorage.setItem("ns_ala","lgbt");else if(q==="0")sessionStorage.removeItem("ns_ala");
   return sessionStorage.getItem("ns_ala")==="lgbt"}catch(e){return new URLSearchParams(location.search).get("ala")==="lgbt"}})();
 const naAla=m=>temCat(m,ALA_CAT)&&!m.cuidado;
+// selo nas miniaturas: +18 tem o próprio selo; os outros temas usam o "Selo de cuidado"
+const ehMais18=m=>!!(m&&m.cuidado&&m.cuidado.tipo==="adulto");
+const seloIc=m=>ehMais18(m)?'<i class="cdo-18b" aria-hidden="true">+18</i>':icon("care","in");
+const seloNome=m=>ehMais18(m)?"Proibido para menores de 18":"Selo de cuidado";
 // deixa no MEMES só os memes da ala (chamado depois do data.js e de novo quando o acervo do banco chega)
 // MEMES_TODOS guarda o acervo inteiro: as cartas (perfil) e os links para memes de fora da ala ainda precisam dele
 let MEMES_TODOS=null;
@@ -686,7 +690,7 @@ if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContent
 let SESSAO=null;
 async function carregarSessao(){
   try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
-  updateAccount();prefsPlayerDaConta();
+  updateAccount();prefsPlayerDaConta();avisoCargoAuto();
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
@@ -774,20 +778,62 @@ const needAccount=(acao)=>{
 };
 
 // ---- Modo teste (para demonstrar a progressão) ----
+// ---- Pop-up do site (ranking e "Seu perfil"): a mesma moldura em qualquer página ----
+// fecha no X, no Esc e clicando fora; o foco fica preso dentro e volta para quem abriu
+const NSP={volta:null};
+function nspAbrir(id,cls,html){
+  let m=document.getElementById(id);
+  if(!m){m=document.createElement("div");m.id=id;m.className="nsp-ov";
+    m.addEventListener("click",e=>{if(e.target===m)nspFechar(id)});
+    m.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){e.stopPropagation();nspFechar(id);return}
+      if(e.key!=="Tab")return;const f=[...m.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;
+      const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+    document.body.appendChild(m)}
+  if(!m.classList.contains("open"))NSP.volta=document.activeElement;
+  m.innerHTML=`<div class="nsp-box ${cls}" role="dialog" aria-modal="true" aria-labelledby="${id}-t">${html}</div>`;
+  m.classList.add("open");document.documentElement.classList.add("nsp-trava");
+  m.querySelectorAll("[data-nsp-x]").forEach(b=>b.addEventListener("click",()=>nspFechar(id)));
+  const x=m.querySelector("[data-nsp-x]");if(x)x.focus({preventScroll:true});
+  return m;
+}
+function nspFechar(id){const m=document.getElementById(id);if(!m||!m.classList.contains("open"))return;m.classList.remove("open");
+  if(!document.querySelector(".nsp-ov.open"))document.documentElement.classList.remove("nsp-trava");
+  const v=NSP.volta;NSP.volta=null;if(v&&v.isConnected&&v.focus)try{v.focus({preventScroll:true})}catch(e){}}
+const nspCab=(id,ic,tit,sub)=>`<header class="nsp-hd"><span class="nsp-ic" aria-hidden="true">${icon(ic)}</span><div class="nsp-ht"><h2 id="${id}-t">${tit}</h2>${sub?`<p>${sub}</p>`:""}</div><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button></header>`;
+
+// Ranking da galera: abre de qualquer página (menu, rodapé, início e álbum)
+function abrirRanking(metrica,o){
+  if(barrarSemPapel("ver o ranking"))return;
+  o=o||{};
+  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking da galera"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
+    `<div class="nsp-bd"><div id="rkBox"></div></div>`);
+  carregarRanking(m.querySelector("#rkBox"),metrica==="cartas"?"cartas":"xp");
+}
+// nas páginas que não têm o próprio openRank (o início e o álbum têm), o mesmo nome abre o pop-up
+if(typeof window.openRank!=="function")window.openRank=m=>abrirRanking(m);
+
+// "Seu perfil" (clique na patente/moedas do topo): gatinho, números, barra até a próxima patente e a trilha das patentes
 function openTestPanel(){
-  let m=document.getElementById("tp");
-  if(!m){m=document.createElement("div");m.id="tp";m.onclick=e=>{if(e.target===m)m.classList.remove("open")};document.body.appendChild(m)}
-  const p=ECO.patente||{nome:"…",cor:"#9aa3b2"};
-  m.innerHTML=`<div class="tp-box"><button class="sg-x" onclick="document.getElementById('tp').classList.remove('open')">×</button>
-   <h3>Seu perfil</h3>
-   <div class="tp-kv"><span>Moedas</span><b>${icon("coin")} ${fmt(ECO.moedas)}</b></div>
-   <div class="tp-kv"><span>XP</span><b>${fmt(ECO.xp)}</b></div>
-   <div class="tp-kv"><span>Patente</span><b style="color:${escapeHtml(p.cor)}">${escapeHtml(p.nome)}</b></div>
-   <div class="tp-kv"><span>Envios aprovados</span><b>${NS.approvedCount}</b></div>
-   <h4>Patentes</h4>${RANKS.map(k=>`<div class="tp-rk ${ECO.patente&&k.id===ECO.patente.id?'on':''}"><i style="background:${k.color}"></i><b>${k.name}</b><small>${fmt(k.xp)} XP · ${k.can}</small></div>`).join("")}
-   <div class="tp-btns"><button onclick="if(window.confirmReset!==1){window.confirmReset=1;this.textContent='Clique de novo p/ confirmar';return}localStorage.removeItem(NS_KEY);location.reload()">↺ Limpar dados deste navegador</button></div>
-   <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord.</p></div>`;
-  m.classList.add("open");
+  const u=SESSAO&&SESSAO.usuario,p=ECO.patente||{nome:"…",cor:"#9aa3b2",xp_minimo:0},nx=ECO.proxima_patente,xp=ECO.xp||0;
+  const cor=escapeHtml(p.cor||"#9aa3b2");
+  const pct=nx?Math.max(0,Math.min(100,Math.round((xp-(p.xp_minimo||0))/Math.max(1,nx.xp_minimo-(p.xp_minimo||0))*100))):100;
+  const atual=RANKS.findIndex(k=>ECO.patente&&k.id===ECO.patente.id);
+  const trilha=RANKS.map((k,i)=>{const st=atual<0?"":i<atual?"feita":i===atual?"on":"falta";
+    return `<li class="tp-rk ${st}" style="--rk:${escapeHtml(k.color)}"><i aria-hidden="true">${st==="feita"?icon("check"):st==="falta"?icon("lock"):""}</i><div><b>${escapeHtml(k.name)}${st==="on"?` <em>você está aqui</em>`:""}</b><small>${k.xp?fmt(k.xp)+" XP":"Começo"} · ${escapeHtml(k.can)}</small></div></li>`}).join("");
+  const card=(ic,rot,val,extra)=>`<div class="tp-card${extra?" "+extra:""}"><span aria-hidden="true">${icon(ic)}</span><b>${val}</b><small>${rot}</small></div>`;
+  const m=nspAbrir("tp","tp-box",`<div class="tp-hero" style="--rk:${cor}"><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button>
+     <span class="tp-av" aria-hidden="true">${u?avatarSessaoHTML(u):icon("user")}</span>
+     <div class="tp-id"><small>Seu perfil</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
+   <div class="tp-bd">
+   <div class="tp-prog" style="--rk:${cor}"><div class="tp-pl"><b>${fmt(xp)} XP</b><span>${nx?`faltam ${fmt(nx.faltam)} XP para <b>${escapeHtml(nx.nome)}</b>`:"Patente máxima! Respeito."}</span></div>
+     <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
+   <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}${card("send","Envios aprovados",fmt(NS.approvedCount||0))}</div>
+   <h3 class="tp-h">Patentes</h3><ol class="tp-trilha">${trilha}</ol>
+   <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("ranking")}Ver o ranking</button></div>
+   <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord. <button type="button" class="tp-reset" data-tp-reset>Limpar dados deste navegador</button></p></div>`);
+  m.querySelector("[data-tp-rk]").onclick=()=>{nspFechar("tp");abrirRanking()};
+  const r=m.querySelector("[data-tp-reset]");r.onclick=()=>{if(r.dataset.ok!=="1"){r.dataset.ok="1";r.textContent="Clique de novo para confirmar";return}localStorage.removeItem(NS_KEY);location.reload()};
 }
 
 
@@ -967,13 +1013,13 @@ function renderHeader(page,opt={}){
 }
 let SUB=[],subOn=null;
 // menu completo do site (o mesmo do início) para as outras páginas; só o álbum tem menu próprio.
-// Fora do início, Categorias, Aleatório, Ranking e Moderação abrem no início (index.html#...), que trata o endereço.
+// Fora do início, Categorias, Aleatório e Moderação abrem no início (index.html#...), que trata o endereço. O Ranking abre o pop-up na própria página.
 function menuSite(extra){return[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
   {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
-  {k:"rank",ic:"ranking",label:"Ranking",href:"index.html#rank"},
+  {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
   {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
   ...(extra||[]),
@@ -1088,6 +1134,7 @@ function ftGo(k){
   const onIdx=nsPage()==="index";
   const fns={rank:"openRank",mod:"openMod",send:"openSubmit",rand:"randomPick"};
   if(k==="feedback")return openFeedback();
+  if(k==="rank")return abrirRanking();
   if(onIdx&&fns[k]&&typeof window[fns[k]]==="function")return window[fns[k]]();
   if(k==="tl"){location.href="linha-do-tempo.html";return}
   if(onIdx&&k==="todos"&&typeof setView==="function")return setView("todos");
@@ -1268,7 +1315,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 const Notif=(()=>{
   let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
   const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",envio_editado:"edit",conquista:"star",
-    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star",feedback_aceito:"check",feedback_implementado:"star"};
+    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star",feedback_aceito:"check",feedback_implementado:"star",cargo:"moderation"};
   const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
     if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;
     const d=Math.floor(s/86400);return d===1?"ontem":d<7?`há ${d} dias`:new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})};
@@ -1323,3 +1370,55 @@ function tremerTela(){const b=document.body;if(!b)return;
   try{if(typeof sndNudge==="function")sndNudge()}catch(e){}
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   b.classList.remove("ns-treme");void b.offsetWidth;b.classList.add("ns-treme");setTimeout(()=>b.classList.remove("ns-treme"),900)}
+
+// ---- Aviso de cargo novo (moderador / admin): explica onde fica a Moderação ou a Área Admin ----
+// Abre pela notificação "cargo" (link #cargo). Mostra só o botão do cargo da pessoa.
+function abrirAvisoCargo(papelForcado){
+  const papel=papelForcado||(SESSAO&&SESSAO.papel);if(papel!=="admin"&&papel!=="moderador")return;
+  const adm=papel==="admin",u=(SESSAO&&SESSAO.usuario)||{apelido:"Você"};
+  const nome=adm?"Área Admin":"Moderação",dest=adm?"/seppzone/":"/seppzone/#moderacao";
+  const pat=SESSAO&&SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
+  let o=document.getElementById("cargoPop");
+  if(!o){o=document.createElement("div");o.id="cargoPop";o.className="cg-ov";document.body.appendChild(o);
+    o.addEventListener("click",e=>{if(e.target.closest("[data-cg-ir]")){cargoVisto();return}if(e.target===o||e.target.closest("[data-cg-x]"))fecharAvisoCargo()});
+    // Tab fica dentro do pop-up
+    o.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...o.querySelectorAll("a[href],button")];if(!f.length)return;const a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&o.classList.contains("open"))fecharAvisoCargo()})}
+  o.innerHTML=`<div class="cg-box ${adm?"cg-admin":"cg-mod"}" role="dialog" aria-modal="true" aria-labelledby="cgT">
+    <button type="button" class="sg-x cg-x" data-cg-x aria-label="Fechar">×</button>
+    <div class="cg-top"><span class="cg-sel" aria-hidden="true">${icon("moderation")}</span>
+      <p class="cg-k">Novo cargo</p>
+      <h2 id="cgT">Agora você é ${adm?"admin":"moderador(a)"}!</h2>
+      <p class="cg-s">${adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
+    <div class="cg-como"><h3>Onde fica a ${nome}</h3>
+      <ol class="cg-passos">
+        <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>
+          <div class="cg-demo cg-acct" aria-hidden="true"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido||"")}${pat?`<b>${escapeHtml(pat)}</b>`:""}</span><i class="cg-cur"></i></div></div></li>
+        <li><span class="cg-n">2</span><div><b>Escolha “${nome}”</b><small>É a penúltima opção do menu</small>
+          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
+      </ol></div>
+    <div class="cg-bts"><a class="btn cg-ir" href="${dest}" data-cg-ir>${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
+  </div>`;
+  o.classList.add("open");document.body.classList.add("cg-trava");
+  const f=o.querySelector(".cg-ir");f&&f.focus({preventScroll:true});
+}
+function fecharAvisoCargo(){const o=document.getElementById("cargoPop");if(!o||!o.classList.contains("open"))return;o.classList.remove("open");document.body.classList.remove("cg-trava");
+  cargoVisto();if(location.hash==="#cargo")history.replaceState(null,"",location.pathname+location.search);
+  const v=window.__cgVolta;window.__cgVolta=null;if(v&&v.isConnected)v.focus({preventScroll:true})}
+// grava no servidor que o aviso foi visto (não abre de novo em nenhum aparelho) e marca como lida a notificação do cargo
+let _cargoVisto=false;
+function cargoVisto(){
+  if(_cargoVisto||!SESSAO||!SESSAO.usuario)return;_cargoVisto=true;
+  if(SESSAO.aviso_cargo){SESSAO.aviso_cargo=null;postComSessao("/api/eu/cargo-visto",{}).catch(()=>{_cargoVisto=false})}
+  try{const ids=((Notif.dados&&Notif.dados.itens)||[]).filter(x=>x.tipo==="cargo"&&!x.lida).map(x=>x.id);if(ids.length)postComSessao("/api/notificacoes/lidas",{ids}).then(()=>Notif.buscar()).catch(()=>{})}catch(e){}
+}
+// abre sozinho: papel novo ainda não explicado (GET /api/eu → aviso_cargo) ou link da notificação (#cargo)
+let _cargoAuto=false;
+function avisoCargoAuto(){
+  if(!SESSAO||!SESSAO.usuario||SESSAO.usuario.cadastro_completo===false)return;
+  const pelaNotif=location.hash==="#cargo";
+  if(!pelaNotif&&(_cargoAuto||!SESSAO.aviso_cargo))return;
+  _cargoAuto=true;setTimeout(()=>{window.__cgVolta=document.activeElement;abrirAvisoCargo()},pelaNotif?150:900);
+}
+window.addEventListener("hashchange",()=>{if(location.hash==="#cargo")avisoCargoAuto()});

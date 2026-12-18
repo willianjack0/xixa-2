@@ -77,13 +77,13 @@ const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Fernandinha
 // ---- partes comuns ----
 const relList=(rel,n)=>rel.slice(0,n||8);
 const thumb=(r,c)=>(r.img||r.yt)?`<span class="${c||"th"}" style="background-image:url(${r.img||"https://i.ytimg.com/vi/"+r.yt+"/mqdefault.jpg"}),${vpGrad(r.t)}"></span>`:`<span class="${c||"th"}" style="background:${vpGrad(r.t)}">${r.art||""}</span>`;
-function relHTML(e,rel){
-  const L=relList(rel,e===5?10:8);
-  if(e===1)return`<div class="rel1"><h5>Vídeos relacionados</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>De: <u>${canal(r)}</u></small><small>Exibições: ${fmt(r.views)}</small></span></a>`).join("")}</div>`;
-  if(e===2)return`<div class="rel2"><h5>Vídeos relacionados</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${fmt(r.views)} exibições</small><small>${canal(r)}</small></span></a>`).join("")}</div>`;
-  if(e===3)return`<div class="rel3"><h5>Vídeos sugeridos</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>de ${canal(r)}</small><small>${fmt(r.views)} exibições</small></span></a>`).join("")}</div>`;
-  if(e===4)return`<div class="rel4"><h5>A seguir <em>REPRODUÇÃO AUTOMÁTICA <i></i></em></h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)}</small><small>${fmt(r.views)} visualizações</small></span></a>`).join("")}</div>`;
-  return`<div class="rel5"><div class="chipsr"><b>Tudo</b><span>Do ${CANAL}</span><span>Relacionados</span></div>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)} ${icon("check","vf")}</small><small>${short(r.views)} visualizações · ${ago(r.y)}</small></span></a>`).join("")}</div>`;
+function relHTML(e,rel,tit){
+  const L=tit?rel:relList(rel,e===5?10:8),h=(d)=>tit?escapeHtml(tit):d;
+  if(e===1)return`<div class="rel1"><h5>${h("Vídeos relacionados")}</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>De: <u>${canal(r)}</u></small><small>Exibições: ${fmt(r.views)}</small></span></a>`).join("")}</div>`;
+  if(e===2)return`<div class="rel2"><h5>${h("Vídeos relacionados")}</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${fmt(r.views)} exibições</small><small>${canal(r)}</small></span></a>`).join("")}</div>`;
+  if(e===3)return`<div class="rel3"><h5>${h("Vídeos sugeridos")}</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>de ${canal(r)}</small><small>${fmt(r.views)} exibições</small></span></a>`).join("")}</div>`;
+  if(e===4)return`<div class="rel4"><h5>${tit?escapeHtml(tit):"A seguir <em>REPRODUÇÃO AUTOMÁTICA <i></i></em>"}</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)}</small><small>${fmt(r.views)} visualizações</small></span></a>`).join("")}</div>`;
+  return`<div class="rel5">${tit?`<h5>${escapeHtml(tit)}</h5>`:`<div class="chipsr"><b>Tudo</b><span>Do ${CANAL}</span><span>Relacionados</span></div>`}${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)} ${icon("check","vf")}</small><small>${short(r.views)} visualizações · ${ago(r.y)}</small></span></a>`).join("")}</div>`;
 }
 // botões do topo dos players: sons da época e alertas da época (os dois ficam salvos na conta)
 const sndBtn=()=>`<button class="snd" data-act="snd" aria-pressed="${SND.on}" title="Sons da época: ${SND.on?"ligados":"desligados"}">${icon(SND.on?"volume":"mute")}<span>Sons da época</span></button>`;
@@ -92,11 +92,11 @@ const alrBtn=(m,nat)=>{const on=typeof alertasLigados==="function"?alertasLigado
 const ctlBtns=m=>sndBtn()+alrBtn(m);
 const headBar=(e,m)=>{
   const logo=`<span class="yl ylt" role="img" aria-label="YouTube"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" class="tela"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg><b>YouTube</b></span>`,snd=ctlBtns(m),x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
-  if(e===1)return`<header class="yh1"><div class="t1">${logo}<div class="lk"><a>Cadastre-se</a> | <a>Login</a> | <a>Ajuda</a>${snd}${x}</div></div><nav><a class="on">Vídeos</a><a>Categorias</a><a>Canais</a><a>Comunidade</a></nav><div class="sr"><input placeholder=""><button>Pesquisar</button><a>Enviar vídeos</a></div></header>`;
-  if(e===2)return`<header class="yh2">${logo}<div class="sr"><input><button>Pesquisar</button></div><a class="up">Enviar</a><div class="lk">${snd}${x}</div></header>`;
-  if(e===3)return`<header class="yh3">${logo}<div class="sr"><input><button>${icon("search")}</button></div><a class="up">Enviar</a><div class="lk">${snd}${x}</div></header>`;
-  if(e===4)return`<header class="yh4"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar"><button>${icon("search")}</button></div><div class="lk"><i>${icon("upload")}</i>${snd}${x}</div></header>`;
-  return`<header class="yh5"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar"><button>${icon("search")}</button><i class="mc">${icon("mic")}</i></div><div class="lk"><i>${icon("upload")}</i>${sndBtn()}${alrBtn(m,true)}${x}</div></header>`;
+  if(e===1)return`<header class="yh1"><div class="t1">${logo}<div class="lk"><a href="#" data-act="perf">${perfTxt("Login")}</a> | <a>Ajuda</a>${snd}${x}</div></div><nav><a class="on">Vídeos</a><a>Categorias</a><a>Canais</a><a>Comunidade</a></nav><div class="sr"><input placeholder="" aria-label="Pesquisar vídeos"><button>Pesquisar</button><a href="#" data-act="env">Enviar vídeos</a></div></header>`;
+  if(e===2)return`<header class="yh2">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button>Pesquisar</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk"><a href="#" class="pf" data-act="perf">${perfTxt("Entrar")}</a>${snd}${x}</div></header>`;
+  if(e===3)return`<header class="yh3">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk"><a href="#" class="pf" data-act="perf">${perfTxt("Fazer login")}</a>${snd}${x}</div></header>`;
+  if(e===4)return`<header class="yh4"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Enviar vídeo">${icon("upload")}</i><i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Fazer login")}">${perfIco()}</i>${snd}${x}</div></header>`;
+  return`<header class="yh5"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button><i class="mc">${icon("mic")}</i></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Criar">${icon("upload")}</i>${sndBtn()}${alrBtn(m,true)}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Fazer login")}">${perfIco()}</i>${x}</div></header>`;
 };
 const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y}</button><button class="vb mp" data-act="wiki">${icon("book","in")}Memepédia</button><button class="vb sec" data-act="close">Fechar</button></div>`;
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
@@ -206,7 +206,7 @@ function photoPage(m,rel){
   if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">fotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
     <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
       <div class="gb"><h4>livro de visitas</h4><div data-like-photo></div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
-  if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">orkut</b><nav><a>Início</a><a>Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
+  if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">orkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
     <main><div class="okb">Início › ${CANAL} › Álbuns › Memes ${m.y}</div><h2>${T}</h2><div class="okn"><a>« anterior</a><span>foto 1 de ${relList(rel,12).length+1}</span><a>próxima »</a></div><div class="okf">${img}</div><p>${descTxt(m)}</p><div data-like-photo></div>
       <div class="okc"><h4>comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
@@ -219,7 +219,7 @@ function photoPage(m,rel){
     <div class="fgw"><main><div class="fgd">${dNum(m)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
       <div class="fgr"><h4>recados</h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><img src="${AV}" alt=""><b>naosalvo</b><small>Brasil · online agora</small><h5>flogs favoritos</h5><div class="fgg">${RL(6,"fgi")}</div></aside></div></div>`;
-  if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><i></i><i></i>flickr</b><nav><a>Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
+  if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><i></i><i></i>flickr</b><nav><a href="#" data-act="perf">Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
     <div class="fks">${img}</div>
     <div class="fkw"><main><div class="fka"><img src="${AV}" alt=""><div><b>${T}</b><small>por <u>${CANAL}</u></small></div></div><p>${descTxt(m)}</p>
       <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div data-like-photo></div><span>Tirada em ${dNum(m)}</span></div>
@@ -239,7 +239,7 @@ function photoPage(m,rel){
       <div class="pnc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></article>
       <h5>Mais ideias para você</h5><div class="png">${RL(10,"pnm")}</div></div></div>`;
   const old=k==="ig15";
-  return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">${old?"Instagram":"Instagram"}</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}${icon("user","in")}${x}</div></header>
+  return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">${old?"Instagram":"Instagram"}</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Entrar")}">${icon("user","in")}</i>${x}</div></header>
     <div class="igw"><article><div class="igh"><img src="${AV}" alt=""><b>naosalvo</b>${old?`<span class="igt">${ago(m.y).replace("há ","")}</span>`:`<i>${icon("more","in")}</i>`}</div>${img}
       <div class="igb"><div data-like-photo></div><i>${icon("comment","in")}</i>${old?"":`<i>${icon("share","in")}</i><i class="bm">${icon("bookmark","in")}</i>`}</div>
       <div class="igc"><b data-likes></b><p><b>naosalvo</b> ${T} — ${descTxt(m)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
@@ -417,9 +417,73 @@ async function compartilharMeme(m){if(m.cuidado){avisoCuidadoOff();return}
 }
 const compartilharYT=compartilharMeme; // nome antigo (o botão "Compartilhar" do player da época)
 
+// ---- topo dos players: perfil, enviar e busca funcionam de verdade ----
+const contaPlayer=()=>typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo!==false?SESSAO.usuario:null;
+const perfTxt=d=>{const u=contaPlayer();return u?escapeHtml(u.apelido):d};
+const perfIco=()=>{const u=contaPlayer();try{if(u&&typeof gatoValido==="function"&&gatoValido(u.avatar_gato))return`<span class="pfg">${catSVG(u.avatar_gato)}</span>`}catch(e){}return icon("user")};
+// o perfil e o enviar abrem numa aba nova: o meme continua tocando nesta
+function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="function")openLogin("Entre para ver o seu perfil.");return}
+  window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}
+function abrirEnviarMeme(){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}window.open("index.html#send","_blank","noopener")}
+// busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
+const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
+  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=vSemAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y),ti=vSemAcento(x.t);
+    if(!ps.every(p=>h.includes(p)))return null;return {x,s:(ti.startsWith(t)?3:ti.includes(t)?2:1)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
+function ligarBuscaPlayer(el,m){const foto=m.tipo==="foto";
+  el.querySelectorAll("header .sr").forEach(sr=>{const i=sr.querySelector("input");if(!i)return;i.setAttribute("enterkeyhint","search");
+    if(!i.placeholder)i.placeholder=foto?"Buscar fotos":"";
+    const ir=ev=>{ev&&ev.preventDefault();mostrarBuscaPlayer(el,m,i.value)};
+    i.addEventListener("keydown",ev=>{if(ev.key==="Enter")ir(ev);if(ev.key==="Escape"&&el.querySelector(".vsr")){ev.stopPropagation();fecharBuscaPlayer(el)}});
+    const b=sr.querySelector("button");if(b){b.type="button";b.addEventListener("click",ir)}})}
+function fecharBuscaPlayer(el){const r=el.querySelector(".vsr");if(r)r.remove();const pg=el.querySelector(".vsr-on");if(pg)pg.classList.remove("vsr-on");if(VW&&VW.fit)VW.fit()}
+function mostrarBuscaPlayer(el,m,q){q=String(q||"").trim();const pg=el.querySelector(".vw-win>*");if(!pg)return;
+  if(!q){fecharBuscaPlayer(el);return}
+  const foto=m.tipo==="foto",L=buscarNoAcervo(q,foto,m.id),tit=`${L.length?L.length:"Nenhum"} resultado${L.length===1?"":"s"} para “${q}”`;
+  let corpo;
+  if(!foto)corpo=L.length?relHTML(vEra(m.y)||1,L.map(r=>Object.assign({},r,{views:r.views||0})),tit):`<div class="rel${vEra(m.y)||1}"><h5>${escapeHtml(tit)}</h5><p class="vsr-0">Tente outra palavra. A busca daqui só acha vídeos.</p></div>`;
+  else{const k=redeFoto(m);corpo=`<div class="vsr-f vsr-${k}"><h5>${escapeHtml(tit)}</h5>${L.length?`<div class="vsr-g">${L.map(r=>`<a class="ri" href="#" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b><small>${escapeHtml(String(r.y))}</small></a>`).join("")}</div>`:`<p class="vsr-0">Tente outra palavra. A busca daqui só acha fotos.</p>`}</div>`}
+  let box=el.querySelector(".vsr");if(!box){box=document.createElement("section");box.className="vsr";box.setAttribute("aria-live","polite");const h=pg.querySelector("header");h?h.after(box):pg.prepend(box)}
+  box.innerHTML=`<button type="button" class="vsr-x" data-act="srx">← Voltar ${foto?"para a foto":"para o vídeo"}</button>${corpo}`;
+  pg.classList.add("vsr-on");el.firstElementChild.scrollTop=0;if(VW&&VW.fit)VW.fit()}
+
+// ---- menu do Compartilhar: no meu perfil ou copiar o link (no jeito do player) ----
+function linkDoMeme(m){return location.origin+"/meme/"+encodeURIComponent(m.id)}
+function fecharMenuCompartilhar(){const d=document.querySelector(".vsh");if(d){d.remove();document.removeEventListener("pointerdown",fecharMenuForaDoMenu,true)}}
+function fecharMenuForaDoMenu(e){if(!e.target.closest(".vsh,[data-act=share]"))fecharMenuCompartilhar()}
+function menuCompartilhar(btn,m,el){if(m.cuidado){avisoCuidadoOff();return}
+  if(document.querySelector(".vsh")){fecharMenuCompartilhar();return}
+  const tema=m.tipo==="foto"?"vsh-"+redeFoto(m):m.vert?"vsh-tk":"vsh-e"+vEra(m.y);
+  const d=document.createElement("div");d.className="vsh "+tema;d.setAttribute("role","menu");d.setAttribute("aria-label","Compartilhar");
+  const u=contaPlayer(),ehFoto=m.tipo==="foto";
+  d.innerHTML=`<p class="vsh-t">Compartilhar</p>
+    <button type="button" role="menuitem" data-vsh="perfil">${icon("user","in")}<span><b>No meu perfil</b><small>${u?"Vira uma publicação sua":"Entre para publicar"}</small></span></button>
+    <button type="button" role="menuitem" data-vsh="link">${icon("link","in")}<span><b>Copiar o link</b><small>Para mandar para os amigos</small></span></button>
+    ${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button type="button" role="menuitem" data-vsh="mais">${icon("share","in")}<span><b>Mais opções</b><small>WhatsApp e outros apps</small></span></button>`:""}
+    <form class="vsh-pub" hidden><label><span>Legenda <small>opcional</small></span><input name="leg" maxlength="140" placeholder="${ehFoto?"Ex.: essa foto é tudo":"Ex.: assisti de novo kkkk"}" autocomplete="off"></label><div><button type="submit" class="vsh-ok">Publicar</button><button type="button" class="vsh-no" data-vsh="volta">Voltar</button></div><p class="vsh-m" role="status"></p></form>`;
+  (el.querySelector(".vw-win")||el).appendChild(d);
+  // perto do botão, sem sair da tela
+  const r=btn.getBoundingClientRect(),w=Math.min(300,innerWidth-16);d.style.width=w+"px";
+  const x=Math.max(8,Math.min(r.left,innerWidth-w-8)),abaixo=r.bottom+8,h=d.offsetHeight;
+  d.style.left=x+"px";d.style.top=(abaixo+h>innerHeight-8&&r.top-h-8>8?r.top-h-8:Math.min(abaixo,innerHeight-h-8))+"px";
+  document.addEventListener("pointerdown",fecharMenuForaDoMenu,true);
+  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();fecharMenuCompartilhar();btn.focus&&btn.focus()}});
+  const f=d.querySelector(".vsh-pub"),msg=t=>{f.querySelector(".vsh-m").textContent=t};
+  d.addEventListener("click",async e=>{const b=e.target.closest("[data-vsh]");if(!b)return;const k=b.dataset.vsh;
+    if(k==="link"){const url=linkDoMeme(m);fecharMenuCompartilhar();try{await navigator.clipboard.writeText(url);toast("Link copiado: "+url,3200)}catch(er){prompt("Copie o link:",url)}}
+    else if(k==="mais"){fecharMenuCompartilhar();try{await navigator.share({title:m.t+" · NÃO SALVO",url:linkDoMeme(m)})}catch(er){}}
+    else if(k==="perfil"){if(!u){fecharMenuCompartilhar();if(typeof openLogin==="function")openLogin("Entre para publicar no seu perfil.");return}
+      d.querySelectorAll("[role=menuitem]").forEach(x=>x.hidden=true);f.hidden=false;f.leg.focus()}
+    else if(k==="volta"){f.hidden=true;d.querySelectorAll("[role=menuitem]").forEach(x=>x.hidden=false)}});
+  f.addEventListener("submit",async e=>{e.preventDefault();const bt=f.querySelector(".vsh-ok");bt.disabled=true;msg("Publicando…");
+    try{await Api.publicar({meme_id:m.id,legenda:f.leg.value.trim()||undefined},{silencioso:true});fecharMenuCompartilhar();
+      toast("Publicado no seu perfil!",3200);try{document.dispatchEvent(new CustomEvent("ns:publicou"));if(window.Conquistas)Conquistas.evento("compartilhou")}catch(er){}}
+    catch(er){bt.disabled=false;msg(er&&er.status===429?"Muitas publicações seguidas. Espere um pouco.":(er&&er.erro)||"Não consegui publicar agora. Tente de novo.")}});
+  const p=d.querySelector("[role=menuitem]");p&&p.focus({preventScroll:true})}
+
 // ---- abrir / fechar ----
 let VW=null;
-function closeViewer(){if(!VW)return;removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
+function closeViewer(){if(!VW)return;fecharMenuCompartilhar();removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
   if(m&&m.id&&window.Conquistas)Conquistas.evento("meme",m.id); // "assistiu N memes" (conquistas)
   // abrir de novo o mesmo meme já aberto (ex.: virou Short) mantém o visual; abrir outra vez depois sorteia outro
@@ -434,6 +498,7 @@ function openViewer(m,opt={}){
   el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
   if(m.cuidado)montarCuidado(el,m);
+  ligarBuscaPlayer(el,m);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");
   el.querySelectorAll("img").forEach(i=>i.complete||i.addEventListener("load",()=>VW&&VW.fit&&VW.fit(),{once:true}));
   VW={el,m,onClose:opt.onClose};VW.fit=()=>encaixarJanela(el);VW.rs=()=>VW&&VW.fit();addEventListener("resize",VW.rs);requestAnimationFrame(VW.fit);[250,800,1600].forEach(t=>setTimeout(()=>VW&&VW.el===el&&VW.fit(),t));
@@ -446,9 +511,12 @@ function openViewer(m,opt={}){
     const act=a.dataset.act;if(a.tagName==="A"&&a.getAttribute("href")==="#")ev.preventDefault();
     if(act==="close")closeViewer();
     else if(act==="login"){if(typeof openLogin==="function")openLogin()}
-    else if(act==="year"){const y=m.y;closeViewer();opt.onYear&&opt.onYear(y)}
-    else if(act==="share")compartilharYT(m);
-    else if(act==="wiki"){closeViewer();location.href="memepedia.html#"+encodeURIComponent(m.id)}
+    else if(act==="year")window.open("linha-do-tempo.html#"+encodeURIComponent(String(m.y)),"_blank","noopener");
+    else if(act==="share")menuCompartilhar(a,m,el);
+    else if(act==="wiki")window.open("memepedia.html#"+encodeURIComponent(m.id),"_blank","noopener");
+    else if(act==="perf")abrirMeuPerfil();
+    else if(act==="env")abrirEnviarMeme();
+    else if(act==="srx")fecharBuscaPlayer(el);
     else if(act==="reveal"){const c=el.querySelector(".cdo");if(c)c.classList.add("ok");sndClick()}
     else if(act==="snd"){SND.on=!SND.on;if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({sons_epoca:SND.on});else try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.outerHTML=sndBtn();const nb=el.querySelector('[data-act="snd"]');nb&&nb.focus()}
     else if(act==="alr"){const on=!alertasLigados(m);if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({alertas_epoca:on});else try{localStorage.setItem("ns_alertas",on?"1":"0")}catch(e){}
@@ -556,13 +624,20 @@ const CUIDADO={
     apoio:"Se você está passando por um momento difícil, você não está sozinho: converse com o CVV pelo telefone 188 (ligação gratuita, 24 horas) ou pelo chat no site deles.",
     lei:"Induzir, instigar ou ajudar alguém a se suicidar ou a se automutilar é crime (Código Penal, art. 122, Lei 13.968/2019): reclusão de 6 meses a 2 anos, e a pena pode dobrar se for pela internet, por rede social ou em transmissão ao vivo.",
     rotOrgs:"Onde buscar ajuda:",
-    orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]}
+    orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]},
+  // +18 não é preconceito: é conteúdo adulto (sexo, nudez, violência forte, drogas). Só abre para quem diz ter 18 anos ou mais
+  adulto:{nome:"conteúdo +18",selo:"+18",contem:"conteúdo para maiores de 18 anos",
+    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória, mas tem conteúdo adulto (sexo, nudez, palavrão pesado, violência forte ou drogas) e não é indicado para menores de 18 anos.",
+    rotLei:"Classificação indicativa.",
+    lei:"Pelo Estatuto da Criança e do Adolescente (Lei 8.069/1990, arts. 74 a 76) e pela classificação indicativa do Ministério da Justiça, conteúdo assim não é recomendado para menores de 18 anos.",
+    rotOrgs:"Para saber mais:",ver:"Tenho 18 anos ou mais, quero ver",
+    orgs:[["Classificação indicativa (Ministério da Justiça)","https://www.gov.br/mj/pt-br/assuntos/seus-direitos/classificacao"],["SaferNet Brasil (internet segura)","https://new.safernet.org.br"]]}
 };
 function cuidadoHTML(m,curto){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo;
-  return`<div class="cdo-selo">${icon("care","in")}<b>Selo de cuidado</b><span>contém ${c.nome}</span></div>${curto?"":`<p>${escapeHtml(m.cuidado.nota||"")}</p>
+  return`<div class="cdo-selo${c.selo?" cdo-18":""}">${c.selo?`<i class="cdo-18b" aria-hidden="true">${c.selo}</i>`:icon("care","in")}<b>${c.selo?"Proibido para menores de 18":"Selo de cuidado"}</b><span>${c.contem||"contém "+c.nome}</span></div>${curto?"":`<p>${escapeHtml(m.cuidado.nota||"")}</p>
    <p>${c.museu||"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente achava esse tipo de piada “normal”. Hoje sabemos que não é. Isso não é humor, é preconceito."}</p>
    ${c.apoio?`<p class="cdo-apoio"><b>Precisa conversar?</b> ${c.apoio}</p>`:""}
-   <p class="cdo-lei"><b>É crime.</b> ${c.lei}</p>
+   <p class="cdo-lei"><b>${c.rotLei||"É crime."}</b> ${c.lei}</p>
    <div class="cdo-orgs"><small>${c.rotOrgs||"Quem luta contra isso:"}</small>${c.orgs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${icon("extlink","in")}${n}</a>`).join("")}</div>`}`}
 // memes com selo de cuidado: sem nota, sem curtida, sem comentário e sem compartilhar
 const CDO_OFF="Desativado: meme com selo de cuidado";
@@ -573,7 +648,7 @@ function travarCuidado(el){
 function montarCuidado(el,m){
   const w=el.querySelector(".vw-win");if(!w)return;
   const box=document.createElement("div");box.className="cdo";
-  box.innerHTML=`<div class="cdo-in">${cuidadoHTML(m)}<button class="cdo-ver" data-act="reveal">${icon("eye","in")}Entendi, quero ver</button><button class="cdo-sair" data-act="close">Voltar</button></div>`;
+  box.innerHTML=`<div class="cdo-in">${cuidadoHTML(m)}<button class="cdo-ver" data-act="reveal">${icon("eye","in")}${(CUIDADO[m.cuidado.tipo]||{}).ver||"Entendi, quero ver"}</button><button class="cdo-sair" data-act="close">Voltar</button></div>`;
   w.appendChild(box);
   const info=document.createElement("div");info.className="cdo-faixa";info.innerHTML=cuidadoHTML(m,true)+`<button data-act="cdoinfo">por quê?</button>`;
   const alvo=w.querySelector(".vbs");if(alvo)alvo.before(info);

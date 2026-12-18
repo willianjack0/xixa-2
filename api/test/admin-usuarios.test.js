@@ -17,7 +17,7 @@ const pool = (usuarios = base()) => {
       if (/SELECT papel FROM usuarios/.test(sql)) return { rows: [{ papel: usuarios[val[0]]?.papel || 'usuario' }], rowCount: 1 };
       if (/^SELECT .* FROM usuarios WHERE id = \$1/.test(sql)) { const u = usuarios[val[0]]; return { rows: u ? [{ ...u }] : [], rowCount: u ? 1 : 0 }; }
       let m;
-      if ((m = /^UPDATE usuarios SET papel = \$2 WHERE id = \$1/.exec(sql))) { usuarios[val[0]].papel = val[1]; return { rows: [{ ...usuarios[val[0]] }], rowCount: 1 }; }
+      if ((m = /^UPDATE usuarios SET papel = \$2(?:, cargo_avisado = NULL)? WHERE id = \$1/.exec(sql))) { usuarios[val[0]].papel = val[1]; return { rows: [{ ...usuarios[val[0]] }], rowCount: 1 }; }
       if ((m = /^UPDATE usuarios SET banido = \$2 WHERE id = \$1/.exec(sql))) { usuarios[val[0]].banido = val[1]; return { rows: [{ ...usuarios[val[0]] }], rowCount: 1 }; }
       if (/FROM usuarios/.test(sql)) return { rows: Object.values(usuarios), rowCount: 3 };
       return { rows: [], rowCount: 1 };
@@ -92,4 +92,23 @@ test('banir: marca banido, apaga as sessões, grava motivo cortado em 200; desba
   assert.equal(log(p).at(-1).val[1], 'usuario.desbanir');
   assert.equal((await s.post('/api/admin/usuarios/9/banir', { banido: 'sim' }, { headers: H })).status, 400);
   await s.fechar();
+});
+
+test('papel: promoção zera o aviso de cargo e manda notificação "cargo"; rebaixar não notifica', async () => {
+  const p = pool(); const s = await servidor(p, { autenticar: comoAdm });
+  const notifs = () => p.chamadas.filter((c) => /INSERT INTO notificacoes/.test(c.sql));
+  await s.post('/api/admin/usuarios/9/papel', { papel: 'moderador' }, { headers: H });
+  assert.match(p.chamadas.find((c) => /^UPDATE usuarios SET papel/.test(c.sql)).sql, /cargo_avisado = NULL/);
+  let [n] = notifs();
+  assert.deepEqual([n.val[0], n.val[1], n.val[3], n.val[4]], [9, 'cargo', '/#cargo', 7]);
+  assert.match(n.val[2], /moderador\(a\)/);
+  await s.post('/api/admin/usuarios/9/papel', { papel: 'usuario' }, { headers: H });
+  assert.equal(notifs().length, 1);
+  await s.fechar();
+  const p2 = pool(); const s2 = await servidor(p2, { adminToken: 'segredo' });
+  p2.usuarios[9].papel = 'moderador';
+  await s2.post('/api/admin/usuarios/9/papel', { papel: 'admin' }, { headers: T });
+  [n] = p2.chamadas.filter((c) => /INSERT INTO notificacoes/.test(c.sql));
+  assert.equal(n.val[1], 'cargo'); assert.match(n.val[2], /admin/); assert.equal(n.val[4], null);
+  await s2.fechar();
 });

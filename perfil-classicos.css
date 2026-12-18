@@ -1,3 +1,6 @@
+/* Comic Sans igual no celular: usa a Comic Sans do aparelho quando existe (Windows/Mac) e, senão, a Comic Neue (OFL, fonts/) */
+@font-face{font-family:"NS Comic";font-style:normal;font-weight:400;font-display:swap;src:local("Comic Sans MS"),local("ComicSansMS"),url(fonts/comic-neue-400.woff2) format("woff2")}
+@font-face{font-family:"NS Comic";font-style:normal;font-weight:700;font-display:swap;src:local("Comic Sans MS Bold"),local("ComicSansMS-Bold"),url(fonts/comic-neue-700.woff2) format("woff2")}
 /* ===== Perfil: as 15 redes clássicas com a cara inteira da época (perfil-classicos.js) =====
    Sem logos oficiais: nomes em letra comum, ícones desenhados em CSS. Enfeites são aria-hidden.
    Cores fixas de cada rede (em claro e escuro), texto de leitura >= 12px e contraste >= 4,5:1. */
@@ -40,7 +43,7 @@
 .hp-loc{display:flex;align-items:center;gap:6px;padding:4px 8px;font:12px Tahoma,sans-serif;color:#000;border-bottom:1px solid #808080}
 .hp-loc code{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:2px 6px;font:12px "Courier New",monospace}
 .hp-pg{display:grid;grid-template-columns:170px minmax(0,1fr);margin:4px;border:2px solid;border-color:#404040 #fff #fff #404040;background:radial-gradient(#fff 1px,transparent 1.4px) 0 0/43px 37px,radial-gradient(#ffd 1px,transparent 1.3px) 19px 23px/61px 53px,#000}
-.hp-frame{display:flex;flex-direction:column;gap:6px;padding:12px 10px;background:#000080;border-right:3px ridge #c0c0c0;font:bold 13px "Comic Sans MS","Comic Sans",cursive;color:#ff0}
+.hp-frame{display:flex;flex-direction:column;gap:6px;padding:12px 10px;background:#000080;border-right:3px ridge #c0c0c0;font:bold 13px "NS Comic","Comic Sans MS","Comic Sans",cursive;color:#ff0}
 .hp-frame .hp-fl{text-align:center;color:#0f0;margin-bottom:4px}
 .hp-frame em{color:#f0f;font-style:normal;animation:hp-pisca 1s steps(1) infinite}
 @keyframes hp-pisca{50%{visibility:hidden}}
@@ -49,10 +52,10 @@
 .hp-88{display:grid;place-items:center;text-align:center;box-sizing:border-box;width:fit-content;min-width:88px;max-width:100%;min-height:31px;padding:3px 6px;margin:4px auto 0;background:linear-gradient(#333,#000);border:1px solid #888;color:#0f0;font:bold 12px/1 Arial,sans-serif;letter-spacing:-.4px}
 .hp-88.b{color:#ff0;background:linear-gradient(#a00,#400)}
 .hp-main{min-width:0;padding:14px 18px 18px}
-.hp-mq{overflow:hidden;white-space:nowrap;background:#000;color:#ff0;border:2px inset #808080;margin:0 0 12px;padding:3px 0;font:bold 15px "Comic Sans MS","Comic Sans",cursive}
+.hp-mq{overflow:hidden;white-space:nowrap;background:#000;color:#ff0;border:2px inset #808080;margin:0 0 12px;padding:3px 0;font:bold 15px "NS Comic","Comic Sans MS","Comic Sans",cursive}
 .hp-mq span{display:inline-block;padding-left:100%;animation:pf-mq 16s linear infinite}
 @keyframes pf-mq{to{transform:translateX(-100%)}}
-.hp-h1{text-align:center;margin:0 0 8px;font:bold clamp(22px,3.6vw,34px) "Comic Sans MS","Comic Sans",cursive}
+.hp-h1{text-align:center;margin:0 0 8px;font:bold clamp(22px,3.6vw,34px) "NS Comic","Comic Sans MS","Comic Sans",cursive}
 .hp-h1{color:#ffff40;text-shadow:2px 2px 0 #c000c0,4px 4px 0 #0040ff}
 .hp-cont{text-align:center;font:14px "Courier New",monospace;color:#fff;margin:0 0 10px}
 .hp-odo{display:inline-flex;gap:1px;vertical-align:middle}
@@ -65,11 +68,11 @@
 .hp-tab td{border:2px inset #808080;padding:10px;vertical-align:top;color:#fff}
 .hp-foto{width:170px}
 .hp-foto .pf-gato,.hp-foto .pf-edw-av{border:5px ridge #c0c0c0;border-radius:0}
-.hp-leg{text-align:center;margin:6px 0 0;font:bold 14px "Comic Sans MS",cursive;color:#ff0}
+.hp-leg{text-align:center;margin:6px 0 0;font:bold 14px "NS Comic","Comic Sans MS",cursive;color:#ff0}
 .hp-sobre p{margin:0 0 6px;font-size:15px}
 .hp-sobre b{color:#0ff}
 .hp-sobre .pf-cap{opacity:1;color:#fff}
-.hp-h2,.pf-homepage .pf-h{display:inline-block;font:bold 20px "Comic Sans MS","Comic Sans",cursive;color:#ff0;margin:4px 0 10px;text-shadow:2px 2px 0 #f0f}
+.hp-h2,.pf-homepage .pf-h{display:inline-block;font:bold 20px "NS Comic","Comic Sans MS","Comic Sans",cursive;color:#ff0;margin:4px 0 10px;text-shadow:2px 2px 0 #f0f}
 .hp-hr{border:0;height:8px;margin:16px 0;background:repeating-linear-gradient(90deg,#f00 0 10px,#ff0 10px 20px,#0f0 20px 30px,#0ff 30px 40px,#00f 40px 50px,#f0f 50px 60px)}
 .pf-homepage .pf-rc{background:#000040;border:2px outset #c0c0c0;border-radius:0;color:#fff}
 .pf-homepage .pf-rc .qm a{color:#0ff;text-decoration:underline}
@@ -1137,7 +1140,7 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 .pf-int-orkut .pf-int-b{background:#fff;color:#2a4a9b;border:1px solid #9fb6dd;border-radius:4px;min-height:32px}
 .pf-int-orkut .pf-int-n{color:#2a4a9b}
 /* cada rede: botão com a cor dela (contraste ≥ 4,5:1) */
-.pf-int-homepage .pf-int-b{background:#c0c0c0;color:#000;border:2px outset #fff;border-radius:0;font-family:"Comic Sans MS","Comic Sans",cursive}.pf-int-homepage .pf-int-n{color:#ff0;background:#000080;padding:2px 6px}
+.pf-int-homepage .pf-int-b{background:#c0c0c0;color:#000;border:2px outset #fff;border-radius:0;font-family:"NS Comic","Comic Sans MS","Comic Sans",cursive}.pf-int-homepage .pf-int-n{color:#ff0;background:#000080;padding:2px 6px}
 .pf-int-icq .pf-int-b{background:#d4d0c8;color:#000;border:2px outset #fff;border-radius:2px;font-family:Tahoma,sans-serif}.pf-int-icq .pf-int-n{color:#1d3f75}
 .pf-int-msn .pf-int-b{background:linear-gradient(#fff,#dbe9fb);color:#10233f;border:1px solid #7a96b8;border-radius:4px}.pf-int-msn .pf-int-n{color:#10233f}
 .pf-int-msn [data-toque="atencao"]{background:linear-gradient(#ffe9a8,#f5c242);border-color:#b8860b;color:#3a2600}

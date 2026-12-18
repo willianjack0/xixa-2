@@ -6,6 +6,7 @@
 import { send, lerJson } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { PAPEIS } from '../lib/papel.js';
+import { notificar, avisoCargo } from '../lib/notificacoes.js';
 
 const ID = /^\d{1,18}$/;
 const CAMPOS = 'id, apelido, papel, xp, moedas, banido, criado_em, ultimo_acesso';
@@ -50,8 +51,13 @@ export default function registrar(r) {
     const u = await alvoDaAcao(ctx, params[0]);
     if (!u) return;
     if (u.papel === b.papel) return send(res, 200, { ok: true, sem_mudanca: true, usuario: u });
-    const { rows: [novo] } = await pool.query(`UPDATE usuarios SET papel = $2 WHERE id = $1 RETURNING ${CAMPOS}`, [u.id, b.papel]);
+    // cargo_avisado volta a vazio: na próxima visita a pessoa vê o pop-up que explica onde fica a área do papel novo
+    const { rows: [novo] } = await pool.query(`UPDATE usuarios SET papel = $2, cargo_avisado = NULL WHERE id = $1 RETURNING ${CAMPOS}`, [u.id, b.papel]);
     await auditar(ctx, 'usuario.papel', 'usuarios:' + u.id, { de: u.papel, para: b.papel });
+    // só promoção avisa (usuario → moderador, moderador → admin...); rebaixar não manda notificação
+    const ORDEM = { usuario: 0, moderador: 1, admin: 2 };
+    const av = ORDEM[b.papel] > ORDEM[u.papel] ? avisoCargo(b.papel) : null;
+    if (av) await notificar(pool, u.id, 'cargo', av.texto, av.link, ctx.adminPorSessao?.id ?? null);
     return send(res, 200, { ok: true, usuario: novo });
   });
 
