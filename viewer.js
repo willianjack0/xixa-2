@@ -72,7 +72,7 @@ function sortear(L,grupo){if(L.length<2){ULT_SORTEIO[grupo]=L[0];return L[0]}con
 // a rede sorteada vale enquanto a foto estiver aberta (comentários, curtir e alertas usam a mesma)
 function redeFoto(m){if(!m.__rede)m.__rede=sortear(REDES_FOTO_DO_ANO(m.y),"foto");return m.__rede}
 const discada=y=>(parseInt(y)||2020)<=2006, lanhouse=y=>{y=parseInt(y)||0;return y>=2004&&y<=2009};
-const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Fernandinha acabou de entrar.",s:sndChime}:y>=2010&&y<=2012?{t:"scrap",h:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop}:y>=2013&&y<=2016?{t:"zap",h:"Família ❤ · 47 mensagens novas",s:sndPop}:null};
+const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Cid acabou de entrar.",s:sndChime}:y>=2010&&y<=2012?{t:"scrap",h:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop}:y>=2013&&y<=2016?{t:"zap",h:"Família ❤ · 47 mensagens novas",s:sndPop}:null};
 
 // ---- partes comuns ----
 const relList=(rel,n)=>rel.slice(0,n||8);
@@ -92,11 +92,11 @@ const alrBtn=(m,nat)=>{const on=typeof alertasLigados==="function"?alertasLigado
 const ctlBtns=m=>sndBtn()+alrBtn(m);
 const headBar=(e,m)=>{
   const logo=`<span class="yl ylt" role="img" aria-label="YouTube"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" class="tela"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg><b>YouTube</b></span>`,snd=ctlBtns(m),x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
-  if(e===1)return`<header class="yh1"><div class="t1">${logo}<div class="lk"><a href="#" data-act="perf">${perfTxt("Login")}</a> | <a>Ajuda</a>${snd}${x}</div></div><nav><a class="on">Vídeos</a><a>Categorias</a><a>Canais</a><a>Comunidade</a></nav><div class="sr"><input placeholder="" aria-label="Pesquisar vídeos"><button>Pesquisar</button><a href="#" data-act="env">Enviar vídeos</a></div></header>`;
-  if(e===2)return`<header class="yh2">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button>Pesquisar</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk"><a href="#" class="pf" data-act="perf">${perfTxt("Entrar")}</a>${snd}${x}</div></header>`;
-  if(e===3)return`<header class="yh3">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk"><a href="#" class="pf" data-act="perf">${perfTxt("Fazer login")}</a>${snd}${x}</div></header>`;
-  if(e===4)return`<header class="yh4"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Enviar vídeo">${icon("upload")}</i><i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Fazer login")}">${perfIco()}</i>${snd}${x}</div></header>`;
-  return`<header class="yh5"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button><i class="mc">${icon("mic")}</i></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Criar">${icon("upload")}</i>${sndBtn()}${alrBtn(m,true)}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Fazer login")}">${perfIco()}</i>${x}</div></header>`;
+  if(e===1)return`<header class="yh1"><div class="t1">${logo}<div class="lk"><a>Cadastre-se</a> | <a>Login</a> | <a>Ajuda</a>${snd}${x}</div></div><nav><a class="on">Vídeos</a><a>Categorias</a><a>Canais</a><a>Comunidade</a></nav><div class="sr"><input placeholder="" aria-label="Pesquisar vídeos"><button>Pesquisar</button><a href="#" data-act="env">Enviar vídeos</a></div></header>`;
+  if(e===2)return`<header class="yh2">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button>Pesquisar</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk">${snd}${x}</div></header>`;
+  if(e===3)return`<header class="yh3">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk">${snd}${x}</div></header>`;
+  if(e===4)return`<header class="yh4"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Enviar vídeo">${icon("upload")}</i>${snd}${x}</div></header>`;
+  return`<header class="yh5"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button><i class="mc">${icon("mic")}</i></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Criar">${icon("upload")}</i>${sndBtn()}${alrBtn(m,true)}${x}</div></header>`;
 };
 const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y}</button><button class="vb mp" data-act="wiki">${icon("book","in")}Memepédia</button><button class="vb sec" data-act="close">Fechar</button></div>`;
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
@@ -420,7 +420,6 @@ const compartilharYT=compartilharMeme; // nome antigo (o botão "Compartilhar" d
 // ---- topo dos players: perfil, enviar e busca funcionam de verdade ----
 const contaPlayer=()=>typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo!==false?SESSAO.usuario:null;
 const perfTxt=d=>{const u=contaPlayer();return u?escapeHtml(u.apelido):d};
-const perfIco=()=>{const u=contaPlayer();try{if(u&&typeof gatoValido==="function"&&gatoValido(u.avatar_gato))return`<span class="pfg">${catSVG(u.avatar_gato)}</span>`}catch(e){}return icon("user")};
 // o perfil e o enviar abrem numa aba nova: o meme continua tocando nesta
 function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="function")openLogin("Entre para ver o seu perfil.");return}
   window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}

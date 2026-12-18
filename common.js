@@ -1378,6 +1378,8 @@ function abrirAvisoCargo(papelForcado){
   const adm=papel==="admin",u=(SESSAO&&SESSAO.usuario)||{apelido:"Você"};
   const nome=adm?"Área Admin":"Moderação",dest=adm?"/seppzone/":"/seppzone/#moderacao";
   const pat=SESSAO&&SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
+  // quem já era da equipe: a área só mudou de lugar (vai para o menu do gatinho)
+  const mudou=!papelForcado&&!!(SESSAO&&SESSAO.aviso_cargo_mudou);
   let o=document.getElementById("cargoPop");
   if(!o){o=document.createElement("div");o.id="cargoPop";o.className="cg-ov";document.body.appendChild(o);
     o.addEventListener("click",e=>{if(e.target.closest("[data-cg-ir]")){cargoVisto();return}if(e.target===o||e.target.closest("[data-cg-x]"))fecharAvisoCargo()});
@@ -1388,9 +1390,9 @@ function abrirAvisoCargo(papelForcado){
   o.innerHTML=`<div class="cg-box ${adm?"cg-admin":"cg-mod"}" role="dialog" aria-modal="true" aria-labelledby="cgT">
     <button type="button" class="sg-x cg-x" data-cg-x aria-label="Fechar">×</button>
     <div class="cg-top"><span class="cg-sel" aria-hidden="true">${icon("moderation")}</span>
-      <p class="cg-k">Novo cargo</p>
-      <h2 id="cgT">Agora você é ${adm?"admin":"moderador(a)"}!</h2>
-      <p class="cg-s">${adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
+      <p class="cg-k">${mudou?"Mudou de lugar":"Novo cargo"}</p>
+      <h2 id="cgT">${mudou?`A ${nome} mudou de lugar!`:`Agora você é ${adm?"admin":"moderador(a)"}!`}</h2>
+      <p class="cg-s">${mudou?`Agora ela fica no menu do seu gatinho, no topo do site. É só seguir os dois passos abaixo.`:adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
     <div class="cg-como"><h3>Onde fica a ${nome}</h3>
       <ol class="cg-passos">
         <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>
@@ -1410,7 +1412,7 @@ function fecharAvisoCargo(){const o=document.getElementById("cargoPop");if(!o||!
 let _cargoVisto=false;
 function cargoVisto(){
   if(_cargoVisto||!SESSAO||!SESSAO.usuario)return;_cargoVisto=true;
-  if(SESSAO.aviso_cargo){SESSAO.aviso_cargo=null;postComSessao("/api/eu/cargo-visto",{}).catch(()=>{_cargoVisto=false})}
+  if(SESSAO.aviso_cargo){SESSAO.aviso_cargo=null;SESSAO.aviso_cargo_mudou=false;postComSessao("/api/eu/cargo-visto",{}).catch(()=>{_cargoVisto=false})}
   try{const ids=((Notif.dados&&Notif.dados.itens)||[]).filter(x=>x.tipo==="cargo"&&!x.lida).map(x=>x.id);if(ids.length)postComSessao("/api/notificacoes/lidas",{ids}).then(()=>Notif.buscar()).catch(()=>{})}catch(e){}
 }
 // abre sozinho: papel novo ainda não explicado (GET /api/eu → aviso_cargo) ou link da notificação (#cargo)

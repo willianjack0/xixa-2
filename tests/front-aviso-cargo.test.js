@@ -25,14 +25,14 @@ test.before(async () => { if (!chromium) return; srv = await servidor(); base = 
 test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
 
 const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
-async function pagina({ papel, aviso, hash = "", largura = 1280, tema }) {
+async function pagina({ papel, aviso, mudou = false, hash = "", largura = 1280, tema }) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 900 }, colorScheme: tema || "light" });
   const chamadas = [];
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", (route) => {
     const req = route.request(), p = new URL(req.url()).pathname, j = (st, b) => route.fulfill({ status: st, contentType: "application/json", body: JSON.stringify(b) });
     chamadas.push([req.method(), p, req.postData()]);
-    if (p === "/api/eu") return j(200, { usuario: { id: 1, apelido: "Subversivo", avatar_gato: GATO, cadastro_completo: true }, patente: { id: "x", nome: "Lenda", cor: "#c80" }, papel, aviso_cargo: aviso, moedas: 1, xp: 1, csrf: "t" });
+    if (p === "/api/eu") return j(200, { usuario: { id: 1, apelido: "Subversivo", avatar_gato: GATO, cadastro_completo: true }, patente: { id: "x", nome: "Lenda", cor: "#c80" }, papel, aviso_cargo: aviso, aviso_cargo_mudou: mudou, moedas: 1, xp: 1, csrf: "t" });
     if (p === "/api/notificacoes") return j(200, { nao_lidas: 1, itens: [{ id: "5", tipo: "cargo", texto: "Agora você é moderador(a)! Veja onde fica a Moderação.", link: "/#cargo", criada_em: new Date().toISOString(), lida: false }] });
     if (p === "/api/eu/cargo-visto" || p === "/api/notificacoes/lidas") return j(200, { ok: true });
     return j(404, {});
@@ -81,5 +81,15 @@ test("usuário comum com #cargo: nada abre; no celular o pop-up cabe na largura"
   await pg.waitForSelector("#cargoPop.open .cg-box", { timeout: 8000 });
   const larg = await pg.evaluate(() => ({ box: document.querySelector(".cg-box").getBoundingClientRect().right, doc: document.documentElement.clientWidth }));
   assert.ok(larg.box <= larg.doc, JSON.stringify(larg));
+  await ctx.close();
+});
+
+test("quem já era da equipe: mesmo pop-up, avisando que a área mudou de lugar", opts, async () => {
+  const { ctx, pg, chamadas } = await pagina({ papel: "admin", aviso: "admin", mudou: true });
+  await pg.waitForSelector("#cargoPop.open .cg-box.cg-admin", { timeout: 8000 });
+  assert.match(await pg.textContent("#cgT"), /Área Admin mudou de lugar/);
+  assert.match(await pg.textContent(".cg-k"), /Mudou de lugar/);
+  await pg.waitForTimeout(400); await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
+  assert.ok(chamadas.some(([m, p]) => m === "POST" && p === "/api/eu/cargo-visto"));
   await ctx.close();
 });

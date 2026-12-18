@@ -22,13 +22,11 @@ const ALERTAS=[
   {som:"msn-entrou",id:"visit",v:"pop",y:[1998,2006],w:.15,ic:"star",ti:"PARABÉNS!!!",tx:"Você é o visitante 1.000.000! Clique aqui e ganhe um prêmio!",bt:"CLIQUE AQUI",ok:"Brincadeira. Mas o meme é de graça.",s:sndChime},
   {som:"email",id:"corrente",v:"mail",y:[1998,2007],ic:"mail",ti:"FW: FW: FW: RE: leia isso!!!",tx:"Encaminhe este vídeo para 10 amigos ou terá 7 anos de azar.",s:sndDing},
   {som:"windows-balao",id:"antivirus",v:"xpb",y:[1998,2006],ic:"lock",ti:"Proteção desatualizada",tx:"Seu antivírus está desatualizado há 487 dias.",s:sndXp},
-  {som:"windows-balao",id:"popups",v:"xpb",y:[2003,2006],ic:"xmark",ti:"Bloqueador de pop-ups",tx:"14 janelas pop-up foram bloqueadas nesta página.",s:sndXp},
-  {som:"notificacao",id:"clipe",v:"clip",y:[1997,2006],w:.6,ic:"comment",ti:"Ajudante",tx:"Parece que você está vendo um meme. Precisa de ajuda?",s:sndDing},
   // ===== MSN / Orkut / LAN house (2005–2009) =====
-  {som:"msn-entrou",id:"msn-entrou",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Fernandinha acabou de entrar.",s:sndChime},
-  {som:"msn-chamar-atencao",id:"msn-nudge",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Fernandinha chamou sua atenção!",s:sndNudge,shake:1},
+  {som:"msn-entrou",id:"msn-entrou",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Cid acabou de entrar.",s:sndChime},
+  {som:"msn-chamar-atencao",id:"msn-nudge",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Cid chamou sua atenção!",s:sndNudge,shake:1},
   {som:"msn-entrou",id:"msn-nick",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Lipe mudou o nick para ~*~ [ToKaNDo]: Restart ~*~",s:sndChime},
-  {som:"msn-erro",id:"msn-arquivo",v:"msn",y:[2005,2009],ic:"alert",ti:"",tx:"Não foi possível enviar o arquivo (2,3 MB): muito grande.",s:sndDing},
+  {som:"msn-entrou",id:"msn-ouvindo",v:"msn",y:[2005,2009],ic:"music",ti:"",tx:"Cid está ouvindo: Calypso – Dançando Calypso",s:sndChime},
   {som:"orkut",id:"ork-depo",v:"scrap",y:[2005,2009],ic:"heart",ti:"orkut",tx:"Você tem 3 depoimentos pendentes.",s:sndPop},
   {som:"orkut",id:"ork-visita",v:"scrap",y:[2005,2009],ic:"user",ti:"orkut",tx:"Fulano visitou seu perfil.",s:sndPop},
   {som:"orkut",id:"ork-sorte",v:"scrap",y:[2005,2009],ic:"star",ti:"sorte do dia",tx:"Um meme vai mudar o seu dia.",s:sndPop},
@@ -40,7 +38,6 @@ const ALERTAS=[
   {som:"facebook",id:"fb-colheita",v:"fb",y:[2010,2012],ic:"user",ti:"facebook",tx:"Tia Cida te convidou para jogar Colheita Feliz.",s:sndPop},
   {som:"facebook",id:"fb-cutucou",v:"fb",y:[2010,2013],ic:"user",ti:"facebook",tx:"Fulano te cutucou.",bt:"Cutucar de volta",ok:"Você cutucou Fulano de volta.",s:sndPop},
   {som:"twitter",id:"twt-baleia",v:"twt",y:[2010,2012],ic:"alert",ti:"Twitter está sobrecarregado",tx:"Muitos tweets! Tente novamente em instantes.",s:sndDing},
-  {som:"notificacao-pop",id:"formspring",v:"fs",y:[2010,2012],ic:"comment",ti:"Pergunta anônima",tx:"“qual é o seu meme favorito?”",s:sndPop},
   {som:"notificacao",id:"fim-mundo",v:"xpb2",y:[2009,2012],w:1.4,ic:"clock",ti:"Contagem regressiva",tx:m=>`Faltam ${diasAte(m.date,"2012-12-21")} dias para o fim do mundo (21/12/2012).`,s:sndDing},
   // ===== WhatsApp / Facebook (2013–2016) =====
   {som:"whatsapp",id:"zap-familia",v:"zap",y:[2013,2016],ic:"comment",ti:"Família ❤",tx:"47 mensagens novas",s:sndPop},
@@ -50,17 +47,16 @@ const ALERTAS=[
   {som:"facebook",id:"fb-lembra",v:"fb2",y:[2015,2016],ic:"clock",ti:"Lembranças",tx:"Veja o que você postou há 3 anos.",s:sndPop},
   {som:"snapchat",id:"snap-print",v:"snap",y:[2013,2016],ic:"alert",ti:"Snapchat",tx:"Fulano tirou print da conversa!",s:sndDing},
   {som:"facebook",id:"balde",v:"fb2",y:[2014,2014],ic:"star",ti:"facebook",tx:"Você foi desafiado no Desafio do Balde de Gelo!",s:sndPop},
+  {som:"notificacao-pop",id:"vine-revine",v:"vine",y:[2013,2016],ic:"reblog",ti:"vine",tx:"Fulano revinou seu vídeo.",s:sndPop},
   {som:"pokemon",id:"pikachu",v:"poke",y:[2016,2016],w:.2,ic:"star",ti:"",tx:"Um Pikachu selvagem apareceu!",s:sndCoin},
   // ===== TikTok / Pix / lives (2017+) =====
   {som:"tiktok",id:"tt-pausa",v:"tt",y:[2018,2030],ic:"clock",ti:"",tx:"Você está assistindo há 2 horas. Que tal uma pausa?",bt:"Continuar assistindo",ok:"Tá bom, só mais um.",s:sndPop},
-  {som:"pix",id:"pix",v:"pix",y:[2020,2030],ic:"coin",ti:"Pix recebido",tx:"R$ 0,01 · “vê esse vídeo kkkk”",s:sndCoin},
   {som:"whatsapp",id:"golpe",v:"zap",y:[2019,2030],ic:"comment",ti:"+55 11 9xxxx-xxxx",tx:"Oi mãe, troquei de número, salva esse.",s:sndPop},
   {som:"instagram",id:"live",v:"igs",y:[2017,2030],ic:"video",ti:"instagram",tx:"Fulano começou uma transmissão ao vivo.",s:sndPop},
   {som:"whatsapp",id:"zap-audio",v:"zap",y:[2016,2030],ic:"volume",ti:"Família ❤",tx:"Tia Neide enviou um áudio de 4:37.",s:sndPop},
   {som:"iphone",id:"wifi-vizinho",v:"ios",y:[2014,2030],ic:"culture",ti:"Wi-Fi",tx:"Conectado a “NET_VIZINHO_2G” (sem senha).",s:sndDing},
   {som:"instagram",id:"story-crush",v:"igs",y:[2017,2030],ic:"eye",ti:"instagram",tx:"Seu crush viu seu story.",s:sndPop},
   {som:"twitter",id:"x-fora",v:"ios",y:[2024,2024],ic:"alert",ti:"X",tx:"Não foi possível carregar. O X está suspenso no Brasil.",s:sndDing},
-  {som:"reuniao",id:"mudo",v:"meet",y:[2020,2022],ic:"mute",ti:"",tx:"Você está no mudo.",s:sndDing},
   // ===== só fotos (por rede) =====
   {som:"notificacao",id:"ftl-dia",v:"ftl",net:["fotolog"],ic:"photo",ti:"fotolog",tx:"Você já postou sua foto do dia. Volte amanhã!",s:sndDing},
   {som:"notificacao",id:"ftl-cheio",v:"ftl",net:["fotolog"],ic:"comment",ti:"fotolog",tx:"Seu livro de visitas está cheio (20 assinaturas).",s:sndDing},
@@ -133,7 +129,7 @@ function tocarSom(nome,fallback){
 let ALERTA_VISTO;try{ALERTA_VISTO=new Set(JSON.parse(sessionStorage.getItem("ns_alertas_vistos")||"[]"))}catch(e){ALERTA_VISTO=new Set()}
 const guardarVistos=()=>{try{sessionStorage.setItem("ns_alertas_vistos",JSON.stringify([...ALERTA_VISTO]))}catch(e){}};
 // estilos de celular/app (2013+): aparecem de cima, como notificação no celular
-const DE_CIMA=new Set(["zap","fb2","snap","poke","tt","pix","igs","meet","ios","tum"]);
+const DE_CIMA=new Set(["zap","fb2","snap","poke","tt","igs","vine","ios","tum"]);
 function alertasDaEpoca(m,isPhoto){
   const y=parseInt(m.y)||2020,net=isPhoto?(typeof redeFoto==="function"?redeFoto(m):pEra(m.y)):null;
   return ALERTAS.filter(a=>(isPhoto?(a.net?a.net.includes(net):(a.y&&y>=a.y[0]&&y<=a.y[1]&&a.v!=="dl")):(a.y&&y>=a.y[0]&&y<=a.y[1]))&&(!a.cond||a.cond(m)));

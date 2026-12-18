@@ -102,7 +102,7 @@ test("alertas da época: ligados nos antigos e desligados nos últimos 3 anos; o
   assert.strictEqual(await page.evaluate(() => alertaDaEpoca(document.querySelector(".vw"), MEMES.find((m) => m.id === "recente-teste"), false)), null);
   // YouTube de hoje já tem o sino de notificações no topo: é ele que liga os alertas (nada de um segundo sino ao lado)
   const sinos = await page.evaluate(() => { const lk = document.querySelector(".vw .yh5 .lk"); return lk ? { sinos: lk.querySelectorAll("svg.ico").length - lk.querySelectorAll("[data-act=snd] svg, [data-act=close] svg, i svg").length, nat: !!lk.querySelector('[data-act="alr"].nat'), soltos: lk.querySelectorAll("i:not([data-act])").length, acoes: lk.querySelectorAll("i[data-act=env], i[data-act=perf]").length } : null; });
-  if (sinos) { assert.strictEqual(sinos.nat, true, "o sino do player é o botão de alertas"); assert.strictEqual(sinos.sinos, 1, "um sino só"); assert.strictEqual(sinos.soltos, 0, "nenhum ícone solto: enviar e perfil funcionam"); assert.strictEqual(sinos.acoes, 2, "enviar meme e perfil no topo"); }
+  if (sinos) { assert.strictEqual(sinos.nat, true, "o sino do player é o botão de alertas"); assert.strictEqual(sinos.sinos, 1, "um sino só"); assert.strictEqual(sinos.soltos, 0, "nenhum ícone solto: o enviar funciona"); assert.strictEqual(sinos.acoes, 1, "só o enviar: o player não ganha ícone de perfil (fica como era o YouTube)"); }
   await page.click('.vw [data-act="alr"]');
   assert.strictEqual(await page.getAttribute('.vw [data-act="alr"]', "aria-pressed"), "true", "o sino liga os alertas");
   assert.ok(await page.$('.vw [data-act="alr"].nat') || !sinos, "continua sendo o sino do player depois do clique");

@@ -428,4 +428,11 @@ test('aviso de cargo: /api/eu manda aviso_cargo até a pessoa ver o pop-up; pape
   assert.equal((await eu(r.cookie)).json.aviso_cargo, null);
   await q("UPDATE usuarios SET papel = 'admin' WHERE id = $1", [uid]); // moderador → admin: explica a Área Admin
   assert.equal((await eu(r.cookie)).json.aviso_cargo, 'admin');
+  // já era da equipe antes do aviso existir (migração 070): mesmo pop-up, com o texto "mudou de lugar"
+  await q("UPDATE usuarios SET cargo_avisado = 'antigo:admin' WHERE id = $1", [uid]);
+  let e = (await eu(r.cookie)).json;
+  assert.equal(e.aviso_cargo, 'admin'); assert.equal(e.aviso_cargo_mudou, true);
+  await visto({ 'X-CSRF': await csrfDe(r.cookie), Origin: SITE });
+  e = (await eu(r.cookie)).json;
+  assert.equal(e.aviso_cargo, null); assert.equal(e.aviso_cargo_mudou, false);
 });

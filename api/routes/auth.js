@@ -113,6 +113,7 @@ export default function registrar(r) {
       edita_direto: direto, // equipe/moderação: Memepédia e links publicados sem fila (a API confere de novo)
       // papel novo ainda não explicado: o site abre o pop-up "Agora você é moderador(a)/admin!" e depois chama POST /api/eu/cargo-visto
       aviso_cargo: (papel === 'moderador' || papel === 'admin') && avisado !== papel ? papel : null,
+      aviso_cargo_mudou: (papel === 'moderador' || papel === 'admin') && avisado === 'antigo:' + papel, // já era da equipe: "mudou de lugar"
       moedas: c.moedas, xp: c.xp,
       csrf: usuario.csrf || null // enviar em X-CSRF nas chamadas que alteram dados
     });

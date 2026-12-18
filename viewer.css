@@ -450,8 +450,6 @@ body.vw-open{overflow:hidden}
 .etoast.mail{background:#fff;border:1px solid #7f9db9;border-top:6px solid #1c5fbf;color:#000;font:12px Tahoma,Arial,sans-serif;border-radius:2px}
 .etoast.mail .ei{background:#e8f0fb;color:#1c5fbf}.etoast.mail em{color:#1c5fbf}
 /* ajudante (clipe) */
-.etoast.clip{background:#ffffcc;border:1px solid #000;color:#000;border-radius:14px;font:12px Tahoma,Arial,sans-serif}
-.etoast.clip .ei{background:none;color:#555;border:2px solid #777;border-radius:40% 40% 50% 50%}
 /* MSN */
 .etoast.msn{font:12px Tahoma,Arial,sans-serif}
 /* Orkut */
@@ -476,8 +474,6 @@ body.vw-open{overflow:hidden}
 /* Twitter, Formspring */
 .etoast.twt{background:#c0deed;border:1px solid #8ec1da;color:#123;font:12px Arial,sans-serif;border-radius:6px}
 .etoast.twt .ei{background:#fff;color:#2aa9e0;border-radius:50%}
-.etoast.fs{background:#fff;border:1px solid #f15a24;color:#333;font:12px Arial,sans-serif;border-radius:6px}
-.etoast.fs .ei{background:#f15a24;color:#fff;border-radius:50%}
 /* Copa 2010 */
 .etoast.cup{background:linear-gradient(90deg,#009c3b,#ffdf00);color:#002776;font:bold 12px Arial,sans-serif;border-radius:8px}
 .etoast.cup .ei{background:#002776;color:#ffdf00}
@@ -485,6 +481,9 @@ body.vw-open{overflow:hidden}
 .etoast.zap{font:13px Arial,sans-serif}
 .etoast.zap em{color:#075e54}
 /* Snapchat */
+/* Vine: verde da marca, letra branca */
+.etoast.vine{background:#00b488;color:#fff;font:bold 12.5px "Helvetica Neue",Helvetica,Arial,sans-serif;border-radius:10px}
+.etoast.vine .ei{background:#fff;color:#00b488;border-radius:50%}.etoast.vine em{color:#e6fff7;font-family:"Pacifico","Brush Script MT",cursive;font-style:normal;font-size:14px}
 .etoast.snap{background:#fffc00;color:#000;font:bold 12px Arial,sans-serif;border-radius:12px}
 .etoast.snap .ei{background:#fff;color:#000;border-radius:50%}
 /* Pokémon */
@@ -498,8 +497,6 @@ body.vw-open{overflow:hidden}
 .etoast.tt .ei{background:#fe2c55;color:#fff}
 .etoast.tt .eb{background:#fe2c55;border-color:#fe2c55;color:#fff;border-radius:4px}
 /* Pix */
-.etoast.pix{background:#fff;color:#1d1d1d;font:13px Arial,sans-serif;border-radius:12px;border-left:5px solid #32bcad}
-.etoast.pix .ei{background:#32bcad;color:#fff;border-radius:50%}.etoast.pix em{color:#1a8f84}
 /* Instagram */
 .etoast.igs{background:#fff;color:#262626;font:13px -apple-system,"Segoe UI",Arial,sans-serif;border-radius:12px}
 .etoast.igs .ei{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%);color:#fff;border-radius:50%}
@@ -507,8 +504,6 @@ body.vw-open{overflow:hidden}
 /* delivery, reunião online */
 .etoast.food{background:#fff;color:#3e3e3e;font:13px Arial,sans-serif;border-radius:12px}
 .etoast.food .ei{background:#ea1d2c;color:#fff;border-radius:50%}
-.etoast.meet{background:#202124;color:#fff;font:13px Arial,sans-serif;border-radius:8px}
-.etoast.meet .ei{background:#ea4335;color:#fff;border-radius:50%}
 /* Fotolog, câmera digital, Tumblr */
 .etoast.ftl{background:#000;color:#ddd;border:2px solid #ff6600;font:12px Verdana,Arial,sans-serif;border-radius:0}
 .etoast.ftl .ei{background:#ff6600;color:#000}.etoast.ftl em{color:#ff6600}
@@ -983,7 +978,6 @@ body.vw-open{overflow:hidden}
 .vsr-orkut b{color:#3b5998}.vsr-flickr b{color:#0063dc}.vsr-tumblr h5{color:#fff}
 /* botão do perfil no topo (YouTube 2013+ e Instagram): o gatinho da pessoa */
 .pfi{display:inline-grid;place-items:center;cursor:pointer}
-.pfg{display:block;width:30px;height:30px;border-radius:50%;overflow:hidden}.pfg svg{width:100%;height:100%;display:block}
 .yh2 .lk .pf,.yh3 .lk .pf{font-size:12px;color:#03c;text-decoration:underline}
 [data-act=env],[data-act=perf]{cursor:pointer}
 
