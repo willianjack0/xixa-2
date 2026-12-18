@@ -153,7 +153,10 @@ for (const lay of ["homepage", "icq", "orkut", "fotolog", "msn", "twitter", "fac
       await page.waitForSelector(".pf-" + lay);
       const r = await page.evaluate(() => ({
         ovf: document.documentElement.scrollWidth > innerWidth + 1,
-        peq: [...document.querySelectorAll("#pf button, #pf textarea, .pf-tools button")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height < 44; }).map((e) => e.id || e.className)
+        peq: [...document.querySelectorAll("#pf button, #pf textarea, .pf-tools button")].filter((e) => { const b = e.getBoundingClientRect();
+          // menu da coluna azul do Twitter: com mouse fica justo como o original (≥ 24px, o mínimo do WCAG); no toque, 44px
+          if (e.closest(".tw3-menu") && matchMedia("(pointer:fine)").matches) return b.width && b.height < 24;
+          return b.width && b.height < 44; }).map((e) => e.id || e.className)
       }));
       assert.strictEqual(r.ovf, false, "rolagem lateral");
       assert.deepStrictEqual(r.peq, []);

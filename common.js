@@ -518,6 +518,31 @@ const PERFIL_VISUAIS=[
   ["instagram","Instagram antigo","2012","fotos quadradas",{bar:"linear-gradient(#517fa4,#2e5e86)",bg:"#f5f5f5",box:"#fff",ink:"#2e5e86",fonte:'"Helvetica Neue",Arial,sans-serif',tit:"Instagram",rec:"Comentários",fig:"Fotos",tr:"Destaque: troco"}],
   ["vine","Vine","2013","6 segundos em loop",{bar:"#00805d",bg:"#e1f4ed",box:"#fff",ink:"#00704f",fonte:"Georgia,serif",tit:"vine",rec:"Comentários",fig:"Vines",tr:"Troco"}],
 ];
+// miniatura de cada rede na lista: o nome escrito no jeito dela (letra comum, sem copiar logo), em cima do fundo dela.
+// [fundo, cor do texto, fonte, texto (pode ter 2 cores: "a|b" pinta o b com a cor 2), cor 2, tamanho, extra (sombra/itálico)]
+const SG_MINI={
+  homepage:["linear-gradient(#008080,#006060)","#ffff00",'"Comic Sans MS","Comic Sans",cursive',"Home|page","#fff",12,"bold"],
+  icq:["linear-gradient(#ffffff,#e4efe0)","#2f9a2a","Tahoma,Verdana,sans-serif","ICQ","",16,"bold;letter-spacing:1px"],
+  batepapo:["linear-gradient(#2c5aa8,#1d3c78)","#ffcc00","Verdana,sans-serif","bate-papo","",10.5,"bold"],
+  winamp:["linear-gradient(#3a3a4c,#1a1a24)","#00e600",'Tahoma,"Courier New",monospace',"WINAMP","",11,"bold;letter-spacing:1.5px;text-shadow:0 0 4px #00e60088"],
+  kazaa:["linear-gradient(#3a7ae8,#0a46b8)","#fff","Tahoma,Verdana,sans-serif","Kazaa","",14,"bold;font-style:italic"],
+  orkut:["linear-gradient(#ffffff,#e4ebf7)","#e3007a",'Verdana,"Trebuchet MS",sans-serif',"orkut","",15,"bold;font-style:italic;letter-spacing:-.5px"],
+  fotolog:["#111","#fff",'"Helvetica Neue",Arial,sans-serif',"foto|log","#8cc63f",14,"bold;letter-spacing:-.5px"],
+  flogao:["linear-gradient(#ff8a1a,#ff6a00)","#fff",'"Trebuchet MS",Verdana,sans-serif',"flog|ão","#ffe24a",15,"bold;letter-spacing:-.5px;text-shadow:1px 1px 0 #a83f00"],
+  msn:["linear-gradient(#5aa0ee,#1a6fc2)","#fff",'"Segoe UI",Tahoma,sans-serif',"msn","",16,"bold;text-shadow:0 1px 0 #0004"],
+  myspace:["linear-gradient(#2a4fae,#002277)","#fff",'"Helvetica Neue",Arial,sans-serif',"myspace","",13,"bold;letter-spacing:-.5px"],
+  facebook:["#3b5998","#fff",'"Lucida Grande",Tahoma,Arial,sans-serif',"facebook","",12.5,"bold;letter-spacing:-.4px"],
+  twitter:["linear-gradient(#9ae4e8,#c0deed)","#33ccff",'"Arial Rounded MT Bold","Baloo 2",Arial,sans-serif',"twitter","",16,"bold;letter-spacing:-1px;text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,1px 1px #fff,-1px -1px #fff,2px 2px 0 #0a6e9c55"],
+  blog:["linear-gradient(#f57d00,#c55f00)","#fff",'Georgia,"Times New Roman",serif',"blog","",15,"bold"],
+  tumblr:["#2c4762","#fff",'Georgia,"Times New Roman",serif',"tumblr.","",14,"bold;letter-spacing:-.5px"],
+  ask:["linear-gradient(90deg,#1679a0,#d0353e)","#fff",'"Helvetica Neue",Arial,sans-serif',"ask.fm","",14,"bold;letter-spacing:-.5px"],
+  pinterest:["#fff","#cb2027",'Georgia,"Times New Roman",serif',"Pinterest","",12,"bold;font-style:italic"],
+  instagram:["linear-gradient(#517fa4,#2e5e86)","#fff",'Georgia,"Times New Roman",serif',"Instagram","",12,"bold;font-style:italic"],
+  vine:["#00805d","#fff",'Georgia,"Times New Roman",serif',"vine","",17,"bold;font-style:italic"]
+};
+function sgMini(id){const m=SG_MINI[id];if(!m)return`<span class="sg-lay-m" aria-hidden="true"><i></i></span>`;
+  const [bg,cor,fonte,txt,cor2,tam,extra]=m,[t1,t2]=txt.split("|");
+  return `<span class="sg-lay-m sg-mini" aria-hidden="true" style="--mb:${bg};--mc:${cor};--mf:${fonte.replace(/"/g,"'")};--ms:${tam}px"><em style="font-weight:${extra}">${escapeHtml(t1)}${t2?`<u style="color:${cor2}">${escapeHtml(t2)}</u>`:""}</em></span>`}
 let sgLay="orkut",sgR2=null;
 const sgVis=id=>PERFIL_VISUAIS.find(v=>v[0]===id)||PERFIL_VISUAIS[5];
 // prévia real: o próprio perfil (perfil.html?previa=…) num iframe reduzido, como quem visita vai ver; trocar de rede só redesenha lá dentro
@@ -549,9 +574,12 @@ function sgPasso2(r){
      <h2 id="sgP2H">Escolha o visual do seu <em>perfil.</em></h2>
      <p class="s">Seu perfil fica igual a uma rede social de antigamente. Suas figurinhas e as trocas aparecem do jeito dela. Dá para mudar quando quiser.</p></div>
     <div class="sg-p2-pv" id="sgP2Pv"></div>
-    <fieldset class="sg-p2-ops"><legend class="sr-only">Visual do perfil</legend><div class="sg-lays" id="sgLays">${PERFIL_VISUAIS.map(([id,nome,ano,dica,c])=>`<label class="sg-lay${id===sgLay?" on":""}" style="--lbar:${c.bar};--lbg:${c.bg}"><input type="radio" name="sglay" value="${id}"${id===sgLay?" checked":""}><span class="sg-lay-m" aria-hidden="true"><i></i></span><b>${escapeHtml(nome)}</b><small>${escapeHtml(ano)} · ${escapeHtml(dica)}</small></label>`).join("")}</div></fieldset>
+    <fieldset class="sg-p2-ops"><legend class="sr-only">Visual do perfil</legend><div class="sg-lays" id="sgLays">${PERFIL_VISUAIS.map(([id,nome,ano,dica,c])=>`<label class="sg-lay${id===sgLay?" on":""}" style="--lbar:${c.bar};--lbg:${c.bg}"><input type="radio" name="sglay" value="${id}"${id===sgLay?" checked":""}>${sgMini(id)}<b>${escapeHtml(nome)}</b><small>${escapeHtml(ano)} · ${escapeHtml(dica)}</small></label>`).join("")}</div></fieldset>
     <div class="sg-p2-bar"><div class="sg-err" id="sgErr2" role="alert"></div><button type="button" class="sg-pular" id="sgPular">Escolher depois</button><button type="button" class="sg-go" id="sgGo2">Salvar visual →</button></div>`;
-  const pinta=()=>{sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))};
+  const pinta=()=>{sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
+    // no celular as redes ficam numa faixa que desliza para o lado: a escolhida fica sempre à vista
+    const on=p2.querySelector(".sg-lay.on"),fx=document.getElementById("sgLays");
+    if(on&&fx&&fx.scrollWidth>fx.clientWidth+1){const a=on.offsetLeft-fx.offsetLeft,dx=a-(fx.clientWidth-on.offsetWidth)/2;fx.scrollTo({left:Math.max(0,dx),behavior:"smooth"})}};
   p2.querySelectorAll("input[name=sglay]").forEach(i=>i.onchange=()=>{sgLay=i.value;pinta()});
   document.getElementById("sgPular").onclick=()=>sgFim(false);
   document.getElementById("sgGo2").onclick=()=>sgFim(true);
@@ -629,6 +657,10 @@ function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}loc
 // sai e recarrega a mesma página (se a URL só mudar no #, o navegador não recarregaria: força o reload)
 function sairDaAla(){try{sessionStorage.removeItem("ns_ala")}catch(e){}const u=new URL(location.href);u.searchParams.delete("ala");
   if(u.pathname+u.search===location.pathname+location.search)location.reload();else location.href=u.pathname+u.search+u.hash}
+// link próprio da categoria (/lgbt): nos apps aparece a prévia da ala (o nginx manda os robôs para /api/og/ala/lgbt)
+const ALA_LINK=()=>location.origin+"/lgbt";
+async function copiarLinkDaAla(){const url=ALA_LINK();
+  try{await navigator.clipboard.writeText(url);toast("Link da categoria LGBTQIAPN+ copiado: "+url,3200)}catch(e){prompt("Copie o link da categoria LGBTQIAPN+:",url)}}
 // link para um meme que não é da ala (ex.: verbete compartilhado): sai da ala para mostrar o meme
 const foraDaAla=id=>!!(ALA&&MEMES_TODOS&&!MEMES.some(m=>m.id===id)&&MEMES_TODOS.some(m=>m.id===id));
 function montarAla(){
@@ -636,8 +668,9 @@ function montarAla(){
   document.body.classList.add("ala");
   if(window.Conquistas)Conquistas.evento("ala"); // conquista: entrou na ala
   const f=document.createElement("div");f.className="ala-faixa";f.setAttribute("role","region");f.setAttribute("aria-label",ALA_CAT);
-  f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><button class="ala-volta" type="button">← Voltar para todos os memes</button>`;
+  f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><div class="ala-bts"><button class="ala-link" type="button" title="Copiar o link da categoria LGBTQIAPN+ (com prévia no WhatsApp e no Discord)">${icon("link")}Copiar link</button><button class="ala-volta" type="button">← Voltar para todos os memes</button></div>`;
   f.querySelector(".ala-volta").onclick=sairDaAla;
+  f.querySelector(".ala-link").onclick=copiarLinkDaAla;
   const alvo=document.querySelector(".wk")||document.querySelector("main");if(alvo)alvo.parentNode.insertBefore(f,alvo);
   // raios da página inicial: saem do logo como sempre, sem vão, cada um de uma cor da Progress Pride (11 cores × 5)
   const r=document.getElementById("rays"),p=r&&r.querySelector("path");

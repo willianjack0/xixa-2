@@ -56,7 +56,8 @@ services:
       TRUSTED_PROXY_HOPS: "2"
       # Escritas por chave do MCP a cada 10 min (padrão 60, teto 600). Para uma carga em massa, defina
       # MCP_LIMITE_ESCRITAS nas variáveis da stack no Portainer (ex.: 600) e depois remova para voltar a 60.
-      MCP_LIMITE_ESCRITAS: "${MCP_LIMITE_ESCRITAS:-60}"
+      # TEMPORÁRIO (17/12/2026): 600 para o Subversivo011 subir os verbetes da Memepédia de uma vez; volte para 60 depois.
+      MCP_LIMITE_ESCRITAS: "${MCP_LIMITE_ESCRITAS:-600}"
       # Mídias enviadas pelo MCP/painel: MinIO (bucket naosalvo, prefixo midias/). O site serve /midias/ por proxy (nginx).
       # Domínio público, não minio_minio:9000: o MinIO recusa nome com "_" (400 "invalid hostname").
       S3_ENDPOINT: https://s3.fishlab.com.br

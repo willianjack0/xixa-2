@@ -685,3 +685,7 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 .imv-g.x .imv-tip{opacity:0;visibility:hidden;pointer-events:none}
 /* imersão ligada: o "i" é uma mini cópia da chave da rede do ano (fundo, letra e contorno dela) */
 .imv-g.rede .imv-i{background:var(--ib,#0a6a9a);color:var(--it,#fff);border-color:var(--it,#fff);box-shadow:0 0 0 2px var(--panel),0 2px 6px #0005}
+/* fotos de perfil de outras pessoas (comentários do MySpace, scraps do Orkut, FarmVille, grupo do WhatsApp): gatos de verdade */
+.ii-gato,.ii-msci i{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.ii-msci i{border-radius:2px}
+.ii-zh .ii-gato{background-color:#cfe9e2}

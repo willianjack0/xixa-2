@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzw"></script>
-<script src="gate.js?v=20261231zzzw"></script>
-<script src="cliente-economia.js?v=20261231zzzw"></script>
+<script src="erros-site.js?v=20261231zzzzk"></script>
+<script src="gate.js?v=20261231zzzzk"></script>
+<script src="cliente-economia.js?v=20261231zzzzk"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzw">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzw">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzw">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzw">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzw">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzw">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzw">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzk">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzk">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzk">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzzk">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzk">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzk">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzk">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzw"></script>
-<script src="sons-pacote.js?v=20261231zzzw"></script>
-<script src="conquistas.js?v=20261231zzzw"></script>
-<script src="data.js?v=20261231zzzw"></script>
-<script src="player.js?v=20261231zzzw"></script>
-<script src="viewer.js?v=20261231zzzw"></script>
-<script src="alertas.js?v=20261231zzzw"></script>
-<script src="trocas.js?v=20261231zzzw"></script>
-<script src="perfil-classicos.js?v=20261231zzzw"></script>
+<script src="common.js?v=20261231zzzzk"></script>
+<script src="sons-pacote.js?v=20261231zzzzk"></script>
+<script src="conquistas.js?v=20261231zzzzk"></script>
+<script src="data.js?v=20261231zzzzk"></script>
+<script src="player.js?v=20261231zzzzk"></script>
+<script src="viewer.js?v=20261231zzzzk"></script>
+<script src="alertas.js?v=20261231zzzzk"></script>
+<script src="trocas.js?v=20261231zzzzk"></script>
+<script src="perfil-classicos.js?v=20261231zzzzk"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -197,8 +197,10 @@ function interacoesHTML(layout){
     h+=`<div class="pf-notas${!eu&&!n.minha?" pf-nt-med":""}" role="group" aria-label="${eu?"Como avaliaram você":"Avalie "+ap}">${Object.entries(NOTA_ROT).map(([k,[rot,cls]])=>{
       // quem visita e ainda não avaliou vê a média (mais clarinha); depois de avaliar, vê a própria nota
       const med=n[k]||0,cheio=eu||!n.minha?Math.round(med):m[k];
-      const ics=[1,2,3].map(v=>eu?`<i class="${cls}${v<=cheio?"":" off"}" aria-hidden="true"></i>`:`<button type="button" class="pf-nt-b" data-nota="${k}" data-v="${v}" aria-pressed="${v<=m[k]}" aria-label="${rot}: ${v} de 3"><i class="${cls}${v<=cheio?"":" off"}" aria-hidden="true"></i></button>`).join("");
-      return `<div class="pf-nt"><b>${rot}</b><span class="pf-nt-ic">${ics}</span><small>${n.votos?String(med).replace(".",","):"–"}</small></div>`}).join("")}
+      const ics=[1,2,3].map(v=>eu?`<i class="${cls}${v<=cheio?"":" off"}" aria-hidden="true"></i>`:`<button type="button" class="pf-nt-b" data-nota="${k}" data-v="${v}" aria-pressed="${v<=m[k]}" aria-label="${["",rot,"muito "+rot,"super "+rot][v]} (${v} de 3)"><i class="${cls}${v<=cheio?"":" off"}" aria-hidden="true"></i></button>`).join("");
+      // como no Orkut: 1 = confiável, 2 = muito confiável, 3 = super confiável (sem nota, o nome fica apagado)
+      const nome=cheio>=3?"super "+rot:cheio===2?"muito "+rot:rot;
+      return `<div class="pf-nt"><b${cheio?"":' class="zero"'}>${nome}</b><span class="pf-nt-ic">${ics}</span><small>${n.votos?String(med).replace(".",","):"–"}</small></div>`}).join("")}
       <p class="pf-nt-v">${n.votos?`média de ${plural(n.votos,["voto","votos"])}`:eu?"ninguém avaliou ainda":"seja o primeiro a avaliar"}${eu?"":n.minha?" · marcada: a sua avaliação (toque de novo para tirar)":" · toque nos ícones para dar a sua nota"}</p></div>`}
   const bts=[];
   for(const [t,txt,on] of C.marcas||[]){const tem=(I.minhas_marcas||[]).includes(t),q=(I.marcas||{})[t]||0;
@@ -226,7 +228,7 @@ async function interagir(tipo,corpo,foco){
 // compartilhou), figurinhas (o álbum), colecoes, trocas, recados, links. Apresentação (foto, nome, patente, interações) sempre aparece.
 const PARTES=["fav","posts","fotos","figurinhas","colecoes","trocas","recados","links"];
 const HOME={homepage:["fav","posts"],icq:["fav","posts"],orkut:["fav","posts","figurinhas","colecoes"],fotolog:["fav","recados","colecoes"],msn:["fav","recados"],
-  twitter:["fav","posts","colecoes"],facebook:["fav","posts","recados","colecoes"],ask:["fav","recados","posts","colecoes"],vine:["fav","posts"],instagram:["fav","fotos"],
+  twitter:["fav","figurinhas","colecoes","posts"],facebook:["fav","posts","recados","colecoes"],ask:["fav","recados","posts","colecoes"],vine:["fav","posts"],instagram:["fav","fotos"],
   batepapo:["fav","figurinhas","recados"],winamp:["fav","figurinhas","colecoes","recados"],kazaa:["fav","figurinhas","recados"],flogao:["fav","recados","colecoes"],
   myspace:["fav","figurinhas","recados","colecoes"],blog:["fav","posts","colecoes"],tumblr:["fav","posts","colecoes"],pinterest:["fav","colecoes"]};
 // nome de cada parte no jeito da rede (para os itens que o menu dela ainda não tinha)
@@ -834,6 +836,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzw"></script>
+<script src="/nav.js?v=20261231zzzzk"></script>
 </body>
 </html>

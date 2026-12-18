@@ -98,6 +98,21 @@ export function htmlDoVerbete(meme, origem) {
   });
 }
 
+// a categoria LGBTQIAPN+ tem link próprio (/lgbt): quem abre entra na ala (o site só com os memes dela, com o visual da bandeira)
+export const ALA_CATEGORIA = 'LGBTQIAPN+';
+/** HTML da prévia da ala LGBTQIAPN+. `n` = memes publicados da categoria (sem selo de cuidado, como no site). */
+export function htmlDaAla(n, origem) {
+  const qtd = Number.isInteger(n) && n > 0 ? `${n} meme${n === 1 ? '' : 's'} da` : 'Os memes da';
+  return htmlDePrevia({
+    titulo: 'LGBTQIAPN+ — NÃO SALVO',
+    descricao: `${qtd} cultura LGBTQIAPN+ na internet brasileira: as divas, os bordões e os virais que fizeram história. Uma ala do museu com o visual da bandeira.`,
+    img: { url: `${origem}/og/lgbt.jpg`, largura: 1200, altura: 630 },
+    alvo: `${origem}/index.html?ala=lgbt`,
+    pagina: `${origem}/lgbt`,
+    tipo: 'website'
+  });
+}
+
 export function htmlDoPerfil(p, origem) {
   const titulo = `${p.apelido} no NÃO SALVO`;
   const partes = [p.patente && `Patente ${p.patente}`, `${p.figurinhas} de ${p.total} figurinhas`, `${p.conquistas} conquista${p.conquistas === 1 ? '' : 's'}`, p.meme && `meme favorito: ${resumo(p.meme, 60)}`].filter(Boolean);
@@ -131,7 +146,7 @@ export function htmlDoPerfil(p, origem) {
 }
 
 // páginas fixas que valem ir para o mapa do site (as fechadas ou de uso interno ficam de fora)
-const PAGINAS_MAPA = ['/', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html', '/desenvolvedores.html'];
+const PAGINAS_MAPA = ['/', '/lgbt', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html', '/desenvolvedores.html'];
 
 /** Mapa do site (sitemap.xml): páginas fixas + a página de cada meme publicado. */
 export function xmlDoMapa(memes, origem) {
@@ -174,6 +189,16 @@ export default function registrar(r) {
     const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
     res.writeHead(200, CABECALHOS);
     res.end(htmlDoPerfil({ apelido: u.apelido, patente: pat.atual && pat.atual.nome, ...n }, origem));
+  });
+
+  // prévia do link próprio da categoria LGBTQIAPN+ (/lgbt): os robôs vêm para cá, as pessoas vão para a ala
+  r.get(/^\/api\/og\/ala\/lgbt\/?$/, async ({ res, pool, auth }) => {
+    const { rows: [c] } = await pool.query(
+      `SELECT count(*)::int AS n FROM memes m WHERE m.status = 'publicado' AND m.cuidado_tipo IS NULL
+         AND (m.categoria = $1 OR EXISTS (SELECT 1 FROM meme_categorias mc WHERE mc.meme_id = m.id AND mc.categoria = $1))`, [ALA_CATEGORIA]);
+    const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
+    res.writeHead(200, CABECALHOS);
+    res.end(htmlDaAla(c.n, origem));
   });
 
   r.get(/^\/api\/og\/meme\/([^/]+)$/, async ({ res, pool, params, auth }) => {

@@ -109,7 +109,7 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) fo
   assert.match(r.ideia, /fãs do Cid/); assert.match(r.ideia, /Twitch/); assert.match(r.ideia, /museu da internet brasileira/);
   // um texto só (sem as partes do verbete nem fontes), com as curiosidades no meio e a homenagem no fim
   assert.ok(r.curios >= 3, "curiosidades no meio do texto");
-  assert.deepStrictEqual(r.anos, ["2007", "2008", "2009–2012", "2010", "2012–2013", "2015–2019", "Hoje"]);
+  assert.deepStrictEqual(r.anos, ["2007", "2008", "2009–2012", "2010", "2012–2013", "2014", "2015–2019", "Hoje"]);
   assert.match(r.texto, /Para a Nossa Alegria/); assert.match(r.texto, /Cala boca, Galvão/); assert.match(r.texto, /Obrigado, Cid/);
   assert.ok(!/Como tudo começou|Curiosidades$/.test(r.texto)); assert.strictEqual(r.fontes, 0);
   assert.strictEqual(r.cards, 4);

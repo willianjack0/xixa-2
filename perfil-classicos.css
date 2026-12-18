@@ -163,7 +163,8 @@
 .mn-tit{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:linear-gradient(#3d86e6,#1c58c4 60%,#1b4fb0);color:#fff;font:bold 13px "Segoe UI",Tahoma,sans-serif;text-shadow:0 1px #0005}
 .mn-tit>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mn-tit i{display:flex;gap:3px}
-.mn-tit i b{width:20px;height:18px;border-radius:3px;background:linear-gradient(#5d9cf0,#2a66d0);border:1px solid #fff9}
+.mn-tit i b{display:grid;place-items:center;width:20px;height:18px;border-radius:3px;background:linear-gradient(#5d9cf0,#2a66d0);border:1px solid #fff9;box-shadow:inset 0 1px 0 #ffffff55}
+.mn-tit i b svg{width:11px;height:11px;display:block}
 .mn-tit i b:last-child{background:linear-gradient(#e8784e,#c2401a)}
 .mn-menu{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 10px;font-size:12px;color:#10233f;background:#dfeaf7;border-bottom:1px solid #b6cde8}
 .mn-eu{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:12px;background:linear-gradient(#fff,#e2effb)}
@@ -187,11 +188,14 @@
 .mn-pat{padding:6px 10px 10px}
 .mn-ad{margin:0 10px 10px;padding:8px 10px;border:1px solid #b9d3ee;border-radius:4px;background:linear-gradient(#fefefe,#e8f1fa);color:#10233f;font-size:12.5px}
 .mn-ad b{color:#1a5fb4}
-.mn-tool{display:flex;gap:4px;padding:6px 8px;background:linear-gradient(#f8fbff,#dbe9f8);border-bottom:1px solid #b6cde8;overflow-x:auto}
-.mn-tool span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px;font-size:12px;color:#10233f}
-.mn-ti{width:24px;height:22px;border-radius:5px;background:linear-gradient(#7fb5f0,#2c6dc9)}
-.mn-t1{background:linear-gradient(#fbe08a,#d59c0a)}.mn-t2{background:radial-gradient(circle,#333 0 4px,#aaa 5px 7px,transparent 8px),linear-gradient(#e8e8e8,#bbb)}
-.mn-t3{background:linear-gradient(#9fe08a,#3c9a1a)}.mn-t4{background:linear-gradient(#f0a0d0,#c2407a)}.mn-t5{background:linear-gradient(#c9a0f0,#7040c2)}
+/* barra da conversa: 6 botões em colunas iguais, ícone em cima e nome numa linha só embaixo */
+.mn-tool{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 6px 5px;background:linear-gradient(#f8fbff,#dbe9f8);border-bottom:1px solid #b6cde8}
+.mn-tool span{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;padding:3px 2px;border:1px solid transparent;border-radius:4px;font-size:12px;color:#10233f}
+.mn-tool span:hover{background:linear-gradient(#fdfeff,#d9e8f8);border-color:#8fb3de}
+.mn-tool em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+.mn-tool s{text-decoration:none}
+.mn-ti{display:block;width:28px;height:28px}.mn-ti svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 0 #ffffffaa)}
+@media(max-width:640px){.mn-tool{gap:0;padding-inline:3px}.mn-tool span{padding-inline:0}.mn-tool em{font-size:11px;letter-spacing:-.25px;text-overflow:clip}.mn-tool s{display:none}.mn-ti{width:26px;height:26px}}
 .mn-corpo{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;padding:10px}
 .mn-papo{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #b6cde8;border-radius:4px;padding:10px}
 .mn-para{margin:0 0 8px;font-size:12px;color:#3a5070;border-bottom:1px solid #e1ebf6;padding-bottom:6px}
@@ -1266,3 +1270,160 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 .pf-int-myspace [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;color:#c00;font-weight:900}
 .pf-int-batepapo [data-marca="amigo"]::before,.pf-int-kazaa [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;font-weight:900}
 .pf-int-homepage [data-marca="amigo"]::before{content:"☺" / "";margin-right:5px}
+/* MSN: menu do perfil como a barra de menus do Messenger (Arquivo, Contatos, Ações...): itens de texto lado a lado,
+   alinhados à esquerda, com o realce azul do Windows ao passar o mouse; o item atual fica marcado */
+#pf .mn-menu{display:flex;flex-wrap:wrap;align-items:center;gap:1px 2px;padding:3px 6px;background:linear-gradient(#f4f8fd,#dfe9f6);border-bottom:1px solid #a9c3e3}
+#pf .mn-menu>.pf-ir.pf-ir{flex:none;display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;margin:0;padding:0 9px;border:1px solid transparent;border-radius:3px;background:none;box-shadow:none;
+  font:400 13px/1.2 "Segoe UI",Tahoma,sans-serif;color:#10233f;white-space:nowrap;text-decoration:none}
+#pf .mn-menu>.pf-ir.pf-ir:hover{background:linear-gradient(#fdfeff,#d9e8f8);border-color:#8fb3de;text-decoration:none}
+#pf .mn-menu>.pf-ir.pf-ir[aria-current="page"]{background:linear-gradient(#e3eefb,#c6dbf4);border-color:#7fa6d6;font-weight:700;text-decoration:none}
+@media(max-width:640px){#pf .mn-menu>.pf-ir.pf-ir{padding:0 10px}}
+
+/* =========================================================================================
+   CELULAR: menus e abas de todas as redes como no computador: itens lado a lado, no tamanho do texto, alinhados à
+   esquerda (o que não couber desce para a linha de baixo, como numa janela estreita); nada de grade de 3 colunas
+   ========================================================================================= */
+@media(max-width:640px){
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav){
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 2px;width:auto;max-width:100%;margin-left:0;overflow:visible;grid-template-columns:none}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)>*{flex:none;white-space:nowrap;width:auto;grid-column:auto;grid-row:auto}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>:is(.pf-ir,span:not(.pi2-sep),a){display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;padding:0 10px;text-align:left}
+  #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;margin:0}
+  /* enfeites que não são clicáveis saem no celular (sobra espaço para os itens de verdade caberem numa linha) */
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas)>:is(span[aria-hidden],b[aria-hidden]){display:none!important}
+  /* grade montada pelo perfil-classicos.js: N colunas iguais em todas as linhas, espalhadas na largura toda */
+  #pf .pf-mlin.pf-mlin{display:grid!important;grid-template-columns:repeat(var(--pf-mcols,4),max-content);justify-content:space-between;align-items:center;gap:0 4px;flex-wrap:nowrap;overflow:hidden}
+  #pf .pf-mlin.pf-mlin>*,#pf .pf-mlin.pf-mlin>.pf-ir.pf-ir{min-width:0;padding-inline:6px;margin:0;justify-content:flex-start}
+  #pf .mn-menu.pf-mlin{padding:3px 4px}
+  #pf .pf-mjunto.pf-mjunto>*,#pf .pf-mjunto.pf-mjunto>.pf-ir.pf-ir{padding-inline:3px;font-size:12px;letter-spacing:-.1px}
+  #pf .bp-salas>b{display:inline-flex;align-items:center;padding:0 6px 0 2px;grid-row:auto}
+  #pf .pi2-bar>.pf-ir{flex-direction:row;gap:5px}
+  /* barras de topo: logo em cima, o menu ocupa a largura toda embaixo */
+  #pf :is(.ok2-top,.fb2-top,.fo2-top,.fg2-top,.tb2-top,.ak2-top,.vn2-top,.tw2-topo,.my2-top,.bg2-nb){flex-wrap:wrap;row-gap:4px}
+  #pf :is(.ok2-top,.fb2-top,.fo2-top,.fg2-top,.tb2-top,.ak2-top,.vn2-top,.tw2-topo,.bg2-nb)>nav{flex:1 1 100%;order:5}
+  /* MSN: o contador de amigos dentro da margem da janela */
+  #pf .mn-lista>.pf-int{margin:2px 10px 8px}
+  /* Orkut: a foto e o nome centralizados na coluna, como o cartão do computador */
+  #pf .ok2-esq{text-align:center}#pf .ok2-foto{margin-inline:auto}
+  /* Bate-papo: a foto alinhada em cima, com o nome ao lado */
+  #pf .bp-eu{align-items:flex-start}
+  /* Facebook: a foto do perfil centralizada na coluna */
+  #pf .fb2-foto{margin-inline:auto}
+  /* Anos 90: "Sobre mim" numa linha só */
+  #pf .hp-tab caption .hp-h2{white-space:nowrap}
+}
+@media(max-width:420px){
+  /* Instagram: os 4 números em 2 linhas de 2 (no celular estreito "seguidores" não cabia) */
+  #pf .ig2-num{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+  #pf .ig2-num>:nth-child(3){border-left:0}
+  #pf .ig2-num>:nth-child(n+3){border-top:1px solid #c9c9c9}
+}
+
+/* Orkut: as notas do jeito do Orkut. Carinhas (confiável), cubos de gelo (legal) e corações (sexy), cheios ou apagados
+   (brancos/cinza), e a estrela de "sou fã". Desenhos próprios no estilo da época. */
+#pf :is(.ok2-sm,.ok2-cb,.ok2-co,.ok2-fa){display:inline-block;width:16px;height:16px;border-radius:0;box-shadow:none;transform:none;background:center/contain no-repeat;opacity:1;filter:none;vertical-align:-3px}
+#pf .ok2-sm{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%22.4%22 cy=%22.35%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff27a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e8b800%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227.2%22 fill=%22url%28%23g%29%22 stroke=%22%237a5a00%22 stroke-width=%22.9%22/%3E%3Cellipse cx=%225.6%22 cy=%226.2%22 rx=%221%22 ry=%221.5%22 fill=%22%234a3300%22/%3E%3Cellipse cx=%2210.4%22 cy=%226.2%22 rx=%221%22 ry=%221.5%22 fill=%22%234a3300%22/%3E%3Cpath d=%22M4.2 9.3c1 2.4 6.6 2.4 7.6 0%22 fill=%22none%22 stroke=%22%234a3300%22 stroke-width=%221.3%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}#pf .ok2-sm.off{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%22.4%22 cy=%22.35%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23dcdcdc%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227.2%22 fill=%22url%28%23g%29%22 stroke=%22%239a9a9a%22 stroke-width=%22.9%22/%3E%3Cellipse cx=%225.6%22 cy=%226.2%22 rx=%221%22 ry=%221.5%22 fill=%22%238a8a8a%22/%3E%3Cellipse cx=%2210.4%22 cy=%226.2%22 rx=%221%22 ry=%221.5%22 fill=%22%238a8a8a%22/%3E%3Cpath d=%22M4.2 9.3c1 2.4 6.6 2.4 7.6 0%22 fill=%22none%22 stroke=%22%238a8a8a%22 stroke-width=%221.3%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}
+#pf .ok2-cb{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M2 5l6-3 6 3-6 3z%22 fill=%22%23d9f1ff%22 stroke=%22%231d5f9e%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M2 5v6.5l6 3V8z%22 fill=%22%237cc4f4%22 stroke=%22%231d5f9e%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M14 5v6.5l-6 3V8z%22 fill=%22%232f86d6%22 stroke=%22%231d5f9e%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M3.3 6.3v3.2%22 stroke=%22%23fff%22 stroke-opacity=%22.8%22 stroke-width=%221%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}#pf .ok2-cb.off{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M2 5l6-3 6 3-6 3z%22 fill=%22%23ffffff%22 stroke=%22%23a0a0a0%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M2 5v6.5l6 3V8z%22 fill=%22%23ececec%22 stroke=%22%23a0a0a0%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M14 5v6.5l-6 3V8z%22 fill=%22%23d2d2d2%22 stroke=%22%23a0a0a0%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M3.3 6.3v3.2%22 stroke=%22%23fff%22 stroke-opacity=%22.8%22 stroke-width=%221%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}
+#pf .ok2-co{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7a5c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d8200c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 14.3C3.2 10.8 1 8.5 1 5.6 1 3.5 2.6 2 4.5 2 6 2 7.3 2.9 8 4.1 8.7 2.9 10 2 11.5 2 13.4 2 15 3.5 15 5.6c0 2.9-2.2 5.2-7 8.7z%22 fill=%22url%28%23g%29%22 stroke=%22%239a1404%22 stroke-width=%22.8%22/%3E%3Cellipse cx=%224.6%22 cy=%225%22 rx=%221.6%22 ry=%221.1%22 fill=%22%23fff%22 fill-opacity=%22.7%22 transform=%22rotate%28-30 4.6 5%29%22/%3E%3C/svg%3E")}#pf .ok2-co.off{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f4f4f4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cfcfcf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 14.3C3.2 10.8 1 8.5 1 5.6 1 3.5 2.6 2 4.5 2 6 2 7.3 2.9 8 4.1 8.7 2.9 10 2 11.5 2 13.4 2 15 3.5 15 5.6c0 2.9-2.2 5.2-7 8.7z%22 fill=%22url%28%23g%29%22 stroke=%22%23a5a5a5%22 stroke-width=%22.8%22/%3E%3Cellipse cx=%224.6%22 cy=%225%22 rx=%221.6%22 ry=%221.1%22 fill=%22%23fff%22 fill-opacity=%22.7%22 transform=%22rotate%28-30 4.6 5%29%22/%3E%3C/svg%3E")}
+#pf .ok2-fa{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe866%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0a800%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6z%22 fill=%22url%28%23g%29%22 stroke=%22%238a6200%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+#pf .pf-int-orkut .pf-nt{gap:10px}
+#pf .pf-int-orkut .pf-nt-ic{order:-1;gap:1px}
+#pf .pf-int-orkut .pf-nt-b{min-width:24px;min-height:44px;padding:0 2px}
+#pf .pf-int-orkut .pf-nt b{min-width:0;flex:1;font-weight:400;font-size:13px;color:#222}
+#pf .pf-int-orkut .pf-nt b.zero{color:#56657f}
+#pf .pf-int-orkut [data-marca="fa"]::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe866%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0a800%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6z%22 fill=%22url%28%23g%29%22 stroke=%22%238a6200%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+
+#pf .ok2-i.i-fa{border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe866%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0a800%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6z%22 fill=%22url%28%23g%29%22 stroke=%22%238a6200%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Winamp/MySpace: ícones dos controles em SVG (sem emoji) */
+#pf .wa-ic{display:block;width:15px;height:15px;flex:none}
+#pf .wa-play .wa-ic,#pf .my2-pl .wa-ic{width:12px;height:12px;display:inline-block;vertical-align:-1px}
+/* Winamp sem emoji: o ícone das coleções vira um LED do visor (na cor da coleção) e o da pasta some */
+#pf.pf-winamp :is(.pf-guard p,.pf-guard-t)>span[aria-hidden]{display:none}
+#pf.pf-winamp :is(.wa-si,.pf-col .ic){font-size:0;line-height:0;display:inline-grid;place-items:center}
+#pf.pf-winamp :is(.wa-si,.pf-col .ic)::before{content:"";display:block;width:8px;height:8px;background:var(--cc,#00e600);box-shadow:0 0 4px var(--cc,#00e600),inset 0 0 0 1px #0006}
+
+/* =========================================================================================
+   TWITTER (2010): coluna branca com "o que está acontecendo?" e a linha do tempo; coluna azul à direita com
+   o mini perfil e o menu em cima e, embaixo, busca, favoritos, patente, assuntos, números, coleções e figurinhas.
+   No celular: mini perfil e menu no alto, depois a linha do tempo, depois o resto da coluna azul.
+   ========================================================================================= */
+#pf .tw3 .tw2-topo{max-width:860px}
+#pf .tw3-cx{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;grid-template-areas:"main s1" "main s2";max-width:860px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #a9d6ec}
+#pf .tw3-main{grid-area:main;min-width:0;background:#fff;padding:18px 20px 22px}
+#pf .tw3-s1{grid-area:s1;min-width:0;background:#ddeef6;border-left:1px solid #a9d6ec;padding:14px 0 6px;font-size:13px}
+#pf .tw3-s2{grid-area:s2;min-width:0;background:#ddeef6;border-left:1px solid #a9d6ec;padding:0 14px 14px;font-size:12.5px;color:#333}
+/* mini perfil */
+#pf .tw3-eu{display:flex;gap:10px;align-items:center;padding:0 14px 10px}
+#pf .tw3-eu>.pf-gato,#pf .tw3-eu>.pf-edw-av{width:48px;flex:none;border-radius:4px;border:1px solid #a9d6ec;background:#fff}
+#pf .tw3-eu .pf-gato{border-radius:4px}
+#pf .tw3-eu .pf-nome{margin:0;font:bold 19px "Lucida Grande",Arial,sans-serif;color:#333;letter-spacing:-.5px;overflow-wrap:anywhere}
+#pf .tw3-eu small{display:block;color:#555;font-size:12px}
+#pf .tw3-inter{padding:0 14px 8px}
+#pf .tw3-inter .pf-int{margin:0}
+/* menu da coluna azul: lista, o atual em branco */
+#pf .tw3-menu{display:flex;flex-direction:column}
+#pf .tw3-menu>.pf-ir{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:0;background:none;color:#0a6e9c;font:13px "Lucida Grande",Arial,sans-serif;text-align:left;text-decoration:none}
+#pf .tw3-menu>.pf-ir b{color:inherit;font-weight:normal}
+#pf .tw3-menu>.pf-ir:hover{background:#ffffff80}
+#pf .tw3-menu>.pf-ir[aria-current="page"]{background:#fff;color:#333;font-weight:bold;text-decoration:none}
+/* o que está acontecendo */
+#pf .tw3-cmp{padding-bottom:4px}
+#pf .tw3-q{margin:0 0 8px;font:bold 18px "Lucida Grande",Arial,sans-serif;color:#333}
+#pf .tw3 .tw2-q{margin:0}
+#pf .tw3 .tw2-q .pf-form{padding:0;background:none;border:0}
+#pf .tw3 .tw2-q .tw-q{font:bold 18px "Lucida Grande",Arial,sans-serif}
+#pf .tw3-box{border:1px solid #aaa;border-radius:4px;padding:10px 12px;min-height:56px}
+#pf .tw3-box p{margin:0;font:18px/1.35 Georgia,"Times New Roman",serif;color:#333}
+#pf .tw3-box p.vazio{font:14px "Lucida Grande",Arial,sans-serif;color:#666}
+#pf .tw3-last{margin:8px 0 0;font-size:12px;color:#555}
+/* abas */
+#pf .tw3 .tw2-abas{margin-top:18px}
+/* linha do tempo: gatinho à esquerda, o tweet e a cartinha */
+#pf .tw3-tl{margin:0}
+#pf .tw3-tw{display:flex;gap:10px;padding:10px 6px;border-bottom:1px dashed #ddd}
+#pf .tw3-tw:hover{background:#f7f7f7}
+#pf .tw3-av{flex:none;width:48px;height:48px;border-radius:4px;overflow:hidden;border:1px solid #c0deed;background:#fff}
+#pf .tw3-av .pf-gato{width:100%;height:100%;border-radius:0}
+#pf .tw3-c{min-width:0;flex:1}
+#pf .tw3-cartinha{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:6px 0 2px;padding:4px 10px 4px 4px;border:1px solid #e2d3a0;border-radius:4px;background:#fffbea;font-size:12px;color:#555}
+#pf .tw3-cartinha .tw2-pic{grid-row:auto;width:46px;height:46px;flex:none}
+#pf .tw3-vazio{padding:14px 0}
+/* coluna azul de baixo */
+#pf .tw3-busca{display:flex;margin:12px 0 4px;border-top:1px solid #a9d6ec;padding-top:12px}
+#pf .tw3-busca span{flex:1;border:1px solid #aaa;border-right:0;border-radius:3px 0 0 3px;background:#fff;padding:4px 6px;color:#999}
+#pf .tw3-busca i{width:26px;border:1px solid #aaa;border-radius:0 3px 3px 0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='5' cy='5' r='3.6' fill='none' stroke='%23333' stroke-width='1.6'/%3E%3Cpath d='M7.6 7.6l3 3' stroke='%23333' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat}
+#pf .tw3-s2 .tw2-sh{margin:0;padding:12px 0 6px;border-top:1px solid #a9d6ec}
+#pf .tw3-favs{display:grid;gap:8px}
+#pf .tw3-favs.dois{grid-template-columns:minmax(0,1fr);gap:12px}
+#pf .tw3-favs .tw2-fav{min-width:0;text-align:center}
+#pf .tw3-favs .tw2-fav small{display:block;margin-top:3px;font-size:12px;color:#555}
+#pf .tw3-favs .pf-carta.grande,#pf .tw3-favs .pf-semfav,#pf .tw3-favs .pf-edw-fav{max-width:100%;margin:0 auto}
+#pf .tw3-s2 .tw2-pat{margin:0 0 10px}
+#pf .tw3-s2 .tw2-tt p{margin:0 0 10px;line-height:1.55}
+#pf .tw3-s2 .tw2-tt span{display:inline;padding:0;color:#0a6e9c}
+#pf .tw3-nums{display:grid;gap:3px;margin:0;padding:10px 0;border-top:1px solid #a9d6ec}
+#pf .tw3-nums div{display:flex;justify-content:space-between;gap:8px}
+#pf .tw3-nums dt{color:#0a6e9c}#pf .tw3-nums dd{margin:0;font-weight:bold;color:#333}
+#pf .tw3-cols{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px}
+#pf .tw3-cols li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;font-size:12px}
+#pf .tw3-cols li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pf .tw3-cols li>i{grid-column:1/-1;height:5px;border-radius:3px;background:#fff;overflow:hidden}
+#pf .tw3-cols li>i>i{display:block;height:100%;background:var(--cc,#33ccff)}
+#pf .tw3-minis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:6px}
+#pf .tw3-minis .q{width:100%;aspect-ratio:1;height:auto;border-radius:2px}
+#pf .tw3-minis .q .lg,#pf .tw3-minis .q .nm{display:none}
+@media(max-width:700px){
+  #pf .tw3-cx{grid-template-columns:minmax(0,1fr);grid-template-areas:"s1" "main" "s2"}
+  #pf .tw3-s1,#pf .tw3-s2{border-left:0}
+  #pf .tw3-s1{border-bottom:1px solid #a9d6ec}
+  #pf .tw3-s2{border-top:1px solid #a9d6ec}
+  #pf .tw3-main{padding:12px}
+  #pf .tw3-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pf .tw3-menu>.pf-ir{padding:0 10px;gap:4px}
+  #pf .tw3-minis{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:700px){#pf .tw3-busca{border-top:0;padding-top:4px}}
+/* Twitter: no computador (mouse) o menu da coluna azul fica justo como o original (linhas de 26px; o mínimo do WCAG é 24px);
+   no toque continua com 44px */
+@media (hover:hover) and (pointer:fine){#pf .tw3-menu>.pf-ir{min-height:26px;padding-top:2px;padding-bottom:2px;font-size:14px}#pf .tw3-s1{padding-bottom:10px}}

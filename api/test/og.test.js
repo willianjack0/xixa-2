@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
-import { htmlDoMeme, htmlDoPerfil, htmlDoVerbete, textoPuro, esc } from '../routes/og.js';
+import { htmlDoMeme, htmlDoPerfil, htmlDoVerbete, htmlDaAla, textoPuro, esc } from '../routes/og.js';
 
 const skip = semBanco();
 let db, s;
@@ -117,4 +117,24 @@ test('GET /api/og/perfil/:apelido: 200 com o resumo do perfil e sem diferenciar 
 test('GET /api/og/perfil/:apelido: inexistente e inválido dão 404', { skip }, async () => {
   assert.equal((await s.get('/api/og/perfil/ninguem_aqui_123')).status, 404);
   assert.equal((await s.get('/api/og/perfil/a%20b%3Cx')).status, 404);
+});
+
+test('htmlDaAla: título, contagem, arte da bandeira, link /lgbt e quem abre entra na ala', () => {
+  const h = htmlDaAla(12, 'https://o.test');
+  assert.match(h, /og:title" content="LGBTQIAPN\+ — NÃO SALVO"/);
+  assert.match(h, /og:description" content="12 memes da cultura LGBTQIAPN\+/);
+  assert.match(h, /og:image" content="https:\/\/o\.test\/og\/lgbt\.jpg"/);
+  assert.match(h, /og:url" content="https:\/\/o\.test\/lgbt"/);
+  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/o\.test\/index\.html\?ala=lgbt"/);
+  assert.match(htmlDaAla(0, 'https://o.test'), /og:description" content="Os memes da cultura/);
+  assert.match(htmlDaAla(1, 'https://o.test'), /"1 meme da cultura/);
+});
+
+test('GET /api/og/ala/lgbt: 200 com a prévia da ala e a contagem do banco', { skip }, async () => {
+  const r = await s.get('/api/og/ala/lgbt');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.match(r.json, /og:title" content="LGBTQIAPN\+ — NÃO SALVO"/);
+  assert.match(r.json, /og:description" content="(\d+ memes?|Os memes) da cultura LGBTQIAPN\+/);
+  assert.match(r.json, /url=https:\/\/naosalvo\.fishlab\.com\.br\/index\.html\?ala=lgbt/);
 });

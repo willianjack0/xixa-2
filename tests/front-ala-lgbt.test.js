@@ -101,6 +101,10 @@ test("home na ala: só memes da categoria sem selo, anos com meme, faixa sem con
   assert.doesNotMatch(raios.fundo, /conic/, "na home os raios não vêm do topo");
   const chips = await page.$$eval("#chips .chip", (l) => l.map((b) => b.textContent.trim()));
   assert.ok(!chips.some((c) => c.startsWith("LGBTQIAPN")), chips.join());
+  // link próprio da categoria: "Copiar link" copia /lgbt (o endereço com prévia nos apps)
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.click(".ala-faixa .ala-link");
+  assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), base + "/lgbt");
   // o item da ala não aparece no menu de quem já está nela
   await page.click(".sub button:has-text('Categorias'), .sub a:has-text('Categorias')");
   assert.strictEqual(await page.$$eval("#pop .pop-ala", (l) => l.length), 0);

@@ -654,7 +654,11 @@ body.ala.home::before{background:radial-gradient(1200px 620px at 50% -20%,#fff7f
 .ala-faixa .tx{flex:1;min-width:0}
 .ala-volta{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
 .ala-volta:hover{border-color:var(--txt)}
-@media(max-width:600px){.ala-faixa{flex-wrap:wrap;gap:10px 12px;padding:14px}.ala-faixa .flag{width:48px;height:32px}.ala-faixa b{font-size:18px}.ala-volta{width:100%;justify-content:center}}
+.ala-bts{flex:none;display:flex;gap:8px;flex-wrap:wrap}
+.ala-link{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
+.ala-link svg{width:17px;height:17px;flex:none}
+.ala-link:hover{border-color:var(--txt)}
+@media(max-width:600px){.ala-faixa{flex-wrap:wrap;gap:10px 12px;padding:14px}.ala-faixa .flag{width:48px;height:32px}.ala-faixa b{font-size:18px}.ala-bts{width:100%}.ala-link{flex:0 0 auto;justify-content:center}.ala-volta{flex:1;justify-content:center}}
 /* item especial no menu Categorias */
 .pop button.pop-ala{position:relative;font-weight:800;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--pp1),var(--pp2),var(--pp3),var(--pp4),var(--pp5),var(--pp6)) border-box;border:2px solid transparent;border-radius:10px;margin:4px 0}
 .pop button.pop-ala .flag{width:24px;height:16px;border-radius:3px;margin-right:8px;flex:none;box-shadow:0 0 0 1px #0000001a}
@@ -725,6 +729,28 @@ body.ala .hero p{color:var(--mut-strong)}
   .sg-p2-bar{order:4;position:sticky;bottom:0;background:var(--panel);box-shadow:0 -6px 16px #0002;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 }
 @media(max-width:420px){.sg-lay{grid-template-columns:32px minmax(0,1fr);padding:8px}.sg-lay-m{width:32px;height:32px}}
+/* celular: tudo numa tela só, sem rolar a página. Prévia no meio (sempre à vista), as redes numa faixa que desliza
+   para o lado logo embaixo dela e os botões no pé. Tocar numa rede muda a prévia na hora, sem sair de vista. */
+@media(max-width:640px){
+  .sg-box.p2 .sg-p2{height:100dvh;max-height:100dvh;overflow:hidden}
+  .sg-p2-tx{flex:none;padding:14px 64px 6px 16px}
+  .sg-p2-tx .sg-steps{margin-bottom:6px}
+  .sg-p2-tx h2{font-size:21px;line-height:1.15;margin:0}
+  .sg-p2-tx .s{display:none}
+  .sg-p2-pv{position:relative;top:auto;flex:1 1 auto;height:auto;min-height:200px;padding:8px 10px}
+  .sg-fr-leg{display:none}
+  .sg-p2-ops{flex:none;padding:8px 0 4px}
+  .sg-lays{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 16px 8px;scroll-snap-type:x proximity;scroll-padding:0 16px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .sg-lays::-webkit-scrollbar{display:none}
+  .sg-lay{flex:0 0 auto;max-width:190px;min-width:128px;scroll-snap-align:start;min-height:56px;grid-template-columns:30px minmax(0,1fr);column-gap:8px;padding:7px 9px}
+  .sg-lay:hover{transform:none}
+  .sg-lay-m{width:30px;height:30px}
+  .sg-lay b{font-size:13px;white-space:nowrap}
+  .sg-lay small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-p2-bar{flex:none;position:static;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .sg-p2-bar .sg-err:empty{display:none}
+  .sg-p2-bar .sg-go{flex:1 1 0;min-width:0;width:auto}.sg-p2-bar .sg-pular{flex:none}
+}
 .sg-p2 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .sg-steps b{width:22px;height:22px;font-size:12px}
 
@@ -865,3 +891,29 @@ body.ns-treme{animation:ns-treme .8s linear}
 .shrbtn .ci svg{width:18px;height:18px}
 .shrbtn.shr-discord .ci{background:#5865f2;color:#fff}
 .shrbtn:disabled{opacity:.7;cursor:progress}
+
+/* ---- lista de redes do cadastro: cada uma com a miniatura do nome escrito no jeito dela ---- */
+.sg-mini{display:grid!important;place-items:center;background:var(--mb)!important;box-shadow:inset 0 0 0 1px #0002}
+.sg-mini em{display:block;max-width:100%;padding:0 3px;overflow:hidden;font:max(12px,var(--ms))/1 var(--mf);font-style:normal;color:var(--mc);white-space:nowrap;text-decoration:none}
+.sg-mini u{text-decoration:none}
+/* computador: 2 colunas; cada rede é um cartão com a miniatura larga em cima, o nome e a época embaixo */
+@media(min-width:981px){
+  .sg-lays{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sg-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:3px;align-items:start;align-content:start;min-height:0;padding:8px}
+  .sg-lay .sg-lay-m{grid-row:auto;width:100%;height:40px;border-radius:8px}
+  .sg-lay .sg-mini em{font-size:calc(var(--ms) * 1.3)}
+  .sg-lay b{font-size:13.5px}
+  .sg-lay small{font-size:12px}
+}
+/* tablet: cartões em quantas colunas couberem */
+@media(min-width:641px) and (max-width:980px){
+  .sg-lays{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .sg-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:3px;align-items:start;align-content:start;padding:8px}
+  .sg-lay .sg-lay-m{grid-row:auto;width:100%;height:40px;border-radius:8px}
+  .sg-lay .sg-mini em{font-size:calc(var(--ms) * 1.3)}
+}
+/* celular: na faixa que desliza, a miniatura fica à esquerda do nome */
+@media(max-width:640px){
+  .sg-lay{grid-template-columns:76px minmax(0,1fr)}
+  .sg-lay .sg-lay-m{width:76px;height:40px;border-radius:7px}
+}

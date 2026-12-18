@@ -143,7 +143,7 @@
   LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd>★★★</dd><dt>confiável</dt><dd>●●●</dd><dt>legal</dt><dd>●●●</dd><dt>sexy</dt><dd>●○○</dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
   // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade, quando a API responde)
   LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=canal(m)||q,foto=x&&x.foto;
-    return art("ork",m,`<i class="ii-av" aria-hidden="true">${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
+    return art("ork",m,`<i class="ii-av${foto?"":" ii-gato"}" aria-hidden="true"${foto?"":fotoGato(quem)}>${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
 
   // ===== 2005: Fotolog =====
   LTI.topo.flog=()=>`<div class="ii-flh" aria-hidden="true"><b>fotolog.net/naosalvo</b><span>membro grátis · 1 foto por dia</span></div>`;
@@ -165,7 +165,7 @@
     <h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}<div class="ii-ac" aria-hidden="true">${cut?"Cutucar":"Curtir"} · Comentar · Compartilhar</div>
     <div class="ii-cur" aria-hidden="true">${H.icon("thumbUp")}Você e outras ${H.fmt(lk)} pessoas curtiram isso.</div>${cms("fb",m,j,2,H)}<div class="ii-esc" aria-hidden="true"><span>Escreva um comentário…</span></div>`)};
   LTI.apos.fb=()=>"";
-  const farm=(m,j)=>j%4===3?`<div class="ii-farm" aria-hidden="true"><i></i><div><b>${um(C.fb,m,j)[0]}</b> precisa da sua ajuda na fazenda!<br><span class="ii-lkf">Enviar regador</span> · <span>Ignorar todos os pedidos do FarmVille</span></div></div>`:"";
+  const farm=(m,j)=>j%4===3?`<div class="ii-farm" aria-hidden="true"><i class="ii-gato"${fotoGato(um(C.fb,m,j)[0])}></i><div><b>${um(C.fb,m,j)[0]}</b> precisa da sua ajuda na fazenda!<br><span class="ii-lkf">Enviar regador</span> · <span>Ignorar todos os pedidos do FarmVille</span></div></div>`:"";
   {const base=LTI.item.fb;LTI.item.fb=(m,j,c)=>base(m,j,c)+farm(m,j)}
 
   // ===== 2013: Ask.fm =====
@@ -173,7 +173,7 @@
   LTI.item.ask=(m,j,c)=>{const H=c.H;return art("ask",m,`<p class="ii-q" aria-hidden="true">${T(um(C.ask,m,j),m,H)}</p><div class="ii-anon" aria-hidden="true">Pergunta anônima · respondida há ${num(m,1,9)} horas</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">${H.icon("heart")}${H.short(m.saves||100)} curtidas · Responder · Compartilhar</div>`)};
 
   // ===== 2014: WhatsApp (os vídeos já são as mensagens no grupo da família) =====
-  LTI.topo.zap=()=>`<div class="ii-zh" aria-hidden="true"><i class="ii-av"></i><div><b>Família</b><span>Tia chata, Primo caloteiro, Vó do bom dia, Tio do pavê, Mãe coruja, você</span></div></div>`;
+  LTI.topo.zap=()=>`<div class="ii-zh" aria-hidden="true"><i class="ii-av ii-gato" style="background-image:url('/gatos/familia.webp?v=2')"></i><div><b>Família</b><span>Tia chata, Primo caloteiro, Vó do bom dia, Tio do pavê, Mãe coruja, você</span></div></div>`;
   LTI.fim.zap=()=>`<div class="ii-zin" aria-hidden="true"><span class="ii-in">Digite uma mensagem</span><span class="ii-mic">${icon("mic")}</span></div>`;
 
   // ===== 2015: Vine =====
@@ -240,10 +240,14 @@
      <div class="ii-msm"><small>Música do perfil</small><b>${m?H.esc(m.t):"Não Salvo"}</b><div class="ii-msb"><i class="pl"></i><span><i></i></span><small>0:12</small></div></div></div>`};
   LTI.lado.mysp=c=>{const H=c.H;return`<div class="ii-mt8"><b aria-hidden="true">Top 8 de Não Salvo</b><div>${mesmos(c,8).map(m=>`<button class="ii-mt8i" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`).join("")}</div></div>`};
   LTI.item.mysp=(m,j,c)=>{const H=c.H;return art("mysp",m,`<div class="ii-msbh" aria-hidden="true">Blog de Não Salvo · ${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
-    <div class="ii-msc" aria-hidden="true"><b>Comentários de amigos (${num(m,2,60)})</b>${pega(C.mysp,m,j,2).map(([q,t])=>`<div class="ii-msci"><i></i><p><b>${q}</b>${emoTxt(t,H)}</p></div>`).join("")}</div>`)};
+    <div class="ii-msc" aria-hidden="true"><b>Comentários de amigos (${num(m,2,60)})</b>${pega(C.mysp,m,j,2).map(([q,t])=>`<div class="ii-msci"><i${fotoGato(q)}></i><p><b>${q}</b>${emoTxt(t,H)}</p></div>`).join("")}</div>`)};
 
   // seguidores do blog: fotos de gatos de verdade (domínio público / CC0, créditos em gatos/creditos.json), umas normais e outras engraçadas
   const GATOS_SEG=["rajado","voando","azul","nao-curti","poltrona","aspirador","desconfiado","bocejo","laranja","notebook","grito","de-boa"];
+  // foto de perfil de quem comenta, deixa scrap, pede ajuda na fazenda...: um gato de verdade, sempre o mesmo para a mesma pessoa
+  const GATOS=GATOS_SEG.concat(["retrato","olhos-verdes","preto","cara-de-tedio","siames","tigrado-janela","laranja-claro","olhos-grandes","filhote-tigrado","no-escuro","abissinio","branco-malhado","filhote-siames","cinza-curioso","olhos-azuis","peludo-cinza","tigrado-marrom"]);
+  const gatoDe=quem=>`/gatos/${GATOS[hs(String(quem))%GATOS.length]}.webp`;
+  const fotoGato=quem=>` style="background-image:url('${gatoDe(quem)}')"`;
   // ===== 2010: blogs (o modelo clássico de blog, com marcadores e arquivo) =====
   LTI.topo.blog=()=>`<div class="ii-bgn" aria-hidden="true"><span class="ii-bgb">${icon("edit")}</span><span class="ii-in">Pesquisar blog</span><span>Próximo blog »</span><span class="ii-r">Criar um blog · Entrar</span></div>
     <div class="ii-bgt" aria-hidden="true"><b>Não Salvo</b><span>memes, vídeos e afins · atualizado quase todo dia</span></div>`;

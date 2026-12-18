@@ -118,7 +118,22 @@ function perfilClassicos(x){
   function visitasTxt(){return `${x.visitas} visitas hoje · desde ${desde}`}
 
   // ---------------- MSN (2005): área de trabalho, lista de contatos, janela de conversa e pasta compartilhada ----------------
-  const mnJan=(t,corpo,cls)=>`<section class="mn-win ${cls||""}"><div class="mn-tit" aria-hidden="true"><span>${t}</span><i><b></b><b></b><b></b></i></div>${corpo}</section>`;
+  // botões da janela (minimizar, maximizar, fechar) e ícones da barra da conversa, desenhados aqui no jeitão do Messenger
+  const MN_BJ=`<i><b><svg viewBox="0 0 12 12"><path d="M2.5 9.5h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></b><b><svg viewBox="0 0 12 12"><rect x="2.3" y="2.3" width="7.4" height="7.4" rx=".6" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M2.3 3.6h7.4" stroke="#fff" stroke-width="1.6"/></svg></b><b><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></b></i>`;
+  const G=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const MN_TOOL=[
+    ["Convidar",`<svg viewBox="0 0 28 28"><defs>${G("mnv1","#8fe36a","#2f9a1a")}${G("mnv2","#7fc0ff","#1f63c9")}</defs><circle cx="17" cy="8" r="4.2" fill="url(#mnv2)" stroke="#164a96" stroke-width=".8"/><path d="M10.5 22c0-5 3-8 6.5-8s6.5 3 6.5 8z" fill="url(#mnv2)" stroke="#164a96" stroke-width=".8"/><circle cx="10" cy="10" r="4.2" fill="url(#mnv1)" stroke="#23700f" stroke-width=".8"/><path d="M3.5 24c0-5 3-8 6.5-8s6.5 3 6.5 8z" fill="url(#mnv1)" stroke="#23700f" stroke-width=".8"/><circle cx="22" cy="21" r="5" fill="#fff" stroke="#2f9a1a" stroke-width="1"/><path d="M22 18.2v5.6M19.2 21h5.6" stroke="#2f9a1a" stroke-width="1.8" stroke-linecap="round"/></svg>`],
+    ["Enviar",`<svg viewBox="0 0 28 28"><defs>${G("mna1","#ffe48a","#e0a414")}</defs><path d="M3 8.5c0-1 .7-1.7 1.7-1.7h6l2 2.2h10.6c1 0 1.7.7 1.7 1.7V21c0 1-.7 1.7-1.7 1.7H4.7C3.7 22.7 3 22 3 21z" fill="url(#mna1)" stroke="#a87500" stroke-width=".9"/><path d="M8 6h10.5l3 3v6H8z" fill="#fff" stroke="#8aa0bf" stroke-width=".8"/><path d="M15 25.5V15.5M11.5 19l3.5-3.5 3.5 3.5" fill="none" stroke="#1f7a12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,"arquivos"],
+    ["Vídeo",`<svg viewBox="0 0 28 28"><defs>${G("mnw1","#f4f6f9","#aab2bf")}</defs><circle cx="14" cy="12" r="8.5" fill="url(#mnw1)" stroke="#6b7588" stroke-width=".9"/><circle cx="14" cy="12" r="4.6" fill="#1b2433"/><circle cx="14" cy="12" r="2.2" fill="#3a6ad1"/><circle cx="12.6" cy="10.6" r="1" fill="#fff"/><path d="M8 25h12l-2-4.5h-8z" fill="url(#mnw1)" stroke="#6b7588" stroke-width=".9"/></svg>`],
+    ["Voz",`<svg viewBox="0 0 28 28"><defs>${G("mnz1","#8fe36a","#2f9a1a")}</defs><rect x="10" y="3" width="8" height="14" rx="4" fill="url(#mnz1)" stroke="#23700f" stroke-width=".9"/><path d="M6.5 13.5a7.5 7.5 0 0 0 15 0" fill="none" stroke="#4a5568" stroke-width="1.8" stroke-linecap="round"/><path d="M14 21v3.5M10 25h8" stroke="#4a5568" stroke-width="1.8" stroke-linecap="round"/></svg>`],
+    ["Atividades",`<svg viewBox="0 0 28 28"><defs>${G("mnt1","#ffd34d","#f08a00")}</defs><path d="M14 2.5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L14 19l-6.5 3.4 1.3-7.2L3.5 10.1l7.3-1z" fill="url(#mnt1)" stroke="#b86200" stroke-width=".9" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="3" fill="#e0408a"/><circle cx="5.5" cy="23" r="2.2" fill="#3a8ee6"/></svg>`],
+    ["Jogos",`<svg viewBox="0 0 28 28"><defs>${G("mnj1","#c9a0f0","#6a35c2")}</defs><path d="M8.5 8.5h11c3.3 0 5.3 3.5 6 8.4.5 3.4-2.6 5-4.6 2.8l-2.3-2.6h-9.2L7.1 19.7c-2 2.2-5.1.6-4.6-2.8.7-4.9 2.7-8.4 6-8.4z" fill="url(#mnj1)" stroke="#4b2290" stroke-width=".9"/><path d="M9 11.2v4.4M6.8 13.4h4.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="19" cy="12" r="1.3" fill="#ffd34d"/><circle cx="21.5" cy="14.6" r="1.3" fill="#8fe36a"/></svg>`]
+  ];
+  // controles do Winamp (e o play do MySpace) desenhados em SVG: os caracteres ⏮ ▶ ⏭ ⏏ viram emoji no celular
+  const WA_IC=(d)=>`<svg class="wa-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${d}" fill="currentColor"/></svg>`;
+  const WA={ant:WA_IC("M2 3h2v10H2zM14 3v10L8.5 8zM8.5 3v10L3 8z"),play:WA_IC("M4 2.5v11L13.5 8z"),pausa:WA_IC("M3.5 3h3.2v10H3.5zM9.3 3h3.2v10H9.3z"),
+    parar:WA_IC("M3.5 3.5h9v9h-9z"),prox:WA_IC("M12 3h2v10h-2zM2 3v10l5.5-5zM7.5 3v10L13 8z"),ejetar:WA_IC("M8 2.5l5.5 6.3h-11zM2.5 10.5h11v2.8h-11z")};
+  const mnJan=(t,corpo,cls)=>`<section class="mn-win ${cls||""}"><div class="mn-tit" aria-hidden="true"><span>${t}</span>${MN_BJ}</div>${corpo}</section>`;
   T.msn=()=>`<div class="mn-desk">
     ${mnJan("Não Salvo Messenger",`<nav class="mn-menu" aria-label="Partes do perfil">${ir("fav","Favoritos")}${ir("contatos","Contatos")}${ir("figurinhas","Arquivos")}${vit||posts?ir("trocas","Trocas"):""}${ir("recados","Conversa")}</nav>
       <div class="mn-eu"><div class="mn-dp">${fotoPerfil(p)}</div><div><h1 class="pf-nome">~*~ ${ap} ~*~</h1><span class="mn-st">(Online)</span><p class="mn-pm">${fv?`♫ ouvindo: ${favNome}`:"(sem mensagem pessoal)"}</p></div></div>
@@ -131,7 +146,7 @@ function perfilClassicos(x){
       <div class="mn-favs"${S("fav")}>${mnJan("Carta favorita",`<div class="mn-pasta mn-favw">${fav}</div>`)}${mf?mnJan("Meme favorito",`<div class="mn-pasta mn-favw pf-mfb">${mf}</div>`):""}</div>
       <div${S("figurinhas")}>${mnJan(`Pasta compartilhada com ${ap}`,`<div class="mn-pasta"><h2 class="pf-h">Figurinhas (${a.tenho})</h2>${figs}</div>`)}</div>
       ${vit?`<div${S("trocas")}>${vit?mnJan("Compartilhando para troca",`<div class="mn-pasta">${vit}</div>`):""}</div>`:""}${posts?`<div${S("posts")}>${posts?mnJan("Compartilhados",`<div class="mn-pasta">${posts}</div>`):""}</div>`:""}${fotosP?`<div${S("fotos")}>${fotosP?mnJan("Compartilhados",`<div class="mn-pasta">${fotosP}</div>`):""}</div>`:""}
-      <div${S("recados")}>${mnJan(`${ap} - Conversa`,`<div class="mn-tool" aria-hidden="true">${["Convidar","Enviar arquivos","Vídeo","Voz","Atividades","Jogos"].map((t,i)=>`<span><i class="mn-ti mn-t${i}"></i>${t}</span>`).join("")}</div>
+      <div${S("recados")}>${mnJan(`${ap} - Conversa`,`<div class="mn-tool" aria-hidden="true">${MN_TOOL.map(([t,svg,x])=>`<span><i class="mn-ti">${svg}</i><em>${t}${x?`<s> ${x}</s>`:""}</em></span>`).join("")}</div>
         <div class="mn-corpo"><div class="mn-papo"><p class="mn-para" aria-hidden="true">Para: <b>${ap}</b> &lt;${ap.toLowerCase()}@naosalvo&gt;</p><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}<div class="mn-emo"><span aria-hidden="true">☺</span><span aria-hidden="true">;)</span><span aria-hidden="true">(Y)</span><span aria-hidden="true">♫</span><span aria-hidden="true">(K)</span>${eu?`<b aria-hidden="true">Chamar a atenção</b>`:`<button type="button" class="mn-atencao" data-toque="atencao">Chamar a atenção</button>`}</div></div>
         <div class="mn-dps" aria-hidden="true"><div class="mn-dp">${gato(p.avatar_gato,p.apelido)}</div><div class="mn-dp mn-dp2"><span class="mn-voce" data-voce></span><span>você</span></div></div></div>`,"mn-conv")}</div>
     </div>
@@ -213,15 +228,15 @@ function perfilClassicos(x){
   T.winamp=()=>`<div class="pf-g wa-g"><div class="pf-c">
      <section class="wa-win wa-main"><div class="wa-t" aria-hidden="true"><span>WINAMP</span></div>
        <div class="wa-lcd"><div class="wa-vis">${fotoPerfil(p)}</div>
-        <div class="wa-esq" aria-hidden="true"><span class="wa-play">▶</span><span class="wa-tempo">0:42</span><div class="wa-spec">${Array.from({length:14},(_,i)=>`<i style="--h:${20+((hs(p.apelido)>>i)%70)}%;--d:${(i%5)*.13}s"></i>`).join("")}</div></div>
+        <div class="wa-esq" aria-hidden="true"><span class="wa-play">${WA.play}</span><span class="wa-tempo">0:42</span><div class="wa-spec">${Array.from({length:14},(_,i)=>`<i style="--h:${20+((hs(p.apelido)>>i)%70)}%;--d:${(i%5)*.13}s"></i>`).join("")}</div></div>
         <div class="wa-inf"><div class="wa-mq"><h1 class="pf-nome"><span>1. ${ap} - ${fv?favNome:"Coleção completa"} (${a.tenho}/${a.total}) ***</span></h1></div>
          <div class="wa-kb" aria-hidden="true"><b>128</b> kbps <b>44</b> kHz <span>mono</span> <span class="on">estéreo</span></div></div></div>
        <div class="wa-seek" aria-hidden="true"><i></i></div>
-       <nav class="wa-bt" aria-label="Partes do perfil"><b aria-hidden="true">⏮</b>${ir("fav","▶","wa-b")}<b aria-hidden="true">❚❚</b><b aria-hidden="true">■</b>${ir("figurinhas","⏭","wa-b")}${ir("recados","⏏","wa-b")}<span class="wa-sws" aria-hidden="true"><span class="wa-sw">SHUFFLE</span><span class="wa-sw on">REPEAT</span></span></nav>
+       <nav class="wa-bt" aria-label="Partes do perfil"><b aria-hidden="true">${WA.ant}</b>${ir("fav",WA.play+'<span class="sr-only">Favoritos</span>',"wa-b")}<b aria-hidden="true">${WA.pausa}</b><b aria-hidden="true">${WA.parar}</b>${ir("figurinhas",WA.prox+'<span class="sr-only">Figurinhas</span>',"wa-b")}${ir("recados",WA.ejetar+'<span class="sr-only">Recados</span>',"wa-b")}<span class="wa-sws" aria-hidden="true"><span class="wa-sw">SHUFFLE</span><span class="wa-sw on">REPEAT</span></span></nav>
        <div class="wa-pat">${pat}<small>no Não Salvo desde ${esc(desde)}</small></div>${inter}</section>
      <div${S("fav")}><section class="wa-win wa-fav"><div class="wa-t" aria-hidden="true"><span>CAPA DO ÁLBUM</span></div><h2 class="pf-h">Faixa favorita</h2>${fav}</section>${mf?`<section class="wa-win wa-fav pf-mfb"><div class="wa-t" aria-hidden="true"><span>VÍDEO</span></div><h2 class="pf-h">Clipe favorito</h2>${mf}</section>`:""}</div>
      <section class="wa-win wa-eq"${S("colecoes")}><div class="wa-t" aria-hidden="true"><span>WINAMP EQUALIZER</span></div><h2 class="pf-h">Coleções</h2>
-       <div class="wa-sl">${a.colecoes.map(k=>`<div class="wa-s"><span class="wa-tr" aria-hidden="true"><i style="height:${Math.max(6,pctCol(k))}%"></i></span><span class="wa-si" aria-hidden="true">${esc(colIc(k.id))}</span><span class="sr-only">${esc(k.nome)}: ${k.tenho} de ${k.total}</span></div>`).join("")}</div>${cols}</section></div>
+       <div class="wa-sl">${a.colecoes.map(k=>`<div class="wa-s"><span class="wa-tr" aria-hidden="true"><i style="height:${Math.max(6,pctCol(k))}%"></i></span><span class="wa-si" aria-hidden="true"></span><span class="sr-only">${esc(k.nome)}: ${k.tenho} de ${k.total}</span></div>`).join("")}</div>${cols}</section></div>
     <div class="pf-c"><section class="wa-win wa-pl"${S("figurinhas")}><div class="wa-t" aria-hidden="true"><span>WINAMP PLAYLIST EDITOR</span></div><h2 class="pf-h">Playlist: figurinhas (${a.tenho})</h2>
        ${lista(1).length?`<ol class="wa-lista">${lista(16).map((c,i)=>`<li class="${i===0?"on":""}">${mini(c)}<span class="n">${i+1}.</span><span class="t">${esc(c.nome)} - ${esc(colN(c.colecao_id))}</span><span class="d">${dur(c)}</span></li>`).join("")}</ol>${mais(16,"Mostrar a playlist inteira")}`:semFig("Playlist vazia.")}
        <div class="wa-plrod" aria-hidden="true"><b>ADD</b><b>REM</b><b>SEL</b><b>MISC</b><span>${ordem.length?`0:42/${totDur()}`:"0:00/0:00"}</span><b>LIST</b></div></section>
@@ -251,23 +266,39 @@ function perfilClassicos(x){
 
   // ---------------- TWITTER (2009): céu azul, logo em letras redondas, coluna de atualizações e a barra azul ao lado ----------------
   T.twitter=()=>{const f=lista(12),top=f[0],resto=f.slice(1);
-    const tw=c=>`<li class="tw2-tw"><span class="tw2-tx"><b class="tw2-u">${ap}</b> consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span></span>${quadro(c,"q tw2-pic")}<span class="tw2-meta" aria-hidden="true">via álbum do Não Salvo</span></li>`;
-    return `<div class="tw2-pg"><div class="tw2-topo"><b class="tw2-logo" aria-hidden="true">twitter</b><nav aria-label="Partes do perfil">${ir("inicio","Início")}${ir("sobre","Perfil")}${ir("colecoes","Encontrar pessoas")}<span aria-hidden="true">Configurações</span><span aria-hidden="true">Ajuda</span><span aria-hidden="true">Sair</span></nav></div>
-    <div class="tw2-cx"><div class="tw2-main">
-      <div class="tw2-cab"${S("inicio")}>${fotoPerfil(p)}<div class="tw2-nm"><h1 class="pf-nome">${ap}</h1></div></div>${inter}
-      <div class="tw2-favs${mf?" tw2-favs2":""}"${S("fav")}><div class="tw2-fc"><h2 class="tw2-sh">Favorito</h2><div class="tw2-fav">${fav}</div></div>${mf?`<div class="tw2-fc"><h2 class="tw2-sh">Meme favorito</h2><div class="tw2-fav pf-mfb">${mf}</div></div>`:""}</div>
-      <nav class="tw2-abas" aria-label="Abas do perfil">${ir("posts","Atualizações","on")}${ir("fotos","Fotos")}${ir("figurinhas","Figurinhas")}${ir("fav","Favoritos")}${ir("recados","Menções")}</nav>
-      <div${S("figurinhas")}>${!top&&ordem.length?`<div class="tw2-atual">${figsGuardadas()}</div>`:top?`<div class="tw2-atual"><p>consegui a figurinha <b>${esc(top.nome)}</b> (${esc(top.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span></p><span class="tw2-meta" aria-hidden="true">via álbum do Não Salvo</span></div>`:`<div class="tw2-atual vazio"><p>${eu?"Você ainda não tem figurinhas. Abra um pacote no <a href=\"album.html\">álbum</a>!":`${ap} ainda não atualizou.`}</p></div>`}
-      ${resto.length?`<h2 class="sr-only">Figurinhas de ${ap} (${a.tenho})</h2><ol class="tw2-tl">${resto.map(tw).join("")}</ol>`:""}${f.length?mais(12,"mais"):""}</div>
-      ${vit?`<div${S("trocas")}>${vit?`<div class="tw2-sec tw2-vit">${vit}</div>`:""}</div>`:""}${posts?`<div${S("posts")}>${posts?`<div class="tw2-sec">${posts}</div>`:""}</div>`:""}${fotosP?`<div${S("fotos")}>${fotosP?`<div class="tw2-sec">${fotosP}</div>`:""}</div>`:""}
-      <div class="tw2-sec"${S("recados")}><h2 class="pf-h">Menções a @${ap} (${nRec})</h2>${recForm?`<div class="tw2-q">${recForm}</div>`:""}${recLista}</div>
+    // TWITTER (2010): "o que está acontecendo?" no alto, linha do tempo com o gatinho ao lado de cada tweet e a coluna azul
+    // à direita (mini perfil, menu, favoritos, patente, assuntos do momento, números, coleções e figurinhas).
+    const av=`<span class="tw3-av" aria-hidden="true">${gato(p.avatar_gato,p.apelido)}</span>`;
+    const tw=c=>`<li class="tw3-tw">${av}<div class="tw3-c"><span class="tw2-tx"><b class="tw2-u">${ap}</b> consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span></span><div class="tw3-cartinha">${quadro(c,"q tw2-pic")}<span>${esc(c.nome)} · ${esc(c.raridade)}</span></div><span class="tw2-meta" aria-hidden="true">via álbum do Não Salvo</span></div></li>`;
+    const u1=top||ordem[0],ultima=u1?`consegui a figurinha <b>${esc(u1.nome)}</b> (${esc(u1.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span>`:"";
+    const seg=(I.marcas&&I.marcas.seguir)||0;
+    const minis=ordem.slice(0,12);
+    return `<div class="tw2-pg tw3"><div class="tw2-topo"><b class="tw2-logo" aria-hidden="true">twitter</b><nav aria-label="Partes do perfil">${ir("inicio","Início")}${ir("fav","Perfil")}${ir("colecoes","Encontrar pessoas")}<span aria-hidden="true">Configurações</span><span aria-hidden="true">Ajuda</span><span aria-hidden="true">Sair</span></nav></div>
+    <div class="tw3-cx">
+     <aside class="tw3-s1"${S("inicio")}>
+      <div class="tw3-eu">${fotoPerfil(p)}<div><h1 class="pf-nome">${ap}</h1><small>${fmt(a.tenho)} atualizaç${a.tenho===1?"ão":"ões"}${P.patente?` · ${esc(P.patente.nome)}`:""}</small></div></div>
+      ${inter?`<div class="tw3-inter">${inter}</div>`:""}
+      <nav class="tw3-menu" aria-label="Menu do perfil">${ir("inicio","Início")}${ir("recados",`@${ap}<b>${nRec}</b>`)}${ir("fav","Favoritos")}${posts?ir("posts","Compartilhados"):""}${fotosP?ir("fotos","Fotos"):""}${vit?ir("trocas","Trocas"):""}${ir("colecoes","Coleções")}</nav>
+     </aside>
+     <div class="tw3-main">
+      <div class="tw3-cmp">${recForm?`<div class="tw2-q">${recForm}</div>`:`<h2 class="tw3-q">O que está acontecendo?</h2><div class="tw3-box">${ultima?`<p>${ultima}</p>`:`<p class="vazio">${eu?"Abra um pacote no <a href=\"album.html\">álbum</a> e a sua primeira figurinha aparece aqui.":"Nada por aqui ainda."}</p>`}</div>`}
+       ${recForm&&ultima?`<p class="tw3-last"><b>Última:</b> ${ultima}</p>`:""}</div>
+      <nav class="tw2-abas" aria-label="Abas do perfil">${ir("figurinhas","Atualizações","on")}${ir("recados",`Menções (${nRec})`)}${posts?ir("posts","Compartilhados"):""}${fotosP?ir("fotos","Fotos"):""}${vit?ir("trocas","Trocas"):""}</nav>
+      <div${S("figurinhas")}>${f.length?`<h2 class="sr-only">Figurinhas de ${ap} (${a.tenho})</h2><ol class="tw2-tl tw3-tl">${f.map(tw).join("")}</ol>${mais(12,"mais")}`:`<div class="tw3-vazio">${semFig(`${ap} ainda não atualizou.`)}</div>`}</div>
+      ${vit?`<div${S("trocas")}><div class="tw2-sec tw2-vit"><h2 class="pf-h">#TrocoFigurinha</h2>${vit}</div></div>`:""}${posts?`<div${S("posts")}><div class="tw2-sec">${posts}</div></div>`:""}${fotosP?`<div${S("fotos")}><div class="tw2-sec">${fotosP}</div></div>`:""}
+      <div class="tw2-sec"${S("recados")}><h2 class="pf-h">Menções a @${ap} (${nRec})</h2>${recLista}</div>
      </div>
-     <aside class="tw2-side"><dl class="tw2-bio"${S("sobre")}><div><dt>Nome</dt><dd>${ap}</dd></div><div><dt>Local</dt><dd>Brasil</dd></div><div><dt>Bio</dt><dd>Colecionando figurinhas da internet brasileira desde ${esc(desde)}.</dd></div></dl>
-      <div class="tw2-nums"><span><b>${a.colecoes_completas}</b>coleções</span><span><b>${a.tenho}</b>figurinhas</span><span><b>${fmt(P.xp)}</b>XP</span></div>
-      <div class="tw2-pat">${pat}</div>
-      <h2 class="tw2-sh"${S("colecoes")}>Seguindo</h2><div class="tw2-segs">${a.colecoes.map(k=>`<span class="tw2-sg" style="--cc:${esc(PAL(k))}" title="${esc(k.nome)}: ${k.tenho}/${k.total}"><i aria-hidden="true">${esc(colIc(k.id))}</i><span class="sr-only">${esc(k.nome)} ${k.tenho}/${k.total}</span></span>`).join("")}</div>
-      <div class="tw2-tt" aria-hidden="true"><h2 class="tw2-sh">Trending Topics</h2><span>#naosalvo</span><span>#TrocoFigurinha</span><span>${esc(colN(ordem[0]?ordem[0].colecao_id:"orkut"))}</span><span>#${esc(nick||"colecionador")}</span></div>
-      <p class="tw2-rss" aria-hidden="true">Feed RSS das atualizações de ${ap}</p></aside></div></div>`};
+     <aside class="tw3-s2">
+      <div class="tw3-busca" aria-hidden="true"><span>Pesquisar</span><i></i></div>
+      <div${S("fav")}><h2 class="tw2-sh">Favoritos</h2><div class="tw3-favs${mf?" dois":""}"><div class="tw2-fav">${fav}<small>figurinha favorita</small></div>${mf?`<div class="tw2-fav pf-mfb">${mf}<small>meme favorito</small></div>`:""}</div></div>
+      <h2 class="tw2-sh">Patente</h2><div class="tw2-pat">${pat}</div>
+      <div class="tw2-tt" aria-hidden="true"><h2 class="tw2-sh">Assuntos do momento</h2><p><span>#naosalvo</span>, <span>#TrocoFigurinha</span>, <span>${esc(colN(ordem[0]?ordem[0].colecao_id:"orkut"))}</span>${u1?`, <span>${esc(u1.nome)}</span>`:""}, <span>#${esc(nick||"colecionador")}</span></p></div>
+      <dl class="tw3-nums"><div><dt>Seguidores</dt><dd>${fmt(seg)}</dd></div><div><dt>Seguindo (coleções)</dt><dd>${a.colecoes.length}</dd></div><div><dt>Coleções completas</dt><dd>${a.colecoes_completas}</dd></div><div><dt>Figurinhas</dt><dd>${fmt(a.tenho)}</dd></div></dl>
+      <div${S("colecoes")}><h2 class="tw2-sh">Coleções</h2><ul class="tw3-cols">${a.colecoes.map(k=>`<li style="--cc:${esc(PAL(k))}"><span>${esc(k.nome)}</span><b>${k.tenho}/${k.total}</b><i aria-hidden="true"><i style="width:${pctCol(k)}%"></i></i></li>`).join("")}</ul></div>
+      ${minis.length?`<h2 class="tw2-sh">Figurinhas (${fmt(a.tenho)})</h2><div class="tw3-minis" aria-hidden="true">${minis.map(c=>quadro(c,"q qm")).join("")}</div>`:""}
+      <p class="tw2-rss" aria-hidden="true">Feed RSS das atualizações de ${ap}</p>
+     </aside>
+    </div></div>`};
 
   // ---------------- ORKUT (2007): barra branca, coluna da foto, "social", amigos e comunidades em 3x3 ----------------
   T.orkut=()=>{const f=lista(9),cnt=(i,t,n2)=>`<span><i class="ok2-i ${i}" aria-hidden="true"></i>${t} <b>${n2}</b></span>`;
@@ -310,7 +341,7 @@ function perfilClassicos(x){
     const tabela=(tit,linhas)=>`<table class="my2-tb"><caption>${tit}</caption>${linhas.map(([k,v])=>`<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("")}</table>`;
     return `<div class="my2-pg"><div class="my2-top" aria-hidden="true"><b class="my2-logo">myspace<i>.com</i></b><span class="my2-slog">um lugar para colecionadores</span><span class="my2-in">Pesquisar</span><span class="my2-ajuda">Ajuda · Sair</span></div>
      <nav class="my2-nav" aria-label="Partes do perfil">${ir("inicio","Início")}<span aria-hidden="true">Navegar</span><span aria-hidden="true">Procurar</span><span aria-hidden="true">Convidar</span>${ir("recados","Mensagens")}${ir("sobre","Blog")}${ir("fav","Favoritos")}<span aria-hidden="true">Fórum</span>${ir("colecoes","Grupos")}${ir("figurinhas","Música")}${ir("posts","Vídeos")}</nav>
-     <div class="my2-player" aria-hidden="true"><b class="my2-pl">▶</b><span><b>${ap}</b> — ${fv?favNome:"sem música no perfil"}</span><span class="my2-bar"><i></i></span><span>0:42 / 3:15</span></div>
+     <div class="my2-player" aria-hidden="true"><b class="my2-pl">${WA.play}</b><span><b>${ap}</b> — ${fv?favNome:"sem música no perfil"}</span><span class="my2-bar"><i></i></span><span>0:42 / 3:15</span></div>
      <div class="my2-g"><div class="my2-esq">
        <section class="my2-eu"${S("inicio")}><h1 class="pf-nome">${ap}</h1><div class="my2-ft">${fotoPerfil(p)}<div><p>"colecionando a internet"</p><p>Brasil</p><p class="my2-on"><i aria-hidden="true"></i>Online agora!</p></div></div><p class="my2-ver">Ver minhas: ${ir("fotos","Fotos")} | ${ir("posts","Vídeos")} | ${ir("figurinhas","Figurinhas")}</p></section>
        <section class="my2-box my2-cont"><h2>Contato com ${ap}</h2><div>${ir("recados","Enviar mensagem")}</div>${inter}</section>
@@ -442,3 +473,32 @@ function perfilClassicos(x){
 
   return T;
 }
+
+// ===== Menus dos perfis no celular: todos os itens numa linha só; se não couberem, em 2 (ou 3) linhas equilibradas =====
+// Colunas iguais em todas as linhas (grade), espalhadas na largura toda: tudo alinhado, sem linha com 1 item sobrando.
+// Os enfeites que não são clicáveis (Navegar, Ajuda, Sair...) saem no celular pelo CSS.
+(function(){
+  if(typeof window==="undefined"||!window.matchMedia)return;
+  const SEL="#pf :is(.tw3-menu,.mn-menu,.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)";
+  const CEL=matchMedia("(max-width:640px)");
+  function alinhar(){
+    document.querySelectorAll(SEL).forEach(nav=>{
+      nav.classList.remove("pf-mlin");nav.style.removeProperty("--pf-mcols");
+      if(!CEL.matches)return;
+      const itens=[...nav.children].filter(e=>getComputedStyle(e).display!=="none");const n=itens.length;if(n<2)return;
+      nav.classList.add("pf-mlin");nav.classList.remove("pf-mjunto");
+      const cabe=c=>{nav.style.setProperty("--pf-mcols",c);return nav.scrollWidth<=nav.clientWidth+1};
+      // menos linhas possível; a última linha nunca fica com 1 item só (aperta o espaçamento antes de aceitar isso)
+      const boa=c=>c>=n||n%c!==1;
+      // para cada número de linhas: primeiro no espaçamento normal, depois mais junto (uma linha junta vale mais que duas)
+      for(let r=1;r<=4;r++){const c=Math.ceil(n/r);if((r>1&&Math.ceil(n/c)<r)||!boa(c))continue;
+        nav.classList.remove("pf-mjunto");if(cabe(c))return;nav.classList.add("pf-mjunto");if(cabe(c))return}
+      for(let r=1;r<=4;r++)if(cabe(Math.ceil(n/r)))return;
+    });
+  }
+  let t=0;const agenda=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(alinhar)};
+  const ligar=()=>{const pf=document.getElementById("pf");if(!pf)return;new MutationObserver(agenda).observe(pf,{childList:true,subtree:true});agenda()};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
+  addEventListener("resize",agenda);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(agenda);
+  window.alinharMenusPerfil=alinhar;
+})();
