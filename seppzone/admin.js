@@ -800,6 +800,8 @@ function cartaoEnvio(i, box) {
       i.meu_voto ? chip("Seu voto: " + (VOTO_PASSADO[i.meu_voto] || i.meu_voto).toLowerCase(), "info") : null,
       i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação") + " · " + quando(i.editado_em), "warn") : null),
     h("div", { class: "meta" }, h("span", null, "Enviado por " + (i.autor || "—") + " · " + quando(i.criado_em)), h("span", null, (i.votos || 0) + (i.votos === 1 ? " voto" : " votos"))),
+    blocoConferencia(i.conferencia),
+    blocoSemelhantes(i, motivo, votar),
     url ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.tipo === "imagem" ? "Origem: " + url : url)) : (i.url && i.tipo !== "imagem" ? h("p", { class: "mini" }, "Link inválido: " + i.url) : null),
     i.credito_por || i.credito_url ? h("p", { class: "mini" }, "Fonte: ", i.credito_por || "", i.credito_url && seguro(i.credito_url) ? [" · ", h("a", { href: seguro(i.credito_url), target: "_blank", rel: "noopener noreferrer" }, i.credito_url)] : null) : null,
     (i.data || i.inicio || i.vertical != null) ? h("p", { class: "mini" }, [i.data ? "Data: " + dataEnvio(i.data) : null, i.inicio ? "Começa em " + tempoEnvio(i.inicio) : null,
@@ -807,6 +809,44 @@ function cartaoEnvio(i, box) {
     i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
     i.meu_voto ? h("p", { class: "mini" }, "Você já votou neste envio. Aguardando os outros votos.")
       : h("div", null, h("div", { class: "campo" }, h("label", { for: idM }, "Motivo (opcional, até 300 caracteres)"), motivo), h("div", { class: "acts" }, botoes)));
+}
+
+// semelhantes do envio (GET /api/mod/fila → semelhantes): os até 4 memes do acervo ou envios da fila mais parecidos, com a
+// porcentagem. 90%+ provável duplicado, 60–89% parecido (pode ser outro meme), abaixo disso só para conferência.
+const NIVEL_SEM = { duplicado: ["Provável duplicado", "bad"], parecido: ["Parecido", "warn"], baixo: ["Pouco parecido", ""] };
+// o que quem enviou viu no formulário (os parecidos daquele momento) e o que respondeu
+function blocoConferencia(c) {
+  if (!c || typeof c !== "object") return null;
+  const viu = Array.isArray(c.viu) ? c.viu : [];
+  const resp = c.resposta === "outro_meme" ? "respondeu que é outro meme" : c.resposta === "sem_resposta" ? "enviou sem responder se é outro meme" : null;
+  if (!viu.length && !resp) return null;
+  return h("div", { class: "mod-conf" + (c.resposta === "sem_resposta" ? " alerta" : "") },
+    h("p", { class: "mod-conf-t" }, h("b", null, "No envio: "), viu.length
+      ? ["quem enviou viu ", viu.map((v, k) => [k ? ", " : "", h("b", null, v.titulo), " (" + v.pct + "%)"]), resp ? " e " + resp : ""]
+      : resp || ""),
+    c.nota ? h("p", { class: "mod-conf-n" }, "“" + c.nota + "”") : null,
+    c.na_fila ? h("p", { class: "mini" }, "Já havia um envio muito parecido na fila.") : null);
+}
+
+function blocoSemelhantes(i, motivo, votar) {
+  const sem = Array.isArray(i.semelhantes) ? i.semelhantes : [];
+  if (!sem.length) return null;
+  const nomeAlvo = (s) => (s.tipo === "envio" ? "envio #" + s.id + " (na fila)" : "meme " + s.id);
+  const capa = (s) => (s.imagem ? "/" + s.imagem : s.youtube_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(s.youtube_id) + "/mqdefault.jpg" : null);
+  const top = sem[0], [rotTop, clsTop] = NIVEL_SEM[top.nivel] || NIVEL_SEM.baixo;
+  return h("div", { class: "mod-sem " + (top.nivel || "baixo") },
+    h("p", { class: "mod-sem-top" }, chip(top.pct + "% · " + rotTop, clsTop), " ", h("span", null, "com ", h("b", null, top.titulo), top.ano ? " (" + top.ano + ")" : "")),
+    h("ol", { class: "mod-sem-lista", "aria-label": "Memes parecidos com este envio" }, sem.map((s) => {
+      const [rot, cls] = NIVEL_SEM[s.nivel] || NIVEL_SEM.baixo, img = capa(s);
+      const titulo = s.tipo === "meme" ? h("a", { href: "/meme/" + encodeURIComponent(s.id), target: "_blank", rel: "noopener" }, s.titulo) : h("span", null, s.titulo);
+      return h("li", { class: "mod-sem-it" },
+        img ? h("img", { class: "mod-sem-img", src: img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : h("span", { class: "mod-sem-img vazio", "aria-hidden": "true" }),
+        h("div", { class: "mod-sem-txt" },
+          h("p", { class: "mod-sem-tit" }, chip(s.pct + "%", cls), " ", titulo, s.ano ? " · " + s.ano : "", s.tipo === "envio" ? " · na fila" : ""),
+          h("p", { class: "mini" }, rot + (s.motivos && s.motivos.length ? ": " + s.motivos.join(", ") : ""))),
+        i.meu_voto ? null : h("button", { class: "b", type: "button", title: "Votar duplicado deste " + nomeAlvo(s),
+          on: { click: () => { motivo.value = ("Duplicado de " + nomeAlvo(s) + ": " + s.titulo).slice(0, 300); votar("duplicado"); } } }, "Duplicado deste"));
+    })));
 }
 
 /** Editor do envio para quem modera (PATCH /api/mod/fila/:id). Resolve com a resposta, { extra: true } (só pedir ajuste) ou null. */

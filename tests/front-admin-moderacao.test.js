@@ -94,6 +94,36 @@ test("moderação: seções numeradas com contagem, mesma informação e ações
   await ctx.close();
 });
 
+test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de duplicado com o motivo preenchido", opts, async () => {
+  const antes = DADOS.fila[0].semelhantes;
+  DADOS.fila[0].semelhantes = [
+    { tipo: "meme", id: "para-nossa-alegria", titulo: "Para nossa alegria", ano: 2012, imagem: null, youtube_id: "I8MC6-BuU28", pct: 97, nivel: "duplicado", motivos: ["título igual", "mesmo ano"] },
+    { tipo: "envio", id: 9, titulo: "Para nossa alegria (outro envio)", ano: 2012, imagem: null, youtube_id: null, pct: 72, nivel: "parecido", motivos: ["título 80% parecido"] },
+    { tipo: "meme", id: "nossa", titulo: "Nossa senhora", ano: 2011, imagem: "midias/x.webp", youtube_id: null, pct: 41, nivel: "baixo", motivos: [] }
+  ];
+  DADOS.fila[0].conferencia = { resposta: "outro_meme", nota: "é a versão remix", maior_pct: 97, na_fila: false, viu: [{ id: "para-nossa-alegria", titulo: "Para nossa alegria", ano: 2012, pct: 97, nivel: "duplicado" }] };
+  DADOS.fila[1].conferencia = { resposta: "sem_resposta", nota: null, maior_pct: 70, na_fila: true, viu: [{ id: "x", titulo: "Outro", ano: 2010, pct: 70, nivel: "parecido" }] };
+  const { ctx, page, erros } = await abrir({ largura: 360 });
+  let voto = null;
+  await page.route("**/api/mod/fila/1/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
+  const bloco = "#p-moderacao .mod-fila .item:first-child .mod-sem";
+  assert.match(await page.textContent(bloco + " .mod-sem-top"), /97% · Provável duplicado.*Para nossa alegria.*2012/);
+  assert.strictEqual(await page.$$eval(bloco + " .mod-sem-it", (n) => n.length), 3);
+  assert.strictEqual(await page.$eval(bloco + " .mod-sem-it a", (a) => a.getAttribute("href")), "/meme/para-nossa-alegria");
+  assert.match(await page.textContent(bloco + " .mod-sem-it:nth-child(2)"), /72%.*na fila/);
+  assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item:nth-child(2) .mod-sem", (n) => n.length), 0, "sem semelhantes, sem bloco");
+  assert.match(await page.textContent("#p-moderacao .mod-fila .item:first-child .mod-conf"), /viu Para nossa alegria \(97%\) e respondeu que é outro meme.*versão remix/s);
+  assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(2) .mod-conf.alerta"), /sem responder.*envio muito parecido na fila/s);
+  assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rolagem horizontal");
+  await page.click(bloco + " .mod-sem-it:first-child button");
+  await page.waitForFunction(() => true);
+  for (let t = 0; t < 40 && !voto; t++) await page.waitForTimeout(50);
+  assert.deepStrictEqual(voto, { voto: "duplicado", motivo: "Duplicado de meme para-nossa-alegria: Para nossa alegria" });
+  assert.deepStrictEqual(erros, []);
+  DADOS.fila[0].semelhantes = antes; delete DADOS.fila[0].conferencia; delete DADOS.fila[1].conferencia;
+  await ctx.close();
+});
+
 for (const tema of ["light", "dark"]) {
   for (const largura of [360, 768, 1280]) {
     test(`moderação ${largura}px ${tema}: sem rolagem lateral, alvos >= 44px (celular), colunas da grade e linhas de Seus envios`, opts, async () => {

@@ -6,6 +6,19 @@
 //  - tudo grava em log_auditoria; XP e moedas só pelo razão (economia/servico.js), valores vindos de regras_economia.
 import { send, lerJson, limited, readBodyBuffer } from '../lib/http.js';
 import { guardarImagem, guardarImagemDoLink, MAX_UPLOAD } from './admin-uploads.js';
+import { maisParecidos, candidatosDoAcervo, candidatosDaFila, FAIXAS } from '../lib/semelhantes.js';
+
+// conferência do envio: para quem envia, só memes PUBLICADOS (nada de oculto nem de envio dos outros); da fila, só um aviso
+// de que já existe algo muito parecido aguardando moderação
+async function conferirEnvio(pool, dados) {
+  const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
+  const semelhantes = maisParecidos(dados, acervo.filter((m) => m.status === 'publicado'), { limite: 3 })
+    .map(({ tipo, id, titulo, ano, imagem, youtube_id, pct, nivel, motivos }) => ({ tipo, id, titulo, ano, imagem, youtube_id, pct, nivel, motivos }));
+  const naFila = maisParecidos(dados, fila, { limite: 1, minimo: FAIXAS.duplicado }).length > 0;
+  const maior = semelhantes.length ? semelhantes[0].pct : 0;
+  return { nivel: maior >= FAIXAS.duplicado ? 'duplicado' : maior >= FAIXAS.parecido ? 'parecido' : 'ok', maior_pct: maior, semelhantes, na_fila: naFila };
+}
+const RESPOSTAS_CONFERENCIA = ['outro_meme'];
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
@@ -159,6 +172,13 @@ export default function registrar(r) {
     const v = validarCampos(b);
     if (v.erros) return send(res, 422, { erro: 'campos inválidos', campos: v.erros });
     const { ehImagem, titulo, descricao, url, yt, rede, imagem, credPor, credUrl, categoria, extras, data, inicio, cuidado } = v;
+    // resposta da pessoa à conferência do formulário ("é outro meme" + nota opcional); a porcentagem é refeita aqui
+    const cf = b.conferencia == null ? {} : b.conferencia;
+    const resposta = cf.resposta == null || cf.resposta === '' ? null : cf.resposta;
+    const nota = cf.nota == null || cf.nota === '' ? null : texto(cf.nota, 1, 200);
+    if (typeof cf !== 'object' || Array.isArray(cf) || (resposta !== null && !RESPOSTAS_CONFERENCIA.includes(resposta)) || (cf.nota != null && cf.nota !== '' && !nota)) {
+      return send(res, 422, { erro: 'campos inválidos', campos: { conferencia: 'resposta "outro_meme" e nota de até 200 caracteres' } });
+    }
 
     const norm = url ? normalizarUrl(url) : '/' + imagem;
     const { rows: [abertos] } = await pool.query("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aberto'", [usuario.id]);
@@ -174,18 +194,38 @@ export default function registrar(r) {
       const { rows: [jaMeme] } = await pool.query("SELECT id, titulo FROM memes WHERE youtube_id = $1 AND status <> 'removido' LIMIT 1", [yt]);
       if (jaMeme) return send(res, 409, { erro: 'esse vídeo já está no acervo', duplicado_de: { meme: jaMeme.id, titulo: jaMeme.titulo } });
     }
+    const conf = await conferirEnvio(pool, { titulo, ano: b.ano, categoria, categorias: extras, descricao, url, inicio });
+    const conferencia = conf.semelhantes.length || resposta ? {
+      resposta: resposta || (conf.maior_pct >= FAIXAS.parecido ? 'sem_resposta' : null), nota, maior_pct: conf.maior_pct, na_fila: conf.na_fila,
+      viu: conf.semelhantes.map(({ id, titulo: t, ano, pct, nivel }) => ({ id, titulo: t, ano, pct, nivel })), em: new Date().toISOString()
+    } : null;
     try {
       const { rows: [e] } = await pool.query(
-        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, conferencia)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
          RETURNING id, titulo, ano, categoria, url, status, criado_em, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, credito_por, credito_url`,
         [usuario.id, titulo, b.ano, categoria, url || '/' + imagem, norm, descricao, data, ehImagem ? null : inicio, ehImagem ? null : b.vertical ?? null, extras, cuidado,
-          ehImagem ? 'imagem' : 'video', imagem, ehImagem && Number.isInteger(b.imagem_largura) ? b.imagem_largura : null, ehImagem && Number.isInteger(b.imagem_altura) ? b.imagem_altura : null, credPor, credUrl]);
-      return send(res, 201, { ok: true, envio: e });
+          ehImagem ? 'imagem' : 'video', imagem, ehImagem && Number.isInteger(b.imagem_largura) ? b.imagem_largura : null, ehImagem && Number.isInteger(b.imagem_altura) ? b.imagem_altura : null, credPor, credUrl,
+          conferencia]);
+      return send(res, 201, { ok: true, envio: e, conferencia });
     } catch (e) {
       if (e.code === '23503') return send(res, 422, { erro: 'campos inválidos', campos: { categorias: 'categoria inexistente' } });
       throw e;
     }
+  }, { patente: 'banda_larga' });
+
+  // conferência ao preencher o formulário: os 3 memes publicados mais parecidos com o que está sendo enviado
+  r.post('/api/envios/conferir', async ({ req, res, pool, usuario }) => {
+    if (limited('envconf:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitas conferências seguidas. Aguarde um pouco.' });
+    const b = await corpo(req, res); if (!b) return;
+    const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const titulo = str(b.titulo, 200), url = urlValida(str(b.url, 500)) ? str(b.url, 500) : null;
+    if (titulo.length < 3 && !url) return send(res, 422, { erro: 'informe o título (3+ letras) ou o link' });
+    const ano = Number.isInteger(b.ano) ? b.ano : null;
+    const categorias = Array.isArray(b.categorias) ? b.categorias.filter((c) => typeof c === 'string').slice(0, 8).map((c) => c.slice(0, 40)) : [];
+    const inicio = segundosDoTempo(typeof b.inicio === 'number' ? b.inicio : String(b.inicio || '')) || 0;
+    const out = await conferirEnvio(pool, { titulo, url, ano, categorias, descricao: str(b.descricao, 2000), inicio });
+    return send(res, 200, out);
   }, { patente: 'banda_larga' });
 
   // imagem do envio: o arquivo (já convertido pelo navegador para webp, jpeg ou png) ou o link dela; o servidor otimiza e guarda
@@ -219,11 +259,17 @@ export default function registrar(r) {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
               to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
-              e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por,
+              e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia,
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
               (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
         WHERE e.status = 'aberto' AND e.usuario_id <> $1 ORDER BY e.criado_em, e.id LIMIT 200`, [usuario.id]);
+    // semelhantes: os 4 memes do acervo ou envios da fila mais parecidos, com a porcentagem (duplicado × parecido × outro meme)
+    if (rows.length) {
+      const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
+      const todos = acervo.concat(fila);
+      for (const e of rows) e.semelhantes = maisParecidos(e, todos);
+    }
     return send(res, 200, { itens: rows });
   }, { papel: 'moderador' });
 

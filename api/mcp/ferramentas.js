@@ -3,6 +3,7 @@
 // - buscar_memes: busca memes por texto, ano, categoria, status, com paginação
 // - conferir_duplicado: confere memes e envios por mesmo vídeo, mesmo link, título igual ou parecido
 import { normalizarUrl, youtubeId } from '../lib/envios.js';
+import { maisParecidos, candidatosDoAcervo, candidatosDaFila } from '../lib/semelhantes.js';
 import { ID_MEME } from '../lib/acervo-validacao.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 
@@ -352,9 +353,15 @@ export async function conferir_duplicado(pool, args = {}) {
     }
   }
 
+  // porcentagem de semelhança (mesma conta da fila de moderação): os 4 mais parecidos do acervo e da fila
+  const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
+  const semelhantes = maisParecidos({ titulo: titulo || '', url }, acervo.concat(fila))
+    .map((x) => ({ tipo: x.tipo, id: x.id, titulo: x.titulo, ano: x.ano, pct: x.pct, nivel: x.nivel, motivos: x.motivos }));
+
   return {
     duplicado: motivos.length > 0,
-    motivos: motivos.slice(0, 10)
+    motivos: motivos.slice(0, 10),
+    semelhantes
   };
 }
 

@@ -39,3 +39,22 @@
 .mod .mod-sec>p.mini{margin-bottom:12px}
 @media (min-width:900px){.mod .mod-meu-m{margin:0}}
 .mod .chip{line-height:1.4;min-height:0;padding:2px 8px;align-self:center}
+
+/* semelhantes do envio: porcentagem de match com memes do acervo e envios da fila */
+.mod .mod-sem{border:1px solid var(--line2);border-left-width:4px;border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--panel2)}
+.mod .mod-sem.duplicado{border-left-color:var(--bad)}
+.mod .mod-sem.parecido{border-left-color:var(--warn)}
+.mod .mod-sem-top{margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mod .mod-sem-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mod .mod-sem-it{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 10px;align-items:start}
+.mod .mod-sem-img{width:64px;height:36px;object-fit:cover;border-radius:6px;background:var(--line2);display:block}
+.mod .mod-sem-txt{min-width:0}
+.mod .mod-sem-tit{margin:0;font-size:14px;overflow-wrap:anywhere}
+.mod .mod-sem-txt .mini{margin:2px 0 0}
+.mod .mod-sem-it .b{grid-column:2;justify-self:start;min-height:44px;padding:6px 12px}
+@media (max-width:640px){.mod .mod-sem-it{grid-template-columns:48px minmax(0,1fr)}.mod .mod-sem-img{width:48px;height:27px}.mod .mod-sem-it .b{grid-column:1/-1;width:100%}}
+/* o que quem enviou viu e respondeu na conferência do formulário */
+.mod .mod-conf{border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:14px}
+.mod .mod-conf.alerta{border-color:var(--warn)}
+.mod .mod-conf p{margin:0}
+.mod .mod-conf-n{margin-top:4px;font-style:italic;overflow-wrap:anywhere}

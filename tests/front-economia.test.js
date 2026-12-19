@@ -93,6 +93,8 @@ function criarApi(over = {}) {
       }
       if (p === "/api/publicacoes" && m === "POST") { st.corpoPublicar = JSON.parse(req.postData() || "{}"); return json(route, 201, { id: "f1", tipo: "figurinha", em: "2026-11-25T10:00:00Z", legenda: st.corpoPublicar.legenda || null, carta: { id: st.corpoPublicar.carta_id }, pode_apagar: true }); }
       if (p === "/api/eventos") return json(route, 202, { ok: true });
+      if (p === "/api/envios/conferir") { st.conferencias = (st.conferencias || 0) + 1; return json(route, 200, st.conferir || { nivel: "ok", maior_pct: 0, semelhantes: [], na_fila: false }); }
+      if (p === "/api/envios" && m === "POST") { st.corpoEnvio = JSON.parse(req.postData() || "{}"); return json(route, 201, { ok: true, envio: { id: 1, status: "aberto" } }); }
       return json(route, 404, { erro: "não mockado" });
     });
   }
@@ -323,6 +325,57 @@ test("Salvar viral antes da economia carregar não mostra \"precisa de XP\" erra
   await page.evaluate(() => openSubmit());
   await page.waitForFunction(() => /(Servidor|Serviço) indispon|Carregando/.test(document.getElementById("toast")?.textContent || ""));
   assert.ok(!(await page.evaluate(() => document.getElementById("modal").classList.contains("open"))), "modal não deveria abrir");
+  await ctx.close();
+});
+
+test("enviar meme: conferência mostra os parecidos com %, exige a resposta e manda junto com o envio", opts, async () => {
+  const { ctx, page, api, erros } = await abrirPagina("/index.html", {
+    conferir: { nivel: "duplicado", maior_pct: 97, na_fila: false, semelhantes: [
+      { tipo: "meme", id: "para-nossa-alegria", titulo: "Para nossa alegria", ano: 2012, pct: 97, nivel: "duplicado", motivos: ["título igual", "mesmo ano"] },
+      { tipo: "meme", id: "nossa", titulo: "Nossa senhora", ano: 2011, pct: 41, nivel: "baixo", motivos: [] }] }
+  });
+  await esperarEconomia(page);
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  await page.fill("#sU", "https://www.youtube.com/watch?v=AAAAAAAAAA1");
+  await page.fill("#sN", "Para nossa alegria");
+  await page.selectOption("#sY", "2012");
+  await page.waitForSelector("#conf .conf-l li");
+  assert.match(await page.textContent("#conf"), /parece já estar no acervo.*97%.*Para nossa alegria.*2012/s);
+  assert.strictEqual(await page.$eval("#conf a", (a) => a.getAttribute("href")), "/meme/para-nossa-alegria");
+  // sem responder, não envia
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Responda se é outro meme/.test(document.getElementById("dup").textContent));
+  assert.strictEqual(api.st.corpoEnvio, undefined);
+  // "é o mesmo": bloqueia o botão
+  await page.check("#conf input[value=mesmo]");
+  assert.strictEqual(await page.$eval("#sGo", (b) => b.disabled), true);
+  // "é outro meme" + nota: vai junto
+  await page.check("#conf input[value=outro_meme]");
+  assert.strictEqual(await page.$eval("#sGo", (b) => b.disabled), false);
+  await page.fill("#sCfn", "é a versão remix");
+  for (const sel of ["#conf input[value=outro_meme]", "#conf input[value=mesmo]"]) assert.ok((await page.$eval(sel, (i) => i.closest("label").getBoundingClientRect().height)) >= 44, sel + " >= 44px");
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  assert.deepStrictEqual(api.st.corpoEnvio.conferencia, { resposta: "outro_meme", nota: "é a versão remix" });
+  assert.strictEqual(api.st.corpoEnvio.titulo, "Para nossa alegria");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("enviar meme: sem parecido no acervo, avisa que está tudo certo e envia sem conferência", opts, async () => {
+  const { ctx, page, api, erros } = await abrirPagina("/index.html");
+  await esperarEconomia(page);
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  await page.fill("#sU", "https://www.youtube.com/watch?v=AAAAAAAAAA2");
+  await page.fill("#sN", "Meme totalmente novo aqui");
+  await page.selectOption("#sY", "2015");
+  await page.waitForFunction(() => /Nenhum meme parecido no acervo/.test(document.getElementById("conf").textContent));
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  assert.strictEqual(api.st.corpoEnvio.conferencia, undefined);
+  assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
 
