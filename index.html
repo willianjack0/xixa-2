@@ -686,6 +686,8 @@ function envCats(){const box=$("sC");if(!box)return;const marcadas=[...box.query
 let lastDup=null;
 function liveCheck(){
   const r=dupCheck(envTipoAtual()==="imagem"?"":$("sU").value,$("sN").value);lastDup=r;const el=$("dup");
+  // mesmo link de um meme do acervo ou da fila: só o bloqueio, sem a pergunta da conferência
+  const cf=$("conf");if(cf&&linkRepetido())cf.innerHTML="";else if(cf&&!cf.innerHTML&&CONF&&CONF.dados)confRender();
   if(!r.lvl||CONF&&CONF.dados&&!(r.lvl==="bad"&&r.why==="link")){el.innerHTML="";return}
   if(r.lvl==="ok"){el.innerHTML=`<div class="chk ok">${icon("check","in")}Nada igual no acervo nem na fila. ${r.key&&r.key.includes(":")?`Link reconhecido como <b>${r.key}</b>.`:""}</div>`;return}
   const h=r.hit,where=h.where==="acervo"?`já está no acervo`:`já tem ticket ${h.ticket||""} na fila de moderação`;
@@ -705,8 +707,9 @@ async function confBuscar(){if(!CONF||!$("conf"))return;const c=confCorpo();
   catch(e){if(!CONF||seq!==CONF.seq)return;CONF.dados=null;CONF.chave=""}
   confRender();liveCheck()}
 const confPrecisaResposta=()=>!!(CONF&&CONF.dados&&CONF.dados.maior_pct>=60);
+const linkRepetido=()=>!!(lastDup&&lastDup.lvl==="bad"&&lastDup.why==="link");
 function confRender(){const el=$("conf");if(!el)return;const d=CONF&&CONF.dados;
-  if(!d){el.innerHTML="";return}
+  if(!d||linkRepetido()){el.innerHTML="";return}
   const fila=d.na_fila?" Já existe um envio muito parecido aguardando a moderação.":"";
   if(!d.semelhantes.length){el.innerHTML=`<div class="chk ok">${icon("check","in")}Nenhum meme parecido no acervo.${fila}</div>`;return}
   const cls=d.nivel==="duplicado"?"bad":d.nivel==="parecido"?"warn":"",tit=d.nivel==="duplicado"?"Esse meme parece já estar no acervo:":d.nivel==="parecido"?"Parece com memes do acervo:":"Memes do acervo com algo em comum:";

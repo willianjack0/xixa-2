@@ -102,13 +102,17 @@ test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de du
     { tipo: "meme", id: "nossa", titulo: "Nossa senhora", ano: 2011, imagem: "midias/x.webp", youtube_id: null, pct: 41, nivel: "baixo", motivos: [] }
   ];
   DADOS.fila[0].conferencia = { resposta: "outro_meme", nota: "é a versão remix", maior_pct: 97, na_fila: false, viu: [{ id: "para-nossa-alegria", titulo: "Para nossa alegria", ano: 2012, pct: 97, nivel: "duplicado" }] };
+  DADOS.fila[2].semelhantes = [{ tipo: "meme", id: "fraco", titulo: "Meme distante", ano: 2009, imagem: null, youtube_id: null, pct: 45, nivel: "baixo", motivos: ["mesma categoria"] }];
   DADOS.fila[1].conferencia = { resposta: "sem_resposta", nota: null, maior_pct: 70, na_fila: true, viu: [{ id: "x", titulo: "Outro", ano: 2010, pct: 70, nivel: "parecido" }] };
   const { ctx, page, erros } = await abrir({ largura: 360 });
   let voto = null;
   await page.route("**/api/mod/fila/1/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
   const bloco = "#p-moderacao .mod-fila .item:first-child .mod-sem";
   assert.match(await page.textContent(bloco + " .mod-sem-top"), /97% · Provável duplicado.*Para nossa alegria.*2012/);
-  assert.strictEqual(await page.$$eval(bloco + " .mod-sem-it", (n) => n.length), 3);
+  assert.strictEqual(await page.$$eval(bloco + " .mod-sem-it", (n) => n.length), 2, "com provável duplicado, o pouco parecido (41%) sai da lista");
+  const fraco = "#p-moderacao .mod-fila .item:nth-child(3) .mod-sem";
+  assert.match(await page.textContent(fraco), /45%.*Meme distante/s);
+  assert.strictEqual(await page.$$eval(fraco + " button", (n) => n.length), 0, "abaixo de 60% não tem Duplicado deste");
   assert.strictEqual(await page.$eval(bloco + " .mod-sem-it a", (a) => a.getAttribute("href")), "/meme/para-nossa-alegria");
   assert.match(await page.textContent(bloco + " .mod-sem-it:nth-child(2)"), /72%.*na fila/);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item:nth-child(2) .mod-sem", (n) => n.length), 0, "sem semelhantes, sem bloco");
@@ -120,7 +124,7 @@ test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de du
   for (let t = 0; t < 40 && !voto; t++) await page.waitForTimeout(50);
   assert.deepStrictEqual(voto, { voto: "duplicado", motivo: "Duplicado de meme para-nossa-alegria: Para nossa alegria" });
   assert.deepStrictEqual(erros, []);
-  DADOS.fila[0].semelhantes = antes; delete DADOS.fila[0].conferencia; delete DADOS.fila[1].conferencia;
+  DADOS.fila[0].semelhantes = antes; delete DADOS.fila[2].semelhantes; delete DADOS.fila[0].conferencia; delete DADOS.fila[1].conferencia;
   await ctx.close();
 });
 

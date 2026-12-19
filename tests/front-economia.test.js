@@ -379,6 +379,33 @@ test("enviar meme: sem parecido no acervo, avisa que está tudo certo e envia se
   await ctx.close();
 });
 
+test("enviar meme: mesmo link de um meme do acervo mostra só o bloqueio, sem a pergunta da conferência", opts, async () => {
+  const { ctx, page, api, erros } = await abrirPagina("/index.html", {
+    conferir: { nivel: "duplicado", maior_pct: 100, na_fila: false, semelhantes: [
+      { tipo: "meme", id: "x", titulo: "Algum meme", ano: 2012, pct: 100, nivel: "duplicado", motivos: ["mesmo vídeo do YouTube"] }] }
+  });
+  await esperarEconomia(page);
+  const alvo = await page.evaluate(() => { const a = ALL.find((m) => m.url && /youtu/.test(m.url)); return a && { url: a.url, t: a.t }; });
+  assert.ok(alvo, "acervo de teste tem meme com link do YouTube");
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  await page.fill("#sU", alvo.url);
+  await page.fill("#sN", alvo.t);
+  await page.selectOption("#sY", "2012");
+  await page.waitForFunction(() => /mesmo link/.test(document.getElementById("dup").textContent));
+  await page.waitForTimeout(1200); // a conferência volta e não pode desenhar a pergunta por cima do bloqueio
+  assert.strictEqual(await page.textContent("#conf"), "");
+  assert.strictEqual(await page.$$eval("#conf input[name=sCf]", (n) => n.length), 0);
+  await page.click("#sGo");
+  await page.waitForTimeout(300);
+  assert.strictEqual(api.st.corpoEnvio, undefined, "link repetido não envia");
+  // trocando o link, a conferência volta
+  await page.fill("#sU", "https://www.youtube.com/watch?v=AAAAAAAAAA9");
+  await page.waitForSelector("#conf .conf-l li");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
 test("402 ao abrir pacote não dispara toast genérico por cima", opts, async () => {
   const { ctx, page } = await abrirPagina("/album.html", { abrir402: true });
   await esperarEconomia(page);

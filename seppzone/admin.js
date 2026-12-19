@@ -828,9 +828,13 @@ function blocoConferencia(c) {
     c.na_fila ? h("p", { class: "mini" }, "Já havia um envio muito parecido na fila.") : null);
 }
 
+/** Faixa a partir da qual o parecido pode ser o mesmo meme: abaixo dela não há botão "Duplicado deste". */
+const SEM_PARECIDO = 60, SEM_DUPLICADO = 90;
 function blocoSemelhantes(i, motivo, votar) {
-  const sem = Array.isArray(i.semelhantes) ? i.semelhantes : [];
-  if (!sem.length) return null;
+  const todos = Array.isArray(i.semelhantes) ? i.semelhantes : [];
+  if (!todos.length) return null;
+  // com um provável duplicado, os "pouco parecidos" só atrapalham: ficam de fora
+  const sem = todos[0].pct >= SEM_DUPLICADO ? todos.filter((s) => s.pct >= SEM_PARECIDO) : todos;
   const nomeAlvo = (s) => (s.tipo === "envio" ? "envio #" + s.id + " (na fila)" : "meme " + s.id);
   const capa = (s) => (s.imagem ? "/" + s.imagem : s.youtube_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(s.youtube_id) + "/mqdefault.jpg" : null);
   const top = sem[0], [rotTop, clsTop] = NIVEL_SEM[top.nivel] || NIVEL_SEM.baixo;
@@ -844,7 +848,7 @@ function blocoSemelhantes(i, motivo, votar) {
         h("div", { class: "mod-sem-txt" },
           h("p", { class: "mod-sem-tit" }, chip(s.pct + "%", cls), " ", titulo, s.ano ? " · " + s.ano : "", s.tipo === "envio" ? " · na fila" : ""),
           h("p", { class: "mini" }, rot + (s.motivos && s.motivos.length ? ": " + s.motivos.join(", ") : ""))),
-        i.meu_voto ? null : h("button", { class: "b", type: "button", title: "Votar duplicado deste " + nomeAlvo(s),
+        i.meu_voto || s.pct < SEM_PARECIDO ? null : h("button", { class: "b", type: "button", title: "Votar duplicado deste " + nomeAlvo(s),
           on: { click: () => { motivo.value = ("Duplicado de " + nomeAlvo(s) + ": " + s.titulo).slice(0, 300); votar("duplicado"); } } }, "Duplicado deste"));
     })));
 }

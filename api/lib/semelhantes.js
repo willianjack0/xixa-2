@@ -6,6 +6,8 @@
 //   - mesmo vídeo do YouTube, trecho distante (mais de 60 s: compilação, outro meme) . 80
 //   - mesmo vídeo do YouTube, trecho entre 30 e 60 s ................................. 90
 //   - mesmo link (fora do YouTube, normalizado) ..................................... 100
+//   - título igual (ou com as mesmas palavras) e mesmo ano ........................... 90
+//   - mesmo bordão (frase entre aspas na descrição de um, no título ou nas aspas do outro) 70
 //  Semelhança (média ponderada só dos sinais que existem dos dois lados):
 //   - título 45% · descrição 15% · ano e categoria 10% (a imagem, 30%, entra na fase 2)
 //  Faixas: 90+ provável duplicado · 60–89 parecido · 35–59 baixo · abaixo de 35 não aparece.
@@ -34,6 +36,36 @@ const inter = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; retur
 const jaccard = (a, b) => (a.size && b.size ? inter(a, b) / (a.size + b.size - inter(a, b)) : 0);
 const dice = (a, b) => (a.size && b.size ? (2 * inter(a, b)) / (a.size + b.size) : 0);
 
+/** Bordões do meme: o que a descrição põe entre aspas ("Doação é o caralho" é um meme…). Só valem com 2+ palavras que
+ *  contam e 10+ letras, para "Não sei" ou "Porra" não casarem com tudo. Trechos do título sozinhos não entram: o
+ *  começo do título costuma ser o nome da pessoa ou do programa ("Pânico na TV: …"), que se repete em memes diferentes. */
+function bordoes(x) {
+  const s = new Map(); // normalizado → como está escrito (para mostrar no motivo)
+  for (const m of String(x.descricao || '').matchAll(/["“«]([^"“”«»]{6,90})["”»]/g)) {
+    const n = normalizar(m[1]); if (n.length >= 10 && palavras(n).size >= 2 && !s.has(n)) s.set(n, m[1].trim().replace(/[.,;:!?]+$/, ''));
+  }
+  return s;
+}
+const contemFrase = (texto, f) => !!texto && (' ' + texto + ' ').includes(' ' + f + ' ');
+/** Um bordão de um lado que aparece no outro (nos bordões dele ou no título), ou null. `vale(f)` descarta os que
+ *  são nome de pessoa ou programa (ver maisParecidos). */
+function bordaoComum(a, b, vale) {
+  for (const [f, txt] of a._fr) if ((b._fr.has(f) || contemFrase(b._tnorm, f)) && vale(f)) return txt;
+  for (const [f, txt] of b._fr) if (contemFrase(a._tnorm, f) && vale(f)) return txt;
+  return null;
+}
+/** Bordão que está no título de 3+ candidatos é nome ("Pânico na TV", "Silvio Santos"), não a frase de um meme. */
+const VEZES_NOME = 3;
+const cacheNomes = new WeakMap();
+function filtroDeNomes(candidatos) {
+  let memo = cacheNomes.get(candidatos);
+  if (!memo) { memo = new Map(); cacheNomes.set(candidatos, memo); }
+  return (f) => {
+    if (!memo.has(f)) { let n = 0; for (const c of candidatos) if (contemFrase(c._tnorm, f) && ++n >= VEZES_NOME) break; memo.set(f, n < VEZES_NOME); }
+    return memo.get(f);
+  };
+}
+
 /** Prepara um meme ou envio para comparar (normaliza uma vez só). */
 export function preparar(x) {
   const pt = palavras(x.titulo);
@@ -42,7 +74,7 @@ export function preparar(x) {
   const link = x.url || x.video_url || null;
   const chave = !yt && link ? normalizarUrl(link) : null;
   return {
-    ...x, _pt: pt, _tri: trigramas(pt), _pd: pd, _yt: yt, _link: chave, _inicio: Number(x.inicio) || 0, _tnorm: normalizar(x.titulo),
+    ...x, _pt: pt, _tri: trigramas(pt), _pd: pd, _yt: yt, _link: chave, _inicio: Number(x.inicio) || 0, _tnorm: normalizar(x.titulo), _fr: bordoes(x),
     _cats: new Set([x.categoria, ...(x.categorias || [])].filter(Boolean).map((c) => normalizar(c)))
   };
 }
@@ -62,7 +94,7 @@ export function similaridadeTitulo(a, b) {
 }
 
 /** Compara o envio `e` com o candidato `c` (os dois já preparados). Devolve { pct, nivel, motivos }. */
-export function pontuar(e, c) {
+export function pontuar(e, c, { bordaoVale = () => true } = {}) {
   const motivos = [];
   let piso = 0;
   if (e._yt && c._yt && e._yt === c._yt) {
@@ -71,11 +103,14 @@ export function pontuar(e, c) {
     else if (dif <= 60) { piso = 90; motivos.push('mesmo vídeo do YouTube, começo próximo'); }
     else { piso = 80; motivos.push('mesmo vídeo do YouTube, trecho diferente'); }
   } else if (e._link && c._link && e._link === c._link) { piso = 100; motivos.push('mesmo link'); }
+  if (piso < 70) { const f = bordaoComum(e, c, bordaoVale); if (f) { piso = 70; motivos.push(`mesmo bordão: "${f}"`); } }
 
   let soma = 0, pesos = 0;
   const st = similaridadeTitulo(e, c);
   soma += st * PESOS.titulo; pesos += PESOS.titulo;
   if (st >= 0.999) motivos.push(e._tnorm === c._tnorm ? 'título igual' : 'título com as mesmas palavras');
+  // a descrição escrita de outro jeito não pode tirar da faixa de duplicado um título igual no mesmo ano
+  if (st >= 0.999 && e.ano && e.ano === c.ano) piso = Math.max(piso, FAIXAS.duplicado);
   else if (st >= 0.5) motivos.push(`título ${Math.round(st * 100)}% parecido`);
   if (e._pd.size >= 3 && c._pd.size >= 3) {
     const sd = jaccard(e._pd, c._pd);
@@ -99,9 +134,10 @@ export function pontuar(e, c) {
 export function maisParecidos(envio, candidatos, { limite = 4, minimo = FAIXAS.minimo } = {}) {
   const e = envio._pt ? envio : preparar(envio);
   const out = [];
+  const bordaoVale = filtroDeNomes(candidatos);
   for (const c of candidatos) {
     if (c.tipo_alvo === 'envio' && Number(c.id) === Number(e.id)) continue;
-    const r = pontuar(e, c);
+    const r = pontuar(e, c, { bordaoVale });
     if (r.pct >= minimo) out.push({ tipo: c.tipo_alvo, id: c.tipo_alvo === 'envio' ? Number(c.id) : c.id, titulo: c.titulo, ano: c.ano || null,
       imagem: c.imagem || null, youtube_id: c._yt || null, status: c.status || null, ...r });
   }
