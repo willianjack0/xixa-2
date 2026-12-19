@@ -111,7 +111,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
 export async function editar_meme(pool, args = {}, ctx = {}) {
   validarChavesConhecidas(args, [
     'id', 'titulo', 'ano', 'data', 'categoria', 'raridade',
-    'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'cuidado_tipo', 'cuidado_nota',
+    'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'video_corte', 'cuidado_tipo', 'cuidado_nota',
     'status', 'midias'
   ]);
 

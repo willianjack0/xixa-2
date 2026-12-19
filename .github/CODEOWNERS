@@ -1,6 +1,10 @@
-# Revisão por área (vale com "Require review from Code Owners" na proteção do main).
-# Ajustar para os usuários reais antes de ativar.
-*          @willianjack0
-/api/      @willianjack0
-/deploy/   @willianjack0
-/.github/  @willianjack0
+# Arquivos que mexem no servidor (build, deploy, CI): todo PR que muda algum deles precisa da revisão do dono,
+# inclusive no dev (vale com "require code owner review" na regra da branch). O resto do código não precisa.
+/.github/            @willianjack0
+/deploy/             @willianjack0
+/Dockerfile          @willianjack0
+/api/Dockerfile      @willianjack0
+/api/package.json    @willianjack0
+/api/package-lock.json @willianjack0
+/package.json        @willianjack0
+/package-lock.json   @willianjack0

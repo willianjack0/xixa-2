@@ -133,6 +133,8 @@ export default function registrar(r) {
         const { rows: [antes] } = await cli.query('SELECT * FROM memes WHERE id = $1 FOR UPDATE', [params[0]]);
         if (!antes) return null;
         antes.data = ehoDia(antes.data);
+        // trocou o link do post: o recorte do post antigo não vale para o novo (o player volta a calcular sozinho)
+        if ('video_url' in lido.dados && lido.dados.video_url !== antes.video_url && !('video_corte' in lido.dados) && antes.video_corte) lido.dados.video_corte = null;
         const campos = Object.keys(lido.dados);
         let novo = antes;
         if (campos.length) {

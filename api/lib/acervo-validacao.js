@@ -82,6 +82,15 @@ export const simNaoOuNulo = (v) => {
   if (v !== null && typeof v !== 'boolean') falha('true, false ou null');
   return v;
 };
+/** Recorte do vídeo do X no quadro de 550px: { y, h, H } inteiros (topo, altura do vídeo, altura do post) ou null. */
+export const corteXOuNulo = (v) => {
+  if (v === null || v === '') return null;
+  if (!v || typeof v !== 'object' || Array.isArray(v)) falha('{ y, h, H } ou null');
+  const n = (x, a, b) => (Number.isInteger(x) && x >= a && x <= b ? x : falha('y 0–4000, h 40–1200 e H 100–5000 (inteiros)'));
+  const c = { y: n(v.y, 0, 4000), h: n(v.h, 40, 1200), H: n(v.H, 100, 5000) };
+  if (c.y + c.h > c.H) falha('o recorte passa do fim do post');
+  return c;
+};
 /** Link do post com vídeo no X (Twitter), Instagram, TikTok ou Facebook; devolve o link canônico. */
 export const videoDeRedeOuNulo = (v) => {
   if (v === null || v === '') return null;
@@ -121,6 +130,7 @@ export const ESQUEMA_MEME = {
   inicio: inicioOuNulo,
   vertical: simNaoOuNulo,
   video_url: videoDeRedeOuNulo,
+  video_corte: corteXOuNulo,
   cuidado_tipo: (v) => (v === null || v === '' ? null : um(TEMAS_CUIDADO)(v)),
   cuidado_nota: textoOuNulo(600),
   status: um(STATUS)

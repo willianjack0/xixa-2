@@ -34,7 +34,7 @@ export function palavrasDaBusca(q) {
 }
 
 const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade, m.emoji, m.descricao, m.autor,
-  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.video_arquivo, m.video_capa, m.video_largura, m.video_altura, m.cuidado_tipo, m.cuidado_nota, m.adicionado_em, m.publicado_em,
+  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.video_arquivo, m.video_capa, m.video_largura, m.video_altura, m.video_corte, m.cuidado_tipo, m.cuidado_nota, m.adicionado_em, m.publicado_em,
   COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias,
   COALESCE((SELECT json_agg(json_build_object('tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
       'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)

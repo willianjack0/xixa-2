@@ -53,7 +53,8 @@ export const FERRAMENTAS = [
       vertical: { tipo: 'booleano', descricao: 'true = vídeo em pé (TikTok/Shorts/Reels/Kwai); false = deitado; omita para o site decidir' },
       cuidado_tipo: { tipo: 'texto', descricao: 'selo de cuidado (conteúdo preconceituoso ou +18): racismo, lgbtfobia, machismo, capacitismo, xenofobia, intolerancia_religiosa, gordofobia, etarismo, suicidio ou adulto (+18); null tira o selo' },
       cuidado_nota: { tipo: 'texto', descricao: 'por que este meme tem o selo, em 1 ou 2 frases (opcional)' },
-      video_url: { tipo: 'texto', descricao: 'link do post com vídeo no X, Instagram, TikTok ou Facebook (quando não está no YouTube)' }
+      video_url: { tipo: 'texto', descricao: 'link do post com vídeo no X, Instagram, TikTok ou Facebook (quando não está no YouTube)' },
+      video_corte: { tipo: 'texto', descricao: 'post do X sem arquivo do vídeo: área do vídeo no post oficial de 550px, objeto { y, h, H } (topo, altura do vídeo, altura do post); null = automático' }
     } },
   { nome: 'publicar_meme', escopo: 'publicar', ativa: true,
     resumo: 'Muda um meme de oculto para publicado.', params: { id: { tipo: 'texto', obrigatorio: true } } },

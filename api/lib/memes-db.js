@@ -1,8 +1,8 @@
 // Gravação de memes compartilhada pelo painel admin e pelo MCP: colunas, INSERT com só os campos que vieram e categorias extras.
-export const COLUNAS_MEME = 'id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, inicio, vertical, video_url, cuidado_tipo, cuidado_nota, adicionado_em, status';
+export const COLUNAS_MEME = 'id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, inicio, vertical, video_url, video_corte, cuidado_tipo, cuidado_nota, adicionado_em, status';
 /** categorias a mais do meme (além da principal), em ordem alfabética: usar com o meme como "m" */
 export const CATEGORIAS_EXTRAS = `COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias`;
-const INSERIVEIS = ['titulo', 'ano', 'data', 'categoria', 'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'cuidado_tipo', 'cuidado_nota', 'status'];
+const INSERIVEIS = ['titulo', 'ano', 'data', 'categoria', 'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'video_corte', 'cuidado_tipo', 'cuidado_nota', 'status'];
 
 /** INSERT do meme com os campos de `d` que vieram (nomes vêm da lista fixa, nunca do corpo). */
 export async function inserirMeme(cli, id, d) {

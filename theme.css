@@ -138,7 +138,7 @@ a{color:inherit}
 .xclose:hover{background:#e0303a;transform:rotate(90deg)}
 /* pop-up do site (ranking e "Seu perfil"): moldura comum, abre em qualquer página */
 html.nsp-trava{overflow:hidden}
-.nsp-ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:20px;overflow:auto;background:var(--overlay);backdrop-filter:blur(3px)}
+.nsp-ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;grid-template-columns:minmax(0,1fr);justify-items:center;padding:20px;overflow:auto;background:var(--overlay);backdrop-filter:blur(3px)}
 .nsp-ov.open{display:grid;animation:nsp-in .18s ease-out}
 .nsp-box{position:relative;display:flex;flex-direction:column;max-height:calc(100dvh - 40px);width:100%;max-width:520px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:22px;box-shadow:0 24px 60px -20px rgba(0,20,50,.55),var(--shadow);overflow:hidden;animation:nsp-sobe .22s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes nsp-in{from{opacity:0}}
@@ -209,7 +209,7 @@ html.nsp-trava{overflow:hidden}
 .tp-note{font-size:12px;color:var(--faint);margin:12px 0 0;line-height:1.5}
 .tp-reset{padding:0;border:0;background:none;color:var(--mut);font:inherit;text-decoration:underline;cursor:pointer}
 .tp-reset:hover{color:#d1293c}
-@media(max-width:520px){.nsp-ov{padding:10px;place-items:end center}.nsp-box{border-radius:20px;max-height:calc(100dvh - 20px)}.nsp-hd{padding:16px 58px 14px 16px}.nsp-ic{width:42px;height:42px}.nsp-ht h2{font-size:20px}
+@media(max-width:520px){.nsp-ov{padding:10px;place-items:center}.nsp-box{border-radius:20px;max-height:calc(100dvh - 20px)}.nsp-hd{padding:16px 58px 14px 16px}.nsp-ic{width:42px;height:42px}.nsp-ht h2{font-size:20px}
   .tp-hero{padding:18px 58px 18px 16px;gap:12px}.tp-av{width:60px;height:60px}.tp-id h2{font-size:22px}.tp-bd{padding:14px 14px 16px}.tp-cards{gap:6px}.tp-card b{font-size:18px}.nsp-bd{padding:6px 12px 14px}}
 @media(prefers-reduced-motion:reduce){.nsp-ov.open,.nsp-box{animation:none}.tp-bar i{transition:none}}
 
@@ -1031,3 +1031,32 @@ body.cg-trava{overflow:hidden}
   .cg-como{padding:2px 12px}.cg-passos li{padding:10px}.cg-menu span{min-height:30px}
   .cg-bts{padding:12px;flex-direction:column}.cg-bts .btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.cg-ov.open,.cg-sel,.cg-cur,.cg-menu .cg-alvo{animation:none}}
+
+/* ---- "i" das moedas e do XP (ao lado da carteira, no topo): como ganhar cada um ---- */
+.wl-g{position:relative;display:inline-flex;min-width:0;max-width:100%}
+.wl-i{position:absolute;top:-8px;right:-8px;z-index:3;width:20px;height:20px;border-radius:50%;border:2px solid var(--panel);background:#0a6a9a;color:#fff;font:italic 800 12px/1 Georgia,serif;display:grid;place-items:center;cursor:help;box-shadow:0 2px 6px #0004;padding:0}
+.wl-i::after{content:"";position:absolute;inset:-8px}
+.wl-i:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.wl-tip{position:fixed;z-index:85;display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:#fff;color:#1d2a3a;font:500 13px/1.45 Inter,sans-serif;text-align:left;white-space:normal;box-shadow:0 18px 40px #0a2a4a40,0 0 0 1px #00000014;
+  opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.wl-tip::before{content:"";position:absolute;top:-7px;left:var(--ax,20px);width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:-1px -1px 0 #00000014}
+.wl-tip.cima::before{top:auto;bottom:-7px;box-shadow:1px 1px 0 #00000014}
+.wl-tip.rola{overflow:auto}.wl-tip.rola::before{display:none}
+.wl-tt{font:800 15px Inter,sans-serif;color:#0a3f63}
+.wl-col>b{display:flex;align-items:center;gap:6px;font:800 13.5px Inter,sans-serif;color:#0a3f63}.wl-col>b .ico{width:16px;height:16px;color:var(--gold)}
+.wl-col ul{margin:4px 0 0;padding-left:18px;display:grid;gap:3px}.wl-col li b{color:#0a3f63}
+.wl-rod{color:#5a6b7d;font-size:12px}
+.wl-g.on .wl-tip,.wl-i:focus-visible~.wl-tip{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+@media(hover:hover){.wl-i:hover~.wl-tip,.wl-tip:hover{opacity:1;visibility:visible;transform:none;pointer-events:auto}}
+.wl-g.x .wl-tip{opacity:0;visibility:hidden;pointer-events:none}
+:root[data-theme="dark"] .wl-tip{background:#0f1d30;color:#dce8f2;box-shadow:0 18px 40px #0008,0 0 0 1px #2b5479}
+:root[data-theme="dark"] .wl-tip::before{background:#0f1d30;box-shadow:-1px -1px 0 #2b5479}
+:root[data-theme="dark"] :is(.wl-tt,.wl-col>b,.wl-col li b){color:#9be1fb}:root[data-theme="dark"] .wl-rod{color:#9fb2c6}
+@media(prefers-reduced-motion:reduce){.wl-tip{transition:none}}
+
+/* "Entendi, não mostrar novamente" dentro das dicas dos botões "i"; clicado, o "i" e a dica somem para sempre (neste navegador) */
+.info-ok{justify-self:start;margin-top:4px;padding:7px 12px;border-radius:999px;border:1px solid #0a6a9a;background:#0a6a9a;color:#fff;font:700 12.5px Inter,sans-serif;font-style:normal;cursor:pointer;text-align:center}
+.info-ok:hover{filter:brightness(1.1)}.info-ok:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+:root[data-theme="dark"] .info-ok{background:#9be1fb;border-color:#9be1fb;color:#0b1626}
+html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-tip),html.info-off-moedas :is(.wl-i,.wl-tip){display:none!important}
+:is(.imv-tip,.exp-tip,.wl-tip):focus-within{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}

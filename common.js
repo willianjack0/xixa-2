@@ -367,10 +367,10 @@ function renderWallet(){
   if(walletHold)return;
   const el=document.getElementById("wallet");if(!el)return;
   if(ECO.convidado){
-    el.innerHTML=`<button class="wl" onclick="avisoLogin('ver as suas moedas e a sua patente')" title="Entre para guardar moedas e XP" aria-label="Convidado: entre para ver moedas e patente">
+    el.innerHTML=`<span class="wl-g"><button class="wl" onclick="avisoLogin('ver as suas moedas e a sua patente')" title="Entre para guardar moedas e XP" aria-label="Convidado: entre para ver moedas e patente">
     <span class="wl-c">${icon("coin")}<b>0</b></span>
-    <span class="wl-r"><em style="color:#9aa3b2">Convidado</em><i><s style="width:0%;background:#9aa3b2"></s></i><small>Entre para guardar moedas e XP</small></span></button>`;
-    updateAccount();
+    <span class="wl-r"><em style="color:#9aa3b2">Convidado</em><i><s style="width:0%;background:#9aa3b2"></s></i><small>Entre para guardar moedas e XP</small></span></button>${infoEcoBotao()}</span>`;
+    ligarInfoEco(el);updateAccount();
     if(typeof onWalletRendered==="function")onWalletRendered();
     return;
   }
@@ -380,11 +380,68 @@ function renderWallet(){
   const balance=fmt(ECO.moedas);
   const progress=`${fmt(ECO.xp)} XP${nx?` · ${fmt(nx.faltam)} p/ ${escapeHtml(nx.nome)}`:""}`;
   const description=`${balance} moedas · ${nome} · ${progress}`;
-  el.innerHTML=`<button class="wl" onclick="openTestPanel()" title="${description}" aria-label="Abrir perfil: ${description}">
+  el.innerHTML=`<span class="wl-g"><button class="wl" onclick="openTestPanel()" title="${description}" aria-label="Abrir perfil: ${description}">
     <span class="wl-c">${icon("coin")}<b>${ECO.moedas>=10000?compactCoins.format(ECO.moedas):balance}</b></span>
-    <span class="wl-r"><em style="color:${cor}">${escapeHtml(nome)}</em><i><s style="width:${pct}%;background:${cor}"></s></i><small>${progress}</small></span></button>`;
-  updateAccount();
+    <span class="wl-r"><em style="color:${cor}">${escapeHtml(nome)}</em><i><s style="width:${pct}%;background:${cor}"></s></i><small>${progress}</small></span></button>${infoEcoBotao()}</span>`;
+  ligarInfoEco(el);updateAccount();
   if(typeof onWalletRendered==="function")onWalletRendered();
+}
+
+// ---- "Entendi, não mostrar novamente" dos botões "i" (Imersão, Expandir álbum, moedas e XP) ----
+// Quem clica nunca mais vê aquele "i" nem a explicação dele neste navegador (lista em localStorage "ns_info_ok").
+// O <html> ganha a classe info-off-<chave> e o CSS (theme.css) some com o "i" e a dica.
+const INFO_OK_CHAVE="ns_info_ok";
+function infoOcultas(){try{const l=JSON.parse(localStorage.getItem(INFO_OK_CHAVE)||"[]");return Array.isArray(l)?l.filter(k=>/^[a-z0-9-]{1,30}$/.test(k)):[]}catch(e){return[]}}
+infoOcultas().forEach(k=>document.documentElement.classList.add("info-off-"+k));
+const infoOkBotao=k=>`<button type="button" class="info-ok" data-info-ok="${k}">Entendi, não mostrar novamente</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-info-ok]");if(!b)return;
+  e.preventDefault();e.stopPropagation(); // não fecha o menu do celular nem conta como clique no botão de baixo
+  const k=b.dataset.infoOk;if(!/^[a-z0-9-]{1,30}$/.test(k))return;const l=infoOcultas();
+  if(!l.includes(k)){l.push(k);try{localStorage.setItem(INFO_OK_CHAVE,JSON.stringify(l))}catch(x){}}
+  document.documentElement.classList.add("info-off-"+k);
+  if(typeof toast==="function")toast("Pronto: essa explicação não aparece mais.",2600)},true);
+
+// ---- "i" das moedas e do XP (no topo, junto da carteira): como ganhar cada um ----
+// Mesmo jeito do "i" da Imersão e do Expandir álbum: passar o mouse ou focar mostra; tocar abre e fecha; Esc fecha.
+// Valores das regras da economia (regras_economia); se o admin mudar lá, atualizar aqui.
+const INFO_ECO=()=>`<b class="wl-tt">Como ganhar moedas e XP</b>
+  <div class="wl-col"><b>${icon("coin")}Moedas</b><ul>
+    <li>Entrar no site: <b>5</b> por dia (+15 a cada 7 dias seguidos e +50 a cada 30)</li>
+    <li>Votar em um meme: <b>1</b> (até 5 por dia)</li>
+    <li>Comentar num meme (20 letras ou mais): <b>2</b> (até 3 por dia; caem 12 h depois)</li>
+    <li>Meme enviado e aprovado: <b>25</b></li>
+    <li>Link antigo sugerido e aprovado: <b>5</b></li>
+    <li>Completar uma coleção do álbum: <b>100</b></li>
+    <li>Assistir até o fim um vídeo de 2021 (Kwai) na linha do tempo: <b>5</b> cada</li></ul></div>
+  <div class="wl-col"><b>${icon("star")}XP</b><ul>
+    <li>Visitar o site: <b>10</b> por dia</li>
+    <li>Achar a jujuba escondida: <b>15</b> por dia</li>
+    <li>Abrir um pacote: <b>5</b>; figurinha nova: <b>2 a 60</b> (pela raridade)</li>
+    <li>Completar uma troca: <b>5</b></li>
+    <li>Completar uma coleção: <b>100</b></li>
+    <li>Meme enviado e aprovado: <b>50</b>; link antigo aprovado: <b>10</b></li></ul></div>
+  <small class="wl-rod">Moedas compram pacotes de figurinhas no álbum. XP sobe a sua patente.</small>${infoOkBotao("moedas")}`;
+const infoEcoBotao=()=>`<button type="button" class="wl-i" aria-label="Como ganhar moedas e XP" aria-expanded="false" aria-controls="wlTip">i</button><div class="wl-tip" id="wlTip" role="tooltip">${INFO_ECO()}</div>`;
+let _infoEcoDoc=false;
+function ligarInfoEco(el){const g=el.querySelector(".wl-g"),b=g&&g.querySelector(".wl-i"),t=g&&g.querySelector(".wl-tip");if(!b||!t)return;
+  // a dica fica presa à tela (o topo do site corta o que passa dele): posição calculada a partir do "i"
+  const encaixar=()=>{const r=b.getBoundingClientRect(),w=Math.min(380,innerWidth-20),m=10;let x=r.left+r.width/2-w/2;x=Math.max(m,Math.min(innerWidth-m-w,x));
+    t.style.cssText=`top:0;left:${Math.round(x)}px;width:${w}px;--ax:${Math.round(r.left+r.width/2-x-7)}px`;
+    // embaixo do "i" se couber; senão em cima (celular: o "i" fica no fim do menu); senão rola dentro da dica
+    const h=t.offsetHeight,baixo=r.bottom+12,cima=r.top-12-h;t.classList.remove("cima","rola");
+    if(baixo+h<=innerHeight-m)t.style.top=Math.round(baixo)+"px";
+    else if(cima>=m){t.style.top=Math.round(cima)+"px";t.classList.add("cima")}
+    else{t.style.top=m+"px";t.style.maxHeight=(innerHeight-2*m)+"px";t.classList.add("rola")}};
+  const por=on=>{b.setAttribute("aria-expanded",String(on));g.classList.toggle("on",on);g.classList.toggle("x",!on);if(on)encaixar()};
+  const solta=()=>g.classList.remove("x");
+  b.addEventListener("blur",solta);g.addEventListener("mouseleave",solta);
+  b.onclick=e=>{e.stopPropagation();por(b.getAttribute("aria-expanded")!=="true")};
+  b.addEventListener("mouseenter",encaixar);b.addEventListener("focus",encaixar);
+  if(!_infoEcoDoc){_infoEcoDoc=true;
+    document.addEventListener("click",e=>{const gg=document.querySelector(".wl-g.on");if(gg&&!e.target.closest(".wl-g")){gg.classList.remove("on");gg.classList.add("x");gg.querySelector(".wl-i").setAttribute("aria-expanded","false")}});
+    document.addEventListener("keydown",e=>{const gg=document.querySelector(".wl-g.on");if(e.key==="Escape"&&gg){gg.classList.remove("on");gg.classList.add("x");const bb=gg.querySelector(".wl-i");bb.setAttribute("aria-expanded","false");bb.focus()}});
+    addEventListener("resize",()=>{const gg=document.querySelector(".wl-g.on");if(gg)gg.querySelector(".wl-i").dispatchEvent(new Event("mouseenter"))});
+    addEventListener("scroll",()=>{const gg=document.querySelector(".wl-g.on");if(gg)gg.querySelector(".wl-i").dispatchEvent(new Event("mouseenter"))},{passive:true})}
 }
 
 // ---- Perfil e criador de gato: edita o perfil do servidor (PATCH /api/eu) ----
@@ -991,7 +1048,7 @@ function renderHeader(page,opt={}){
   document.addEventListener("pointerdown",dismissOutside);
   document.addEventListener("focusin",dismissOutside);
   panel.addEventListener("click",event=>{
-    if(event.target.closest("button,a") && !event.target.closest(".dd,.sg-acct")){ // o avatar abre o menu da conta: o painel fica aberto
+    if(event.target.closest("button,a") && !event.target.closest(".dd,.sg-acct,.wl-i,.wl-tip")){ // o avatar abre o menu da conta e o "i" das moedas abre a explicação: o painel fica aberto
       if(menu.getAttribute("aria-expanded")==="true")menu.focus();
       closeMenu();
     }

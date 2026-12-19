@@ -146,3 +146,42 @@ test("Reel do Instagram e vídeo do TikTok: sempre em pé, com o app de origem, 
   }
   await ctx.close();
 });
+
+test("post do X sem arquivo do vídeo: o post oficial fica recortado só na área do vídeo (automático ou ajuste do admin)", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  // embed falso do X: avisa a altura do post (700px) como o de verdade
+  await ctx.route((u) => u.hostname === "platform.twitter.com", (r) => r.fulfill({ status: 200, contentType: "text/html",
+    body: "<body style='margin:0;background:#123'><script>setTimeout(()=>parent.postMessage(JSON.stringify({'twttr.embed':{jsonrpc:'2.0',method:'twttr.private.resize',id:'embed-0',params:[{width:535,height:700}]}}),'*'),150)</script></body>" }));
+  await ctx.route((u) => u.hostname !== "127.0.0.1" && u.hostname !== "platform.twitter.com", (r) => r.abort());
+  const base0 = { ano: 2026, categoria: "Vídeos", tipo: "video", raridade: "Comum", youtube_id: null, categorias: [], midias: [] };
+  const itens = [{ ...base0, id: "xa", titulo: "X auto", video_url: "https://x.com/a/status/2119543061797564459" },
+    { ...base0, id: "xb", titulo: "X ajustado", video_url: "https://x.com/a/status/835331727543369728", video_corte: { y: 158, h: 281, H: 568 } }];
+  await ctx.route("**/api/**", (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/api/memes") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ total: 2, itens }) });
+    return r.fulfill({ status: 401, contentType: "application/json", body: "{}" });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html");
+  await page.waitForFunction(() => MEMES.length === 2);
+  // xa: automático = 16:9 (281) acima do rodapé de 127 → y = 700-127-281 = 292; xb: ajuste ancorado no fim (700-568 = +132) → y = 290
+  for (const [id, y, vh] of [["xa", 292, 281], ["xb", 290, 281]]) {
+    await page.evaluate((i) => openM(i), id);
+    await page.waitForSelector(".vp-screen");
+    await page.evaluate(() => (document.querySelector(".vp-big") || document.querySelector(".vp-screen")).click());
+    await page.waitForSelector(".vp-xcorte.ok iframe.vp-rede", { state: "attached", timeout: 5000 });
+    const r = await page.evaluate(() => {
+      const s = document.querySelector(".vp-screen").getBoundingClientRect(), c = document.querySelector(".vp-xcorte"), f = c.querySelector("iframe"), b = f.getBoundingClientRect();
+      return { s: [s.left, s.top, s.width, s.height], b: [b.left, b.top, b.width, b.height], w: f.offsetWidth, ov: getComputedStyle(c).overflow };
+    });
+    assert.equal(r.w, 550); assert.equal(r.ov, "hidden");
+    const k = r.b[2] / 550, [sx, sy, sw, sh] = r.s;
+    // centro da área do vídeo (x 18…517, y…y+vh) no centro da tela; a área cabe inteira
+    const cx = r.b[0] + (18 + 499 / 2) * k, cy = r.b[1] + (y + vh / 2) * k;
+    assert.ok(Math.abs(cx - (sx + sw / 2)) < 2 && Math.abs(cy - (sy + sh / 2)) < 2, JSON.stringify({ id, r, cx, cy }));
+    assert.ok(499 * k <= sw + 1 && vh * k <= sh + 1 && (Math.abs(499 * k - sw) < 2 || Math.abs(vh * k - sh) < 2), "encaixa: " + JSON.stringify({ id, k, r }));
+    await page.evaluate(() => closeViewer());
+  }
+  await ctx.close();
+});

@@ -70,6 +70,17 @@ function redeEmbed(r){
 // TikTok: o vídeo fica centrado ("contain") com fundo borrado; com o iframe bem mais alto que o vídeo, o nome do autor (no alto),
 // a coluna de curtidas e os controles (embaixo) caem no fundo borrado, fora do recorte. Tocar no vídeo pausa e continua.
 const REDE_CORTE={instagram:{w:400,h:708,y:54,vw:281,vh:500},tiktok:{w:360,h:1240,y:300,vw:360,vh:640}};
+// X (post oficial em 550px de largura): o vídeo ocupa x 18…517 (499px). Medido em 12/2026: o rodapé abaixo do vídeo
+// (data, visualizações, responder, "ler respostas") tem 127px; vídeo vertical fica num quadro de 499×499.
+const X_CORTE={w:550,x:18,vw:499,rodape:127,auto:281};
+/** Altura do post a partir da mensagem do X ({"twttr.embed":{method:"twttr.private.resize",params:[{height}]}}); 0 se não for. */
+function alturaPostX(dado){let d=dado;try{if(typeof d==="string")d=JSON.parse(d)}catch(e){return 0}
+  const e=d&&d["twttr.embed"];if(!e||e.method!=="twttr.private.resize"||!Array.isArray(e.params))return 0;
+  const h=Number(e.params[0]&&e.params[0].height);return h>=100&&h<=5000?Math.round(h):0}
+/** Área do vídeo no post de altura H: ajuste salvo (ancorado no fim do post, para aguentar diferença de fonte) ou o padrão 16:9. */
+function corteX(aj,H){
+  if(aj&&Number.isFinite(aj.y)&&Number.isFinite(aj.h)&&Number.isFinite(aj.H)){const y=Math.max(0,Math.min(H-aj.h,aj.y+(H-aj.H)));return{y,vh:aj.h}}
+  const vh=X_CORTE.auto;return{y:Math.max(0,H-X_CORTE.rodape-vh),vh}}
 // por que o YouTube não deixa tocar aqui (códigos do onError do player embutido)
 function motivoYT(c){c=Number(c);
   if(c===100)return"Este vídeo foi removido ou ficou privado no YouTube.";
@@ -192,7 +203,7 @@ function initPlayer(root,m,related,onPick,hooks){
   }
   else if(m.rede){
     // ---- X, Instagram e TikTok: o player da rede dentro da tela da época (os controles são os da própria rede) ----
-    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{};
+    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{},xSair=()=>{};
     const fail=msg=>{scr.classList.remove("buffering");scr.classList.add("ytfail","ended");
       $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`};
     const start=()=>{started=true;const src=redeEmbed(m.rede);if(!src)return fail("Não deu para abrir este vídeo aqui.");
@@ -203,7 +214,25 @@ function initPlayer(root,m,related,onPick,hooks){
       ifr.addEventListener("load",()=>{clearTimeout(timer);scr.classList.remove("buffering");setPlaying(true);hooks.onPlay&&hooks.onPlay()});
       // Instagram e TikTok: o player da rede fica num tamanho fixo e a tela só mostra o vídeo (cabeçalho, curtidas e rodapé ficam de fora do recorte)
       const c=REDE_CORTE[m.rede.tipo];
-      if(c){corte=document.createElement("div");corte.className="vp-yt vp-rcorte";ifr.style.cssText=`width:${c.w}px;height:${c.h}px`;corte.append(ifr);scr.prepend(corte);
+      if(m.rede.tipo==="x"){
+        // X sem o arquivo do vídeo: o post oficial num quadro de 550px, e a tela mostra só a área do vídeo (o resto fica
+        // escondido atrás do player). A altura do post chega pela mensagem de "resize" do próprio X; o topo do vídeo
+        // vem do ajuste do admin (m.xcorte, ancorado no fim do post) ou, sem ajuste, de um vídeo 16:9 logo acima do rodapé.
+        corte=document.createElement("div");corte.className="vp-yt vp-rcorte vp-xcorte";ifr.style.cssText=`width:${X_CORTE.w}px;height:1600px`;corte.append(ifr);scr.prepend(corte);
+        let g=null;
+        encaixar=()=>{if(!g)return;const W=scr.clientWidth,H=scr.clientHeight;if(!W||!H)return;const k=Math.min(H/g.vh,W/X_CORTE.vw);
+          ifr.style.transform=`translate(${W/2-(X_CORTE.x+X_CORTE.vw/2)*k}px,${H/2-(g.y+g.vh/2)*k}px) scale(${k})`};
+        const onX=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;const H=alturaPostX(ev.data);if(!H)return;
+          g=corteX(m.xcorte,H);ifr.style.height=(H+40)+"px";
+          // só a área do vídeo aparece: o resto do post (bordas, texto, rodapé) fica cortado, com fundo preto em volta
+          ifr.style.clipPath=`inset(${g.y}px ${X_CORTE.w-X_CORTE.x-X_CORTE.vw}px ${H+40-g.y-g.vh}px ${X_CORTE.x}px)`;encaixar();corte.classList.add("ok");clearTimeout(timer);scr.classList.remove("buffering")};
+        addEventListener("message",onX);
+        try{ro=new ResizeObserver(encaixar);ro.observe(scr)}catch(x){}
+        // sem a altura em 8 s: mostra o post inteiro (como antes), para o vídeo não ficar escondido
+        setTimeout(()=>{if(!g&&corte&&ifr){corte.classList.add("ok","inteiro");ifr.style.cssText=""}},8000);
+        xSair=()=>removeEventListener("message",onX);
+      }
+      else if(c){corte=document.createElement("div");corte.className="vp-yt vp-rcorte";ifr.style.cssText=`width:${c.w}px;height:${c.h}px`;corte.append(ifr);scr.prepend(corte);
         encaixar=()=>{const W=scr.clientWidth,H=scr.clientHeight;if(!W||!H)return;const k=Math.min(H/c.vh,W/c.vw);
           ifr.style.transform=`translate(${(W-c.w*k)/2}px,${(H-c.vh*k)/2-c.y*k}px) scale(${k})`};
         encaixar();try{ro=new ResizeObserver(encaixar);ro.observe(scr)}catch(x){}}
@@ -212,7 +241,7 @@ function initPlayer(root,m,related,onPick,hooks){
     };
     api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}},
       pause:()=>{},seek:()=>{},mute:()=>{},volume:()=>{},
-      stop:()=>{clearTimeout(timer);if(ro){ro.disconnect();ro=null}if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}if(corte){corte.remove();corte=null}}};
+      stop:()=>{clearTimeout(timer);xSair();if(ro){ro.disconnect();ro=null}if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}if(corte){corte.remove();corte=null}}};
   }
   else if(m.fb){
     // ---- vídeo que só existe no Facebook: toca dentro do mesmo player da época, controlado pelo SDK do Facebook ----
@@ -318,6 +347,8 @@ const PLAYER_CSS=`
 .vp-screen.rdv .vp-rede{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3;pointer-events:auto}
 .vp-screen.rdv .vp-rcorte{position:absolute;inset:0;overflow:hidden;background:#000;z-index:3;pointer-events:auto}
 .vp-rcorte .vp-rede{inset:auto;left:0;top:0;transform-origin:0 0;max-width:none}
+.vp-xcorte{opacity:0;transition:opacity .25s}.vp-xcorte.ok{opacity:1}
+.vp-xcorte.inteiro{overflow:auto}.vp-xcorte.inteiro .vp-rede{position:absolute;inset:0;width:100%;height:100%}
 .vp-screen.rdv~.vp-bar,.vp-stage:has(.rdv) .vp-bar{opacity:.55;pointer-events:none}
 .vp-fail-d{display:block;margin-top:8px;color:#ddd;font-size:12px;max-width:42ch;text-align:center}
 .vp-rel-t{color:#ddd;font-size:12px;align-self:flex-start}

@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { usarRedeImagem, baixarImagem } from '../lib/baixar-imagem.js';
+import { criarLookupSeguro, urlPermitida } from '../lib/rede-segura.js';
 
 const skip = semBanco();
 let db, s, falso;
@@ -69,19 +70,36 @@ test('envio por imagem: valida, entra na fila com a fonte e, aprovado, vira foto
 
 test('baixar imagem por link: bloqueia endereço interno e redirecionamento para dentro; converte GIF em imagem estática', async () => {
   const gif = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#ff0000' } }).gif().toBuffer();
-  usarRedeImagem({
-    dns: async (h) => (h === 'interno.teste' ? [{ address: '10.0.0.5' }] : [{ address: '93.184.216.34' }]),
-    fetch: async (u) => {
-      if (u.includes('/redir')) return new Response(null, { status: 302, headers: { location: 'http://interno.teste/x.png' } });
-      if (u.includes('/texto')) return new Response('oi', { headers: { 'content-type': 'text/html' } });
-      return new Response(gif, { headers: { 'content-type': 'image/gif' } });
-    }
+  // "fora.teste" é um site de fora (servidor local de teste); "interno.teste" resolve para a rede interna. O DNS falso passa pelo
+  // lookup seguro de verdade: o endereço é conferido na hora da conexão.
+  const L = http.createServer((req, res) => {
+    if (req.url === '/redir') { res.writeHead(302, { Location: 'http://interno.teste/x.png' }); return res.end(); }
+    if (req.url === '/redir-ip') { res.writeHead(302, { Location: 'http://[::ffff:7f00:1]/x.png' }); return res.end(); }
+    if (req.url === '/texto') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('oi'); }
+    if (req.url === '/503') { res.writeHead(503); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'image/gif' }); return res.end(gif);
   });
-  await assert.rejects(baixarImagem('http://127.0.0.1/a.png'), /não é aceito/);
-  await assert.rejects(baixarImagem('http://interno.teste/a.png'), /não é aceito/);
-  await assert.rejects(baixarImagem('https://fora.teste/redir'), /não é aceito/);
-  await assert.rejects(baixarImagem('https://fora.teste/texto'), /não é de uma imagem/);
-  await assert.rejects(baixarImagem('file:///etc/passwd'), /http/);
-  const buf = await baixarImagem('https://fora.teste/a.gif');
-  assert.equal((await sharp(buf).metadata()).format, 'png');
+  await new Promise((ok) => L.listen(0, '127.0.0.1', ok));
+  const porta = L.address().port;
+  const dnsFalso = (h, op, cb) => cb(null, [{ address: h === 'interno.teste' ? '10.0.0.5' : '93.184.216.34', family: 4 }]);
+  const seguro = criarLookupSeguro(dnsFalso);
+  usarRedeImagem({
+    lookup: (h, op, cb) => (h === 'fora.teste' ? (op && op.all ? cb(null, [{ address: '127.0.0.1', family: 4 }]) : cb(null, '127.0.0.1', 4)) : seguro(h, op, cb)),
+    validarUrl: (u) => { const x = urlPermitida(String(u).replace(':' + porta, '')); if (x && x.hostname === 'fora.teste') x.port = String(porta); return x; }
+  });
+  try {
+    await assert.rejects(baixarImagem('http://127.0.0.1/a.png'), /não é aceito/);
+    await assert.rejects(baixarImagem('http://[::ffff:7f00:1]/a.png'), /não é aceito/, 'IPv4 escondido em IPv6');
+    await assert.rejects(baixarImagem('http://interno.teste/a.png'), (e) => e.message === 'não consegui baixar a imagem desse link', 'nome que resolve para dentro: recusado na conexão, sem dizer por quê');
+    await assert.rejects(baixarImagem('http://fora.teste/redir'), /não consegui baixar/);
+    await assert.rejects(baixarImagem('http://fora.teste/redir-ip'), /não é aceito/);
+    await assert.rejects(baixarImagem('http://fora.teste/texto'), /não é de uma imagem/);
+    await assert.rejects(baixarImagem('http://fora.teste/503'), (e) => /não consegui baixar/.test(e.message) && !/503/.test(e.message), 'sem o status remoto');
+    await assert.rejects(baixarImagem('file:///etc/passwd'), /http/);
+    const buf = await baixarImagem('http://fora.teste/a.gif');
+    assert.equal((await sharp(buf).metadata()).format, 'png');
+  } finally {
+    usarRedeImagem();
+    await new Promise((ok) => { L.closeAllConnections?.(); L.close(ok); });
+  }
 });
