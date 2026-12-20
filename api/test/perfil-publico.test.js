@@ -105,6 +105,28 @@ test('recados: criar, listar, apagar (dono ou autor), sem recado para si mesmo',
   assert.equal((await GET(`/api/perfil/${dono.u}/recados`, dono.u)).json.itens.length, 0);
 });
 
+test('recados: moderador e admin apagam recado de terceiros, com auditoria; usuário comum segue com 404', { skip }, async () => {
+  const dono = await novo(), autor = await novo(), mod = await novo(), adm = await novo(), outro = await novo();
+  await q("UPDATE usuarios SET papel = 'moderador' WHERE id = $1", [mod.id]);
+  await q("UPDATE usuarios SET papel = 'admin' WHERE id = $1", [adm.id]);
+  const id1 = (await POST(`/api/perfil/${dono.u}/recados`, { texto: 'recado um' }, autor.u)).json.id;
+  const id2 = (await POST(`/api/perfil/${dono.u}/recados`, { texto: 'recado dois' }, autor.u)).json.id;
+  assert.deepEqual((await GET(`/api/perfil/${dono.u}/recados`, mod.u)).json.itens.map((x) => x.pode_apagar), [true, true], 'moderador vê pode_apagar');
+  assert.deepEqual((await GET(`/api/perfil/${dono.u}/recados`, outro.u)).json.itens.map((x) => x.pode_apagar), [false, false]);
+  assert.equal((await DEL('/api/recados/' + id1, outro.u)).status, 404);
+  let r = await DEL('/api/recados/' + id1, mod.u);
+  assert.equal(r.status, 200); assert.deepEqual(r.json, { ok: true });
+  assert.equal((await DEL('/api/recados/' + id2, adm.u)).status, 200);
+  assert.equal((await DEL('/api/recados/' + id2, adm.u)).status, 404, 'já apagado');
+  const log = await q("SELECT usuario_id, alvo, detalhe FROM log_auditoria WHERE acao = 'recado.excluir' AND alvo IN ($1, $2) ORDER BY id", ['recados:' + id1, 'recados:' + id2]);
+  assert.deepEqual(log.map((x) => [Number(x.usuario_id), x.detalhe.dono_id, x.detalhe.autor_id, x.detalhe.papel]),
+    [[mod.id, dono.id, autor.id, 'moderador'], [adm.id, dono.id, autor.id, 'admin']]);
+  // dono apagando o próprio recado não vai para a auditoria
+  const id3 = (await POST(`/api/perfil/${dono.u}/recados`, { texto: 'recado três' }, autor.u)).json.id;
+  assert.equal((await DEL('/api/recados/' + id3, dono.u)).status, 200);
+  assert.equal((await q("SELECT 1 FROM log_auditoria WHERE alvo = $1", ['recados:' + id3])).length, 0);
+});
+
 test('recados: autor banido some da lista; limite de 10 por 10 min', { skip }, async () => {
   const dono = await novo(), chato = await novo();
   for (let i = 0; i < 10; i++) assert.equal((await POST(`/api/perfil/${dono.u}/recados`, { texto: 'oi ' + i }, chato.u)).status, 201);

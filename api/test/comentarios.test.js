@@ -83,3 +83,49 @@ test('POST /api/comentarios: validação de meme inexistente e texto vazio', { s
   assert.equal(rMemeInexistente.status, 404);
   assert.equal(rMemeInexistente.json.erro, 'meme não encontrado');
 });
+
+// ---- excluir: autor, moderador ou admin ----
+const comoU = (u) => ({ headers: { 'X-Test-User': u } });
+const q = async (sql, v) => (await db.pool.query(sql, v)).rows;
+const comentar = async (u, texto, id = 'havaianas-de-pau') => (await s.post('/api/comentarios', { id, texto }, comoU(u))).json.id;
+const idDe = async (u) => (await s.get('/api/eu', comoU(u))).json.usuario.id;
+
+test('DELETE /api/comentarios/:id: autor apaga o seu; outra pessoa 403; sem login 401; inexistente 404', { skip }, async () => {
+  const meu = await comentar('cdel_autor', 'vou apagar este');
+  const alheio = await comentar('cdel_autor', 'este fica');
+  assert.equal((await s.del('/api/comentarios/' + meu)).status, 401);
+  const r403 = await s.del('/api/comentarios/' + alheio, comoU('cdel_outro'));
+  assert.equal(r403.status, 403);
+  assert.match(r403.json.erro, /quem escreveu/);
+  assert.equal((await s.del('/api/comentarios/' + meu, comoU('cdel_autor'))).status, 200);
+  assert.equal((await s.del('/api/comentarios/' + meu, comoU('cdel_autor'))).status, 404);
+  assert.equal((await s.del('/api/comentarios/abc', comoU('cdel_autor'))).status, 404);
+  const lista = (await s.get('/api/comentarios?id=havaianas-de-pau')).json.itens;
+  assert.ok(!lista.some((c) => c.id === meu)); assert.ok(lista.some((c) => c.id === alheio));
+  assert.equal((await q("SELECT 1 FROM log_auditoria WHERE alvo = $1", ['comentarios:' + meu])).length, 0, 'autor apagando o seu não audita');
+});
+
+test('DELETE /api/comentarios/:id: moderador e admin apagam o de outros (e o antigo sem conta), com auditoria', { skip }, async () => {
+  const autorId = await idDe('cdel_autor2');
+  const modId = await idDe('cdel_mod'), admId = await idDe('cdel_adm');
+  await q("UPDATE usuarios SET papel = 'moderador' WHERE id = $1", [modId]);
+  await q("UPDATE usuarios SET papel = 'admin' WHERE id = $1", [admId]);
+  const c1 = await comentar('cdel_autor2', 'moderação apaga');
+  const [{ id: antigo }] = await q("INSERT INTO comentarios (meme_id, autor, texto) VALUES ('havaianas-de-pau', 'Visitante 2009', 'comentário antigo') RETURNING id");
+  assert.equal((await s.del('/api/comentarios/' + antigo, comoU('cdel_autor2'))).status, 403, 'sem dono: usuário comum não apaga');
+  assert.equal((await s.del('/api/comentarios/' + c1, comoU('cdel_mod'))).status, 200);
+  assert.equal((await s.del('/api/comentarios/' + antigo, comoU('cdel_adm'))).status, 200);
+  const log = await q("SELECT usuario_id, alvo, detalhe FROM log_auditoria WHERE acao = 'comentario.excluir' AND alvo IN ($1, $2) ORDER BY id", ['comentarios:' + c1, 'comentarios:' + antigo]);
+  assert.deepEqual(log.map((x) => [Number(x.usuario_id), x.detalhe.meme_id, x.detalhe.autor_id, x.detalhe.papel]),
+    [[modId, 'havaianas-de-pau', autorId, 'moderador'], [admId, 'havaianas-de-pau', null, 'admin']]);
+});
+
+test('GET /api/comentarios: pode_apagar por item (visitante nenhum, autor só os seus, moderador todos)', { skip }, async () => {
+  const meme = 'havaianas-de-pau';
+  const modId = await idDe('cdel_mod3'); await q("UPDATE usuarios SET papel = 'moderador' WHERE id = $1", [modId]);
+  const a = await comentar('cdel_a3', 'do a3', meme), b = await comentar('cdel_b3', 'do b3', meme);
+  const ver = async (u) => Object.fromEntries((await s.get('/api/comentarios?id=' + meme, u ? comoU(u) : {})).json.itens.filter((c) => [a, b].includes(c.id)).map((c) => [c.id, c.pode_apagar]));
+  assert.deepEqual(await ver(null), { [a]: false, [b]: false });
+  assert.deepEqual(await ver('cdel_a3'), { [a]: true, [b]: false });
+  assert.deepEqual(await ver('cdel_mod3'), { [a]: true, [b]: true });
+});

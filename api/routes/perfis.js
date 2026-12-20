@@ -2,6 +2,7 @@
 // Publicações (figurinha compartilhada do álbum ou conquista): POST /api/publicacoes { carta_id | conquista_id }, DELETE /api/publicacoes/:id.
 // Tudo exige login (o site inteiro é fechado). Escrita com CSRF (router). Recado: 10 por usuário a cada 10 min.
 import { send, lerJson, limited } from '../lib/http.js';
+import { auditar } from '../lib/auditoria.js';
 import { ErroNegocio } from '../economia/servico.js';
 import { perfilPublico, listarRecados, criarRecado, apagarRecado, publicarFigurinha, publicarConquista, publicarMeme, apagarPublicacao } from '../perfil/publico.js';
 import { darNota, marcar, tocar } from '../perfil/interacoes.js';
@@ -47,8 +48,11 @@ export default function registrar(r) {
     return send(res, 200, await fn(pool, dec(params[0]), usuario, b));
   }), A);
 
-  r.delete(UM_RECADO, ({ res, pool, params, usuario }) => ouErro(res, async () =>
-    send(res, 200, await apagarRecado(pool, dec(params[0]), usuario))), A);
+  r.delete(UM_RECADO, (ctx) => ouErro(ctx.res, async () => {
+    const { moderacao, ...r } = await apagarRecado(ctx.pool, dec(ctx.params[0]), ctx.usuario);
+    if (moderacao) await auditar(ctx, 'recado.excluir', 'recados:' + dec(ctx.params[0]), moderacao);
+    send(ctx.res, 200, r);
+  }), A);
 
   r.post('/api/publicacoes', ({ req, res, pool, usuario }) => ouErro(res, async () => {
     if (limited('pub:' + usuario.id, LIMITE_PUBLICACOES_10MIN)) return send(res, 429, { erro: 'Muitas publicações seguidas. Aguarde um pouco.' });

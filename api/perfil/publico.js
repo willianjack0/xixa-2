@@ -3,6 +3,7 @@
 import { ErroNegocio, transacao, carregarRegras } from '../economia/servico.js';
 import { TROCA_PADRAO, ofertasNoMural } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
+import { papelDoUsuario, papelAtinge } from '../lib/papel.js';
 import { notificar } from '../lib/notificacoes.js';
 import { visitar, resumo as resumoInteracoes } from './interacoes.js';
 import { listarDe as conquistasDe, publica as conquistaPublica } from '../conquistas/servico.js';
@@ -228,11 +229,13 @@ export async function apagarPublicacao(pool, id, usuario) {
 
 const patenteComXp = (pool, id) => patenteDoUsuario(pool, id); // { xp, atual, proxima }
 
-const recadoDe = (r, visitanteId, donoId) => ({
+const recadoDe = (r, visitanteId, donoId, modera = false) => ({
   id: Number(r.id), texto: r.texto, em: r.criado_em,
   autor: { apelido: r.apelido, avatar_gato: r.avatar_gato || {} },
-  pode_apagar: visitanteId != null && (Number(visitanteId) === Number(donoId) || Number(visitanteId) === Number(r.autor_id))
+  pode_apagar: visitanteId != null && (modera || Number(visitanteId) === Number(donoId) || Number(visitanteId) === Number(r.autor_id))
 });
+/** Moderador ou admin (papel lido do banco): apaga recado de qualquer perfil. */
+const modera = async (pool, usuario) => !!usuario && !usuario.banido && papelAtinge(await papelDoUsuario(pool, usuario.id), 'moderador');
 
 /** Recados do perfil, mais recentes primeiro. Recado de autor banido não aparece. */
 export async function listarRecados(pool, apelido, visitante) {
@@ -241,7 +244,8 @@ export async function listarRecados(pool, apelido, visitante) {
     `SELECT r.id, r.texto, r.criado_em, r.autor_id, a.apelido, a.avatar_gato
        FROM recados r JOIN usuarios a ON a.id = r.autor_id
       WHERE r.dono_id = $1 AND NOT a.banido ORDER BY r.criado_em DESC, r.id DESC LIMIT $2`, [dono.id, LIMITE_RECADOS]);
-  return { itens: rows.map((r) => recadoDe(r, visitante?.id, dono.id)) };
+  const mod = rows.length ? await modera(pool, visitante) : false;
+  return { itens: rows.map((r) => recadoDe(r, visitante?.id, dono.id, mod)) };
 }
 
 /** Texto do recado: sem caracteres de controle (quebra de linha vira espaço), espaços repetidos juntos, 1 a 300. */
@@ -267,10 +271,15 @@ export async function criarRecado(pool, apelido, autor, texto) {
   });
 }
 
-/** Apaga: só o dono do perfil ou quem escreveu. Outro usuário (ou recado inexistente) = 404, para não revelar nada. */
+/** Apaga: o dono do perfil, quem escreveu, ou moderação/admin. Outro usuário (ou recado inexistente) = 404, para não
+ *  revelar nada. Quando quem apaga é a moderação (e não dono nem autor), devolve `moderacao` para a rota auditar. */
 export async function apagarRecado(pool, id, usuario) {
   if (!/^[0-9]{1,18}$/.test(String(id))) throw new ErroNegocio(404, 'recado não encontrado');
   const { rowCount } = await pool.query('DELETE FROM recados WHERE id = $1 AND (dono_id = $2 OR autor_id = $2)', [id, usuario.id]);
-  if (!rowCount) throw new ErroNegocio(404, 'recado não encontrado');
-  return { ok: true };
+  if (rowCount) return { ok: true };
+  const papel = await papelDoUsuario(pool, usuario.id);
+  if (!papelAtinge(papel, 'moderador')) throw new ErroNegocio(404, 'recado não encontrado');
+  const { rows: [r] } = await pool.query('DELETE FROM recados WHERE id = $1 RETURNING id, dono_id, autor_id', [id]);
+  if (!r) throw new ErroNegocio(404, 'recado não encontrado');
+  return { ok: true, moderacao: { dono_id: Number(r.dono_id), autor_id: Number(r.autor_id), papel } };
 }

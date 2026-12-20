@@ -311,13 +311,17 @@ const CMT_TXT={
 function cmtData(em,k){if(!em)return"";const d=new Date(em);if(isNaN(d))return"";return k==="orkut"?`(${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})})`:d.toLocaleDateString("pt-BR")}
 function localCmts(id){NS.cmts=NS.cmts||{};return NS.cmts[id]||(NS.cmts[id]=[])}
 async function loadCmts(id){const d=await apiGet("/api/comentarios?id="+encodeURIComponent(id));return d&&Array.isArray(d.itens)?d.itens:null}
+// excluir: quem escreveu, moderação ou admin (o servidor decide e manda pode_apagar). Sessão por cookie + X-CSRF.
+async function apagarCmt(id){
+  const r=await fetch("/api/comentarios/"+encodeURIComponent(id),{method:"DELETE",credentials:"same-origin",headers:{"X-CSRF":(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.csrf)||""}});
+  const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign({},j||{},{status:r.status});return j}
 function initComments(el,m){
   const box=el.querySelector("[data-cmts]");if(!box)return;
   if(m.cuidado){box.innerHTML=`<div class="ce cdo-off-txt">${icon("care","in")}Comentários desativados neste meme (selo de cuidado).</div>`;return}
   const k0=redeFoto(m),k=k0==="ig15"?"ig":k0,T=CMT_TXT[k];let list=localCmts(m.id).slice(),online=false;
   const render=()=>{const ncm=el.querySelector("[data-ncm]");if(ncm)ncm.textContent=list.length?`(${list.length})`:"";
     const me=meuApelido();
-    box.innerHTML=`<div class="cl">${list.length?list.map(c=>`<div class="ci">${T.li(c)}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
+    box.innerHTML=`<div class="cl">${list.length?list.map((c,i)=>`<div class="ci"><span class="cmt-t">${T.li(c)}</span>${c.pode_apagar&&c.id!=null?`<button type="button" class="cx" data-cx="${i}" aria-label="Excluir o comentário de ${escapeHtml(c.autor)}">excluir</button>`:""}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
       <form class="cf" autocomplete="off"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true">
        ${k==="fotolog"||k==="orkut"||k==="flogao"?`<textarea name="t" rows="2" maxlength="300" placeholder="${T.ph}"></textarea>`:`<input name="t" maxlength="300" placeholder="${T.ph}">`}
        <button type="submit">${T.bt}</button></form>
@@ -344,6 +348,13 @@ function initComments(el,m){
       const cl=box.querySelector(".cl");cl.scrollTop=cl.scrollHeight;
       if(!r)toast("Comentário salvo neste navegador. Ele vai para todos quando o site estiver no ar.",3200);};
     const lg=box.querySelector('[data-act="login"]');if(lg)lg.onclick=e=>{e.stopPropagation();openSignup()};
+    // 1º clique arma ("confirmar?") por 4 s; o 2º exclui. Sem confirm() do navegador, que trava a página.
+    box.querySelectorAll("[data-cx]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=list[+b.dataset.cx];if(!c)return;
+      if(!b.dataset.armado){b.dataset.armado="1";b.textContent="confirmar?";b.classList.add("armado");clearTimeout(b._t);
+        b._t=setTimeout(()=>{if(b.isConnected){delete b.dataset.armado;b.textContent="excluir";b.classList.remove("armado")}},4000);return}
+      clearTimeout(b._t);b.disabled=true;
+      try{await apagarCmt(c.id);list=list.filter(x=>x!==c);render();toast("Comentário excluído.")}
+      catch(er){b.disabled=false;toast(er&&er.status===401?"Entre na sua conta para excluir.":(er&&er.erro)||"Não foi possível excluir o comentário.",3200)}});
   };
   render();
   loadCmts(m.id).then(d=>{if(d&&VW&&VW.m===m){online=true;list=d.concat(localCmts(m.id).filter(c=>c.local));render()}});

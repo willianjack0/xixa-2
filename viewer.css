@@ -384,7 +384,14 @@ body.vw-open{overflow:hidden}
 .vw-open #sgm{z-index:95}
 .cmt .ch{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .cmt .cl{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
-.cmt .ci{line-height:1.4;word-wrap:break-word}
+.cmt .ci{line-height:1.4;word-wrap:break-word;display:flex;align-items:center;gap:6px}
+.cmt .ci .cmt-t{flex:1;min-width:0}
+/* excluir: discreto (herda a cor da rede), mas com alvo de 44px sem esticar a linha */
+.cmt .cx{flex:none;min-height:48px;min-width:48px;margin:-14px -4px -14px 0;padding:0 6px;border:0;background:none;color:inherit;font:inherit;font-size:12px;opacity:.7;text-decoration:underline;cursor:pointer}
+.cmt .cx:hover,.cmt .cx:focus-visible{opacity:1}
+.cmt .cx:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:4px}
+.cmt .cx.armado{opacity:1;font-weight:700;text-decoration:none}
+.cmt .cx:disabled{opacity:.4;cursor:progress}
 .cmt .ci small{opacity:.6;font-size:.85em}
 .cmt .ce{opacity:.65;font-style:italic}
 .cmt .cf{display:flex;gap:6px;align-items:flex-end}
