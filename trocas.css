@@ -313,3 +313,69 @@
   .hj-tx .meter{max-width:none}
 }
 @media(max-width:330px){.tr-hoje{grid-template-columns:1fr}.tr-hoje .hj{box-shadow:inset 0 1px 0 var(--line)!important}.tr-hoje .hj:first-child{box-shadow:none!important}}
+
+/* =====================================================================================
+   Trocas mais visuais: passos desenhados com figurinhas, ofertas separadas em "dá / ainda não dá",
+   leque "qualquer uma que eu não tenha", a escolha com figurinhas (sem lista de texto) e o aviso de quais repetidas servem.
+   ===================================================================================== */
+/* leque de cartas viradas */
+.tc-q .tc-art{position:relative;background:linear-gradient(150deg,color-mix(in srgb,var(--rc) 78%,#000),var(--rc))}
+.tc-q .tc-art i,.tc-q .tc-art b{position:absolute;width:52%;aspect-ratio:3/4;border-radius:6px;border:2px solid #fff;background:color-mix(in srgb,var(--rc) 70%,#0b1420);box-shadow:0 2px 6px #0005}
+.tc-q .tc-art i:nth-child(1){transform:translateX(-24%) rotate(-14deg)}
+.tc-q .tc-art i:nth-child(2){transform:translateX(24%) rotate(14deg)}
+.tc-q .tc-art b{display:grid;place-items:center;color:#fff;font:800 26px/1 Rajdhani,sans-serif}
+.tc-nm{overflow-wrap:break-word;hyphens:auto}
+.serve,.tr-opt small.serve{color:var(--ok);font-weight:800}
+.tr-opt.off:not(label){cursor:default}
+/* abertura: texto de um lado, os três passos desenhados do outro */
+.tr-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 28px}
+.tr-hero-ac{justify-content:flex-start;margin-top:16px}
+.tr-passo3{grid-column:auto;margin:0;gap:8px}
+.tr-passo3 li{flex-direction:column;align-items:center;gap:8px;padding:12px 6px;text-align:center}
+.tr-passo3 strong{font-size:13px;line-height:1.25}
+.tr-passo3 .p3-fig{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;height:54px;width:100%;color:var(--brand-text)}
+.p3-fig i{display:grid;place-items:center;width:32px;height:44px;border-radius:6px;border:2px solid var(--panel);background:linear-gradient(150deg,#ffd86b,#e8a317);box-shadow:0 0 0 1px var(--line2),0 3px 8px #0002;font:800 22px/1 Rajdhani,sans-serif;font-style:normal}
+.p3-fig.rep i+i{margin-left:-20px;transform:rotate(8deg)}
+.p3-fig.falta i{background:transparent;border:2px dashed var(--brand);box-shadow:none;color:var(--brand-text)}
+.p3-fig b{width:auto;height:auto;background:none;color:var(--brand-text);font:800 18px/1 Inter,sans-serif}
+.p3-fig.troca i:last-child{background:linear-gradient(150deg,#7cc4ff,#2f6fd6)}
+/* filtro por raridade com a cor dela */
+.tr-chip i{width:11px;height:11px;border-radius:50%;background:var(--rc);margin-right:7px}
+/* as duas partes das ofertas */
+.tr-sec{margin:0 0 26px}
+.tr-sec h2{display:flex;align-items:center;gap:8px}
+.tr-sec h2 span{min-width:26px;padding:3px 8px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);color:var(--mut-strong);font:800 13px/1.3 Inter,sans-serif;text-align:center}
+.tr-sec.sim h2 span{background:color-mix(in srgb,var(--ok) 18%,var(--panel));color:var(--ok);box-shadow:none}
+.tr-sec>p{margin:2px 0 12px;font-size:14px;color:var(--mut-strong)}
+/* oferta: a figurinha que você ganha é a maior */
+.tr .of2 .of-troca{padding:14px 8px 16px;background:radial-gradient(70% 90% at 78% 50%,color-mix(in srgb,var(--rc) 20%,transparent),transparent 70%),var(--sunk)}
+.tr .of2 .recebo .tc{width:118px}
+.tr .of2 .dou .tc{width:92px}
+.of-serve{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.of-serve li{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 10px;border-radius:99px;font:700 13px/1.25 Inter,sans-serif;background:var(--sunk);color:var(--mut-strong);box-shadow:inset 0 0 0 1px var(--line)}
+.of-serve li small{font:600 12px Inter,sans-serif}
+.of-serve li.sim{background:color-mix(in srgb,var(--ok) 14%,var(--panel));color:var(--ok);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 40%,transparent)}
+/* oferecer: cada linha é a própria troca desenhada */
+.mt-lin{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border-radius:16px}
+.mt-lin .of-troca{background:none;box-shadow:none;padding:4px 40px}
+.mt-lin .mt-x{position:absolute;top:4px;right:4px;z-index:1}
+.mt-lin .mt-st{text-align:center;margin-top:16px}
+#hoje{margin-top:22px}
+.mt-quero{position:relative;display:block;padding:0;border-radius:10px;cursor:pointer}
+.mt-quero .tc{box-shadow:0 0 0 2px var(--panel),0 0 0 4px color-mix(in srgb,var(--brand) 60%,transparent)}
+.mt-quero:hover .tc{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--brand)}
+.mt-quero[disabled]{cursor:default;opacity:.7}.mt-quero[disabled] .mt-muda{display:none}
+.mt-muda{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);padding:4px 9px;border-radius:99px;background:var(--brand);color:var(--on-brand);font:800 12px/1.2 Inter,sans-serif;box-shadow:0 2px 6px #0003}
+.mt-vazia .of-troca{background:none;box-shadow:none;padding:0 0 8px}
+/* escolher o que quer */
+.tr-dlg.larga{max-width:760px}
+.tq-todas{display:flex;align-items:center;gap:16px;width:100%;padding:12px;border-radius:16px;text-align:left;background:var(--brand-soft);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line2);cursor:pointer}
+.tq-todas.on,.tq-todas:hover{box-shadow:inset 0 0 0 2px var(--brand)}
+.tq-todas>span:last-child{display:grid;gap:4px;min-width:0}
+.tq-todas>span>b{font:700 21px/1.15 Rajdhani,sans-serif}
+.tq-todas small{font:500 14px/1.4 Inter,sans-serif;color:var(--mut-strong)}
+.tq-ou{display:flex;align-items:center;gap:10px;margin:8px 0 0;color:var(--mut-strong);font:700 13px Inter,sans-serif}
+.tq-ou::before,.tq-ou::after{content:"";flex:1;height:1px;background:var(--line)}
+@media(max-width:860px){.tr-hero{grid-template-columns:minmax(0,1fr)}.tr-hero-ac .tr-bt{flex:1 1 160px}.tr-passo3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+@media(max-width:520px){.tr-passo3 li{padding:8px 4px}.tr-passo3 strong{font-size:12px}.mt-lin .of-troca{padding:4px 8px;gap:10px}.tr .tr-abas button{flex:1 1 0;padding:0 4px;gap:4px;font-size:13px;white-space:nowrap}.tr .tr-abas .ico{display:none}.tr .tr-abas .c,.tr .tr-abas .n{min-width:0;padding:2px 6px}}
+@media(max-width:360px){.tr .of2 .recebo .tc{width:104px}.tr .of2 .dou .tc{width:84px}.of-troca{gap:8px}}

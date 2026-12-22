@@ -5,6 +5,7 @@ import { criarApp } from './app.js';
 import { criarAutenticadorStub } from './auth-stub.js';
 import { criarAutenticador } from './auth/autenticador.js';
 import { lerConfigDiscord } from './auth/discord.js';
+import { lerConfigBot } from './lib/discord-bot.js';
 import { limparExpiradas } from './auth/sessao.js';
 import { agendarLimpezaEventosIp } from './lib/limpeza.js';
 import { agendarLimpezaArtes } from './lib/limpeza-arte.js';
@@ -23,6 +24,8 @@ await semearMemepedia(pool);
 
 // login com Discord: segredos só por arquivo (DISCORD_CLIENT_ID_FILE, DISCORD_CLIENT_SECRET_FILE, DISCORD_GUILD_ID_FILE)
 const discord = lerConfigDiscord();
+const bot = lerConfigBot(); // compartilhar no Discord: DISCORD_BOT_TOKEN_FILE (opcional)
+console.log(bot.token ? 'compartilhar no Discord: bot configurado' : 'compartilhar no Discord: sem bot (o site copia a imagem e abre o servidor)');
 const cookieSecure = process.env.COOKIE_SECURE !== '0'; // só desligue em teste/local sem HTTPS
 const origemSite = process.env.SITE_ORIGIN || (discord ? new URL(discord.redirectUri).origin : '');
 console.log(discord ? `login Discord: configurado (callback ${discord.redirectUri})` : 'login Discord: NÃO configurado (rotas /api/auth/discord respondem 503)');
@@ -38,7 +41,7 @@ const { server } = criarApp({
   chaveHmac: segredo('HMAC_KEY'),       // chave dos hashes (ip, visitante, banimento); sem ela cai no ADMIN_TOKEN
   ytKey: segredo('YT_API_KEY'), // opcional: sem chave, /api/yt-stats devolve {}
   autenticar: criarAutenticador({ stub, cookieSecure }), // sessão do login Discord; o stub só existe em dev/teste (allowlist)
-  auth: { discord, cookieSecure, origemSite }
+  auth: { discord, cookieSecure, origemSite, bot }
 });
 agendarLimpezaEventosIp(pool); // apaga eventos_meme_ip antigos: já no boot e a cada 6h
 agendarLimpezaArtes(pool, () => { const cfg = configDoAmbiente(); return cfg ? criarS3(cfg) : null; }); // artes pendentes: expira em 30 dias e apaga órfãos de pendentes/

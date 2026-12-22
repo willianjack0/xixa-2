@@ -1,0 +1,187 @@
+// Visual "do céu ao inferno": nuvens, rochas, fumaça e fogo (ceu.js/ceu.css + rodapé do theme.css) e o papiro do "Hoje na história".
+// Precisa do Playwright (sem ele os testes são pulados). node --test tests/front-ceu-inferno.test.js
+const test = require("node:test");
+const assert = require("node:assert");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+let chromium = null;
+for (const m of [process.env.PLAYWRIGHT_MODULE, "playwright"]) { if (!m) continue; try { ({ chromium } = require(m)); break; } catch { /* tenta o próximo */ } }
+const RAIZ = path.join(__dirname, "..");
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+const opts = { skip: chromium ? false : "playwright não instalado" };
+let srv, base, nav; const pedidos = [];
+test.before(async () => {
+  if (!chromium) return;
+  srv = await new Promise((ok) => { const s = http.createServer((q, r) => {
+    const u = decodeURIComponent(new URL(q.url, "http://x").pathname), a = path.join(RAIZ, u); pedidos.push(u);
+    if (!a.startsWith(RAIZ) || !fs.existsSync(a) || fs.statSync(a).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { "content-type": MIME[path.extname(a)] || "application/octet-stream" }); fs.createReadStream(a).pipe(r);
+  }).listen(0, "127.0.0.1", () => ok(s)); });
+  base = `http://127.0.0.1:${srv.address().port}`;
+  nav = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+});
+test.after(async () => { await nav?.close(); srv?.close(); });
+async function abrir({ w = 1280, tema = "light", url = "index.html", mov = "no-preference", dia } = {}) {
+  const ctx = await nav.newContext({ viewport: { width: w, height: 850 }, reducedMotion: mov });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch { /* sem storage */ } }, tema);
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  const page = await ctx.newPage(), erros = [];
+  if (dia) await page.clock.setFixedTime(new Date(dia + "T12:00:00")); // a página inicial muda com o dia (com ou sem meme na data)
+  page.on("pageerror", (e) => erros.push(e.message));
+  await page.goto(`${base}/${url}`); await page.waitForSelector("#today .folha"); await page.waitForTimeout(400);
+  return { page, erros, fechar: () => ctx.close() };
+}
+
+// papiro: nada pode passar da borda rasgada (o "há N anos" já saiu por baixo). Confere os cantos de cada texto contra o alfa da arte.
+for (const [w, url] of [[1280, "index.html"], [1280, "index.html?ala=lgbt"], [390, "index.html"], [390, "index.html?ala=lgbt"], [320, "index.html"]]) {
+  test(`papiro ${w}px ${url}: mês, dia, ano e "há N anos" ficam dentro do papel, com 4px de folga`, opts, async () => {
+    const { page, fechar } = await abrir({ w, url });
+    const fora = await page.evaluate(async () => {
+      const im = new Image(); im.src = "/tema/papiro.webp"; await im.decode();
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      const box = document.querySelector("#today"), ruins = [];
+      const casos = [["setembro", "28", "2003", "há 23 anos"], ["fevereiro", "20", "2000", "há 26 anos"], ["Do acervo", "2006", null, "há 20 anos"]];
+      for (const [mes, dia, ano, ha] of casos) {
+        box.querySelector(".hj-slide,.folha").closest("#today").querySelector(".folha").outerHTML =
+          `<div class="folha"><small>${mes}</small><b${ano ? "" : ' class="a4"'}>${dia}</b>${ano ? `<em>${ano}</em>` : ""}<span class="ago-b">${ha}</span></div>`;
+        const f = box.querySelector(".folha"); f.style.transform = "none"; f.style.transition = "none"; const F = f.getBoundingClientRect();
+        for (const e of f.children) {
+          const r = document.createRange(); r.selectNodeContents(e); const t = e.matches(".ago-b") ? e.getBoundingClientRect() : r.getBoundingClientRect(), g = 4;
+          // a caixa da letra tem sobra em cima e embaixo: para os números vale o miolo dela
+          const corte = e.matches(".ago-b") ? 0 : t.height * .18;
+          for (const [px, py] of [[t.left - g, t.top + corte], [t.right + g, t.top + corte], [t.left - g, t.bottom - corte + (corte ? 0 : g)], [t.right + g, t.bottom - corte + (corte ? 0 : g)]]) {
+            const X = Math.round((px - F.left) / F.width * im.width), Y = Math.round((py - F.top) / F.height * im.height);
+            const a = X < 0 || Y < 0 || X >= im.width || Y >= im.height ? 0 : x.getImageData(X, Y, 1, 1).data[3];
+            if (a < 250) ruins.push(`${e.textContent} (${X},${Y})`);
+          }
+        }
+      }
+      return ruins;
+    });
+    assert.deepStrictEqual(fora, []);
+    await fechar();
+  });
+}
+
+test("papiro: letras escuras no papel e brancas na etiqueta, nos dois temas (contraste 7:1 ou mais)", opts, async () => {
+  for (const tema of ["light", "dark"]) {
+    const { page, fechar } = await abrir({ tema });
+    const r = await page.evaluate(() => {
+      const L = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((n) => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const cr = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+      const papel = "rgb(235,222,180)", s = getComputedStyle(document.querySelector("#today .ago-b"));
+      return [...document.querySelectorAll("#today .folha :is(small,b,em)")].map((e) => cr(getComputedStyle(e).color, papel)).concat(cr(s.color, s.backgroundColor));
+    });
+    assert.ok(Math.min(...r) >= 7, `${tema}: ${r.map((n) => n.toFixed(1))}`);
+    await fechar();
+  }
+});
+
+test("home: céu, descida e rochas atrás do conteúdo, no lugar certo e sem receber clique", opts, async () => {
+  const { page, erros, fechar } = await abrir();
+  const r = await page.evaluate(() => {
+    const y = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.top + scrollY, b.bottom + scrollY]; };
+    return { nuvens: document.querySelectorAll(".ceu .cm").length, raios: !!document.querySelector(".ceu .rays"), limiar: y(".limiar"), facts: y(".facts"), rod: y(".ft-band"), meio: y(".meio"),
+      clique: [".ceu", ".meio", ".limiar", ".ft-inferno"].map((s) => getComputedStyle(document.querySelector(s)).pointerEvents), oculto: [".ceu", ".meio", ".limiar", ".ft-inferno"].every((s) => document.querySelector(s).getAttribute("aria-hidden") === "true"), sobra: document.documentElement.scrollWidth - innerWidth };
+  });
+  assert.strictEqual(r.nuvens, 2); assert.ok(r.raios, "os raios do logo continuam");
+  assert.ok(r.limiar[0] < r.facts[0] && Math.abs(r.limiar[1] - r.rod[0]) <= 1, "rochas encostam no rodapé");
+  assert.ok(Math.abs(r.meio[1] - r.rod[0]) <= 1, "sem vão antes do rodapé");
+  assert.deepStrictEqual(r.clique, ["none", "none", "none", "none"]); assert.ok(r.oculto); assert.ok(r.sobra <= 0, "sem rolagem para o lado");
+  assert.deepStrictEqual(erros, []);
+  await fechar();
+});
+
+test("a fumaça se mexe; com movimento reduzido tudo fica parado (e continua desenhado)", opts, async () => {
+  const foto = (page) => page.evaluate(() => { const c = document.querySelector(".fumaca"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0, n = 0; for (let i = 3; i < d.length; i += 44) { if (d[i]) n++; h = (h * 31 + d[i] + d[i - 1]) | 0; } return { h, n }; });
+  for (const mov of ["no-preference", "reduce"]) {
+    const { page, fechar } = await abrir({ mov });
+    await page.evaluate(() => document.querySelector(".facts").scrollIntoView()); await page.waitForTimeout(300);
+    const a = await foto(page); await page.waitForTimeout(500); const b = await foto(page);
+    assert.ok(a.n > 100, "fumaça desenhada");
+    assert.strictEqual(a.h !== b.h, mov === "no-preference");
+    if (mov === "reduce") assert.deepStrictEqual(await page.evaluate(() => [".ceu .cm", ".rays", ".fogo"].map((s) => getComputedStyle(document.querySelector(s))[s === ".fogo" ? "backgroundImage" : "animationName"].replace(/.*tema\//, "").replace(/".*/, ""))), ["none", "none", "fogo.webp"]);
+    await fechar();
+  }
+});
+
+// o fundo destes textos é desenhado atrás (não é ancestral deles): mede pelos pixels da tela, com o texto escondido e a cena parada
+for (const w of [390, 820, 1280]) test(`textos sobre as rochas ${w}px: contraste 4,5:1 com o que está atrás (pior caso de cada letra)`, opts, async () => {
+  for (const [tema, url] of [["light", "index.html"], ["dark", "index.html"], ["light", "index.html?ala=lgbt"], ["dark", "index.html?ala=lgbt"]]) {
+    const { page, fechar } = await abrir({ w, tema, url, mov: "reduce" });
+    await page.evaluate(() => { const b = document.querySelector(".facts").getBoundingClientRect(); scrollTo(0, b.top + scrollY - 120); }); await page.waitForTimeout(300);
+    const L = await page.evaluate(() => [...document.querySelectorAll(".facts b,.facts span,.note")].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((r) => r.width > 4).map((r) => ({ t: e.textContent.slice(0, 20), x: r.x, y: r.y, w: r.width, h: r.height, cor: getComputedStyle(e).color })); }));
+    await page.addStyleTag({ content: ".facts *,.note{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}" });
+    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    const img = (await page.screenshot()).toString("base64");
+    const ruins = await page.evaluate(async ([img, L]) => {
+      const i = new Image(); i.src = "data:image/png;base64," + img; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
+      const lum = (v) => { v = v.map((n) => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const out = [];
+      for (const r of L) { if (r.y + r.h > innerHeight) continue; const d = x.getImageData(r.x, r.y, r.w, r.h).data, l = []; for (let k = 0; k < d.length; k += 4) l.push(lum([d[k], d[k + 1], d[k + 2]])); l.sort((a, b) => a - b); // 98%: uma brasa de poucos pixels não conta
+        const pior = l[Math.floor(l.length * .98)], cr = (lum(r.cor.match(/[\d.]+/g).slice(0, 3).map(Number)) + .05) / (pior + .05); if (cr < 4.5) out.push(`${r.t} ${cr.toFixed(2)}`); }
+      return out;
+    }, [img, L]);
+    assert.ok(L.length >= 8); assert.deepStrictEqual(ruins, [], `${tema} ${url}`);
+    await fechar();
+  }
+});
+
+test("bateria: a fumaça só é desenhada quando está na tela, em poucas vezes por segundo e em telas pequenas", opts, async () => {
+  const { page, fechar } = await abrir({ w: 390 });
+  await page.evaluate(() => { window.__n = 0; const o = CanvasRenderingContext2D.prototype.clearRect; CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.matches(".fumaca")) window.__n++; return o.apply(this, a); }; });
+  const conta = async (ms) => { await page.evaluate(() => { window.__n = 0; }); await page.waitForTimeout(ms); return page.evaluate(() => window.__n / 2); }; // 2 telas por quadro
+  assert.strictEqual(await conta(600), 0, "no topo da página fica parada");
+  await page.evaluate(() => document.querySelector(".facts").scrollIntoView()); await page.waitForTimeout(400);
+  const n = await conta(1000); assert.ok(n >= 3 && n <= 17, "quadros por segundo: " + n);
+  const area = await page.evaluate(() => [...document.querySelectorAll(".fumaca")].reduce((t, c) => t + c.width * c.height, 0)); assert.ok(area < 200000, "área desenhada " + area);
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+  assert.strictEqual(await conta(600), 0, "voltou ao topo: para de novo");
+  await fechar();
+});
+
+test("trocar o tema redesenha o céu (estrelas só no noturno), sem duplicar nada", opts, async () => {
+  const { page, fechar } = await abrir();
+  const ver = () => page.evaluate(() => ({ est: document.querySelectorAll(".est").length, pisca: document.querySelectorAll(".pisca").length, n: document.querySelectorAll(".ceu,.meio,.limiar,.rays-wrap").length }));
+  assert.deepStrictEqual(await ver(), { est: 0, pisca: 0, n: 4 });
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; }); await page.waitForTimeout(200);
+  assert.deepStrictEqual(await ver(), { est: 1, pisca: 12, n: 4 });
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; }); await page.waitForTimeout(200);
+  assert.deepStrictEqual(await ver(), { est: 0, pisca: 0, n: 4 });
+  await fechar();
+});
+
+test("noite: sem lua nem constelações; as estrelas que brilham ficam fora dos textos e brilham só de vez em quando", opts, async () => {
+  for (const dia of ["2026-12-21", "2026-12-22"]) for (const [w, url] of [[1280, "index.html"], [1280, "index.html?ala=lgbt"], [1500, "index.html"], [1900, "index.html"], [1000, "index.html"], [820, "index.html"], [390, "index.html"], [390, "index.html?ala=lgbt"], [320, "index.html"]]) {
+    const { page, fechar } = await abrir({ w, url, tema: "dark", dia });
+    const r = await page.evaluate(() => {
+      const E = [...document.querySelectorAll(".pisca")].filter((e) => getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden"), bate = [], it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const D = E.map((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(e).width) * .3]; });
+      while (it.nextNode()) { const n = it.currentNode; if (!n.data.trim() || n.parentElement.closest("script,style,.ceu,.ala-faixa") || !n.parentElement.offsetParent || getComputedStyle(n.parentElement).visibility === "hidden") continue; const g = document.createRange(); g.selectNodeContents(n); for (const b of g.getClientRects()) if (D.some(([x, y, d]) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < d)) bate.push(n.data.trim().slice(0, 30)); }
+      return { bate, n: E.length, tempos: E.map((e) => parseFloat(getComputedStyle(e).animationDuration)), lua: document.querySelectorAll(".lua").length, linhas: document.querySelectorAll(".noite path").length };
+    });
+    assert.deepStrictEqual(r.bate, [], `${dia} ${w}px ${url}`); assert.ok(r.n >= 6, `${w}px: ${r.n} estrelas`); assert.ok(r.tempos.every((t) => t >= 9), "intervalo longo"); assert.ok(new Set(r.tempos).size >= r.n - 1, "cada uma no seu tempo");
+    assert.strictEqual(r.lua, 0); assert.strictEqual(r.linhas, 1, "só a estrela cadente");
+    await fechar();
+  }
+});
+
+test("ala LGBTQIAPN+: nuvens com arco-íris e fogo nas cores da bandeira; fora dela, não", opts, async () => {
+  for (const [url, sim] of [["index.html?ala=lgbt", true], ["index.html", false]]) {
+    const { page, fechar } = await abrir({ url });
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ nuvem: !!document.querySelector('.ceu [style*="mix-blend-mode"]'), fogo: getComputedStyle(document.querySelector(".ft-inferno .fogo"), "::after").mixBlendMode === "hue" }));
+    assert.deepStrictEqual(r, { nuvem: sim, fogo: sim });
+    await fechar();
+  }
+});
+
+test("o fogo do rodapé só é baixado quando a pessoa chega perto dele", opts, async () => {
+  pedidos.length = 0;
+  const { page, fechar } = await abrir();
+  assert.ok(!pedidos.includes("/tema/fogo-anim.webp"), "não baixa no topo da página");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(500);
+  assert.ok(pedidos.includes("/tema/fogo-anim.webp"));
+  await fechar();
+});

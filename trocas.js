@@ -54,6 +54,11 @@
       (opt.qt ? '<span class="tc-qt">' + esc(opt.qt) + '</span>' : "") + '</span>';
   }
 
+  // o lado "qualquer uma que eu não tenha" de uma oferta: um leque de cartas viradas com a cor da raridade
+  function miniQualquer(r) {
+    return '<span class="tc tc-q ' + esc(r) + '" style="--rc:var(--' + esc(r) + ')"><span class="tc-art"><i></i><i></i><b>?</b></span><span class="tc-nm">Qualquer uma</span><span class="tc-r">' + esc(r) + '</span></span>';
+  }
+
   // ---- motivos de bloqueio: a API manda { erro, codigo }; a tela tem o texto (uma frase + o que fazer) ----
   var MOTIVOS = {
     carta_unica: "Carta única: ela fica no seu álbum. Só dá pra trocar cópia repetida.",
@@ -81,7 +86,10 @@
     oferta_encerrada: "Essa troca acabou de ser aceita, cancelada ou venceu.",
     propria_oferta: "Você não pode aceitar a sua própria oferta.",
     troca_desativada: "As trocas estão desligadas no momento. Volte mais tarde.",
-    carta_inexistente: "Essa carta não existe mais."
+    carta_inexistente: "Essa carta não existe mais.",
+    nenhuma_serve: "Suas repetidas dessa raridade a pessoa já tem. Quando sair outra no pacote, volte aqui.",
+    destinatario_nada_serve: "Essa pessoa não tem repetida dessa raridade que falte no seu álbum.",
+    escolha_a_carta: "Escolha qual repetida você entrega."
   };
   var OFERTA_SUMIU = { oferta_inexistente: 1, oferta_expirada: 1, oferta_encerrada: 1 };
   // texto para um erro da API ({status, erro, codigo}) ou para um código solto (bloqueio.codigo)
@@ -152,7 +160,8 @@
 
   // ---- textos de ajuda ----
   var AJUDA = [
-    ["Como funciona a troca?", "Você oferece uma figurinha repetida e pede outra da mesma raridade que ainda não tem. Quando alguém aceita, as duas trocam de álbum na hora e cada um ganha moedas."],
+    ["Como funciona a troca?", "Você oferece uma figurinha repetida e pede outra da mesma raridade que ainda não tem: pode ser uma específica ou “qualquer uma que eu não tenha”. Quando alguém aceita, as duas trocam de álbum na hora e cada um ganha moedas."],
+    ["O que é “qualquer uma que eu não tenha”?", "Você aceita qualquer figurinha da mesma raridade que falte no seu álbum. O site confere sozinho e mostra para a outra pessoa quais repetidas dela servem e quais você já tem."],
     ["Quais cartas posso trocar?", "Só as cópias extras. A primeira cópia de cada carta nunca sai do seu álbum. Cartas Míticas ficam fora das trocas por enquanto."],
     ["Por que não posso pedir qualquer carta?", "A troca é 1 por 1, entre cartas da mesma raridade, e quem recebe precisa ainda não ter a carta. Assim os dois sempre ganham figurinha nova."],
     ["Quantas trocas posso fazer?", "3 trocas concluídas por dia (o dia vira à meia-noite de Brasília), até 5 ofertas abertas ao mesmo tempo e, com a mesma pessoa, 1 troca por dia e 3 por semana."],
@@ -186,6 +195,40 @@
     return dlg;
   }
   function fechar() { if (dlg && dlg.open) dlg.close(); }
+
+  // ---- aceitar uma oferta (página de trocas e perfil) ----
+  // o: oferta da API. opt: { quem, qtd: {id:n}, disp: {id:livres}, limites, depois(resposta), sumiu() }.
+  // Na oferta "qualquer uma que eu não tenha" a pessoa escolhe aqui qual repetida entrega; o servidor já disse quais servem (o.servem).
+  function aceitar(o, opt) {
+    opt = opt || {};
+    var qtd = opt.qtd || {}, L = opt.limites, rec = info(o.oferecida), nova = !(qtd[rec.id] > 0);
+    var servem = o.qualquer ? (o.servem || []).map(info) : [], dou = o.qualquer ? (servem.length === 1 ? servem[0] : null) : info(o.pedida);
+    var naoServem = o.qualquer && opt.disp ? Object.keys(opt.disp).filter(function (id) { return opt.disp[id] > 0 && (o.servem || []).indexOf(id) < 0; }).map(info).filter(function (c) { return c.r === rec.r && c.id !== rec.id; }) : [];
+    function desenhar() {
+      var n = dou ? qtd[dou.id] || 0 : 0;
+      dialogo('<form method="dialog" class="tr-f"><h2 id="trDlgT">' + (o.qualquer && !dou ? "Qual você entrega?" : "Aceitar a troca?") + '</h2>' +
+        '<div class="tr-conf"><div><span class="rot">Você dá</span>' + (dou ? mini(dou) : miniQualquer(rec.r)) + '</div><span class="seta" aria-hidden="true">⇄</span><div><span class="rot">Você recebe</span>' + mini(rec) + '</div></div>' +
+        (o.qualquer ? '<fieldset class="tr-lado"><legend>Suas repetidas que servem</legend><div class="tr-grade" role="radiogroup" aria-label="Suas repetidas que servem">' + servem.map(function (c) {
+          var on = dou && dou.id === c.id;
+          return '<label class="tr-opt' + (on ? " on" : "") + '"><input type="radio" name="entrego" value="' + esc(c.id) + '"' + (on ? " checked" : "") + '>' + mini(c, qtd[c.id] ? { qt: "×" + qtd[c.id] } : {}) + '<small class="serve">✓ Serve</small></label>';
+        }).join("") + naoServem.map(function (c) { return '<span class="tr-opt off">' + mini(c, { dim: true }) + '<small>✕ Já tem</small></span>'; }).join("") + '</div></fieldset>' : "") +
+        (dou ? '<p class="tr-resumo">Você dá 1 <b>' + esc(dou.name) + '</b>' + (n > 1 ? " (fica com " + (n - 1) + ")" : "") + ' e ganha <b>' + esc(rec.name) + '</b>' + (opt.quem ? " de " + esc(opt.quem) : "") + (nova ? ", que é nova" : "") + '.' +
+          (L && num(L.trocas_hoje) && L.trocas_hoje >= L.trocas_max ? " Você já fez as trocas do dia: ela vale a carta, mas não paga moedas." : "") + '</p>' : "") +
+        '<p class="tr-erro" role="alert" id="trErro"></p><div class="tr-rod"><button type="button" class="tr-bt" id="trVolta">Voltar</button><button type="submit" class="tr-bt pri" id="trOk"' + (dou ? " autofocus" : " disabled") + '>Confirmar troca</button></div></form>');
+      dlg.querySelectorAll("input[name=entrego]").forEach(function (r) { r.onchange = function () { dou = info(r.value); desenhar(); var m = dlg.querySelector("input[name=entrego]:checked"); if (m) m.focus(); }; });
+      dlg.querySelector("#trVolta").onclick = fechar;
+      dlg.querySelector("form").onsubmit = function (ev) {
+        ev.preventDefault(); if (!dou) return;
+        var bt = dlg.querySelector("#trOk"); bt.disabled = true;
+        Api.trocaAceitar(o.id, { silencioso: true }, o.qualquer ? dou.id : null).then(function (r) { if (opt.depois) opt.depois(r, rec, nova); else fechar(); }, function (e) {
+          if (e && e.status === 401) return;
+          if (e && OFERTA_SUMIU[e.codigo]) { fechar(); toast(textoMotivo(e), 3600); if (opt.sumiu) opt.sumiu(); return; }
+          bt.disabled = false; dlg.querySelector("#trErro").textContent = textoMotivo(e);
+        });
+      };
+    }
+    desenhar();
+  }
 
   // ---- proposta direta a partir do perfil: o que ela tem e falta pra você / o que você tem e falta pra ela ----
   // match: { ela_tem: [carta], voce_tem: [carta] } (calculado pelo perfil com o álbum de quem visita; o servidor confere de novo). Escolher um de cada lado (mesma raridade) monta a proposta.
@@ -229,6 +272,6 @@
   window.Trocas = {
     MOTIVOS: MOTIVOS, OFERTA_SUMIU: OFERTA_SUMIU, normLimites: normLimites, restantesTexto: restantesTexto, SEM_GATO: SEM_GATO, info: info, idDe: idDe, mini: mini, sincronizar: sincronizar,
     textoMotivo: textoMotivo, limitesHTML: limitesHTML, sequenciaHTML: sequenciaHTML, inaptaTexto: inaptaTexto, viraEm: viraEm,
-    ajudaHTML: ajudaHTML, dialogo: dialogo, fechar: fechar, propor: propor, IDX: IDX
+    ajudaHTML: ajudaHTML, dialogo: dialogo, fechar: fechar, propor: propor, aceitar: aceitar, miniQualquer: miniQualquer, IDX: IDX
   };
 })();

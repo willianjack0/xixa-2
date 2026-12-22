@@ -60,7 +60,9 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) te
   const bt = page.locator(".cq-vit button.cq-vit-i").first();
   await bt.click();
   await page.waitForSelector("dialog.cq-zoom[open]");
-  await page.waitForTimeout(700);
+  // espera a abertura terminar (o emblema cresce do tamanho da vitrine até o final), em vez de um tempo fixo
+  await page.waitForFunction(() => { const c = document.querySelector("dialog.cq-zoom .cq-zoom-in"), e = c.querySelector(".cq-zoom-e");
+    return !c.classList.contains("entrando") && !e.style.transform && [c, e].every((x) => x.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState === "finished")); });
   const r = await page.evaluate(() => { const d = document.querySelector("dialog.cq-zoom .cq-zoom-in").getBoundingClientRect(), e = document.querySelector("dialog.cq-zoom .cq-zoom-e svg").getBoundingClientRect();
     return { t: document.getElementById("cqZT").textContent, centro: Math.abs((d.left + d.right) / 2 - innerWidth / 2), dentro: d.left >= 0 && d.right <= innerWidth && d.top >= 0 && d.bottom <= innerHeight + 1, emblema: e.width, lista: !!document.querySelector("dialog.cq-dlg[open]") }; });
   assert.strictEqual(r.t, "A Vida Presta!");
@@ -69,7 +71,7 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) te
   assert.ok(!r.lista, "tocar no emblema não abre a lista toda");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog.cq-zoom[open]"));
-  assert.ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains("cq-vit-i")), "foco volta ao emblema");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.classList.contains("cq-vit-i")); // foco volta ao emblema
   // o resto da vitrine continua abrindo a lista completa
   await page.click(".cq-vit-topo");
   await page.waitForSelector("dialog.cq-dlg[open]");

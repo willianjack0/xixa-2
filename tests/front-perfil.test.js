@@ -181,7 +181,7 @@ test("menu da conta: clicar no avatar abre Ver/Editar perfil e Editar gatinho; E
   await page.click(".sg-acct");
   assert.strictEqual(await page.getAttribute(".sg-acct", "aria-expanded"), "true");
   const itens = await page.$$eval("#acct-menu [role=menuitem]", (l) => l.map((x) => x.textContent.trim()));
-  assert.deepStrictEqual(itens, ["Ver o meu perfil", "Editar o meu perfil", "Editar gatinho e apelido", "Sair"]); // "Sair" entrou no menu do gatinho (PR #269)
+  assert.deepStrictEqual(itens, ["Ver o meu perfil", "Editar o meu perfil", "Editar gatinho e apelido", "Seu progresso", "Meus envios", "Sair"]); // "Sair" entrou no menu do gatinho (PR #269)
   await page.keyboard.press("Escape");
   assert.strictEqual(await page.isHidden("#acct-menu"), true);
   await page.click(".sg-acct"); await page.click("#acct-menu a[href='perfil.html#editar']");

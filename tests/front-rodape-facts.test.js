@@ -54,21 +54,16 @@ async function abrir(pagina, { w, h, tema = "light", relogio = false }) {
 }
 
 const R = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom }; })()`;
-const geo = (page) => page.evaluate(`({ fq: ${R(".nsft2 .fq-in")}, legal: ${R(".nsft2 .ft-legal")}, boneco: ${R(".nsft2 .ft-boneco")}, band: ${R(".nsft2 .ft-band-in")}, art: ${R(".nsft2 .fq-art")}, vw: innerWidth })`);
+const geo = (page) => page.evaluate(`({ fq: ${R(".nsft2 .fq-in")}, legal: ${R(".nsft2 .ft-legal")}, band: ${R(".nsft2 .ft-band-in")}, art: ${R(".nsft2 .fq-art")}, vw: innerWidth })`);
 
 for (const [w, h] of [[390, 844], [360, 740]]) {
-  test(`rodapé ${w}px: cartão antes do texto legal, coluna única, centrado; boneco 96px em cima do cartão`, opts, async () => {
+  test(`rodapé ${w}px: cartão antes do texto legal, coluna única, centrado`, opts, async () => {
     const { ctx, page, erros } = await abrir("/index.html", { w, h });
     const g = await geo(page);
     assert.ok(g.fq.b <= g.legal.y + 1, `cartão antes do legal: fq.b=${g.fq.b} legal.y=${g.legal.y}`);
     assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector(".nsft2 .ft-band-in")).gridTemplateColumns.trim().split(/\s+/).length), 1, "coluna única");
     assert.ok(Math.abs(g.fq.x - (g.vw - g.fq.r)) <= 1, `cartão centrado: esq=${g.fq.x} dir=${g.vw - g.fq.r}`);
     assert.ok(g.fq.w >= g.vw - 40, `cartão largo: ${g.fq.w}`);
-    assert.ok(Math.abs(g.boneco.h - 96) <= 2, `boneco ~96px: ${g.boneco.h}`);
-    assert.ok(g.boneco.b <= g.fq.y + 0.5, `boneco não desce sobre o cartão: boneco.b=${g.boneco.b} fq.y=${g.fq.y}`);
-    assert.ok(g.fq.y - g.boneco.b <= 24, `boneco ancorado ao topo do cartão: folga ${g.fq.y - g.boneco.b}`);
-    assert.ok(g.boneco.r <= g.fq.r && g.boneco.x >= g.fq.x, "boneco alinhado ao cartão");
-    assert.ok(g.boneco.y >= g.band.y - 24, "boneco não invade o conteúdo acima");
     const sw = await page.evaluate(() => { const c = document.querySelector(".nsft2 .fq-in").getBoundingClientRect(); const fora = [...document.querySelectorAll(".nsft2 .fq-in .fq-txt *,.nsft2 .fq-in .fq-acts *,.nsft2 .fq-in .fq-art")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > c.right + 0.5).map((e) => e.className || e.tagName); return [document.documentElement.scrollWidth, document.documentElement.clientWidth, fora]; });
     assert.ok(sw[0] <= sw[1], "sem overflow horizontal da página: " + sw);
     assert.deepStrictEqual(sw[2], [], "nada do cartão passa da borda dele");
@@ -114,19 +109,18 @@ test("rodapé no escuro (390px): mesma ordem e geometria", opts, async () => {
   const g = await geo(page);
   assert.ok(g.fq.b <= g.legal.y + 1);
   assert.ok(Math.abs(g.fq.x - (g.vw - g.fq.r)) <= 1);
-  assert.ok(g.boneco.b <= g.fq.y + 0.5);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
 
-test("rodapé desktop 1280px não regride: legal | cartão | boneco, 3 colunas, botões lado a lado", opts, async () => {
+test("rodapé desktop 1280px não regride: legal | cartão | espaço do fogo, 3 colunas, botões lado a lado", opts, async () => {
   const { ctx, page, erros } = await abrir("/index.html", { w: 1280, h: 800 });
   const g = await geo(page);
-  assert.ok(g.legal.x < g.fq.x && g.fq.x < g.boneco.x, "ordem legal, cartão, boneco");
+  assert.ok(g.legal.x < g.fq.x, "ordem legal, cartão");
+  assert.strictEqual(await page.evaluate(() => document.querySelectorAll(".ft-boneco").length), 0, "sem o boneco");
   assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector(".nsft2 .ft-band-in")).gridTemplateColumns.trim().split(/\s+/).length), 3);
   assert.ok(g.fq.w >= 300 && g.fq.w <= 352, "cartão " + g.fq.w);
   assert.ok(Math.abs(g.art.w - 52) <= 1, "telefone 52px: " + g.art.w);
-  assert.ok(Math.abs(g.boneco.h - 190) <= 2, "boneco 190px: " + g.boneco.h);
   const tops = await page.$$eval(".nsft2 .fq-acts .fq-go", (l) => l.map((b) => Math.round(b.getBoundingClientRect().y)));
   // o cartão agora tem um botão só ("Mandar feedback"); se voltar a ter dois, ficam lado a lado
   assert.ok(tops.length >= 1, "botão do cartão");
@@ -149,6 +143,7 @@ test("rodapé tablet 768px: sem overflow", opts, async () => {
 const medirFacts = () => {
   const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
   const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  // (o contraste dos textos sobre as rochas é medido por pixel no front-ceu-inferno.test.js)
   const bgDe = (el) => { for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0.95) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
   const opac = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
   const ratio = (el) => { const fg = parse(getComputedStyle(el).color), bg = bgDe(el), o = opac(el); const a = fg.a * o; const ef = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) }; const x = lum(ef), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -158,14 +153,13 @@ const medirFacts = () => {
     n: fs.length, caixas,
     fontes: [...document.querySelectorAll(".fact b,.fact span,.note")].map((e) => [e.className || e.tagName, parseFloat(getComputedStyle(e).fontSize)]),
     opac: [...document.querySelectorAll(".fact,.facts,.note")].map((e) => opac(e)),
-    contraste: [...document.querySelectorAll(".fact b,.fact span,.note")].map((e) => [e.tagName + ":" + e.textContent.trim().slice(0, 14), +ratio(e).toFixed(2)]),
     timerB: document.getElementById("timerB").textContent, timer: document.getElementById("timer").textContent,
     sw: [document.documentElement.scrollWidth, document.documentElement.clientWidth]
   };
 };
 
 for (const [w, h] of [[390, 844], [360, 740]]) for (const tema of ["light", "dark"]) {
-  test(`facts ${w}px (${tema}): grade 2x2, 13px, sem opacity, contraste >= 4,5:1, nota >= 12px`, opts, async () => {
+  test(`facts ${w}px (${tema}): grade 2x2, 13px, sem opacity, nota >= 12px`, opts, async () => {
     const { ctx, page, erros } = await abrir("/index.html", { w, h, tema });
     const m = await page.evaluate(medirFacts);
     assert.strictEqual(m.n, 4, "as 4 frases continuam");
@@ -175,14 +169,13 @@ for (const [w, h] of [[390, 844], [360, 740]]) for (const tema of ["light", "dar
     assert.ok(m.fontes.every(([c, f]) => f >= 12), "fontes >= 12px: " + JSON.stringify(m.fontes));
     assert.ok(m.fontes.filter(([c]) => c !== "note").every(([c, f]) => f >= 13), "frases 13px");
     assert.ok(m.opac.every((o) => o === 1), "sem opacity: " + m.opac);
-    assert.deepStrictEqual(m.contraste.filter(([, r]) => r < 4.5), [], "contraste < 4,5: " + JSON.stringify(m.contraste));
     assert.ok(m.sw[0] <= m.sw[1], "sem overflow");
     assert.deepStrictEqual(erros, []);
     await ctx.close();
   });
 }
 
-test("facts 1280px: uma linha só com as 4 frases, contraste e fontes ok (claro e escuro)", opts, async () => {
+test("facts 1280px: uma linha só com as 4 frases e fontes ok (claro e escuro)", opts, async () => {
   for (const tema of ["light", "dark"]) {
     const { ctx, page, erros } = await abrir("/index.html", { w: 1280, h: 800, tema });
     const m = await page.evaluate(medirFacts);
@@ -191,7 +184,6 @@ test("facts 1280px: uma linha só com as 4 frases, contraste e fontes ok (claro 
     assert.strictEqual(new Set(m.caixas.map((c) => c.x)).size, 4, "4 colunas");
     assert.ok(new Set(m.caixas.map((c) => c.w)).size === 1, "colunas balanceadas (mesma largura)");
     assert.ok(m.opac.every((o) => o === 1));
-    assert.deepStrictEqual(m.contraste.filter(([, r]) => r < 4.5), [], tema + ": " + JSON.stringify(m.contraste));
     assert.deepStrictEqual(erros, []);
     await ctx.close();
   }

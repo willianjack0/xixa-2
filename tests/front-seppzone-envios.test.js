@@ -184,6 +184,20 @@ test("pedido de remoção: POST /api/remocoes (nome, motivo, contato), confirma 
   await ctx.close();
 });
 
+test("pedido de remoção: abre no campo do nome e não puxa o cursor de quem já começou a escrever", opts, async () => {
+  const { ctx, page } = await abrir("/index.html");
+  await page.evaluate(() => openFeedback("remocao"));
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "fbSol");
+  for (const [campo, outro] of [["#fbSol", "#fbMsg"], ["#fbC", "#fbSol"]]) {
+    await page.evaluate(() => { document.getElementById("fbm").classList.remove("open"); document.activeElement.blur(); document.getElementById("fbF").reset(); openFeedback("remocao"); });
+    await page.focus(campo); await page.keyboard.type("Dono do vídeo", { delay: 10 });
+    assert.deepStrictEqual(await page.evaluate(([a, b]) => [document.querySelector(a).value, document.querySelector(b).value], [campo, outro]), ["Dono do vídeo", ""], campo);
+  }
+  await page.evaluate(() => { document.getElementById("fbm").classList.remove("open"); document.activeElement.blur(); openFeedback("ideia"); });
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "fbMsg");
+  await ctx.close();
+});
+
 test("pedido de remoção: exige nome e motivo; falha de servidor/rede NÃO some em silêncio", opts, async () => {
   const a = await abrir("/index.html");
   await abrirRemocao(a.page, { nome: "" });
@@ -249,9 +263,9 @@ test("envio de meme completo: rede reconhecida, minuto do link, data presa ao an
   assert.match(await page.textContent("#sUr"), /não reconhecido/);
   await page.fill("#sU", "https://www.tiktok.com/@alguem/video/1234567890123");
   assert.strictEqual(await page.textContent("#sUr"), "TikTok");
-  assert.ok(await page.isDisabled("#sI"), "começar em só no YouTube");
+  assert.ok(await page.isDisabled("#sIm") && await page.isDisabled("#sIs"), "começar em só no YouTube");
   await page.fill("#sU", "https://www.youtube.com/watch?v=abcdefghijk&t=2m5s");
-  assert.strictEqual(await page.inputValue("#sI"), "2:05", "minuto do link");
+  assert.deepStrictEqual([await page.inputValue("#sIm"), await page.inputValue("#sIs")], ["2", "05"], "minuto do link");
   // data: sem ano, nada; com ano, o ano aparece sozinho e o dia segue o mês
   assert.ok(await page.isDisabled("#sM"));
   await page.selectOption("#sY", "2016");
@@ -301,4 +315,25 @@ test("envio por imagem: escolhe Imagem, envia o arquivo (convertido no navegador
     origem_url: "https://fora.teste/x.png", credito_por: "Fulano", credito_url: "https://fonte.teste/post" });
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+test("começar em: minutos e segundos em caixas separadas (teclado numérico do celular não tem ':')", opts, async () => {
+  const { ctx, page, log, erros } = await abrir("/index.html");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.evaluate(() => { localStorage.setItem("ns_theme", "dark"); document.documentElement.dataset.theme = "dark"; return openSubmit(); });
+  await page.waitForSelector("#envF");
+  assert.deepStrictEqual(await page.$$eval("#sI input", (l) => l.map((e) => [e.getAttribute("aria-label"), e.inputMode, e.offsetHeight >= 44])), [["Minutos", "numeric", true], ["Segundos", "numeric", true]]);
+  const ler = () => page.evaluate(() => [document.getElementById("sIm").value, document.getElementById("sIs").value, inicioTxt()]);
+  await page.fill("#sIm", "1"); await page.fill("#sIs", "30"); assert.deepStrictEqual(await ler(), ["1", "30", "1:30"]);
+  if (process.env.SHOT) { await page.$eval("#envV", (e) => e.scrollIntoView()); await page.screenshot({ path: process.env.SHOT }); }
+  await page.fill("#sIm", ""); await page.fill("#sIs", "90"); await page.locator("#sIs").blur(); assert.deepStrictEqual(await ler(), ["1", "30", "1:30"], "90 segundos viram 1 min 30");
+  await page.fill("#sIs", ""); await page.fill("#sIm", "2:05"); assert.deepStrictEqual(await ler(), ["2", "05", "2:05"], "colar 2:05 divide sozinho");
+  await page.fill("#sIm", "75"); await page.fill("#sIs", "3"); assert.strictEqual((await ler())[2], "1:15:03", "mais de uma hora");
+  await page.fill("#sIm", ""); await page.fill("#sIs", ""); assert.strictEqual((await ler())[2], "", "vazio = do começo");
+  await page.fill("#sU", "https://www.youtube.com/watch?v=abcdefghijk"); await page.fill("#sN", "Meme com minuto"); await page.selectOption("#sY", "2016");
+  await page.fill("#sIm", "abc"); await page.click("#sGo"); assert.match(await page.textContent("#sIe"), /minutos e segundos/); assert.strictEqual(await page.evaluate(() => document.activeElement.id), "sIm");
+  await page.fill("#sIm", "0"); await page.fill("#sIs", "45"); await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  assert.strictEqual(log.filter((l) => l.m === "POST" && l.p === "/api/envios").at(-1).corpo.inicio, "0:45");
+  assert.deepStrictEqual(erros, []); await ctx.close();
 });

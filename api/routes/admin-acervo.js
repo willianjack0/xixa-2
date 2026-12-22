@@ -13,6 +13,7 @@ import {
   urlOuNula, caminhoDeMidia, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA, ESQUEMA_COLECAO,
   ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras
 } from '../lib/acervo-validacao.js';
+import { lerIds, gravarDoMeme, doMeme, esquecerPersonalidades } from '../lib/personalidades.js';
 import { COLUNAS_MEME, CATEGORIAS_EXTRAS, inserirMeme, gravarCategorias } from '../lib/memes-db.js';
 
 async function emTransacao(pool, fn) {
@@ -75,18 +76,22 @@ export default function registrar(r) {
       onde.push(`(m.categoria = ${n} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = ${n}))`);
     }
     if (STATUS.includes(q.get('status'))) add('m.status = ?', q.get('status'));
+    if (q.get('link') === 'sem') onde.push("m.tipo = 'video' AND m.youtube_id IS NULL AND m.video_url IS NULL AND m.video_arquivo IS NULL"); // vídeo sem nada para tocar
+    const ordem = q.get('ordem') === 'recentes' ? 'COALESCE(m.publicado_em, m.adicionado_em::timestamptz) DESC NULLS LAST, m.id' : 'm.ano, m.data NULLS LAST, m.id';
     if (q.get('cuidado') === '1') onde.push('m.cuidado_tipo IS NOT NULL'); // só os com selo de cuidado
     const where = onde.length ? 'WHERE ' + onde.join(' AND ') : '';
     const [{ rows }, { rows: [{ total }] }] = await Promise.all([
-      pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${CATEGORIAS_EXTRAS} FROM memes m ${where} ORDER BY m.ano, m.data NULLS LAST, m.id LIMIT ${limite} OFFSET ${offset}`, val),
+      pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, m.publicado_em, ${CATEGORIAS_EXTRAS} FROM memes m ${where} ORDER BY ${ordem} LIMIT ${limite} OFFSET ${offset}`, val),
       pool.query(`SELECT count(*)::int AS total FROM memes m ${where}`, val)
     ]);
     return send(res, 200, { total, itens: rows });
   });
 
   r.get(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async ({ res, pool, params }) => {
-    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
-    return m ? send(res, 200, m) : send(res, 404, { erro: 'meme não encontrado' });
+    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, (m.video_arquivo IS NOT NULL) AS video_direto, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
+    if (!m) return send(res, 404, { erro: 'meme não encontrado' });
+    m.personalidades = await doMeme(pool, m.id); // páginas da Memepédia em que ele está (personalidades e programas)
+    return send(res, 200, m);
   });
 
   // cria: { id, titulo, ano, categoria, ...opcionais, midias?: [...] }
@@ -94,9 +99,10 @@ export default function registrar(r) {
     const { req, res, pool } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
     if (!ID_MEME.test(String(b.id || ''))) return send(res, 422, { erro: 'campos inválidos', campos: { id: 'slug a-z, 0-9 e hífen, até 80' }, desconhecidos: [] });
-    const { id, midias: midiasBrutas, categorias: _c, raridade: _r, ...resto } = b; // raridade: memes não têm mais
+    const { id, midias: midiasBrutas, categorias: _c, raridade: _r, personalidades: _p, ...resto } = b; // raridade: memes não têm mais
     const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME, OBRIGATORIOS_MEME);
     const ex = lerExtras(b); if (ex.erro) lido.erros.categorias = ex.erro;
+    const donos = await lerIds(pool, b.personalidades); if (donos.erro) lido.erros.personalidades = donos.erro;
     if (rejeitar(res, lido)) return;
     let midias = [];
     if (midiasBrutas !== undefined) { const m = lerMidias(midiasBrutas, []); if (m.erro) return send(res, 422, { erro: m.erro }); midias = m.midias; }
@@ -106,8 +112,10 @@ export default function registrar(r) {
         const m = await inserirMeme(cli, id, d);
         await gravarMidias(cli, id, midias);
         m.categorias = ex.extras ? await gravarCategorias(cli, id, ex.extras) : [];
+        if (b.personalidades !== undefined) await gravarDoMeme(cli, id, donos.lista);
         return m;
       });
+      esquecerPersonalidades(pool);
       await auditar(ctx, 'meme.criar', 'memes:' + id, { titulo: corta(d.titulo), midias: midias.length, ...(novo.categorias.length ? { categorias: novo.categorias } : {}) });
       await completarVideoX(pool, id); // post do X: guarda o vídeo para tocar no player do site
       return send(res, 201, { ok: true, meme: novo });
@@ -118,16 +126,17 @@ export default function registrar(r) {
   r.patch(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async (ctx) => {
     const { req, res, pool, params } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
-    const { midias: midiasBrutas, categorias: _c, raridade: _r, ...resto } = b;
+    const { midias: midiasBrutas, categorias: _c, raridade: _r, personalidades: _p, ...resto } = b;
     const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME);
     const ex = lerExtras(b); if (ex.erro) lido.erros.categorias = ex.erro;
+    const donos = await lerIds(pool, b.personalidades); if (donos.erro) lido.erros.personalidades = donos.erro;
     if (rejeitar(res, lido)) return;
     let midias = null;
     if (midiasBrutas !== undefined) {
       const { rows: vids } = await pool.query("SELECT caminho FROM midias WHERE meme_id = $1 AND tipo = 'video_arquivo'", [params[0]]);
       const m = lerMidias(midiasBrutas, vids.map((v) => v.caminho)); if (m.erro) return send(res, 422, { erro: m.erro }); midias = m.midias;
     }
-    if (!Object.keys(lido.dados).length && midias === null && ex.extras === undefined) return send(res, 400, { erro: 'nada para alterar' });
+    if (!Object.keys(lido.dados).length && midias === null && ex.extras === undefined && b.personalidades === undefined) return send(res, 400, { erro: 'nada para alterar' });
     try {
       const resultado = await emTransacao(pool, async (cli) => {
         const { rows: [antes] } = await cli.query('SELECT * FROM memes WHERE id = $1 FOR UPDATE', [params[0]]);
@@ -147,11 +156,15 @@ export default function registrar(r) {
         // trocar a principal para uma que era extra: ela sai das extras
         novo.categorias = ex.extras !== undefined ? await gravarCategorias(cli, params[0], ex.extras)
           : lido.dados.categoria ? await gravarCategorias(cli, params[0], catsAntes) : catsAntes;
-        return { antes, novo, catsAntes };
+        let donosAntes = null;
+        if (b.personalidades !== undefined) { donosAntes = await doMeme(cli, params[0]); await gravarDoMeme(cli, params[0], donos.lista); }
+        return { antes, novo, catsAntes, donosAntes };
       });
       if (!resultado) return send(res, 404, { erro: 'meme não encontrado' });
       const mudou = diff(resultado.antes, lido.dados);
       if (ex.extras !== undefined && resultado.catsAntes.join() !== resultado.novo.categorias.join()) mudou.categorias = { de: resultado.catsAntes, para: resultado.novo.categorias };
+      if (resultado.donosAntes && [...resultado.donosAntes].sort().join() !== [...donos.lista].sort().join()) mudou.personalidades = { de: resultado.donosAntes, para: donos.lista };
+      esquecerPersonalidades(pool);
       if (Object.keys(mudou).length || midias !== null) await auditar(ctx, 'meme.editar', 'memes:' + params[0], { campos: mudou, ...(midias !== null ? { midias: midias.length } : {}) });
       await completarVideoX(pool, params[0], { forcar: 'video_url' in lido.dados }); // trocou o link: lê o vídeo de novo
       return send(res, 200, { ok: true, meme: resultado.novo });

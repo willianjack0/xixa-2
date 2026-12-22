@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzb"></script>
-<script src="gate.js?v=20261231zzzzzb"></script>
-<script src="cliente-economia.js?v=20261231zzzzzb"></script>
+<script src="erros-site.js?v=20261231zzzzztudob"></script>
+<script src="gate.js?v=20261231zzzzztudob"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudob"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memepédia · NÃO SALVO</title>
 <meta name="description" content="Memepédia: a enciclopédia dos memes brasileiros, escrita pela comunidade do Não Salvo. De onde vieram, por que viralizaram, como são usados e onde estão hoje.">
@@ -30,9 +30,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzb">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudob">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 .wk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:22px 22px 60px}
@@ -149,6 +150,25 @@
 .wk-tbd{margin-left:6px;font-size:12px;color:var(--mut)}
 .wk-lk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.wk-lk[hidden]{display:none}.wk-lk input{flex:1;min-width:180px;margin:0!important}
 @media(max-width:820px){.wk-tbd{display:none}}
+/* páginas de personalidades e programas */
+.wk-pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.wk-pc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--txt);text-align:center;text-decoration:none}
+.wk-pc:hover{border-color:var(--brand)}.wk-pc .ps-av{width:76px;height:76px;margin-bottom:6px}.wk-pc b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.wk-pc small{font-size:12px;color:var(--mut-strong)}
+.wk-pc:focus-visible,.wk-mm:focus-visible,.wk-hm summary:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.wk-list a.wk-pl{align-items:center;justify-content:flex-start}.wk-pl .ps-av{width:26px;height:26px}.wk-pl .ps-av.prog{border-radius:7px}.wk-pl>span:nth-child(2){flex:1;min-width:0}
+.wk-foto{display:grid;place-items:center;padding:22px 14px 6px}
+.wk-foto .ps-av{width:170px;height:170px;box-shadow:0 0 0 4px var(--panel),0 0 0 6px var(--line2)}.wk-foto .ps-av.prog{width:220px;height:140px;border-radius:14px}
+.wk-pbox h3{font-size:18px}
+.wk-lnk.wk-env{text-decoration:none;box-sizing:border-box;width:calc(100% - 28px)}
+.wk-rel .wk-mm{display:block;width:100%;padding:0;text-align:left;font:12.5px Inter,sans-serif;cursor:pointer;color:var(--txt);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.wk-mm:hover{border-color:var(--brand)}
+.wk-mm span{display:block;aspect-ratio:16/9;background:var(--sunk) center/cover}.wk-mm b{display:block;padding:7px 9px 0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.wk-mm small{display:block;padding:2px 9px 8px;font-size:12px;color:var(--mut-strong)}
+.wk-btn.wk-mais{margin-top:14px;min-height:44px}
+.nsp-memes{max-width:860px}.nsp-memes .wk-rel{padding-top:12px}
+.wk-veio{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--brand-soft);color:var(--txt);font-size:14px}
+.wk-hm{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--panel)}.wk-hm summary{min-height:44px;padding:11px 14px;font:700 14px/1.4 Inter,sans-serif;cursor:pointer;color:var(--txt)}.wk-hm summary small{color:var(--mut-strong);font-weight:500}
+.wk-hm h3{margin:0;padding:6px 14px 0;font:700 13px Inter,sans-serif;color:var(--brand-text)}.wk-hm .wk-txt,.wk-hm .cr{padding:0 14px}.wk-hm .cr{margin-bottom:12px}
+@media(max-width:600px){.wk-pcs{grid-template-columns:repeat(2,minmax(0,1fr))}.nsp-memes .wk-rel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -162,13 +182,14 @@
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231zzzzzb"></script>
-<script src="sons-pacote.js?v=20261231zzzzzb"></script>
-<script src="conquistas.js?v=20261231zzzzzb"></script>
+<script src="common.js?v=20261231zzzzztudob"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudob"></script>
+<script src="conquistas.js?v=20261231zzzzztudob"></script>
+<script src="personalidades.js?v=20261231zzzzztudob"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzzzzb"></script>
-<script src="viewer.js?v=20261231zzzzzb"></script>
-<script src="alertas.js?v=20261231zzzzzb"></script>
+<script src="player.js?v=20261231zzzzztudob"></script>
+<script src="viewer.js?v=20261231zzzzztudob"></script>
+<script src="alertas.js?v=20261231zzzzztudob"></script>
 <script>
 renderHeader("memepedia",{sub:menuSite()});
 setSubOn("wiki");renderWallet();
@@ -185,8 +206,9 @@ const yKey=y=>{y=parseInt(y)||2020;return y<2000?"1995–1999":y>=2026?"2026":St
 // endereços antigos: os anos 2000–2003 eram um bloco só; agora cada ano tem a sua página
 const ANO_LEGADO={"2000–2003":"2000","2000-2003":"2000"};
 const yLab=k=>(YEAR_INFO[k]&&YEAR_INFO[k].rot)||k;
-let L=[];const ordenar=()=>{L=[...MEMES].sort((a,b)=>String(a.t).localeCompare(String(b.t),"pt-BR"))};ordenar();
-const WK={srv:{},ano:"",dec:"",q:""};
+// memes de uma personalidade ou programa não têm verbete próprio: moram na página dela (personalidades.js)
+let L=[];const ordenar=()=>{L=MEMES.filter(m=>!Pers.doMeme(m.id)).sort((a,b)=>String(a.t).localeCompare(String(b.t),"pt-BR"))};ordenar();
+const WK={srv:{},pers:{},ano:"",dec:"",q:""};
 const fotoDe=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 function texto(m,c){
   const s=(WK.srv[m.id]||{})[c];if(s)return{t:s.texto,by:s.autor,fonte:s.fonte};
@@ -211,19 +233,64 @@ function lista(){
     const anos=[...new Set(md.map(m=>yKey(m.y)))].sort((a,b)=>parseInt(a)-parseInt(b));
     return`<details class="wk-dec" data-k="d${d}"${abreDec(d)?" open":""}><summary><span>${rot}</span><small>${md.length}</small></summary>${anos.map(k=>{const ma=md.filter(m=>yKey(m.y)===k);
       return`<details class="wk-ano" data-k="a${k}"${abreAno(k)?" open":""}><summary><span>${escapeHtml(yLab(k))}</span><small>${ma.length}</small></summary>${ma.map(m=>`<a href="#${encodeURIComponent(m.id)}" class="${m.id===cur?"on":""}"${m.id===cur?' aria-current="page"':""}>${escapeHtml(m.t)}</a>`).join("")}<a class="wk-todos" href="#ano/${encodeURIComponent(k)}">Ver ${escapeHtml(yLab(k))} em grade →</a></details>`}).join("")}</details>`}).join("");
-  $("wl").innerHTML=html||`<p class="wk-hint">Nada encontrado.</p>`;
+  // páginas de personalidades e programas: também acham pelo nome de um meme que mora nelas
+  const T=q?new Map(MEMES.map(m=>[m.id,fold(m.t)])):null;
+  const ps=Object.entries(GRUPOS_PES).map(([g,rot])=>{const l=paginas(g).filter(p=>!q||Pers.casa(p,q)||p.memes.some(i=>(T.get(i)||"").includes(q)));if(!l.length)return"";
+    const aberto=!!q||WK.abertos.has("p"+g)||l.some(p=>p.id===cur)||cur===g;
+    return`<details class="wk-dec" data-k="p${g}"${aberto?" open":""}><summary><span>${rot}</span><small>${l.length}</small></summary>${l.map(p=>`<a href="#${p.id}" class="wk-pl${p.id===cur?" on":""}"${p.id===cur?' aria-current="page"':""}>${Pers.avatar(p)}<span>${escapeHtml(p.nome)}</span><small>${p.memes.length}</small></a>`).join("")}</details>`}).join("");
+  $("wl").innerHTML=ps+html||`<p class="wk-hint">Nada encontrado.</p>`;
   $("wl").querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(q)return;const k=d.dataset.k;if(d.open)WK.abertos.add(k);else WK.abertos.delete(k)}));
 }
 $("wq").oninput=e=>{WK.q=e.target.value;lista();if(innerWidth<=820)$("side").classList.add("open")};
 
+// ---- personalidades e programas ----
+const GRUPOS_PES={pessoas:"Pessoas",programas:"Programas"};
+// páginas do grupo que têm pelo menos um meme neste site (a ala LGBTQIAPN+ só tem os dela)
+function paginas(g){const tem=new Set(MEMES.map(m=>m.id));
+  return Pers.itens.filter(p=>Pers.ehPrograma(p)===(g==="programas")).map(p=>({...p,memes:p.memes.filter(i=>tem.has(i))})).filter(p=>p.memes.length)}
+const memesDe=p=>{const s=new Set(p.memes);return MEMES.filter(m=>s.has(m.id)).sort((a,b)=>(b.views||0)-(a.views||0)||b.y-a.y)};
+const cartaoPes=p=>`<a class="wk-pc" href="#${p.id}">${Pers.avatar(p)}<b>${escapeHtml(p.nome)}</b><small>${p.memes.length} meme${p.memes.length===1?"":"s"}</small></a>`;
+const cartaoMeme=m=>`<button type="button" class="wk-mm" data-ver="${escapeHtml(m.id)}"><span style="background-image:url('${fotoDe(m)}')${m.cuidado?";filter:blur(10px)":""}"></span><b>${escapeHtml(m.t)}</b><small>${m.y}</small></button>`;
+function paginaGrupo(g){const l=paginas(g);if(!l.length)return home();document.title=GRUPOS_PES[g]+" · Memepédia";
+  $("wm").innerHTML=`<div class="wk-bc"><a href="memepedia.html">Memepédia</a> › ${GRUPOS_PES[g]}</div><h1>${g==="programas"?"Programas":"Pessoas que são memes ambulantes"}</h1>
+    <div class="wk-sub">${l.length} página${l.length===1?"":"s"}, cada uma com todos os memes ${g==="programas"?"do programa":"da pessoa"}</div><div class="wk-pcs">${l.map(cartaoPes).join("")}</div>`}
+// seções da página: as mesmas do verbete, com o título certo para gente e para programa
+const CAMPOS_PES=[["origem","Quem é","Quem é a pessoa e de onde ela surgiu."],["porque","Por que virou meme ambulante","O que faz tudo dela virar meme."],["hoje","Onde está hoje","O que ela faz hoje."],["curiosidades","Curiosidades","Bastidores, bordões, homenagens."]];
+const CAMPOS_PROG=[["origem","O que é","Canal, época e quem fazia o programa."],["porque","Por que virou meme","O que fez os quadros viralizarem."],["hoje","Onde está hoje","O que aconteceu com o programa e o elenco."],["curiosidades","Curiosidades","Bastidores, bordões, quadros."]];
+function pagina(p,veio){
+  const prog=Pers.ehPrograma(p),ms=memesDe(p),n=ms.length,g=prog?"programas":"pessoas",anosM=ms.map(m=>+m.y).filter(Boolean),de=Math.min(...anosM),ate=Math.max(...anosM),nome=escapeHtml(p.nome);
+  document.title=p.nome+" · Memepédia";
+  const tx=WK.pers[p.id]||{},secs=(prog?CAMPOS_PROG:CAMPOS_PES).map(([c,h,d])=>secao(c,h,d,tx[c]?{t:tx[c].texto,by:tx[c].autor,fonte:tx[c].fonte}:c==="origem"&&p.descricao?{t:p.descricao,acervo:1}:null)).join("");
+  // o que já tinha sido escrito nos verbetes dos memes não se perde: fica aqui embaixo, meme por meme
+  const hist=ms.map(m=>({m,t:CAMPOS.filter(([c])=>(WK.srv[m.id]||{})[c])})).filter(x=>x.t.length);
+  $("wm").innerHTML=`<div class="wk-bc"><a href="memepedia.html">Memepédia</a> › <a href="#${g}">${GRUPOS_PES[g]}</a> › ${nome}</div>
+    <h1>${nome}</h1><div class="wk-sub">${prog?"Programa":"Meme ambulante"} · ${n} meme${n===1?"":"s"} no acervo</div>
+    ${veio?`<p class="wk-veio">“${escapeHtml(veio.t)}” mora na página ${prog?"do programa":"de"} ${nome}. <button type="button" class="wk-btn gh" data-ver="${escapeHtml(veio.id)}">Ver o meme</button></p>`:""}
+    <div class="wk-art"><div>${secs}
+      <section class="wk-sec" id="s-memes"><h2>Memes ${prog?"do programa":"de "+nome}</h2>${n?`<div class="wk-rel">${ms.slice(0,6).map(cartaoMeme).join("")}</div>${n>6?`<button type="button" class="wk-btn wk-mais" data-todos>Ver todos os ${n} memes</button>`:""}`:`<p class="vz">Ainda não tem nenhum meme aqui. Mande o primeiro!</p>`}</section>
+      ${hist.length?`<section class="wk-sec"><h2>A história de cada meme</h2>${hist.map(({m,t})=>`<details class="wk-hm" id="h-${escapeHtml(m.id)}"${veio&&veio.id===m.id?" open":""}><summary>${escapeHtml(m.t)} <small>${m.y}</small></summary>${t.map(([c,h])=>{const x=WK.srv[m.id][c];return`<h3>${h}</h3><div class="wk-txt">${mdHTML(x.texto)}</div><div class="cr">Escrito por ${escapeHtml(x.autor||"")}${/^https?:/.test(x.fonte||"")?` · <a href="${escapeHtml(x.fonte)}" target="_blank" rel="noopener nofollow">fonte</a>`:""}</div>`}).join("")}</details>`).join("")}</section>`:""}</div>
+      <aside class="wk-box wk-pbox"><div class="wk-foto">${Pers.avatar(p)}</div>
+        <h3>${nome}</h3><dl><dt>Tipo</dt><dd>${Pers.TIPO[p.tipo]}</dd><dt>Memes</dt><dd>${n}</dd>${anosM.length?`<dt>Anos</dt><dd>${de===ate?de:de+" a "+ate}</dd>`:""}${p.foto&&p.foto_credito_por?`<dt>${prog?"Imagem":"Foto"}</dt><dd>${/^https?:/.test(p.foto_credito_url||"")?`<a href="${escapeHtml(p.foto_credito_url)}" target="_blank" rel="noopener">${escapeHtml(p.foto_credito_por)}</a>`:escapeHtml(p.foto_credito_por)}</dd>`:""}</dl>
+        ${n?`<button type="button" class="wk-play" data-todos>${icon("album","in")}Ver todos os memes</button>`:""}
+        <a class="wk-lnk wk-env" href="index.html#send/${p.id}">${icon("send","in")}<span>Enviar meme ${prog?"do programa":"de "+nome}</span></a>
+        <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link da página</span></button></aside></div>`;
+  $("wkLink").onclick=()=>copiarLinkVerbete(p,"Copiar link da página");
+  $("wm").querySelectorAll("[data-todos]").forEach(b=>b.onclick=()=>todosOsMemes(p,ms));
+  $("wm").querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>ver(b.dataset.ver));
+}
+// pop-up com todos os memes da pessoa ou do programa
+function todosOsMemes(p,ms){
+  const m=nspAbrir("pmPop","nsp-memes",nspCab("pmPop","album",`Memes ${Pers.ehPrograma(p)?"do programa ":"de "}${escapeHtml(p.nome)}`,`${ms.length} no acervo, do mais visto para o menos visto.`)+`<div class="nsp-bd"><div class="wk-rel">${ms.map(cartaoMeme).join("")}</div></div>`);
+  m.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{nspFechar("pmPop");ver(b.dataset.ver)})}
 function home(){
   document.title="Memepédia · NÃO SALVO";
-  const dest=[...MEMES].sort((a,b)=>b.views-a.views).slice(0,12);
+  const dest=[...L].sort((a,b)=>b.views-a.views).slice(0,12);
   $("wm").innerHTML=`<div class="wk-home"><div class="wk-bc">Não Salvo › Memepédia</div><h1>Memepédia</h1>
-    <div class="wk-sub">A enciclopédia dos memes brasileiros, escrita pela comunidade · ${MEMES.length} verbetes</div>
+    <div class="wk-sub">A enciclopédia dos memes brasileiros, escrita pela comunidade · ${L.length+paginas("pessoas").length+paginas("programas").length} verbetes</div>
     <p class="lead">Cada meme do acervo tem um verbete: de onde surgiu, por que viralizou, onde as pessoas estão hoje e curiosidades. Qualquer pessoa com conta pode escrever ou corrigir uma seção. Tudo passa pela moderação antes de aparecer.</p>
     <div class="wk-sec" style="margin-top:22px"><h2>Navegue por década</h2><div class="wk-decs">${DECADAS.map(([d,rot])=>{if(!anosDaDecada(d).length)return"";const n=L.filter(m=>decDe(m.y)===d).length;
       return`<a class="wk-dc d${d}" href="#decada/${d}"><b>${rot}</b><small>${n} verbete${n===1?"":"s"}</small><span>${ERA_DEC[d]}</span></a>`}).join("")}</div></div>
+    ${Object.entries(GRUPOS_PES).map(([g,rot])=>{const l=paginas(g).sort((a,b)=>b.memes.length-a.memes.length);return l.length?`<div class="wk-sec" style="margin-top:22px"><h2>${g==="pessoas"?"Memes ambulantes":rot}<a class="ed" href="#${g}">Ver ${g==="pessoas"?"todas as pessoas":"todos os programas"} (${l.length})</a></h2><div class="wk-pcs">${l.slice(0,6).map(cartaoPes).join("")}</div></div>`:""}).join("")}
     <div class="wk-sec" style="margin-top:22px"><h2>Mais acessados</h2><div class="wk-rel">${dest.map(rel).join("")}</div></div>
     <p class="wk-hint">Dica: escreva com suas palavras e coloque a fonte (link de notícia, vídeo original, perfil). Informação sem fonte pode ser recusada.</p></div>`;
 }
@@ -250,11 +317,8 @@ function paginaAno(k){
 }
 const rel=m=>`<a href="#${encodeURIComponent(m.id)}"><span style="background-image:url('${fotoDe(m)}')${m.cuidado?";filter:blur(10px)":""}"></span><b>${escapeHtml(m.t)}</b></a>`;
 
-function verbete(m){
-  document.title=m.t+" · Memepédia";
-  const k=yKey(m.y),irmaos=MEMES.filter(x=>x.id!==m.id&&yKey(x.y)===k).slice(0,6);
-  const sec=([c,h,dica])=>{const t=texto(m,c);
-    return`<section class="wk-sec" id="s-${c}"><h2>${h}<button class="ed" onclick="editar('${c}')">${icon("edit")}${t&&!t.est&&!t.acervo?"Editar":"Escrever"}</button></h2>
+// uma seção de texto com o formulário de edição (verbete de meme e página de personalidade usam a mesma)
+const secao=(c,h,dica,t)=>`<section class="wk-sec" id="s-${c}"><h2>${h}<button class="ed" onclick="editar('${c}')">${icon("edit")}${t&&!t.est&&!t.acervo?"Editar":"Escrever"}</button></h2>
       ${t?`<div class="wk-txt">${mdHTML(t.t)}${t.est?`<span class="est">estimativa pela época · ajude a confirmar</span>`:""}</div>${t.by?`<div class="cr">Escrito por ${escapeHtml(t.by)}${t.fonte?` · <a href="${escapeHtml(t.fonte)}" target="_blank" rel="noopener nofollow">fonte</a>`:""}${t.local?" · esperando moderação (só você vê)":""}</div>`:""}`:`<p class="vz">Ninguém escreveu esta parte ainda. ${dica}</p>`}
       <form class="wk-form" id="f-${c}" onsubmit="enviar(event,'${c}')"><div class="wk-tb" role="toolbar" aria-label="Formatação" aria-controls="ta-${c}">
           <button type="button" data-fmt="b" title="Negrito (Ctrl+B)" aria-label="Negrito"><b>B</b></button><button type="button" data-fmt="i" title="Itálico (Ctrl+I)" aria-label="Itálico"><i>I</i></button>
@@ -263,7 +327,11 @@ function verbete(m){
         <div class="wk-lk" hidden><input type="url" placeholder="Cole o link (https://…)" aria-label="Endereço do link"><button type="button" class="wk-btn" data-fmt="ok">Inserir link</button><button type="button" class="wk-btn gh" data-fmt="x">Cancelar</button></div>
         <textarea id="ta-${c}" name="t" maxlength="2000" placeholder="${dica}" required minlength="10">${t&&!t.est&&!t.local&&!t.acervo?escapeHtml(t.t):""}</textarea>
         <input name="fonte" type="url" placeholder="Fonte (link de notícia, vídeo original…), opcional"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true" style="display:none">
-        <div class="r"><button class="wk-btn" type="submit">Enviar para a moderação</button><button class="wk-btn gh" type="button" onclick="editar('${c}')">Cancelar</button><small>${temConta()?`como <b>${escapeHtml(meuApelido())}</b>`:"precisa de conta"}</small></div><div class="msg"></div></form></section>`};
+        <div class="r"><button class="wk-btn" type="submit">Enviar para a moderação</button><button class="wk-btn gh" type="button" onclick="editar('${c}')">Cancelar</button><small>${temConta()?`como <b>${escapeHtml(meuApelido())}</b>`:"precisa de conta"}</small></div><div class="msg"></div></form></section>`;
+function verbete(m){
+  document.title=m.t+" · Memepédia";
+  const k=yKey(m.y),irmaos=L.filter(x=>x.id!==m.id&&yKey(x.y)===k).slice(0,6);
+  const sec=([c,h,dica])=>secao(c,h,dica,texto(m,c));
   $("wm").innerHTML=`<div class="wk-bc"><a href="memepedia.html">Memepédia</a> › <a href="#ano/${encodeURIComponent(k)}">${yLab(k)}</a> › ${escapeHtml(m.t)}</div>
     <h1>${escapeHtml(m.t)}</h1><div class="wk-sub">Verbete da Memepédia · ${m.y} · ${escapeHtml(m.c)}</div>
     ${m.cuidado?`<div class="wk-care">${cuidadoHTML(m)}</div>`:""}
@@ -273,12 +341,12 @@ function verbete(m){
         <h3>${escapeHtml(m.t)}</h3><dl><dt>Ano</dt><dd>${m.y}</dd><dt>Tipo</dt><dd>${m.tipo==="foto"?"Foto":m.vert?"Vídeo vertical":"Vídeo"}</dd><dt>Categoria</dt><dd>${escapeHtml(m.c)}</dd>${m.by?`<dt>Origem</dt><dd>${escapeHtml(m.by)}</dd>`:""}${m.canal?`<dt>Canal</dt><dd>${escapeHtml(m.canal)}</dd>`:""}${m.credit?`<dt>Imagem</dt><dd><a href="${escapeHtml(m.credit.url)}" target="_blank" rel="noopener">${escapeHtml(m.credit.by)}</a></dd>`:""}</dl>
         <button class="wk-play" onclick="ver('${m.id}')">${icon(m.tipo==="foto"?"photo":"video","in")}Ver meme</button>
         <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link do verbete</span></button></aside></div>`;
-  $("wkLink").onclick=()=>copiarLinkVerbete(m);
+  $("wkLink").onclick=()=>copiarLinkVerbete(m,"Copiar link do verbete");
 }
 // link curto do verbete (/memepedia/<id>): o "#id" não chega ao servidor, então só este endereço mostra no Discord/WhatsApp
 // a prévia com o título e a imagem do meme (o nginx manda os robôs para /api/og/memepedia/<id>); quem clica cai no verbete
 const linkVerbete=id=>new URL("/memepedia/"+encodeURIComponent(id),location.href).href;
-async function copiarLinkVerbete(m){
+async function copiarLinkVerbete(m,rotulo){
   const u=linkVerbete(m.id),bt=$("wkLink");let ok=false;
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(u);ok=true}}catch(e){}
   if(!ok){const t=document.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";
@@ -286,7 +354,7 @@ async function copiarLinkVerbete(m){
   if(!ok){toast("Não deu para copiar sozinho. Copie o link: "+u,8000);return}
   toast("Link do verbete copiado!");
   if(bt){bt.classList.add("ok");bt.innerHTML=`${icon("check","in")}<span>Link copiado!</span>`;clearTimeout(bt._t);
-    bt._t=setTimeout(()=>{bt.classList.remove("ok");bt.innerHTML=`${icon("link","in")}<span>Copiar link do verbete</span>`},2200)}
+    bt._t=setTimeout(()=>{bt.classList.remove("ok");bt.innerHTML=`${icon("link","in")}<span>${rotulo}</span>`},2200)}
 }
 // ---- texto com formatação simples (escrita estilo Markdown): **negrito**, *itálico*, "- " lista e [texto](link) ----
 function inlineMD(t){return t
@@ -319,11 +387,15 @@ document.addEventListener("keydown",e=>{const ta=e.target;if(!(ta.tagName==="TEX
   if(k==="b"||k==="i"){e.preventDefault();fmtTexto(ta.form,k)}else if(k==="k"){e.preventDefault();linkTexto(ta.form,true)}});
 document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest(".wk-lk")&&e.key==="Enter"){e.preventDefault();linkTexto(e.target.closest("form"),false)}});
 function editar(c){const f=$("f-"+c);if(!f)return;if(!temConta()&&!f.classList.contains("open")){needAccount("sugerir uma edição");return}f.classList.toggle("open");if(f.classList.contains("open"))f.t.focus()}
-async function enviar(ev,c){ev.preventDefault();const f=ev.target,m=MEMES.find(x=>x.id===decodeURIComponent(location.hash.slice(1)));if(!m)return;
+async function enviar(ev,c){ev.preventDefault();const f=ev.target,alvo=decodeURIComponent(location.hash.slice(1)),pes=Pers.achar(alvo),m=pes?null:MEMES.find(x=>x.id===alvo);if(!m&&!pes)return;
   if(!temConta()){needAccount("sugerir uma edição");return}
   const texto=f.t.value.trim(),fonte=f.fonte.value.trim(),out=f.querySelector(".msg"),bt=f.querySelector("button[type=submit]");
   if(texto.length<10){out.textContent="Escreva pelo menos 10 caracteres.";return}
   bt.disabled=true;out.textContent="Enviando…";
+  if(pes){try{const r=await postComSessao("/api/personalidades/texto",{id:pes.id,campo:c,texto,fonte});
+      if(r.publicado)(WK.pers[pes.id]=WK.pers[pes.id]||{})[c]={texto,fonte:/^https?:\/\//i.test(fonte)?fonte:"",autor:meuApelido()};
+      bt.disabled=false;f.reset();f.classList.remove("open");toast(r.publicado?"Publicado na Memepédia!":"Enviado! Um moderador vai revisar antes de publicar.",3400);if(r.publicado)rota()}
+    catch(e){out.textContent=(e&&e.erro)||"Não deu para enviar agora. Tente de novo.";bt.disabled=false}return}
   // equipe e moderação: publica direto, sem fila
   if(editaDireto()){try{await postComSessao("/api/memepedia/direto",{id:m.id,campo:c,texto,fonte});
       (WK.srv[m.id]=WK.srv[m.id]||{})[c]={texto,fonte:/^https?:\/\//i.test(fonte)?fonte:"",autor:meuApelido()};
@@ -339,10 +411,17 @@ function ver(id){const m=MEMES.find(x=>x.id===id);if(!m)return;const relL=MEMES.
 function rota(){const id=decodeURIComponent(location.hash.slice(1));WK.dec="";
   const dc=/^decada\/(.+)$/.exec(id);if(dc){WK.ano="";paginaDecada(dc[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
   const an=/^ano\/(.+)$/.exec(id);if(an){lista();paginaAno(an[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
+  if(GRUPOS_PES[id]){WK.ano="";WK.veio=null;lista();paginaGrupo(id);$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
+  // página da personalidade; o endereço antigo do verbete de um meme dela também cai aqui
+  const pes=Pers.achar(id)||Pers.doMeme(id);
+  if(pes&&!foraDaAla(id)){if(pes.id!==id)WK.veio={p:pes.id,m:id};else if(WK.veio&&WK.veio.p!==id)WK.veio=null;const veio=WK.veio?MEMES.find(x=>x.id===WK.veio.m):null;if(pes.id!==id)history.replaceState(null,"","#"+pes.id);WK.ano="";lista();pagina({...pes},veio);
+    if(window.Conquistas)Conquistas.evento("verbete",veio?veio.id:pes.memes[0]||pes.id);$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
   if(foraDaAla(id))return sairDaAla();const m=MEMES.find(x=>x.id===id);WK.ano="";lista();if(m){verbete(m);if(window.Conquistas)Conquistas.evento("verbete",m.id)}else home();
   $("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"})}
 addEventListener("hashchange",rota);
 function onAccountChange(){rota()}
+Pers.carregar().then(()=>{ordenar();rota()});
+fetch("/api/personalidades/textos",{headers:{accept:"application/json"}}).then(r=>r.ok?r.json():null).then(d=>{if(d&&typeof d==="object"){WK.pers=d;if(Pers.achar(decodeURIComponent(location.hash.slice(1))))rota()}}).catch(()=>{});
 fetch("/api/memepedia",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null).then(d=>{if(d&&typeof d==="object"){WK.srv=d;rota()}}).catch(()=>{});
 rota();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a página aberta

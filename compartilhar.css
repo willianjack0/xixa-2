@@ -99,3 +99,28 @@
 .shr-arq-c small{font:500 12px Inter,sans-serif;color:var(--mut)}
 .shr-arq input:checked+.shr-arq-c{border-color:#5865f2;box-shadow:0 0 0 2px #5865f266;background:color-mix(in srgb,#5865f2 8%,var(--panel,#fff))}
 .shr-arq input:focus-visible+.shr-arq-c{outline:3px solid #ffbf00;outline-offset:2px}
+
+.shr-cv[hidden]{display:none}
+/* escolher o canal: a janela de compartilhar no jeito do Discord */
+.dcs{margin:auto;width:min(460px,calc(100% - 20px));max-height:calc(100dvh - 20px);padding:0;border:0;border-radius:16px;background:#313338;color:#dbdee1;font:15px/1.4 Inter,"Segoe UI",sans-serif;box-shadow:0 24px 70px #000b;overflow:hidden}
+.dcs::backdrop{background:#000b}.dcs :focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.dcs-in{display:flex;flex-direction:column;max-height:calc(100dvh - 20px)}
+.dcs header{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}.dcs header div{flex:1;min-width:0}
+.dcs-logo{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#5865f2;color:#fff}
+.dcs h2{margin:0;font:800 18px/1.2 Inter,sans-serif;color:#f2f3f5}.dcs-s{margin:2px 0 0;color:#b5bac1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcs-x{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:#dbdee1;cursor:pointer}.dcs-x:hover{background:#404249}
+.dcs-corpo{display:flex;flex-direction:column;gap:10px;min-height:0;padding:0 16px 16px}
+.dcs-st{margin:0;padding:26px 8px;text-align:center;color:#b5bac1}
+.dcs input[type=search],.dcs-msg input{width:100%;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#1e1f22;color:#f2f3f5;font:500 15px Inter,sans-serif}.dcs input::placeholder{color:#a5abb3}
+.dcs-l{flex:1 1 auto;min-height:120px;max-height:340px;overflow:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;background:#2b2d31}
+.dcs-cat{margin:12px 8px 4px;font:700 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b5bac1}
+.dcs-c{position:relative;display:block;cursor:pointer}.dcs-c input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.dcs-c span{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:8px;color:#c5cad1}.dcs-c svg{flex:none}
+.dcs-c b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dcs-c i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #80848e}
+.dcs-c:hover span{background:#35373c}.dcs-c input:checked+span{background:#404249;color:#fff}.dcs-c input:checked+span i{border:6px solid #5865f2;background:#fff}.dcs-c input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:-2px}
+.dcs-msg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}.dcs-msg img{height:48px;max-width:96px;border-radius:8px;object-fit:cover}
+.dcs-erro{margin:0;color:#ff9ba0;font-weight:600;font-size:13px}.dcs-erro:empty{display:none}
+.dcs-ok{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:#5865f2;color:#fff;font:700 15px/1.25 Inter,sans-serif;cursor:pointer;overflow-wrap:anywhere}.dcs-ok:hover{background:#4752c4}.dcs-ok:disabled{background:#404249;color:#b5bac1;cursor:default}
+.dcs-sem{display:grid;gap:10px;justify-items:center;text-align:center}.dcs-sem img{max-width:100%;max-height:220px;border-radius:10px}.dcs-sem p{margin:0;color:#dbdee1}.dcs-sem h3{margin:2px 0 4px;font:800 19px/1.25 Inter,sans-serif;color:#fff}
+.dcs kbd{font:700 12px ui-monospace,Menlo,Consolas,monospace;padding:1px 5px;border-radius:5px;background:#1e1f22}
+.dcs .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

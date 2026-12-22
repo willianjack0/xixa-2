@@ -1045,3 +1045,5 @@ body:has(.exp-g.on) #pfab{opacity:0;visibility:hidden}
   .a-bts .about.exp .exp-tx{min-width:0}
   .a-bts .about.exp .exp-tx small{white-space:normal}
 }
+/* celular bem pequeno: os três dados da carta cabem na ficha ("nenhuma" passava da tela) */
+@media(max-width:360px){#det .det-kv{gap:4px}#det .det-kv>div{min-width:0;padding-left:2px;padding-right:2px}#det .det-kv b{font-size:12px;letter-spacing:0;overflow-wrap:anywhere}}

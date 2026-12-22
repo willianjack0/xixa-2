@@ -405,13 +405,14 @@
   // Android: intent com o endereço do navegador de reserva (o próprio sistema decide). iPhone: discord://. PC: discord:// num
   // iframe escondido (a página não sai do lugar); se a janela não perder o foco em 2,2 s, o programa não abriu: abre o navegador.
   // Depois que o programa abriu uma vez, fica lembrado neste navegador e o navegador de reserva não abre mais.
-  const DC_WEB="https://discord.com/channels/@me";
-  function abrirDiscord(){const ua=navigator.userAgent||"";
-    if(/Android/i.test(ua)){location.href="intent://-/channels/@me#Intent;scheme=discord;package=com.discord;S.browser_fallback_url="+encodeURIComponent(DC_WEB)+";end";return}
+  // caminho: "<servidor>", "<servidor>/<canal>" ou "<servidor>/<canal>/<mensagem>" (sempre o servidor da comunidade)
+  const DC_SERVIDOR="537014316713639946";
+  function abrirDiscord(caminho){const ua=navigator.userAgent||"",c=/^\d{5,25}(\/\d{5,25}){0,2}$/.test(caminho||"")?caminho:DC_SERVIDOR,DC_WEB="https://discord.com/channels/"+c;
+    if(/Android/i.test(ua)){location.href="intent://-/channels/"+c+"#Intent;scheme=discord;package=com.discord;S.browser_fallback_url="+encodeURIComponent(DC_WEB)+";end";return}
     let saiu=false,app=false;const m=()=>{saiu=true};try{app=localStorage.getItem("ns_discord")==="app"}catch(e){}
     window.addEventListener("blur",m);document.addEventListener("visibilitychange",m);
-    if(/iPhone|iPad|iPod/i.test(ua))location.href="discord://-/channels/@me";
-    else{const f=document.createElement("iframe");f.hidden=true;f.setAttribute("aria-hidden","true");document.body.appendChild(f);try{f.contentWindow.location.href="discord://-/channels/@me"}catch(e){}setTimeout(()=>f.remove(),3000)}
+    if(/iPhone|iPad|iPod/i.test(ua))location.href="discord://-/channels/"+c;
+    else{const f=document.createElement("iframe");f.hidden=true;f.setAttribute("aria-hidden","true");document.body.appendChild(f);try{f.contentWindow.location.href="discord://-/channels/"+c}catch(e){}setTimeout(()=>f.remove(),3000)}
     setTimeout(()=>{window.removeEventListener("blur",m);document.removeEventListener("visibilitychange",m);
       if(saiu){try{localStorage.setItem("ns_discord","app")}catch(e){}return}
       if(!app)window.open(DC_WEB,"_blank","noopener")},2200)}
@@ -419,10 +420,10 @@
   // ---------- GIF animado (codificador próprio: paleta de 256 cores por corte mediano + LZW) ----------
   // a arte é desenhada em QUADROS fases (raios girando, anéis saindo, brilhos piscando) na metade do tamanho, para o arquivo ficar leve
   const QUADROS=20,ATRASO=7; // 20 quadros de 70 ms: uma volta de 1,4 s
-  async function gifDe(d,o,aoAndar){
+  async function gifDe(d,o,aoAndar,aoQuadro){ // aoAndar devolve false para desistir (a pessoa mudou alguma opção)
     const L=LAYOUTS[o.layout]||LAYOUTS.cartao,esc=.5,w=Math.round(L.w*esc),h=Math.round(L.h*esc),big=document.createElement("canvas"),pq=document.createElement("canvas");
     pq.width=w;pq.height=h;const px=pq.getContext("2d",{willReadFrequently:true});px.imageSmoothingQuality="high";const fr=[];
-    for(let i=0;i<QUADROS;i++){await desenharItem(big,d,o,i/QUADROS);px.clearRect(0,0,w,h);px.drawImage(big,0,0,w,h);fr.push(px.getImageData(0,0,w,h).data);if(aoAndar)aoAndar(i/QUADROS*.6);await new Promise(r=>setTimeout(r,0))}
+    for(let i=0;i<QUADROS;i++){await desenharItem(big,d,o,i/QUADROS);px.clearRect(0,0,w,h);px.drawImage(big,0,0,w,h);fr.push(px.getImageData(0,0,w,h).data);if(aoQuadro)aoQuadro(big);if(aoAndar&&aoAndar(i/QUADROS*.6)===false)return null;await new Promise(r=>setTimeout(r,0))}
     const pal=paleta(fr),lut=new Uint8Array(32768),feito=new Uint8Array(32768);
     const idx=(r,g,b)=>{const k=(r>>3)<<10|(g>>3)<<5|b>>3;if(feito[k])return lut[k];let m=0,md=1e9;for(let j=0;j<pal.length;j+=3){const a=pal[j]-r,c=pal[j+1]-g,e=pal[j+2]-b,dd=a*a*3+c*c*4+e*e*2;if(dd<md){md=dd;m=j/3}}feito[k]=1;lut[k]=m;return m};
     const B=[];const u8=(...v)=>B.push(...v),u16=v=>B.push(v&255,v>>8&255),txt=s=>{for(const c of s)B.push(c.charCodeAt(0))};
@@ -430,7 +431,7 @@
     u8(0x21,0xff,11);txt("NETSCAPE2.0");u8(3,1,0,0,0); // repete para sempre
     for(let i=0;i<fr.length;i++){const p=fr[i],ix=new Uint8Array(w*h);for(let q=0,z=0;q<ix.length;q++,z+=4)ix[q]=idx(p[z],p[z+1],p[z+2]);
       u8(0x21,0xf9,4,0);u16(ATRASO);u8(0,0);u8(0x2c);u16(0);u16(0);u16(w);u16(h);u8(0);lzw(ix,8,B);
-      if(aoAndar)aoAndar(.6+(i+1)/fr.length*.4);await new Promise(r=>setTimeout(r,0))}
+      if(aoAndar&&aoAndar(.6+(i+1)/fr.length*.4)===false)return null;await new Promise(r=>setTimeout(r,0))}
     B.push(0x3b);return new Blob([new Uint8Array(B)],{type:"image/gif"})}
   function paleta(frames){ // corte mediano numa amostra dos pixels de todos os quadros
     let px=[];for(const f of frames){const passo=Math.max(4,Math.floor(f.length/4/6000)*4);for(let z=0;z<f.length;z+=passo)px.push([f[z],f[z+1],f[z+2]])}
@@ -461,6 +462,45 @@
     if(k==="ceu")return "repeating-conic-gradient(from 0deg at 25% 50%,#ffffff1c 0 8deg,transparent 8deg 16deg),linear-gradient(135deg,#0a6a9a,#25aae3)";
     if(k==="noite")return "radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#0b1020,#1d2550)";
     return "linear-gradient(#000080 0 30%,#c0c0c0 30% 100%)"}
+  // ---------- escolher o canal (a janela de compartilhar do Discord, só com o servidor da comunidade) ----------
+  // O bot do site publica a arte no canal escolhido e o Discord da pessoa abre direto na mensagem. Sem o bot ligado no
+  // servidor (ou para quem não é membro), a imagem é copiada (no celular, vai pela lista de compartilhar) e abre o servidor.
+  const HASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/></svg>';
+  const sem=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  function escolherCanal(arte,d,o,k){
+    const j=document.createElement("dialog"),ULT="ns_dc_canal";j.className="dcs";j.setAttribute("aria-labelledby","dcsT");let canais=[],sel="",serv=DC_SERVIDOR;
+    j.innerHTML=`<form class="dcs-in" novalidate><header><span class="dcs-logo">${LOGO_DC}</span><div><h2 id="dcsT">Compartilhar no Discord</h2><p class="dcs-s">Escolha o canal</p></div><button type="button" class="dcs-x" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div class="dcs-corpo"><p class="dcs-st" role="status">Carregando os canais…</p></div></form>`;
+    document.body.appendChild(j);j.showModal();const corpo=j.querySelector(".dcs-corpo"),sub=t=>{j.querySelector(".dcs-s").textContent=t};
+    const u=URL.createObjectURL(arte.blob);j.addEventListener("close",()=>{URL.revokeObjectURL(u);j.remove();const b=k.dlg.querySelector('[data-acao="discord"]');b&&b.focus({preventScroll:true})});
+    j.addEventListener("click",e=>{if(e.target===j||e.target.closest("[data-fecha]"))j.close()});
+    // sem bot: o melhor que o navegador deixa fazer sozinho
+    function semBot(por){sub("Servidor do Não Salvo");const gif=arte.tipo==="gif",cel=matchMedia("(pointer:coarse)").matches,arq=new File([arte.blob],k.nomeArq(arte.tipo),{type:arte.blob.type});
+      let share=false;try{share=cel&&!!(navigator.canShare&&navigator.canShare({files:[arq]}))}catch(e){}
+      corpo.innerHTML=`<div class="dcs-sem"><img src="${u}" alt="">${por?`<p>${esc(por)}</p>`:""}<p>${share?"O seu celular abre a lista de aplicativos: toque no <b>Discord</b> e escolha o canal.":gif?"O navegador não deixa copiar GIF. Baixe o arquivo e arraste para o canal.":"A imagem é copiada e o Discord abre no servidor. No canal, cole com <kbd>Ctrl</kbd>+<kbd>V</kbd> (no Mac, <kbd>⌘</kbd>+<kbd>V</kbd>)."}</p></div>
+        <div class="dcs-pe"><button type="button" class="dcs-ok" data-vai>${share?"Abrir no Discord":gif?"Baixar o GIF e abrir o Discord":"Copiar e abrir o Discord"}</button></div>`;
+      const b=corpo.querySelector("[data-vai]");b.focus();b.onclick=async()=>{
+        if(share){try{await navigator.share({files:[arq]});k.marcou();j.close()}catch(e){if(!e||e.name!=="AbortError"){k.baixarArq(arte.blob,arq.name);abrirDiscord(serv)}}return}
+        let ok=false;if(!gif)try{await navigator.clipboard.write([new ClipboardItem({"image/png":arte.blob})]);ok=true}catch(e){}
+        if(!ok)k.baixarArq(arte.blob,arq.name);k.marcou();b.textContent=ok?"Copiada! Agora é só colar no canal":"Baixado! Arraste para o canal";abrirDiscord(serv)}}
+    function lista(q){const t=sem(q).trim(),L=canais.filter(c=>!t||sem(c.nome).includes(t)||sem(c.categoria).includes(t)),box=corpo.querySelector(".dcs-l");let cat;
+      box.innerHTML=L.map(c=>{const h=c.categoria!==cat&&c.categoria?`<p class="dcs-cat">${esc(c.categoria)}</p>`:"";cat=c.categoria;
+        return h+`<label class="dcs-c"><input type="radio" name="canal" value="${esc(c.id)}"${c.id===sel?" checked":""}><span>${HASH}<b>${esc(c.nome)}</b><i aria-hidden="true"></i></span></label>`}).join("")||'<p class="dcs-st">Nenhum canal com esse nome.</p>'}
+    const botao=()=>{const c=canais.find(x=>x.id===sel),b=corpo.querySelector(".dcs-ok");b.disabled=!c;b.textContent=c?`Enviar em #${c.nome}`:"Escolha um canal"};
+    function montar(r){sub(r.servidor.nome||"Servidor do Não Salvo");canais=r.canais;try{const v=localStorage.getItem(ULT);if(canais.some(c=>c.id===v))sel=v}catch(e){}
+      corpo.innerHTML=`<label class="dcs-b"><span class="sr-only">Buscar canal</span><input type="search" placeholder="Buscar canal" autocomplete="off"></label><div class="dcs-l" role="radiogroup" aria-label="Canais do servidor"></div>
+        <div class="dcs-msg"><img src="${u}" alt=""><label><span class="sr-only">Mensagem</span><input name="texto" maxlength="200" value="${esc(String(d.texto||"").slice(0,200))}" placeholder="Mensagem (opcional)" autocomplete="off"></label></div>
+        <p class="dcs-erro" role="alert"></p><div class="dcs-pe"><button type="submit" class="dcs-ok"></button></div>`;
+      lista("");botao();const bus=corpo.querySelector("[type=search]");bus.oninput=()=>lista(bus.value);bus.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
+      corpo.querySelector(".dcs-l").onchange=e=>{sel=e.target.value;botao()};const on=corpo.querySelector("input:checked");if(on){on.closest("label").scrollIntoView({block:"nearest"});on.focus({preventScroll:true})}else if(!matchMedia("(pointer:coarse)").matches)bus.focus()}
+    j.querySelector("form").onsubmit=async e=>{e.preventDefault();const b=corpo.querySelector(".dcs-ok"),er=corpo.querySelector(".dcs-erro");if(!sel||!er||b.disabled)return;er.textContent="";b.disabled=true;b.textContent="Enviando…";
+      try{const r=await Api.discordEnviar(arte.blob,sel,corpo.querySelector("[name=texto]").value,{silencioso:true});try{localStorage.setItem(ULT,sel)}catch(x){}k.marcou();
+        sub(r.servidor.nome||"");corpo.innerHTML=`<div class="dcs-sem"><img src="${u}" alt=""><h3>Enviado em #${esc(r.canal.nome)}!</h3></div><div class="dcs-pe"><button type="button" class="dcs-ok" data-ver>Ver no Discord</button></div>`;
+        const v=corpo.querySelector("[data-ver]");v.focus();v.onclick=()=>abrirDiscord(r.caminho);abrirDiscord(r.caminho)}
+      catch(x){if(x&&x.status===401)return;er.textContent=(x&&x.erro)||"Não consegui enviar. Tente de novo.";botao()}};
+    Promise.resolve(typeof Api!=="undefined"&&Api.discordCanais?Api.discordCanais({silencioso:true}):null).then(r=>{if(!j.isConnected)return;if(r&&r.servidor&&r.servidor.id)serv=r.servidor.id;
+      if(!r||!r.ativo)semBot("");else if(!r.membro)semBot("A sua conta não está no servidor do Discord.");else if(!r.canais.length)semBot("Nenhum canal do servidor aceita imagens suas agora.");else montar(r)},
+      e=>{if(j.isConnected&&!(e&&e.status===401))semBot("")})}
   let dlg=null;
   function abrir(d){
     dlg?.remove();const o=Object.assign(pref(),{legenda:""}),anima=d.tipo!=="perfil";if(!anima)o.arquivo="png";
@@ -475,12 +515,12 @@
       <div class="shr-corpo">
         <div class="shr-prev">
           <div class="shr-chat" aria-hidden="true"><span class="shr-chat-av">${d.gatoHTML||""}</span><div class="shr-chat-c"><p class="shr-chat-h"><b>${esc(d.apelido||"Você")}</b><small>hoje às ${esc(agora)}</small></p>
-            <p class="shr-chat-t">${esc(d.texto||"")}</p><canvas class="shr-cv"></canvas></div></div>
-          <p class="shr-dica">${matchMedia("(pointer:coarse)").matches?"Toque em <b>Compartilhar no Discord</b>: a imagem é copiada e o app do Discord abre (o GIF vai pela lista de compartilhar do celular).":"Clique em <b>Compartilhar no Discord</b>: a imagem é copiada (o GIF é baixado) e o seu Discord abre, no programa ou no navegador. Na conversa, cole com <kbd>Ctrl</kbd>+<kbd>V</kbd> (no Mac, <kbd>⌘</kbd>+<kbd>V</kbd>)."}</p>
+            <p class="shr-chat-t">${esc(d.texto||"")}</p><canvas class="shr-cv"></canvas><img class="shr-cv shr-gif" alt="" hidden></div></div>
+          <p class="shr-dica">Clique em <b>Compartilhar no Discord</b> e escolha o canal.</p>
         </div>
         <div class="shr-op">
           <fieldset class="shr-sec"><legend>Formato</legend><div class="shr-lays">${Object.entries(LAYOUTS).map(([k,v])=>`<label class="shr-lay"><input type="radio" name="layout" value="${k}"${k===o.layout?" checked":""}><span class="shr-lay-c"><i class="shr-mini shr-mini-${k}" aria-hidden="true"><b></b><em></em><em></em><em></em></i><span class="shr-lay-t"><b>${v.n}</b><small>${v.d}</small></span></span></label>`).join("")}</div></fieldset>
-          ${anima?`<fieldset class="shr-sec"><legend>Arquivo</legend><div class="shr-arqs">${[["png","Imagem","PNG: cola direto no chat"],["gif","GIF animado","raios e brilhos se mexendo"]].map(([k,n,dd])=>`<label class="shr-arq"><input type="radio" name="arquivo" value="${k}"${k===o.arquivo?" checked":""}><span class="shr-arq-c"><b>${n}</b><small>${dd}</small></span></label>`).join("")}</div></fieldset>`:""}
+          ${anima?`<fieldset class="shr-sec"><legend>Arquivo</legend><div class="shr-arqs">${[["png","Imagem","parada, em PNG"],["gif","GIF animado","raios e brilhos se mexendo"]].map(([k,n,dd])=>`<label class="shr-arq"><input type="radio" name="arquivo" value="${k}"${k===o.arquivo?" checked":""}><span class="shr-arq-c"><b>${n}</b><small>${dd}</small></span></label>`).join("")}</div></fieldset>`:""}
           <fieldset class="shr-sec"><legend>Fundo</legend><div class="shr-fds">${fundos.map(k=>`<label class="shr-fd"><input type="radio" name="fundo" value="${k}"${k===o.fundo?" checked":""}><span class="shr-fd-c"><i class="shr-sw${k==="retro"?" shr-sw-retro":""}" style="background:${amostra(k,d)}" aria-hidden="true"></i><small>${FUNDOS[k]}</small></span></label>`).join("")}</div></fieldset>
           <fieldset class="shr-sec"><legend>O que aparece</legend><div class="shr-sws">${Object.keys(temOp).filter(k=>temOp[k]).map(k=>`<label class="shr-swl"><span class="shr-swl-ic">${svgIco(k)}</span><span class="shr-swl-t">${rotOp[k]}</span><input type="checkbox" role="switch" name="${k}"${o[k]?" checked":""}><i class="shr-sw-k" aria-hidden="true"></i></label>`).join("")}</div></fieldset>
           <label class="shr-sec shr-leg"><span class="shr-leg-t">Legenda <small>opcional</small></span><span class="shr-leg-c"><input type="text" name="legenda" maxlength="80" placeholder="${d.tipo==="perfil"?"Ex.: vem trocar figurinha comigo!":"Ex.: finalmente!!!"}" autocomplete="off"><small class="shr-leg-n" aria-live="polite">80</small></span></label>
@@ -496,11 +536,14 @@
     const cv=dlg.querySelector("canvas"),msg=t=>{dlg.querySelector(".shr-msg").textContent=t};
     let fila=0;let redesenhar=async()=>{const n=++fila;const tmp=document.createElement("canvas");await desenhar(tmp,d,o);if(n!==fila)return;cv.width=tmp.width;cv.height=tmp.height;cv.getContext("2d").drawImage(tmp,0,0);cv.style.aspectRatio=tmp.width+"/"+tmp.height;cv.dataset.layout=o.layout};
     // o arquivo fica pronto antes do clique (o navegador só deixa copiar e abrir o Discord logo depois do toque)
+    const im=dlg.querySelector(".shr-gif");let imU="";
+    // prévia: a imagem parada no canvas; no GIF, os quadros enquanto ele é montado e depois o próprio GIF, animado
+    const verGif=bl=>{if(imU)URL.revokeObjectURL(imU);imU=bl?URL.createObjectURL(bl):"";if(bl){im.src=imU;im.dataset.layout=o.layout}else im.removeAttribute("src");im.hidden=!bl;cv.hidden=!!bl};
     let pronto=null,prep=0,prontoP=Promise.resolve();const btDc=dlg.querySelector('[data-acao="discord"]'),txDc=btDc.querySelector("span");
-    const preparar=()=>(prontoP=preparar0());const preparar0=async()=>{const n=++prep;pronto=null;
+    const preparar=()=>(prontoP=preparar0());const preparar0=async()=>{const n=++prep;pronto=null;verGif(null);
       if(o.arquivo==="gif"&&anima){btDc.disabled=true;txDc.textContent="Preparando o GIF… 0%";
-        let b=null;try{b=await gifDe(d,o,p=>{if(n===prep)txDc.textContent=`Preparando o GIF… ${Math.round(p*100)}%`})}catch(e){}
-        if(n!==prep)return;btDc.disabled=false;txDc.textContent="Compartilhar no Discord";if(b)pronto={blob:b,tipo:"gif"};else msg("Não consegui montar o GIF. Tente a imagem.");return}
+        let b=null;try{b=await gifDe(d,o,p=>{if(n!==prep)return false;txDc.textContent=`Preparando o GIF… ${Math.round(p*100)}%`},q=>{if(n===prep)cv.getContext("2d").drawImage(q,0,0,cv.width,cv.height)})}catch(e){}
+        if(n!==prep)return;btDc.disabled=false;txDc.textContent="Compartilhar no Discord";if(b){pronto={blob:b,tipo:"gif"};verGif(b)}else msg("Não consegui montar o GIF. Tente a imagem.");return}
       const b=await blob();if(n!==prep)return;btDc.disabled=false;txDc.textContent="Compartilhar no Discord";if(b)pronto={blob:b,tipo:"png"}};
     const redesenhar0=redesenhar;redesenhar=async()=>{await redesenhar0();preparar()};
     redesenhar();
@@ -513,24 +556,13 @@
     const marcou=()=>{try{if(window.Conquistas)Conquistas.evento("compartilhou")}catch(e){}}; // conquista: mandou a primeira imagem
     dlg.querySelector(".shr-acts").addEventListener("click",async e=>{const b=e.target.closest("[data-acao]");if(!b)return;const a=b.dataset.acao;
       if(a==="discord"){if(!pronto)await prontoP;if(!pronto)return msg("Ainda preparando o arquivo… um instante.");
-        const bl=pronto.blob,tipo=pronto.tipo,arq=new File([bl],nomeArq(tipo),{type:bl.type}),celular=matchMedia("(pointer:coarse)").matches;
-        const podeShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[arq]}))}catch(er){return false}};
-        // celular com GIF: a lista de compartilhar do sistema manda o arquivo direto para o app do Discord
-        if(celular&&tipo==="gif"&&podeShare()){try{await navigator.share({files:[arq]});marcou();msg("Pronto! Se não escolheu o Discord na lista, toque de novo e escolha ele.")}catch(er){if(er&&er.name!=="AbortError")msg("Não deu para abrir o compartilhar. Use \"Baixar\".")}return}
-        let copiou=false;
-        if(tipo==="png")try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);copiou=true}}catch(er){}
-        if(!copiou&&celular&&podeShare()){try{await navigator.share({files:[arq]});marcou();return}catch(er){if(er&&er.name==="AbortError")return}}
-        if(!copiou)baixarArq(bl,arq.name);
-        marcou();
-        msg(copiou?(celular?"Imagem copiada! Abrindo o Discord: na conversa, segure o campo de mensagem e toque em Colar.":"Imagem copiada! Abrindo o Discord: na conversa, é só colar (Ctrl+V; no Mac, ⌘+V).")
-          :(tipo==="gif"?"GIF baixado! Abrindo o Discord: arraste o arquivo para a conversa (no celular, anexe pelo +).":"Imagem baixada! Abrindo o Discord: arraste o arquivo para a conversa."));
-        abrirDiscord();return}
+        return escolherCanal(pronto,d,o,{dlg,nomeArq,baixarArq,marcou})}
       if(a==="baixar"){if(!pronto)await prontoP;if(!pronto)return msg("Ainda preparando o arquivo… um instante.");baixarArq(pronto.blob,nomeArq(pronto.tipo));marcou();msg((pronto.tipo==="gif"?"GIF":"PNG")+" baixado. Arraste o arquivo para o Discord.")}
       if(a==="texto"){const t=(d.texto||d.titulo)+(d.link?"\n"+d.link:"");try{await navigator.clipboard.writeText(t);msg("Texto copiado: "+t.replace(/\n/g," "))}catch(er){msg(t)}}
     });
     const fechar=()=>{if(dlg&&dlg.open)dlg.close()};
     dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))fechar()});
-    dlg.addEventListener("close",()=>{const x=dlg;setTimeout(()=>x&&x.remove(),30);if(d.origem&&d.origem.isConnected)try{d.origem.focus({preventScroll:true})}catch(e){}});
+    dlg.addEventListener("close",()=>{prep++;if(imU)URL.revokeObjectURL(imU);const x=dlg;setTimeout(()=>x&&x.remove(),30);if(d.origem&&d.origem.isConnected)try{d.origem.focus({preventScroll:true})}catch(e){}});
     dlg.querySelector('[data-acao="discord"]').focus({preventScroll:true});
     return dlg}
 

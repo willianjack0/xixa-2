@@ -13,3 +13,8 @@ test('video_corte: aceita { y, h, H } válido e null; recusa o resto', () => {
   const { dados, erros } = lerCampos({ video_corte: { y: 86, h: 499, H: 714 } }, ESQUEMA_MEME);
   assert.deepEqual(erros, {}); assert.deepEqual(dados.video_corte, { y: 86, h: 499, H: 714 });
 });
+
+test('video_corte: x e w (vídeo vertical) andam juntos e cabem nos 550px do post', () => {
+  assert.deepEqual(corteXOuNulo({ y: 14, h: 499, H: 640, x: 127, w: 281 }), { y: 14, h: 499, H: 640, x: 127, w: 281 });
+  for (const v of [{ x: 127 }, { w: 281 }, { x: -1, w: 281 }, { x: 300, w: 281 }, { x: 10.5, w: 281 }, { x: 0, w: 20 }]) assert.throws(() => corteXOuNulo({ y: 14, h: 499, H: 640, ...v }), undefined, JSON.stringify(v));
+});

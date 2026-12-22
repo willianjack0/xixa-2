@@ -7,6 +7,7 @@
 //  - POST /api/mod/memepedia/edicoes/:id/decidir            { status: 'aprovado' | 'recusado' } só em edição pendente
 //  - POST /api/mod/memepedia/edicoes/:id/restaurar          nova edição aprovada com o texto de uma versão anterior (nunca apaga histórico)
 // O texto publicado de um campo é a última edição aprovada (revisado_em DESC): publicar, aprovar e restaurar só criam/atualizam linhas.
+import { carregarPersonalidades } from '../lib/personalidades.js';
 import { send, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { VOTE_ID } from './votos.js';
@@ -52,6 +53,8 @@ export default function registrar(r) {
     const limite = aInt(q.get('limite'), 30, 1, 100), pagina = aInt(q.get('pagina'), 1, 1, 10000);
     if (limite === null || pagina === null) return send(res, 400, { erro: 'limite (1 a 100) ou pagina inválidos' });
 
+    // memes que moram na página de uma personalidade ou programa não têm verbete próprio: ficam fora da cobertura
+    const naPagina = Object.keys((await carregarPersonalidades(pool)).verbetes).map((x) => `'${x.replace(/[^A-Za-z0-9_-]/g, '')}'`);
     const base = `WITH cov AS (
         SELECT meme_id, count(DISTINCT campo)::int AS n, array_agg(DISTINCT campo) AS campos
           FROM memepedia_edicoes WHERE status = 'aprovado' AND campo IN (${CAMPOS_SQL}) GROUP BY meme_id),
@@ -60,7 +63,7 @@ export default function registrar(r) {
         SELECT m.id, m.titulo, m.ano, m.categoria, m.status, COALESCE(cov.n, 0) AS preenchidos,
                COALESCE(cov.campos, ARRAY[]::text[]) AS campos, COALESCE(pend.n, 0) AS pendentes
           FROM memes m LEFT JOIN cov ON cov.meme_id = m.id LEFT JOIN pend ON pend.meme_id = m.id
-         WHERE m.status <> 'removido')`;
+         WHERE m.status = 'publicado'${naPagina.length ? ` AND (pend.n > 0 OR m.id NOT IN (${naPagina.join(', ')}))` : ''})`;
     const onde = [], val = [];
     if (busca) { val.push('%' + escaparLike(busca) + '%'); onde.push(`(lower(titulo) LIKE lower($${val.length}) ESCAPE '\\' OR id LIKE lower($${val.length}) ESCAPE '\\')`); }
     if (filtro === 'sem') onde.push('preenchidos = 0');
@@ -90,7 +93,10 @@ export default function registrar(r) {
     const { rows: [meme] } = await pool.query('SELECT id, titulo, ano, categoria, status FROM memes WHERE id = $1', [params[0]]);
     if (!meme) return send(res, 404, { erro: 'meme não encontrado' });
     const { rows } = await pool.query(
-      `SELECT id, campo, texto, fonte, autor, status, criado_em, revisado_em FROM memepedia_edicoes
+      `SELECT id, campo, texto, fonte, autor, status, criado_em, revisado_em,
+              (SELECT u.apelido FROM log_auditoria l JOIN usuarios u ON u.id = l.usuario_id
+                WHERE l.alvo = 'memes:' || meme_id AND l.acao = 'memepedia.moderar' AND l.detalhe->>'edicao_id' = memepedia_edicoes.id::text ORDER BY l.id DESC LIMIT 1) AS revisado_por
+         FROM memepedia_edicoes
         WHERE meme_id = $1 ORDER BY criado_em DESC, id DESC LIMIT ${HIST_MAX}`, [meme.id]);
     const campos = CAMPOS_MEMEPEDIA.map((campo) => {
       const hist = rows.filter((e) => e.campo === campo).map((e) => ({ ...e, id: Number(e.id) }));

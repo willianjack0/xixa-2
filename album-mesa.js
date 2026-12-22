@@ -233,7 +233,7 @@
 
   // ofertas do mural: quem já oferece o que me falta em troca da minha repetida (aceitar na hora)
   async function carregaMural(){const v=VIS;try{const r=await Api.trocas("mural",{silencioso:true});if(VIS!==v)return;v.mural=((r&&r.itens)||[]).filter(o=>(o.status||"aberta")==="aberta")}catch(e){if(VIS===v)v.mural=[]}if(VIS===v)pintaTroca()}
-  const casaNoMural=(dar,quero)=>(VIS.mural||[]).find(o=>T.info(o.oferecida).id===quero&&T.info(o.pedida).id===dar&&o.pode_aceitar!==false);
+  const casaNoMural=(dar,quero)=>(VIS.mural||[]).find(o=>T.info(o.oferecida).id===quero&&(o.qualquer?(o.servem||[]).includes(dar):T.info(o.pedida).id===dar)&&o.pode_aceitar!==false);
   const noMural=id=>(VIS.mural||[]).some(o=>T.info(o.oferecida).id===id);
 
   function pintaTroca(){const v=VIS,dar=byId[v.id];if(!dar)return mesaDetFechar();
@@ -245,14 +245,14 @@
       const b=DC.querySelector(".tr-bt.pri");b&&b.focus();return}
     const cand=CARDS.filter(x=>x.r===dar.r&&x.id!==dar.id&&!owned(x)).map(x=>({c:x,ja:!!casaNoMural(dar.id,x.id),mural:noMural(x.id)}))
       .sort((a,b)=>(b.ja-a.ja)||(b.mural-a.mural)||a.c.ci-b.c.ci||a.c.i-b.c.i);
-    const q=v.quero&&byId[v.quero],ja=q&&casaNoMural(dar.id,q.id),okPara=v.para==="mural"||APELIDO_OK.test(v.apelido);
+    const todas=v.quero==="*",q=todas?{id:"*"}:v.quero&&byId[v.quero],ja=q&&casaNoMural(dar.id,q.id),okPara=v.para==="mural"||APELIDO_OK.test(v.apelido);
     const motivo=dar.r==="Mítico"?T.textoMotivo(null,"raridade_bloqueada"):disponivel(dar)<1?(owned(dar)<2?T.textoMotivo(null,"carta_unica"):T.textoMotivo(null,"carta_reservada")):"";
     DC.innerHTML=`<div class="mz-tr-cab"><button type="button" class="tr-bt mz-tr-volta" onclick="mesaVoltar()">‹ Voltar</button><h2 class="mz-tr-t" id="mzDetT">Trocar ${esc(dar.name)}</h2></div>
      <div class="mz-tr-par"><div><span class="rot">Você dá</span>${T.mini(dar.id,{qt:"×"+owned(dar)})}</div><span class="seta" aria-hidden="true">⇄</span>
-       <div><span class="rot">Você quer</span>${q?T.mini(q.id):`<span class="tc mt-vago" aria-hidden="true"><b>?</b><small>Escolha</small></span>`}</div></div>
+       <div><span class="rot">Você quer</span>${todas?T.miniQualquer(dar.r):q?T.mini(q.id):`<span class="tc mt-vago" aria-hidden="true"><b>?</b><small>Escolha</small></span>`}</div></div>
      ${motivo?`<p class="mz-tr-vazio">${esc(motivo)}</p>`:`
      <fieldset class="mz-tr-esc"><legend>Escolha a figurinha ${esc(dar.r)} que você quer <small>${cand.length} que faltam pra você${v.mural===null?" · procurando ofertas no mural…":""}</small></legend>
-      ${cand.length?`<div class="tr-grade mz-tr-grade" role="radiogroup" aria-label="Figurinha que você quer">${cand.map(k=>`<label class="tr-opt${k.c.id===v.quero?" on":""}"><input type="radio" name="mzq" value="${esc(k.c.id)}"${k.c.id===v.quero?" checked":""}${v.enviando?" disabled":""}>${T.mini(k.c.id)}${k.ja?`<small class="mz-ja">★ Já oferecem</small>`:k.mural?`<small>No mural</small>`:""}</label>`).join("")}</div>`
+      ${cand.length?`<div class="tr-grade mz-tr-grade" role="radiogroup" aria-label="Figurinha que você quer"><label class="tr-opt${todas?" on":""}"><input type="radio" name="mzq" value="*"${todas?" checked":""}${v.enviando?" disabled":""}>${T.miniQualquer(dar.r)}<small class="mz-ja">Mais fácil de trocar</small></label>${cand.map(k=>`<label class="tr-opt${k.c.id===v.quero?" on":""}"><input type="radio" name="mzq" value="${esc(k.c.id)}"${k.c.id===v.quero?" checked":""}${v.enviando?" disabled":""}>${T.mini(k.c.id)}${k.ja?`<small class="mz-ja">★ Já oferecem</small>`:k.mural?`<small>No mural</small>`:""}</label>`).join("")}</div>`
         :`<p class="mz-tr-vazio">Você já tem todas as ${esc(dar.r)}. Não há o que pedir em troca.</p>`}</fieldset>
      ${ja?`<div class="mt-agora mz-tr-agora"><span><b>${esc(ja.proponente||"Alguém")}</b> já oferece essa troca no mural.</span><button type="button" class="tr-bt pri" onclick="mesaAceitar('${esc(ja.id)}')"${v.enviando?" disabled":""}>Aceitar agora</button></div>`:""}
      ${q&&!ja?`<fieldset class="mt-para mz-tr-para"><legend>Para quem</legend><div class="mt-seg" role="radiogroup" aria-label="Para quem">
@@ -267,11 +267,11 @@
   }
   async function depoisDaTroca(){try{await Promise.all([carregarAlbum(),holdWallet(false)])}catch(e){}renderAll();if(!M.hidden){abertura();pintaRep()}}
   window.mesaPublicar=async function(){const v=VIS;if(!v||v.v!=="troca"||!v.quero||v.enviando)return;v.enviando=true;v.erro="";pintaTroca();
-    try{await Api.trocaCriar({carta_oferecida:v.id,carta_pedida:v.quero,destinatario:v.para==="pessoa"?v.apelido:null},{silencioso:true});v.feito={aceita:false};SOM.cola&&SOM.cola(RARITIES.indexOf(byId[v.id].r))}
+    try{await Api.trocaCriar({carta_oferecida:v.id,...(v.quero==="*"?{qualquer:true}:{carta_pedida:v.quero}),destinatario:v.para==="pessoa"?v.apelido:null},{silencioso:true});v.feito={aceita:false};SOM.cola&&SOM.cola(RARITIES.indexOf(byId[v.id].r))}
     catch(e){if(e&&e.status===401)return;v.erro=T.textoMotivo(e)}
     v.enviando=false;if(VIS===v)pintaTroca();if(v.feito)depoisDaTroca()};
   window.mesaAceitar=async function(oid){const v=VIS;if(!v||v.enviando)return;v.enviando=true;v.erro="";pintaTroca();
-    try{const r=await Api.trocaAceitar(oid,{silencioso:true});v.feito={aceita:true,moedas:r&&typeof r.moedas_ganhas==="number"?r.moedas_ganhas:0};const ri=RARITIES.indexOf(byId[v.quero].r);SOM.cola&&SOM.cola(ri)}
+    try{const r=await Api.trocaAceitar(oid,{silencioso:true},((v.mural||[]).find(o=>String(o.id)===String(oid))||{}).qualquer?v.id:null);v.feito={aceita:true,moedas:r&&typeof r.moedas_ganhas==="number"?r.moedas_ganhas:0};const ri=RARITIES.indexOf(byId[v.quero].r);SOM.cola&&SOM.cola(ri)}
     catch(e){if(e&&e.status===401)return;v.erro=T.textoMotivo(e);if(e&&T.OFERTA_SUMIU[e.codigo])carregaMural()}
     v.enviando=false;if(VIS===v)pintaTroca();if(v.feito)depoisDaTroca()};
 

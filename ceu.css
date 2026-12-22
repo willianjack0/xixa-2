@@ -1,0 +1,61 @@
+/* Página inicial: do céu ao inferno (desenhado pelo ceu.js, atrás do conteúdo). O fogo do rodapé fica no theme.css. */
+body.home{isolation:isolate;background:#e6f5fc}
+:root[data-theme="dark"] body.home{background:#0c1421}
+body.home::before{display:none}
+/* o menu fica como sempre foi: sem deixar o azul do céu passar por trás dele */
+body.home .hd{background:var(--bg)}
+.ceu,.meio,.limiar{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:-1}
+.ceu{top:0;z-index:-2;background:linear-gradient(180deg,#6cc3e8 0,#7bcef0 110px,#8dd5f1 250px,#a6def4 380px,#c4e9f8 520px,#e6f5fc 700px)}
+:root[data-theme="dark"] .ceu{background:linear-gradient(180deg,#0a1126 0,#0a142c 120px,#0b1934 250px,#102447 400px,#14305a 520px,#0c1421 720px)}
+/* clarão atrás do logo e o fim do céu, que se junta à cor da página */
+.ceu::before{content:"";position:absolute;left:var(--gx,50%);top:var(--gy,300px);width:1100px;height:900px;margin:-450px 0 0 -550px;background:radial-gradient(closest-side,#ffffffd9 0,#ffffff8f 28%,#ffffff33 60%,#fff0 100%)}
+:root[data-theme="dark"] .ceu::before{background:radial-gradient(closest-side,#2f86a8c9 0,#1e5f8396 32%,#17456a4d 62%,#0000 100%)}
+.ceu::after{content:"";position:absolute;left:0;right:0;bottom:0;height:262px;background:linear-gradient(180deg,#e6f5fc00,#e6f5fc 24px)}
+:root[data-theme="dark"] .ceu::after{background:linear-gradient(180deg,#0c142100,#0c1421 24px)}
+.ceu .rays-wrap{bottom:auto;z-index:auto}
+.ceu .rays{z-index:0;animation-duration:420s;--ray-c:#ffffff7a}
+:root[data-theme="dark"] .ceu .rays{--ray-c:#3f8fc02b}
+.ceu .cm{position:absolute;left:0;bottom:238px;display:flex;width:max-content;animation:ceuAnda var(--t) linear infinite;will-change:transform}
+.ceu .cm svg{flex:none;width:calc(var(--p) + .5px);margin-right:-.5px;height:100%;display:block}
+@keyframes ceuAnda{to{transform:translate3d(calc(-1*var(--p)),0,0)}}
+.ceu.fora .cm,.ceu.fora .pisca,.ceu.fora .rays,.limiar.fora .brasa,.limiar.fora .rochas::after{animation-play-state:paused}
+.ceu .est{position:absolute;left:0;top:68px;width:100%;height:620px}
+/* quase sempre quieta; o brilho dura cerca de 1 s a cada 9 a 18 s (--t), cada estrela num momento (--d) */
+.ceu .pisca{position:absolute;width:var(--e);height:var(--e);margin:calc(var(--e)/-2) 0 0 calc(var(--e)/-2);opacity:.45;transform:scale(.75);animation:ceuPisca var(--t) ease-in-out infinite var(--d)}
+@keyframes ceuPisca{0%,88%,100%{opacity:.45;transform:scale(.75)}94%{opacity:.85;transform:scale(1)}}
+@media(max-width:1199px){.ceu .larga{display:none}}
+
+/* atrás dos memes */
+.meio{background:linear-gradient(180deg,#e6f5fc 0,#b9dfec 4%,#d3e9ea 11%,#ecefdc 18%,#faf3d9 25%,#f7e8bd 36%,#f8dba3 46%,#f3cf98 54%,#efb47e 62%,#e39763 70%,#d57b4f 77%,#bf6145 84%,#9f4633 91%,#7a3029 96%,#5e2222 100%)}
+:root[data-theme="dark"] .meio{background:linear-gradient(180deg,#0c1421 0,#101a2e 6%,#101727 40%,#101628 100%)}
+.ala .meio{background:linear-gradient(180deg,#e6f5fc 0,#e2f0fd 8%,#e6e6fd 22%,#efe0fb 38%,#fbdcef 54%,#fbd3cf 66%,#eeae8f 76%,#cf7452 84%,#a34a36 91%,#7a3029 96%,#5e2222 100%)}
+:root[data-theme="dark"] .ala .meio{background:linear-gradient(180deg,#0c1421 0,#101a2e 6%,#171a3a 38%,#1e1a42 66%,#1a1633 84%,#101628 100%)}
+.meio .canto{position:absolute;top:40px;width:150px;overflow:visible}
+.meio .canto.e{left:-46px}
+.meio .canto.d{right:-46px;transform:scaleX(-1)}
+.meio .noite{position:absolute;top:0;left:0;width:100%;height:110px;overflow:visible}
+
+/* rochas, lava, fumaça e brasas, atrás dos "facts" */
+.limiar::before{content:"";position:absolute;inset:0;background:url(/tema/ceu-claro.webp) 50% 100%/cover no-repeat;-webkit-mask:linear-gradient(#0000 0,#00000014 35px,#0000004d 75px,#000000a6 115px,#000000e6 150px,#000 185px) no-repeat;mask:linear-gradient(#0000 0,#00000014 35px,#0000004d 75px,#000000a6 115px,#000000e6 150px,#000 185px) no-repeat}
+:root[data-theme="dark"] .limiar::before{background-image:url(/tema/ceu-escuro.webp)}
+.limiar .fumaca{position:absolute;bottom:0}
+.limiar .fumaca.e{left:0}
+.limiar .fumaca.d{right:0}
+.limiar .rochas{position:absolute;bottom:0;width:50%;height:calc(var(--rw)*.2317);max-height:100%;background:url(/tema/rochas.webp) 0 100%/var(--rw) auto no-repeat}
+.limiar .rochas.e{left:0}
+.limiar .rochas.d{right:0;background-position-x:100%}
+.limiar .rochas::after{content:"";position:absolute;inset:0;background-image:url(/tema/lava.webp);background-position:inherit;background-size:inherit;background-repeat:no-repeat;mix-blend-mode:screen;animation:ceuLava 3.4s ease-in-out infinite alternate}
+@keyframes ceuLava{0%{opacity:.05}55%{opacity:.55}100%{opacity:.95}}
+
+/* textos que ficam sobre as rochas (o fundo é escuro nos dois temas) */
+body.home:has(.limiar) .facts{border-color:#ffb98a55}
+body.home:has(.limiar) :is(.facts,.note){text-shadow:0 1px 3px #2a0a08b0}
+body.home:has(.limiar) .fact b{color:#fff}
+body.home:has(.limiar) .fact>.ico{color:#ff9440}
+body.home:has(.limiar) :is(.fact,.fact span,.note){color:#fbe6db}
+:root[data-theme="dark"] body.home:has(.limiar) :is(.fact,.fact span,.note){color:#d3dae6}
+body.home:has(main .facts) .nsft2{margin-top:0}
+body.home main:has(.facts){padding-bottom:44px}
+@media(max-width:1099px){body.home main:has(.facts){padding-bottom:104px}}
+@media(max-width:760px){.meio .canto{width:95px}.meio .noite{display:none}.limiar .brasa:nth-of-type(n+9){display:none}}
+@media(prefers-reduced-motion:reduce){.ceu .cm,.ceu .pisca,.ceu .rays,.limiar .rochas::after{animation:none}.limiar .rochas::after{opacity:.5}}

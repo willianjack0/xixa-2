@@ -45,8 +45,6 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     assert.ok(hero.caixa, "logo principal com width/height");
     for (const i of l.filter((x) => x.abaixo)) { assert.ok(i.lazy, "abaixo da dobra deve ser lazy: " + i.src); }
     for (const i of l.filter((x) => /memes\/|ytimg/.test(x.src))) { assert.ok(i.lazy && i.dec === "async" && i.caixa, "miniatura da grade: " + JSON.stringify(i)); }
-    const boneco = l.find((i) => /boneco/.test(i.src));
-    if (boneco) assert.ok(boneco.lazy && boneco.dec === "async", "boneco do rodapé lazy");
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "sem rolagem lateral");
     await ctx.close();
   });
@@ -77,7 +75,7 @@ test("álbum, perfil e rodapé: toda <img> de arte (carta, post, avatar) é lazy
   const regras = { "album.html": 2, "perfil.html": 3, "common.js": 0 };
   for (const [f, minimo] of Object.entries(regras)) {
     const src = ler(f);
-    const tags = [...src.matchAll(/<img\b[^>]*\bsrc="\$\{[^>]*>/g)].map((m) => m[0]).filter((t) => !/logo-word|ft-boneco/.test(t) || /ft-boneco/.test(t));
+    const tags = [...src.matchAll(/<img\b[^>]*\bsrc="\$\{[^>]*>/g)].map((m) => m[0]).filter((t) => !/logo-word/.test(t));
     const arte = tags.filter((t) => /alt=""/.test(t));
     assert.ok(arte.length >= minimo, `${f}: encontrou ${arte.length} imagens de arte`); // common.js: sem foto do Discord não há mais avatar em <img>
     for (const t of arte) {
@@ -86,7 +84,6 @@ test("álbum, perfil e rodapé: toda <img> de arte (carta, post, avatar) é lazy
       assert.match(t, /decoding="async"/, `${f}: ${t.slice(0, 90)}`);
     }
   }
-  assert.match(ler("common.js"), /<img class="ft-boneco"[^>]*loading="lazy"[^>]*decoding="async"|<img class="ft-boneco"[^>]*decoding="async"[^>]*loading="lazy"/);
 });
 
 test("viewer e imagem do verbete da memepédia não perdem a prioridade: sem lazy acima da dobra e com decoding async", () => {

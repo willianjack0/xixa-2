@@ -186,6 +186,11 @@ test('rejeitar por consenso: guarda o motivo, não cria meme e não paga ningué
   assert.equal(await xpDe(autor), xp0);
   assert.equal((await q("SELECT count(*)::int AS n FROM memes WHERE titulo = 'Spam 0'"))[0].n, 0);
   assert.equal((await GET('/api/envios/meus', 'spammer')).json.itens.find((x) => x.id === idE).motivo, 'sem contexto');
+  // o aviso leva para "Meus envios", já no envio, e os totais contam por situação
+  const [n] = await q("SELECT texto, link FROM notificacoes WHERE usuario_id = $1 AND tipo = 'envio_recusado' ORDER BY id DESC LIMIT 1", [autor]);
+  assert.equal(n.link, `/#envios/${idE}`); assert.match(n.texto, /não foi aprovado: sem contexto/);
+  const { totais } = (await GET('/api/envios/meus', 'spammer')).json;
+  assert.equal(totais.rejeitado, 1); assert.deepEqual(Object.keys(totais).sort(), ['aberto', 'ajuste', 'aprovado', 'duplicado', 'rejeitado']);
 });
 
 test('votos divididos esperam o desempate do admin; admin votando antes não decide sozinho', { skip }, async () => {
@@ -289,4 +294,22 @@ test('envio completo: só links que tocam no site, data do mesmo ano, começar e
   const v2 = await POST(`/api/mod/fila/${semCat.json.envio.id}/voto`, { voto: 'aprovado' }, 'modB');
   assert.equal((await q('SELECT video_url FROM memes WHERE id = $1', [v2.json.meme_id]))[0].video_url, 'https://www.instagram.com/reel/ABCDE12345/');
   assert.equal((await POST('/api/envios', { url: 'https://instagram.com/reel/ABCDE12345', titulo: 'Repetido', ano: 2021 }, 'completo')).status, 409, 'mesmo post já no acervo');
+});
+
+test('mensagem de recusa aparece para toda a equipe: na fila (sem revelar os outros votos) e nos recusados', { skip }, async () => {
+  for (const [a, p] of [['recautor', 'usuario'], ['recmoda', 'moderador'], ['recmodb', 'moderador'], ['recchefe', 'admin']]) {
+    await s.get('/api/carteira', { headers: { 'X-Test-User': a } });
+    await db.pool.query("UPDATE usuarios SET papel = $2, cadastro_completo_em = now() WHERE apelido = $1", [a, p]);
+  }
+  const H = (a) => ({ headers: { 'X-Test-User': a } });
+  const { rows: [e] } = await db.pool.query(`INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada) SELECT id, 'Meme recusado', 2010, 'TV', 'https://youtu.be/RECUSADO001', 'yt:RECUSADO001' FROM usuarios WHERE apelido = 'recautor' RETURNING id`);
+  assert.equal((await s.post(`/api/mod/fila/${e.id}/voto`, { voto: 'rejeitado', motivo: 'Não é brasileiro' }, H('recmoda'))).status, 200);
+  for (const u of ['recmodb', 'recchefe']) {
+    const i = (await s.get('/api/mod/fila', H(u))).json.itens.find((x) => Number(x.id) === Number(e.id));
+    assert.deepEqual([i.recusas.length, i.recusas[0].quem, i.recusas[0].motivo, i.meu_voto], [1, 'recmoda', 'Não é brasileiro', null]);
+  }
+  await s.post(`/api/mod/fila/${e.id}/voto`, { voto: 'rejeitado', motivo: 'Já existe parecido' }, H('recmodb'));
+  const r = (await s.get('/api/mod/recusados', H('recchefe'))).json.itens.find((x) => Number(x.id) === Number(e.id));
+  assert.deepEqual(r.recusas.map((x) => x.motivo), ['Não é brasileiro', 'Já existe parecido']);
+  assert.equal((await s.get('/api/mod/recusados', H('recautor'))).status, 403);
 });

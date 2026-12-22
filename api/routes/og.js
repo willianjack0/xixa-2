@@ -6,6 +6,7 @@
 //   GET /api/og/memepedia/:id   verbete da Memepédia: o link curto /memepedia/<id> (o "#id" nunca chega ao servidor,
 //   então memepedia.html#id não tem prévia própria) manda os robôs para cá e as pessoas para memepedia.html#id.
 // Só meme 'publicado' (oculto/removido/inexistente = 404 sem dizer qual). Todo texto do banco passa por escape.
+import { carregarPersonalidades } from '../lib/personalidades.js';
 import { VOTE_ID } from './votos.js';
 import { acharPorApelido } from '../perfil/publico.js';
 import { patenteDoUsuario } from '../lib/patente.js';
@@ -95,6 +96,18 @@ export function htmlDoVerbete(meme, origem) {
     img: imagemDaPrevia(meme, origem, { url: `${origem}/og/memepedia.jpg`, largura: 1200, altura: 630 }),
     alvo: `${origem}/memepedia.html#${id}`,
     pagina: `${origem}/memepedia/${id}`
+  });
+}
+
+/** Prévia da página de uma personalidade ou programa (link /memepedia/<id>): foto ou logo, o texto da página e quantos memes tem. */
+export function htmlDaPersonalidade(p, texto, origem) {
+  const n = p.memes.length;
+  return htmlDePrevia({
+    titulo: `${resumo(p.nome, 90)} — Memepédia · NÃO SALVO`,
+    descricao: resumo(textoPuro(texto), 200) || resumo(p.descricao, 200) || `${n ? `${n} meme${n === 1 ? '' : 's'}` : 'Os memes'} de ${p.nome} em uma página só, na Memepédia do NÃO SALVO.`,
+    img: p.foto ? { url: `${origem}/${caminhoUrl(p.foto)}` } : { url: `${origem}/og/memepedia.jpg`, largura: 1200, altura: 630 },
+    alvo: `${origem}/memepedia.html#${encodeURIComponent(p.id)}`,
+    pagina: `${origem}/memepedia/${encodeURIComponent(p.id)}`
   });
 }
 
@@ -218,6 +231,14 @@ export default function registrar(r) {
     const naoAchou = () => { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff' }); res.end('verbete não encontrado'); };
     const id = params[0];
     if (!VOTE_ID.test(id)) return naoAchou();
+    // página de personalidade ou programa, ou meme cujo verbete foi para uma delas
+    const { itens, verbetes } = await carregarPersonalidades(pool);
+    const pagina = itens.find((p) => p.id === (itens.some((x) => x.id === id) ? id : verbetes[id]));
+    if (pagina) {
+      const { rows: [t] } = await pool.query("SELECT texto FROM personalidade_textos WHERE personalidade_id = $1 AND status = 'aprovado' ORDER BY array_position(ARRAY['origem','porque','hoje','curiosidades'], campo), revisado_em DESC, id DESC LIMIT 1", [pagina.id]);
+      res.writeHead(200, CABECALHOS);
+      return res.end(htmlDaPersonalidade(pagina, t?.texto, (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '')));
+    }
     const { rows } = await pool.query(
       `SELECT ${COLUNAS_PREVIA},
               (SELECT e.texto FROM memepedia_edicoes e WHERE e.meme_id = m.id AND e.status = 'aprovado'

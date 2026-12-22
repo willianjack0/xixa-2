@@ -86,6 +86,7 @@
     eu: eu,
     carteira: function (o) { return pedir('GET', '/api/carteira', undefined, o); },
     album: function (o) { return pedir('GET', '/api/album', undefined, o); },
+    visitanteMilhao: function (o) { return pedir('POST', '/api/visitante-milhao', {}, o); },
     visita: function (o) { return pedir('POST', '/api/visita', {}, o); },
     jujuba: function (o) { return pedir('POST', '/api/jujuba', {}, o); },
     kwai: function (memeId, o) { return pedir('POST', '/api/kwai', { meme_id: memeId }, o); },
@@ -100,13 +101,16 @@
     trocas: function (vista, o) { return pedir('GET', '/api/trocas?vista=' + encodeURIComponent(vista || 'minhas'), undefined, o); },
     trocasLimites: function (o) { return pedir('GET', '/api/trocas/limites', undefined, o); },
     trocaCriar: function (p, o) { return pedir('POST', '/api/trocas', p, o); },
-    trocaAceitar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', {}, o); },
+    // carta: só na oferta "qualquer uma que eu não tenha" (id da repetida que você entrega)
+    trocaAceitar: function (id, o, carta) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', carta ? { carta_entregue: carta } : {}, o); },
     trocaRecusar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/recusar', {}, o); },
     trocaCancelar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/cancelar', {}, o); },
     // votos: um por pessoa e por meme (POST exige login); meusVotos marca o botão de curtir/as estrelas
     votar: function (p, o) { return pedir('POST', '/api/votos', p, o); },
     // envio de meme para a moderação (patente Banda larga+); o pedido de remoção é público e usa fetch direto (common.js)
     enviar: function (p, o) { return pedir('POST', '/api/envios', p, o); },
+    discordCanais: function (o) { return pedir('GET', '/api/discord/canais', undefined, o); },
+    discordEnviar: function (blob, canal, texto, o) { return pedir('POST', '/api/discord/compartilhar?canal=' + encodeURIComponent(canal) + '&texto=' + encodeURIComponent(texto || ''), blob, o); },
     enviarImagem: function (blob, o) { return pedir('POST', '/api/envios/imagem', blob, o); },
     enviarImagemLink: function (url, o) { return pedir('POST', '/api/envios/imagem-link', { url: url }, o); },
     // conferência do formulário: os memes publicados mais parecidos com o envio (porcentagem) -> { nivel, maior_pct, semelhantes, na_fila }

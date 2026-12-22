@@ -25,14 +25,19 @@ export default function registrar(r) {
     if (limited('eco:' + usuario.id, LIMITE_ESCRITAS)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     const b = await lerJson(req);
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
-    return send(res, 201, await criarTroca(pool, usuario, { carta_oferecida: b.carta_oferecida, carta_pedida: b.carta_pedida, destinatario: b.destinatario ?? null }));
+    return send(res, 201, await criarTroca(pool, usuario, { carta_oferecida: b.carta_oferecida, carta_pedida: b.carta_pedida, qualquer: b.qualquer === true, destinatario: b.destinatario ?? null }));
   }), A);
 
   const acao = (nome, fn) => r.post(new RegExp(`^/api/trocas/([0-9]{1,15})/${nome}$`), ({ res, pool, usuario, params }) => ouErro(res, async () => {
     if (limited('eco:' + usuario.id, LIMITE_ESCRITAS)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     return send(res, 200, await fn(pool, usuario, Number(params[0])));
   }), A);
-  acao('aceitar', aceitarTroca);
+  // aceitar: na oferta "qualquer uma que eu não tenha" o corpo diz qual repetida a pessoa entrega: { carta_entregue }
+  r.post(/^\/api\/trocas\/([0-9]{1,15})\/aceitar$/, ({ req, res, pool, usuario, params }) => ouErro(res, async () => {
+    if (limited('eco:' + usuario.id, LIMITE_ESCRITAS)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
+    const b = await lerJson(req);
+    return send(res, 200, await aceitarTroca(pool, usuario, Number(params[0]), { carta_entregue: b && typeof b === 'object' ? b.carta_entregue : null }));
+  }), A);
   acao('recusar', recusarTroca);
   acao('cancelar', cancelarTroca);
 }

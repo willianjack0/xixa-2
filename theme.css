@@ -186,6 +186,35 @@ html.nsp-trava{overflow:hidden}
 :root[data-theme="dark"] .tp-card.moeda>span{background:#3d2c05;color:#ffd66b}
 .tp-card b{margin-top:4px;font:800 20px/1 Rajdhani,Inter,sans-serif;color:var(--txt)}
 .tp-card small{font-size:12px;color:var(--mut);line-height:1.25}
+/* card "Envios": abre a lista dos envios da pessoa */
+.tp-env{font:inherit;color:inherit;cursor:pointer;border-color:var(--brand)}
+.tp-env i{font:700 12px/1.3 Inter,sans-serif;color:var(--brand-text)}
+.tp-env:hover{background:var(--brand-soft)}
+.tp-env:focus-visible,.me-f:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+/* Meus envios */
+.nsp-env{max-width:640px}
+.nsp-env .nsp-hd{background:linear-gradient(120deg,#0a6a9a,#0b5a86)}
+.me-fs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.me-f{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 13px Inter,sans-serif;cursor:pointer}
+.me-f b{margin-left:4px;color:var(--mut-strong)}
+.me-f.on{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand)}.me-f.on b{color:inherit}
+.me-l{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.me-it{--st:var(--brand-text);display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);outline:none}
+.me-ok{--st:var(--ok)}.me-ajuste{--st:var(--warn)}.me-nao{--st:var(--bad)}
+.me-alvo{border-color:var(--brand);box-shadow:0 0 0 3px var(--glow)}
+.me-capa{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center}
+.me-capa .ico{width:26px;height:26px}.me-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me-tx{min-width:0}
+.me-st{display:inline-flex;align-items:center;gap:5px;font:800 12.5px/1.3 Inter,sans-serif;color:var(--st)}.me-st .ico{width:15px;height:15px}
+.me-tx h3{margin:3px 0 2px;font:700 18px/1.2 Rajdhani,Inter,sans-serif;color:var(--txt);overflow-wrap:anywhere}
+.me-tx small{display:block;font-size:12px;line-height:1.4;color:var(--mut-strong)}
+.me-inf{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--txt)}
+.me-mot{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--st);font-size:13.5px;line-height:1.45}
+.me-mot b{font-size:12.5px;color:var(--st)}.me-mot p{margin:2px 0 0;color:var(--txt);overflow-wrap:anywhere}
+.me-tx .tp-bt{flex:none;margin-top:10px}
+.me-vazio{padding:28px 10px;text-align:center;color:var(--mut-strong);font-size:14px;line-height:1.5}
+.me-vazio>.ico{width:34px;height:34px;margin:0 auto 8px;color:var(--brand-text)}.me-vazio p{margin:0 0 6px}.me-vazio .tp-bt{margin-top:10px}
+@media(max-width:560px){.me-it{grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px}.me-mot,.me-inf,.me-tx .tp-bt{margin-left:-96px}.me-tx .tp-bt{display:flex}}
 .tp-h{margin:18px 0 8px;font-size:12px;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase}
 .tp-trilha{list-style:none;margin:0;padding:0;position:relative}
 .tp-trilha::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:var(--line)}
@@ -360,8 +389,6 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .ft-legal p button{color:#fff;text-decoration:underline;font-weight:700}
 .ft-legal small{display:block;font-size:12px;color:#c4bacd;margin-top:10px}
 .ft-legal small a{color:#fff;text-decoration:underline;font-weight:600}
-.ft-boneco{position:absolute;right:40px;bottom:0;height:270px;width:auto;filter:drop-shadow(-6px 0 16px #0006);pointer-events:none;transform-origin:50% 100%;animation:peek 5s ease-in-out infinite}
-@keyframes peek{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
 /* feedback modal */
 #fbm{position:fixed;inset:0;z-index:72;background:rgba(8,14,30,.62);display:none;place-items:center;padding:20px;overflow:auto}
 #fbm.open{display:grid}
@@ -386,7 +413,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
   .fq{grid-template-columns:96px 1fr;padding:18px;gap:16px}.fq-go{grid-column:1/-1;justify-content:center}
   .fq-logo{font-size:24px}.fq-l1{font-size:21px}.fq-l2,.fq-l3{font-size:13.5px}
   .ft-cols{grid-template-columns:1fr 1fr;gap:22px}.ft-brand{grid-column:1/-1}
-  .ft-band-in{grid-template-columns:1fr;padding-right:28px;padding-bottom:150px}.ft-boneco{height:150px;right:20px}
+  .ft-band-in{grid-template-columns:1fr}
   .ft-wrap{padding:0 14px 30px}
 }
 @media(max-width:420px){.fq-logo{font-size:20px}.fq{grid-template-columns:72px 1fr}}
@@ -548,7 +575,7 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 /* ---- rodapé: fala.que.eu.te.escuto dentro da faixa escura ---- */
 .nsft2{margin-top:56px}
 .nsft2 .ft-band{margin-top:0}
-.nsft2 .ft-band-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,350px) 130px;grid-template-areas:"legal fq boneco";gap:26px;align-items:center;padding:28px 28px 24px}
+.nsft2 .ft-band-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,350px) 130px;grid-template-areas:"legal fq .";gap:26px;align-items:center;padding:28px 28px 44px}
 .nsft2 .ft-legal{grid-area:legal;min-width:0}
 .nsft2 .ft-legal p{max-width:none}
 .nsft2 .soc{gap:12px;margin-bottom:20px}
@@ -562,10 +589,8 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 .nsft2 .fq-in .fq-acts .fq-go{flex:1 1 130px;min-width:0}
 .nsft2 .fq-in .fq-l1 em{display:block;margin:2px 0 0;vertical-align:0}
 .nsft2 .fq-in .fq-logo{font-size:19px}
-.nsft2 .ft-boneco{grid-area:boneco;position:relative;right:auto;bottom:auto;height:190px;width:auto;max-width:100%;object-fit:contain;justify-self:center;align-self:end;margin-bottom:-24px}
 @media(max-width:1100px){
   .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 290px 100px;gap:20px;padding:26px 20px 22px}
-  .nsft2 .ft-boneco{height:150px}
 }
 @media(max-width:860px){
   .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 250px 76px;gap:16px;padding:24px 16px 20px}
@@ -574,20 +599,16 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
   .nsft2 .fq-in .fq-logo{font-size:16px}
   .nsft2 .fq-in .fq-acts{flex-direction:column}
   .nsft2 .fq-in .fq-acts .fq-go{flex:none;width:100%}
-  .nsft2 .ft-boneco{height:120px;margin-bottom:-20px}
 }
 @media(max-width:640px){
   .nsft2{margin-top:36px}
-  .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"legal legal" "fq boneco";gap:18px 10px;padding:24px 14px 20px}
+  .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"legal" "fq";gap:18px 10px;padding:24px 14px 20px}
   .nsft2 .soc{justify-content:flex-start}
   .nsft2 .ft-legal .soc .sb{width:56px;height:56px}
-  .nsft2 .ft-boneco{height:130px;margin-bottom:-20px}
 }
 @media(max-width:380px){
-  .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 68px}
   .nsft2 .ft-legal .soc .sb{width:52px;height:52px}
   .nsft2 .fq-in .fq-logo{font-size:15px}
-  .nsft2 .ft-boneco{height:110px}
 }
 
 /* Desktop: itens do menu distribuídos entre o logo e a área da conta */
@@ -669,12 +690,10 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 /* celular: o menu da conta abre dentro do painel do menu (em linha, sem ficar cortado) */
 @media(max-width:760px){.account-tools{flex-wrap:wrap}#acct{flex:1 1 auto}.account-actions{flex-wrap:wrap;justify-content:flex-end}.acct-wrap{display:contents}.acct-menu{position:static;order:9;flex:1 1 100%;margin-top:8px;min-width:0;box-shadow:0 0 0 1px var(--line)}}
 
-/* (boneco com top:-6px: o pé encosta no topo do cartão, sem ficar "flutuando") */
-/* rodapé no celular (<=760px): o cartão fala.que.eu.te.escuto vem ANTES do texto legal, coluna única e centrado; o boneco (96px)
-   senta em cima do cartão, sem cobrir o canto nem descer abaixo dele; telefone decorativo >= 44px; textos de 13,5px */
+/* rodapé no celular (<=760px): o cartão fala.que.eu.te.escuto vem ANTES do texto legal, coluna única e centrado; telefone decorativo >= 44px; textos de 13,5px */
 @media(max-width:760px){
   .nsft2{margin-top:36px}
-  .nsft2 .ft-band-in{position:relative;grid-template-columns:minmax(0,1fr);grid-template-areas:"fq" "legal";gap:22px;padding:90px 16px 22px;align-items:start}
+  .nsft2 .ft-band-in{position:relative;grid-template-columns:minmax(0,1fr);grid-template-areas:"fq" "legal";gap:22px;padding:26px 16px 96px;align-items:start}
   .nsft2 .fq-in{justify-self:center;width:100%;max-width:440px;grid-template-columns:56px minmax(0,1fr);gap:10px 14px;padding:14px 16px}
   .nsft2 .fq-in .fq-art{width:56px;min-width:44px;min-height:44px}
   .nsft2 .fq-in .fq-logo{font-size:clamp(15px,5vw,19px)}
@@ -683,7 +702,6 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
   .nsft2 .fq-in .fq-l2{font-size:13.5px;line-height:1.35}
   .nsft2 .fq-in .fq-acts{flex-direction:column}
   .nsft2 .fq-in .fq-acts .fq-go{flex:none;width:100%;min-height:44px;font-size:14px}
-  .nsft2 .ft-boneco{position:absolute;grid-area:auto;top:-6px;bottom:auto;right:calc((100% - min(100% - 32px,440px)) / 2 + 20px);height:96px;width:auto;margin:0;justify-self:auto;align-self:auto}
 }
 
 /* toque (inclui tablet/desktop touch, 761-1100px): botões do cartão com 44px e o texto de apoio com 13,5px */
@@ -1060,3 +1078,31 @@ body.cg-trava{overflow:hidden}
 :root[data-theme="dark"] .info-ok{background:#9be1fb;border-color:#9be1fb;color:#0b1626}
 html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-tip),html.info-off-moedas :is(.wl-i,.wl-tip){display:none!important}
 :is(.imv-tip,.exp-tip,.wl-tip):focus-within{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+
+/* ===== Céu e inferno: fogo no rodapé (site todo; o céu da página inicial fica no ceu.css) ===== */
+.nsft2 .ft-band{position:relative;overflow:hidden;isolation:isolate;border-top:2px solid #c4502f;background:#240c0e linear-gradient(90deg,#1f0b0d 0,#240c0e 45%,#2c0e10 100%)}
+.ft-inferno{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.ft-inferno::before{content:"";position:absolute;inset:0;background:radial-gradient(56% 125% at 84% 108%,#a3301acc 0,#7a231acc 30%,#4a1513aa 60%,#0000 84%);animation:ftClarao 2.6s ease-in-out infinite alternate}
+@keyframes ftClarao{from{opacity:.78}}
+.ft-inferno i{position:absolute;right:0}
+/* as imagens só carregam perto da tela (classe "perto", posta pelo common.js) */
+.ft-inferno .cav{top:0;width:490px;height:100%}
+.ft-inferno .fogo{bottom:-2px;width:640px;height:225px}
+.ft-inferno.perto .cav{background:url(/tema/caverna.webp) 100% 0/100% auto no-repeat}
+.ft-inferno.perto .fogo{background:url(/tema/fogo-anim.webp) 100% 100%/100% auto no-repeat}
+.brasa{position:absolute;width:5px;height:8px;border-radius:60% 40% 60% 40%;background:linear-gradient(#ffe08a,#ff7a1f);box-shadow:0 0 7px 2px #ff6a1a99;opacity:0;animation:brasaSobe var(--t) linear infinite var(--d)}
+@keyframes brasaSobe{0%{transform:scale(var(--s)) rotate(10deg);opacity:0}12%{opacity:1}70%{opacity:.8}100%{transform:translate(var(--x),-190px) scale(calc(var(--s)*.4)) rotate(80deg);opacity:0}}
+.ft-inferno.fora::before,.ft-inferno.fora .brasa{animation-play-state:paused}
+/* ala LGBTQIAPN+: listra da bandeira em cima e as chamas nas cores dela */
+.ala .nsft2 .ft-band{border-top:0}
+.ala .ft-inferno::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
+.ala .ft-inferno.perto .fogo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4030300 6%,#e40303 20%,#ff8c00 28%,#ffed00 40%,#00a33a 56%,#2f62e0 75%,#a03ad0 92%);mix-blend-mode:hue;-webkit-mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat;mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat}
+@media(max-width:760px){.ft-inferno .cav{width:300px}.ft-inferno .fogo{width:460px;max-width:118vw;height:162px}.ft-inferno .brasa:nth-of-type(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo.webp)}}
+
+/* voltar ao topo */
+.ns-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand);box-shadow:0 6px 18px #0005;cursor:pointer}
+.ns-topo[hidden]{display:none}.ns-topo svg{width:24px;height:24px}
+.ns-topo:hover{filter:brightness(1.1)}.ns-topo:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
+.vw-open .ns-topo{display:none}
+@media print{.ns-topo{display:none}}

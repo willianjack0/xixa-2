@@ -92,7 +92,7 @@ const SQL_TROCA = `
     LEFT JOIN usuarios d ON d.id = t.destinatario_id
     LEFT JOIN usuarios a ON a.id = t.aceito_por
     JOIN cartas co ON co.id = t.carta_oferecida
-    JOIN cartas cp ON cp.id = t.carta_pedida`;
+    LEFT JOIN cartas cp ON cp.id = t.carta_pedida`; // sem carta_pedida = "qualquer uma que eu não tenha" (da mesma raridade)
 
 function formatar(r, viewerId, moedasPorRaridade) {
   const eu = Number(viewerId);
@@ -103,9 +103,45 @@ function formatar(r, viewerId, moedasPorRaridade) {
     mural: r.destinatario_id == null,
     proponente: r.proponente, destinatario: r.destinatario, aceito_por: r.aceito_por_apelido,
     oferecida: { id: r.o_id, nome: r.o_nome, emoji: r.o_emoji, raridade: r.o_raridade, colecao_id: r.o_colecao_id, meme_id: r.o_meme_id },
-    pedida: { id: r.p_id, nome: r.p_nome, emoji: r.p_emoji, raridade: r.p_raridade, colecao_id: r.p_colecao_id, meme_id: r.p_meme_id },
+    qualquer: r.p_id == null,
+    pedida: r.p_id == null ? null : { id: r.p_id, nome: r.p_nome, emoji: r.p_emoji, raridade: r.p_raridade, colecao_id: r.p_colecao_id, meme_id: r.p_meme_id },
     moedas_por_lado: moedasPorRaridade[r.o_raridade] || 0
   };
+}
+
+/**
+ * Oferta "qualquer uma que eu não tenha": para cada { proponente, raridade, oferecida }, quais repetidas livres de `usuarioId` servem
+ * (mesma raridade, que o proponente não tem no álbum). Devolve uma lista de ids por pedido, das que a pessoa tem mais cópias primeiro.
+ */
+async function servemPara(db, usuarioId, pedidos) {
+  if (!pedidos.length) return [];
+  const [{ rows: minhas }, { rows: deles }] = await Promise.all([
+    db.query(
+      `SELECT i.carta_id, c.raridade, i.quantidade - 1 - (SELECT count(*) FROM trocas t WHERE t.proponente_id = $1 AND t.status = 'aberta' AND t.expira_em > now() AND t.carta_oferecida = i.carta_id) AS livres
+         FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id WHERE i.usuario_id = $1 AND i.quantidade > 1`, [usuarioId]),
+    db.query('SELECT usuario_id, carta_id FROM inventario_cartas WHERE usuario_id = ANY($1) AND quantidade > 0', [[...new Set(pedidos.map((p) => Number(p.proponente)))]])
+  ]);
+  const tem = new Set(deles.map((x) => x.usuario_id + ' ' + x.carta_id));
+  const livres = minhas.filter((x) => Number(x.livres) > 0).sort((a, b) => b.livres - a.livres || (a.carta_id < b.carta_id ? -1 : 1));
+  return pedidos.map((p) => livres.filter((x) => x.raridade === p.raridade && x.carta_id !== p.oferecida && !tem.has(p.proponente + ' ' + x.carta_id)).map((x) => x.carta_id));
+}
+const NADA_SERVE = () => erro(409, 'nenhuma_serve', 'nenhuma repetida sua dessa raridade falta no álbum de quem ofereceu');
+
+/** O que a pessoa poderia aceitar de cada oferta (só leitura: a tela mostra o botão ou o motivo). Muda os itens: pode_aceitar, bloqueio e, na "qualquer", servem. */
+async function marcarAceite(pool, usuarioId, itens, rows, contaMinDias) {
+  const ids = [...new Set(itens.flatMap((i) => [i.oferecida.id, i.pedida?.id]).filter(Boolean))];
+  const abertas = itens.map((i, k) => ({ i, r: rows[k] })).filter((x) => x.i.qualquer);
+  const [meu, inapta, servem] = await Promise.all([inventarioDe(pool, usuarioId, ids), motivosInaptidao(pool, usuarioId, contaMinDias),
+    servemPara(pool, usuarioId, abertas.map(({ i, r }) => ({ proponente: r.proponente_id, raridade: i.oferecida.raridade, oferecida: i.oferecida.id })))]);
+  abertas.forEach(({ i }, k) => { i.servem = servem[k]; });
+  for (const i of itens) {
+    const e = inapta.length ? erro(403, 'conta_inapta', 'sua conta ainda não pode trocar: ' + inapta.join('; '))
+      : (i.qualquer ? null : motivoSemRepetida(meu(i.pedida.id), 'voce'))
+      || (meu(i.oferecida.id).quantidade > 0 ? erro(409, 'ja_tem_a_carta', 'você já tem a carta que receberia') : null)
+      || (i.qualquer && !i.servem.length ? NADA_SERVE() : null);
+    i.pode_aceitar = !e;
+    i.bloqueio = e ? { codigo: e.codigo, erro: e.message } : null;
+  }
 }
 
 async function trocaFormatada(db, id, viewerId, moedas) {
@@ -114,10 +150,10 @@ async function trocaFormatada(db, id, viewerId, moedas) {
 }
 
 // ---- criar ----
-export async function criarTroca(pool, usuario, { carta_oferecida, carta_pedida, destinatario = null }) {
+export async function criarTroca(pool, usuario, { carta_oferecida, carta_pedida, qualquer = false, destinatario = null }) {
   const oferecida = typeof carta_oferecida === 'string' ? carta_oferecida : '';
-  const pedida = typeof carta_pedida === 'string' ? carta_pedida : '';
-  if (!oferecida || !pedida) throw erro(400, 'dados_invalidos', 'informe carta_oferecida e carta_pedida');
+  const pedida = qualquer ? null : typeof carta_pedida === 'string' ? carta_pedida : '';
+  if (!oferecida || pedida === '') throw erro(400, 'dados_invalidos', 'informe carta_oferecida e carta_pedida');
   if (oferecida === pedida) throw erro(422, 'mesma_carta', 'escolha duas cartas diferentes');
   if (destinatario != null && typeof destinatario !== 'string') throw erro(400, 'dados_invalidos', 'destinatario deve ser o apelido');
   await expirarVencidas(pool);
@@ -128,18 +164,18 @@ export async function criarTroca(pool, usuario, { carta_oferecida, carta_pedida,
     const inapta = await motivosInaptidao(cli, usuario.id, troca.conta_min_dias);
     if (inapta.length) throw erro(403, 'conta_inapta', 'sua conta ainda não pode trocar: ' + inapta.join('; '));
 
-    const cartas = await buscarCartas(cli, [oferecida, pedida]);
-    if (!cartas[oferecida] || !cartas[pedida]) throw erro(404, 'carta_inexistente', 'carta não encontrada');
-    const co = cartas[oferecida], cp = cartas[pedida];
+    const cartas = await buscarCartas(cli, [oferecida, pedida].filter(Boolean));
+    if (!cartas[oferecida] || (pedida && !cartas[pedida])) throw erro(404, 'carta_inexistente', 'carta não encontrada');
+    const co = cartas[oferecida], cp = pedida ? cartas[pedida] : co; // qualquer uma: vale a raridade da oferecida
     if (troca.raridades_bloqueadas.includes(co.raridade) || troca.raridades_bloqueadas.includes(cp.raridade)) {
       throw erro(422, 'raridade_bloqueada', `cartas ${troca.raridades_bloqueadas.join(', ')} não entram na troca`);
     }
     if (co.raridade !== cp.raridade) throw erro(422, 'raridade_diferente', 'a troca é entre cartas da mesma raridade');
 
-    const meu = await inventarioDe(cli, usuario.id, [oferecida, pedida]);
+    const meu = await inventarioDe(cli, usuario.id, [oferecida, pedida].filter(Boolean));
     const semRepetida = motivoSemRepetida(meu(oferecida), 'voce');
     if (semRepetida) throw semRepetida;
-    if (meu(pedida).quantidade > 0) throw erro(409, 'ja_tem_a_carta', 'você já tem a carta que quer receber: a troca precisa dar uma carta nova');
+    if (pedida && meu(pedida).quantidade > 0) throw erro(409, 'ja_tem_a_carta', 'você já tem a carta que quer receber: a troca precisa dar uma carta nova');
 
     const { rows: [ab] } = await cli.query(
       "SELECT count(*)::int AS n FROM trocas WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now()", [usuario.id]);
@@ -156,10 +192,11 @@ export async function criarTroca(pool, usuario, { carta_oferecida, carta_pedida,
       destId = Number(d.id);
       const inaptoD = await motivosInaptidao(cli, destId, troca.conta_min_dias);
       if (inaptoD.length) throw erro(409, 'destinatario_inapto', 'essa pessoa ainda não pode trocar');
-      const dele = await inventarioDe(cli, destId, [oferecida, pedida]);
-      const q = dele(pedida);
-      if (q.quantidade < 2) throw erro(409, q.quantidade === 0 ? 'destinatario_sem_a_carta' : 'destinatario_carta_unica', 'essa pessoa não tem a carta pedida como repetida');
+      const dele = await inventarioDe(cli, destId, [oferecida, pedida].filter(Boolean));
+      const q = pedida ? dele(pedida) : null;
+      if (q && q.quantidade < 2) throw erro(409, q.quantidade === 0 ? 'destinatario_sem_a_carta' : 'destinatario_carta_unica', 'essa pessoa não tem a carta pedida como repetida');
       if (dele(oferecida).quantidade > 0) throw erro(409, 'destinatario_ja_tem', 'essa pessoa já tem a carta que você ofereceria');
+      if (!pedida && !(await servemPara(cli, destId, [{ proponente: usuario.id, raridade: co.raridade, oferecida }]))[0].length) throw erro(409, 'destinatario_nada_serve', 'essa pessoa não tem repetida dessa raridade que falte no seu álbum');
     }
 
     const { rows: [t] } = await cli.query(
@@ -184,19 +221,7 @@ export async function listarTrocas(pool, usuario, { vista = 'minhas' } = {}) {
   else { where = 't.proponente_id = $1 OR t.destinatario_id = $1 OR t.aceito_por = $1'; limite = 60; }
   const { rows } = await pool.query(`${SQL_TROCA} WHERE ${where} ORDER BY t.criado_em DESC, t.id DESC LIMIT ${limite}`, [usuario.id]);
   const itens = rows.map((r) => formatar(r, usuario.id, moedas));
-  if (vista !== 'minhas' && itens.length) {
-    // o que a pessoa poderia aceitar (só leitura, para a tela mostrar o botão ou o motivo)
-    const ids = [...new Set(itens.flatMap((i) => [i.oferecida.id, i.pedida.id]))];
-    const meu = await inventarioDe(pool, usuario.id, ids);
-    const inapta = await motivosInaptidao(pool, usuario.id, troca.conta_min_dias);
-    for (const i of itens) {
-      const e = inapta.length ? erro(403, 'conta_inapta', 'sua conta ainda não pode trocar: ' + inapta.join('; '))
-        : motivoSemRepetida(meu(i.pedida.id), 'voce')
-        || (meu(i.oferecida.id).quantidade > 0 ? erro(409, 'ja_tem_a_carta', 'você já tem a carta que receberia') : null);
-      i.pode_aceitar = !e;
-      i.bloqueio = e ? { codigo: e.codigo, erro: e.message } : null;
-    }
-  }
+  if (vista !== 'minhas' && itens.length) await marcarAceite(pool, usuario.id, itens, rows, troca.conta_min_dias);
   return { vista, itens };
 }
 
@@ -211,18 +236,7 @@ export async function ofertasNoMural(pool, donoId, visitante = null) {
       ORDER BY t.criado_em DESC, t.id DESC LIMIT ${LIMITE_OFERTAS_PERFIL}`, [donoId]);
   const vid = visitante ? Number(visitante.id) : 0;
   const itens = rows.map((r) => formatar(r, vid, moedas));
-  if (vid && vid !== Number(donoId) && itens.length) {
-    const ids = [...new Set(itens.flatMap((i) => [i.oferecida.id, i.pedida.id]))];
-    const meu = await inventarioDe(pool, vid, ids);
-    const inapta = await motivosInaptidao(pool, vid, troca.conta_min_dias);
-    for (const i of itens) {
-      const e = inapta.length ? erro(403, 'conta_inapta', 'sua conta ainda não pode trocar: ' + inapta.join('; '))
-        : motivoSemRepetida(meu(i.pedida.id), 'voce')
-        || (meu(i.oferecida.id).quantidade > 0 ? erro(409, 'ja_tem_a_carta', 'você já tem a carta que receberia') : null);
-      i.pode_aceitar = !e;
-      i.bloqueio = e ? { codigo: e.codigo, erro: e.message } : null;
-    }
-  }
+  if (vid && vid !== Number(donoId) && itens.length) await marcarAceite(pool, vid, itens, rows, troca.conta_min_dias);
   return itens;
 }
 
@@ -279,7 +293,7 @@ async function concluidasNoDia(db, usuarioId, fuso, dia) {
   return q.n;
 }
 
-export async function aceitarTroca(pool, usuario, trocaId, { agora = new Date() } = {}) {
+export async function aceitarTroca(pool, usuario, trocaId, { agora = new Date(), carta_entregue = null } = {}) {
   await expirarVencidas(pool);
   const resultado = await transacao(pool, async (cli) => {
     const { rows: [t0] } = await cli.query('SELECT proponente_id, destinatario_id FROM trocas WHERE id = $1', [trocaId]);
@@ -297,6 +311,14 @@ export async function aceitarTroca(pool, usuario, trocaId, { agora = new Date() 
       throw erro(409, t.status === 'expirada' ? 'oferta_expirada' : 'oferta_encerrada', t.status === 'expirada' ? 'essa oferta expirou' : 'essa oferta não está mais aberta');
     }
     if (t.vencida) throw erro(409, 'oferta_expirada', 'essa oferta expirou');
+    // "qualquer uma que eu não tenha": quem aceita diz qual repetida entrega; dali em diante é uma troca como as outras
+    const aberta = t.carta_pedida == null;
+    if (aberta) {
+      if (typeof carta_entregue !== 'string' || !carta_entregue) throw erro(400, 'escolha_a_carta', 'escolha qual repetida você entrega');
+      if (carta_entregue === t.carta_oferecida) throw erro(422, 'mesma_carta', 'escolha duas cartas diferentes');
+      if (!(await buscarCartas(cli, [carta_entregue]))[carta_entregue]) throw erro(404, 'carta_inexistente', 'carta não encontrada');
+      t.carta_pedida = carta_entregue;
+    }
     const { regras, troca, moedas, fuso } = await regrasDaTroca(cli);
     if (!troca.ativa) throw erro(403, 'troca_desativada', 'as trocas estão desativadas no momento');
 
@@ -348,7 +370,7 @@ export async function aceitarTroca(pool, usuario, trocaId, { agora = new Date() 
        ON CONFLICT (usuario_id, carta_id) DO UPDATE SET quantidade = inventario_cartas.quantidade + 1`, [u, c]);
     await tira(proponenteId, t.carta_oferecida); await poe(proponenteId, t.carta_pedida);
     await tira(aceitanteId, t.carta_pedida); await poe(aceitanteId, t.carta_oferecida);
-    await cli.query("UPDATE trocas SET status = 'aceita', aceito_por = $2, decidido_em = now() WHERE id = $1", [trocaId, aceitanteId]);
+    await cli.query("UPDATE trocas SET status = 'aceita', aceito_por = $2, carta_pedida = $3, decidido_em = now() WHERE id = $1", [trocaId, aceitanteId, t.carta_pedida]);
     await notificar(cli, proponenteId, 'troca_aceita', '{ator} aceitou a sua troca: a figurinha nova já está no seu álbum', '/trocas.html#minhas', aceitanteId);
 
     // moeda e XP pelo razão, para os dois lados (a troca já está dentro do limite diário: foi conferido acima)

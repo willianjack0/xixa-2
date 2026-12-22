@@ -2,7 +2,7 @@
 // Rotas com { autenticada: true } exigem usuário: hoje vem do auth-stub (X-Test-User, só com AUTH_STUB=1);
 // o login Discord vai fornecer o mesmo `ctx.usuario` e estas rotas não mudam.
 import { send, lerJson, limited } from '../lib/http.js';
-import { ErroNegocio, carteira, album, visita, jujuba, kwaiAssistiu, comprarPacote, abrirPacote, ranking, tiposDePacote } from '../economia/servico.js';
+import { ErroNegocio, carteira, album, visita, jujuba, visitanteMilhao, kwaiAssistiu, comprarPacote, abrirPacote, ranking, tiposDePacote } from '../economia/servico.js';
 
 const A = { autenticada: true };
 const LIMITE_ESCRITAS = 60; // por usuário, janela de 10 min (além do limite da transação, que já é serial por usuário)
@@ -29,6 +29,12 @@ export default function registrar(r) {
   r.post('/api/jujuba', ({ res, pool, usuario }) => ouErro(res, async () => {
     if (limited('eco:' + usuario.id, LIMITE_ESCRITAS)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     return send(res, 200, await jujuba(pool, usuario));
+  }), A);
+
+  // linha do tempo, anos 90: o visitante 1.000.000 (e a cada milhão) ganha XP e moedas
+  r.post('/api/visitante-milhao', ({ res, pool, usuario }) => ouErro(res, async () => {
+    if (limited('eco:' + usuario.id, LIMITE_ESCRITAS)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
+    return send(res, 200, await visitanteMilhao(pool, usuario));
   }), A);
 
   // linha do tempo, 2021 (Kwai): assistiu até o fim = +5 moedas, uma vez por vídeo

@@ -84,7 +84,7 @@ async function abrir({ largura = 1280, tema = "light" } = {}) {
 test("moderação: seções numeradas com contagem, mesma informação e ações", opts, async () => {
   const { ctx, page, erros } = await abrir();
   assert.deepStrictEqual(await page.$$eval("#p-moderacao .mod-sec>h2", (n) => n.map((x) => x.textContent.trim())),
-    ["Fila de envios3 pendentes", "Artes de cartas1 pendente", "Seus envios2 registros", "Pedidos de remoção2 abertas"]);
+    ["Fila de envios3 para você votar", "Recusados", "Artes de cartas1 pendente", "Seus envios2 registros", "Pedidos de remoção2 abertas"]);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item", (n) => n.length), 3);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item button", (n) => n.length), 12, "4 votos por envio");
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-artes .item button", (n) => n.map((b) => b.textContent).join()), "Aprovar,Rejeitar");
@@ -105,6 +105,7 @@ test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de du
   DADOS.fila[2].semelhantes = [{ tipo: "meme", id: "fraco", titulo: "Meme distante", ano: 2009, imagem: null, youtube_id: null, pct: 45, nivel: "baixo", motivos: ["mesma categoria"] }];
   DADOS.fila[1].conferencia = { resposta: "sem_resposta", nota: null, maior_pct: 70, na_fila: true, viu: [{ id: "x", titulo: "Outro", ano: 2010, pct: 70, nivel: "parecido" }] };
   const { ctx, page, erros } = await abrir({ largura: 360 });
+  await page.$$eval("#p-moderacao .mod-fila .mod-sem", (l) => l.forEach((d) => { d.open = true; }));
   let voto = null;
   await page.route("**/api/mod/fila/1/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
   const bloco = "#p-moderacao .mod-fila .item:first-child .mod-sem";
@@ -115,7 +116,8 @@ test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de du
   assert.strictEqual(await page.$$eval(fraco + " button", (n) => n.length), 0, "abaixo de 60% não tem Duplicado deste");
   assert.strictEqual(await page.$eval(bloco + " .mod-sem-it a", (a) => a.getAttribute("href")), "/meme/para-nossa-alegria");
   assert.match(await page.textContent(bloco + " .mod-sem-it:nth-child(2)"), /72%.*na fila/);
-  assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item:nth-child(2) .mod-sem", (n) => n.length), 0, "sem semelhantes, sem bloco");
+  assert.strictEqual(await page.textContent("#p-moderacao .mod-fila .item:nth-child(2) .mod-sem"), "Nenhum meme parecido.", "sem semelhantes: uma linha, para os cartões ficarem iguais");
+  assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(2) .mod-selos"), /Não respondeu se é outro meme/);
   assert.match(await page.textContent("#p-moderacao .mod-fila .item:first-child .mod-conf"), /viu Para nossa alegria \(97%\) e respondeu que é outro meme.*versão remix/s);
   assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(2) .mod-conf.alerta"), /sem responder.*envio muito parecido na fila/s);
   assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rolagem horizontal");
@@ -147,3 +149,56 @@ for (const tema of ["light", "dark"]) {
     });
   }
 }
+
+test("fila: o que você já votou não aparece; ao votar, o envio sai na hora, sem apagar o que foi escrito nos outros", opts, async () => {
+  const base0 = DADOS.fila; DADOS.fila = base0.map((x, k) => ({ ...x, semelhantes: undefined, conferencia: undefined, meu_voto: k === 1 ? "aprovado" : null }));
+  try {
+    const { ctx, page, erros } = await abrir();
+    let consultas = 0; page.on("request", (r) => { if (/\/api\/mod\/fila$/.test(r.url())) consultas++; });
+    await page.route("**/api/mod/fila/*/voto", (r) => json(r, 200, { ok: true }));
+    const itens = () => page.$$eval("#p-moderacao .mod-fila .mod-item h3", (l) => l.map((x) => x.textContent.slice(0, 14)));
+    assert.deepStrictEqual(await itens(), ["Envio número 1", "Envio número 3"]);
+    assert.match(await page.textContent(".mod-fila .mod-votei"), /^1 envio já tem o seu voto/);
+    assert.strictEqual(await page.textContent(".mod-fila .mod-cont"), "2 para você votar");
+    await page.click(".mod-item:nth-child(2) .mod-motivo summary"); await page.fill(".mod-item:nth-child(2) textarea", "rascunho");
+    await page.click(".mod-item:nth-child(1) button:has-text('Aprovar')");
+    await page.waitForFunction(() => document.querySelectorAll(".mod-fila .mod-item").length === 1);
+    assert.strictEqual(await page.inputValue(".mod-fila textarea"), "rascunho"); assert.strictEqual(consultas, 0, "não recarrega a fila");
+    assert.match(await page.textContent(".mod-fila .mod-votei"), /^2 envios já têm o seu voto/);
+    assert.strictEqual(await page.textContent(".nav-selo"), "1");
+    await page.click(".mod-item button:has-text('Rejeitar')");
+    await page.waitForFunction(() => /Você já votou em tudo/.test(document.querySelector(".mod-fila").textContent));
+    assert.strictEqual(await page.$eval(".nav-selo", (e) => e.hidden), true); assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  } finally { DADOS.fila = base0; }
+});
+
+test("fila: cartões padronizados (mesma altura, capa 16:9 e votos alinhados), com texto curto, longo, imagem e selo", opts, async () => {
+  const base0 = DADOS.fila; const b = { ...base0[0], semelhantes: undefined, conferencia: undefined };
+  DADOS.fila = [{ ...b, id: 1, titulo: "Curto", descricao: null }, { ...b, id: 2, titulo: "Título enorme ".repeat(12), descricao: "texto ".repeat(200), cuidado_tipo: "gordofobia", categorias: ["TV", "Música", "Zoeira", "Esportes"] },
+    { ...b, id: 3, tipo: "imagem", imagem: "avatar-ns.png", url: null, semelhantes: [{ tipo: "meme", id: "a", titulo: "Outro ".repeat(15), ano: 2010, pct: 95, nivel: "duplicado", motivos: [] }] }];
+  try {
+    for (const [largura, tema] of [[1280, "light"], [1280, "dark"], [360, "light"]]) {
+      const { ctx, page } = await abrir({ largura, tema });
+      const m = await page.$$eval(".mod-fila .mod-item", (l) => l.map((x) => { const r = x.getBoundingClientRect(), c = x.querySelector(".mod-capa").getBoundingClientRect(), a = x.querySelector(".acts").getBoundingClientRect(); return [r.height, c.width / c.height, r.bottom - a.top].map((n) => Math.round(n * 10) / 10); }));
+      for (const x of m) { assert.ok(Math.abs(x[0] - m[0][0]) <= 2, JSON.stringify(m)); assert.ok(Math.abs(x[1] - 16 / 9) < .1); assert.ok(Math.abs(x[2] - m[0][2]) <= 1); }
+      await ctx.close();
+    }
+  } finally { DADOS.fila = base0; }
+});
+
+test("moderação: mensagem de recusa aparece para a equipe na fila e em Recusados; rejeitar pede a mensagem", opts, async () => {
+  DADOS.fila[0].recusas = [{ quem: "moda", voto: "rejeitado", motivo: "O vídeo é gringo.", em: "2026-11-21T10:00:00Z" }];
+  const { ctx, page, erros } = await abrir({ largura: 360 }); let voto = null;
+  await page.route("**/api/mod/fila/2/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
+  assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(1) .mod-recusas"), /moda.*Rejeitado.*O vídeo é gringo/);
+  assert.strictEqual(await page.$("#p-moderacao .mod-fila .item:nth-child(2) .mod-recusas"), null);
+  await page.route("**/api/mod/recusados", (r) => json(r, 200, { itens: [{ id: 5, titulo: "Recusado", ano: 2010, status: "rejeitado", autor: "bia", decidido_em: "2026-11-21T10:00:00Z", recusas: [{ quem: "moda", voto: "rejeitado", motivo: "Já existe", em: "2026-11-21T10:00:00Z" }] }] }));
+  await page.evaluate(() => carregarRecusados(document.querySelector(".mod-recs-s>div"))).catch(() => {});
+  await page.click("#p-moderacao .mod-fila .item:nth-child(2) .acts .bad");
+  await page.fill("dialog[open] textarea", "Não é brasileiro"); await page.click("dialog[open] button[type=submit]");
+  for (let i = 0; i < 40 && !voto; i++) await page.waitForTimeout(50);
+  assert.deepStrictEqual(voto, { voto: "rejeitado", motivo: "Não é brasileiro" });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []);
+  delete DADOS.fila[0].recusas; await ctx.close();
+});

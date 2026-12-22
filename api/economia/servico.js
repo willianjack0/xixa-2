@@ -306,6 +306,26 @@ export async function jujuba(pool, usuario, { agora = new Date() } = {}) {
   });
 }
 
+/**
+ * Visitante 1.000.000 (home page dos anos 90, com a imersão ligada): a cada milhão de visitas do site, quem abrir a página nas
+ * 100 visitas seguintes ganha 250 XP e 250 moedas, uma vez por milhão. A folga existe porque o contador anda com o site todo:
+ * o número exato poderia passar sem ninguém nessa página. Devolve { visitante, milhao | null, novo, ... }.
+ */
+export const MILHAO = { passo: 1_000_000, folga: 100, xp: 250, moedas: 250 };
+export async function visitanteMilhao(pool, usuario) {
+  const { rows: [t] } = await pool.query("SELECT coalesce(sum(total),0)::bigint AS n FROM eventos_meme_dia WHERE tipo = 'visita'");
+  const visitante = Number(t.n) + 1, marco = Math.floor(visitante / MILHAO.passo) * MILHAO.passo;
+  if (marco < MILHAO.passo || visitante - marco >= MILHAO.folga) return { visitante, milhao: null };
+  return transacao(pool, async (cli) => {
+    await travarUsuario(cli, usuario.id);
+    const { rows: [ja] } = await cli.query("SELECT 1 FROM eventos_xp WHERE usuario_id = $1 AND motivo = 'visitante_milhao' AND ref = $2", [usuario.id, String(marco)]);
+    const razao = criarRazao(cli, usuario.id);
+    if (!ja) { await razao.xp(MILHAO.xp, 'visitante_milhao', String(marco)); await razao.moedas(MILHAO.moedas, 'visitante_milhao', String(marco)); }
+    const carteira = await razao.aplicar();
+    return { visitante, milhao: marco, novo: !ja, xp_ganho: razao.soma.xp, moedas_ganhas: razao.soma.moedas, carteira };
+  });
+}
+
 /** Linha do tempo completa, 2021 (Kwai): assistir um vídeo do ano até o fim dá 5 moedas, uma vez por vídeo. */
 export const MOEDAS_KWAI = 5;
 export async function kwaiAssistiu(pool, usuario, { meme_id } = {}) {

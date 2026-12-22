@@ -392,6 +392,42 @@ body.vw-open{overflow:hidden}
 .cmt .cx:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:4px}
 .cmt .cx.armado{opacity:1;font-weight:700;text-decoration:none}
 .cmt .cx:disabled{opacity:.4;cursor:progress}
+/* "excluir" com o jeito de cada rede. O alvo continua com 48px; o que se vê do "confirmar?" é a pílula desenhada no ::before.
+   --cx: cor do texto; --cxc: fundo do "confirmar?"; --cxr: canto da pílula. Instagram e Pinterest trocam a palavra pela lixeira (o texto continua no botão) */
+.cmt .cx{position:relative;isolation:isolate;white-space:nowrap;margin-right:0}
+/* respiro para a pílula não ser cortada pela rolagem da lista, sem mudar a altura do bloco */
+.cmt .cl{padding:4px 0;margin:-4px 0 4px}
+:is(.orkut,.fotolog,.flogao,.flickr,.weheartit,.tumblr,.ig,.pinterest) .cmt .cx{opacity:1;color:var(--cx)}
+:is(.orkut,.fotolog,.flogao,.flickr,.weheartit,.tumblr,.ig,.pinterest) .cmt .cx:disabled{opacity:.4}
+:is(.orkut,.fotolog,.flogao,.flickr,.weheartit,.tumblr,.ig,.pinterest) .cmt .cx.armado{padding:0 10px;color:#fff}
+:is(.orkut,.fotolog,.flogao,.flickr,.weheartit,.tumblr,.ig,.pinterest) .cmt .cx.armado::before{content:"";position:absolute;inset:11px 0;z-index:-1;border-radius:var(--cxr,3px);background:var(--cxc)}
+.orkut .cmt .cx{--cx:#2a4a8f;--cxc:#3b5998;font-family:Verdana,Arial,sans-serif;text-decoration:none}
+.orkut .cmt .cx:hover{text-decoration:underline}
+.fotolog .cmt .cx{--cx:#ff9933;--cxc:#c24f00;--cxr:0;font-family:Verdana,Arial,sans-serif;text-decoration:none}
+.fotolog .cmt .cx:not(.armado)::before{content:"[x] "}
+.flogao .cmt .cx{--cx:#a34a00;--cxc:#c24f00;--cxr:0;font-family:Verdana,sans-serif}
+.flickr .cmt .cx{--cx:#1a66d6;--cxc:#d6006f;text-decoration:none}
+.flickr .cmt .cx:hover{text-decoration:underline}
+.weheartit .cmt .cx{--cx:#c2185b;--cxc:#c2185b;--cxr:99px;text-decoration:none;font-weight:600}
+.tumblr .cmt .cx{--cx:#5f6b7a;--cxc:#2b6f99;text-decoration:none;font-weight:700}
+.tumblr .cmt .cx:not(.armado):hover{color:#2b6f99}
+.ig .cmt .cx{--cx:#6b6b6b;--cxc:#d32f3f;--cxr:8px;text-decoration:none}
+.pinterest .cmt .cx{--cx:#444;--cxc:#d6001f;--cxr:99px;text-decoration:none}
+:is(.ig,.pinterest) .cmt .cx:not(.armado){width:48px;padding:0;overflow:hidden;text-indent:60px}
+:is(.ig,.pinterest) .cmt .cx:not(.armado)::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--lixo) 50%/19px no-repeat;mask:var(--lixo) 50%/19px no-repeat;
+  --lixo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5h16M9 6.5V4h6v2.5M6.5 6.5l1 14h9l1-14M10 10.5v6M14 10.5v6'/%3E%3C/svg%3E")}
+.pinterest .cmt .cx:not(.armado)::after{content:"";position:absolute;inset:7px;z-index:-1;border-radius:50%}
+.pinterest .cmt .cx:not(.armado):hover::after{background:#0000001a}
+:is(.ig,.pinterest) .cmt .cx:not(.armado):hover{color:var(--cxc)}
+:root[data-theme="dark"] .orkut .cmt .cx{--cx:#9db9f0}
+:root[data-theme="dark"] .flogao .cmt .cx{--cx:#ffb066}
+:root[data-theme="dark"] .flickr .cmt .cx{--cx:#5ea2ff}
+:root[data-theme="dark"] .weheartit .cmt .cx{--cx:#ff7aa0}
+:root[data-theme="dark"] .tumblr .cmt .cx{--cx:#a9b6c6}
+:root[data-theme="dark"] .tumblr .cmt .cx:not(.armado):hover{color:#8fcbee}
+:root[data-theme="dark"] :is(.ig,.pinterest) .cmt .cx{--cx:#b5b5b5}
+:root[data-theme="dark"] :is(.ig,.pinterest) .cmt .cx:not(.armado):hover{color:#ff7a86}
+:root[data-theme="dark"] .pinterest .cmt .cx:not(.armado):hover::after{background:#ffffff1f}
 .cmt .ci small{opacity:.6;font-size:.85em}
 .cmt .ce{opacity:.65;font-style:italic}
 .cmt .cf{display:flex;gap:6px;align-items:flex-end}
@@ -1034,24 +1070,22 @@ body.vw-open{overflow:hidden}
 
 /* ---- admin: ajustar o recorte do vídeo do X (post oficial recortado no player) ---- */
 .xaj-ov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.6);overflow:auto}
-.xaj{width:min(860px,100%);max-height:calc(100vh - 28px);overflow:auto;background:var(--panel,#fff);color:var(--txt,#111);border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px #0007;font:14px Inter,system-ui,sans-serif}
+.xaj{width:min(620px,100%);max-height:calc(100vh - 28px);overflow:auto;background:var(--panel,#fff);color:var(--txt,#111);border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px #0007;font:14px Inter,system-ui,sans-serif}
 .xaj-x{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--panel2,#eee);color:inherit;font-size:20px;line-height:1;cursor:pointer}
 .xaj-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.xaj-h h2{margin:0;font-size:18px}
 .xaj-d{margin:6px 0 12px;color:var(--mut,#666)}
-.xaj-c{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
-.xaj-pv{position:relative;min-height:120px;display:grid;justify-items:center}
-.xaj-esc{position:relative;overflow:hidden;border-radius:10px;background:#000}
-.xaj-esc iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
-.xaj-r{position:absolute;box-sizing:border-box;border:3px solid #1d9bf0;background:rgba(29,155,240,.18);box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
-.xaj-sp{padding:30px 0;color:var(--mut,#666)}
-.xaj-f{display:grid;gap:12px}.xaj-f label{display:grid;gap:4px;font-weight:600}.xaj-f output{font-weight:400;color:var(--mut,#666);margin-left:6px}
-.xaj-f input[type=range]{width:100%}
-.xaj-pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xaj-pr span{font-weight:600;margin-right:2px}
-.xaj-pr button{padding:5px 10px;border-radius:999px;border:1px solid var(--line2,#ccc);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:12.5px}
 .xaj-bts{display:flex;flex-wrap:wrap;gap:8px}.xaj-m{min-height:18px;color:var(--mut,#666);font-size:13px}
-@media (max-width:640px){.xaj-c{grid-template-columns:1fr}}
 /* aviso "por que este vídeo aparece assim" (vídeo do X recortado) */
 .xav{margin:10px 0;padding:8px 12px;border-radius:10px;background:rgba(127,127,127,.12);font:13px/1.45 Arial,sans-serif;color:inherit}
 .xav summary{cursor:pointer;font-weight:bold;display:flex;align-items:center;gap:6px;list-style:none}.xav summary::-webkit-details-marker{display:none}
 .xav a{color:#1d9bf0}.xav summary svg{width:15px;height:15px;flex:none}.xav p{margin:8px 0 0;opacity:.9}
 .xaj-ex{margin:6px 0;font-size:13px;line-height:1.45;opacity:.9}
+
+/* enviar meme por cima do player, na mesma tela */
+.env-pop{position:fixed;inset:0;z-index:95;background:#050b16b8;display:grid;place-items:center}
+.env-pop iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;color-scheme:normal;background:transparent}
+.env-pop.ok iframe{opacity:1}.env-pop.ok p{display:none}
+.env-pop p{color:#fff;font:700 16px Inter,sans-serif}
+.env-popx{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1420;border:0;cursor:pointer;box-shadow:0 4px 14px #0006}
+.env-popx .ico{width:20px;height:20px}
+.igb i[data-act=coment],.ti i[data-act=coment]{cursor:pointer}

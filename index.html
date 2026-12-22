@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")</script>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzb"></script>
-<script src="gate.js?v=20261231zzzzzb"></script>
-<script src="cliente-economia.js?v=20261231zzzzzb"></script>
+<script src="erros-site.js?v=20261231zzzzztudob"></script>
+<script src="gate.js?v=20261231zzzzztudob"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudob"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -30,10 +31,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzb">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudob">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
@@ -101,7 +102,8 @@ main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
 .chip.on,.chip:hover{border-color:var(--brand);color:var(--brand-ink);background:var(--brand-soft)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 #browse{scroll-margin-top:calc(var(--hdh,64px) + 12px)}
-.modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;z-index:65;padding:20px}
+.modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;z-index:65;padding:20px}.modal.sobre{z-index:90}
+html.so-envio,html.so-envio body{background:none!important}html.so-envio body>*:not(#modal):not(#toast):not(.toast):not(dialog){display:none!important}html.so-envio body::before,html.so-envio body::after{display:none!important}
 .modal.open{display:grid}
 .box{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:18px;max-width:760px;width:100%;max-height:calc(100vh - 40px);overflow:auto;box-shadow:var(--shadow)}
 .box.form{max-width:560px}
@@ -190,7 +192,9 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzb">
+<link rel="stylesheet" href="home.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzztudob">
 </head>
 <body class="home">
 <div class="rays-wrap" aria-hidden="true"><svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg></div>
@@ -212,8 +216,8 @@ main{display:flex;flex-direction:column}
 
   <section class="pulse">
     <div class="panel sdp"><div id="hot"></div></div>
-    <div class="panel"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="new"></i>Últimos adicionados</span><a href="#" data-gate="moderador" onclick="openMod();return false">Fila →</a></div><div id="latest"></div></div>
-    <div class="panel rkh-panel"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="ranking"></i>Ranking</span><a onclick="openRank(RKH.m)">Ver ranking →</a></div><div id="rkHome" aria-live="polite"></div></div>
+    <div class="panel"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="new"></i>Recém-chegados ao céu</span><a href="#" data-gate="moderador" onclick="openMod();return false">Fila →</a></div><div id="latest"></div></div>
+    <div class="panel rkh-panel"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="ranking"></i>Ranking dos fiéis</span><a onclick="openRank(RKH.m)">Ver ranking →</a></div><div id="rkHome" aria-live="polite"></div></div>
   </section>
 
   <section class="timeline" id="tl">
@@ -248,19 +252,18 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzb"></script>
-<script src="sons-pacote.js?v=20261231zzzzzb"></script>
-<script src="conquistas.js?v=20261231zzzzzb"></script>
-<script src="data.js?v=20261231zzzzzb"></script>
-<script src="player.js?v=20261231zzzzzb"></script>
-<script src="viewer.js?v=20261231zzzzzb"></script>
-<script src="alertas.js?v=20261231zzzzzb"></script>
+<script src="common.js?v=20261231zzzzztudob"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudob"></script>
+<script src="conquistas.js?v=20261231zzzzztudob"></script>
+<script src="data.js?v=20261231zzzzztudob"></script>
+<script src="player.js?v=20261231zzzzztudob"></script>
+<script src="viewer.js?v=20261231zzzzztudob"></script>
+<script src="alertas.js?v=20261231zzzzztudob"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
 // ===================== ACERVO =====================
-const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports"};
-const CAT_EMO={"Vídeos":"🎞️","TV":"📺","Música":"🎵","Cultura":"🌐","Zoeira":"🤡","Imagens":"📸","Fotos":"📸","Esportes":"⚽"};
+const CAT_EMO={"Vídeos":"🎞️","TV":"📺","Música":"🎵","Cultura":"🌐","Zoeira":"🤡","Imagens":"📸","Fotos":"📸","Esportes":"⚽","LGBTQIAPN+":"🏳️‍🌈","Política":"🗳️"};
 const yKey=y=>{y=parseInt(y)||2020;return y<2000?"1995–1999":y>=2026?"2026":String(y)};
 // endereços antigos: os anos 2000–2003 eram um bloco só; agora cada ano tem a sua página
 const ANO_LEGADO={"2000–2003":"2000","2000-2003":"2000"};
@@ -463,9 +466,9 @@ function renderCur(){
   const fill=items.map(a=>card(a));while(fill.length<3)fill.push(addCard(parseInt(cur)));
   const exp=`location.href='linha-do-tempo.html#'+encodeURIComponent('${cur}')`;
   el.innerHTML=`<div class="cur-t"><div class="cur-h"><button class="mnav" ${p?`onclick="go('${p}')"`:"disabled"} aria-label="Ano anterior">‹</button><div><h2 class="disp">${yLab(cur)}</h2><div class="lema">${d.lema}</div></div><button class="mnav" ${n?`onclick="go('${n}')"`:"disabled"} aria-label="Próximo ano">›</button></div>
-    <p>${d.txt}</p><button class="btn dexp" onclick="${exp}">Explorar ${yLab(cur)} →</button></div>
+    <p>${d.txt}</p><button class="btn dexp" onclick="${exp}">Todos memes ${/^Anos/.test(yLab(cur))?"dos":"de"} ${yLab(cur)} →</button></div>
     <div class="mini">${fill.join("")}</div>
-    <div class="mfoot"><span class="mdots">${anosDaDecada(decada(cur)).map(k=>`<i class="${k===cur?"on":""}"></i>`).join("")}</span><button class="btn mexp" onclick="${exp}">Ver tudo de ${yLab(cur)} →</button></div>`;
+    <div class="mfoot"><span class="mdots">${anosDaDecada(decada(cur)).map(k=>`<i class="${k===cur?"on":""}"></i>`).join("")}</span><button class="btn mexp" onclick="${exp}">Todos memes ${/^Anos/.test(yLab(cur))?"dos":"de"} ${yLab(cur)} →</button></div>`;
 }
 function renderGrid(){
   let list=ALL,title="Todos os registros";
@@ -516,7 +519,10 @@ function openM(id){
     onYear:y=>{location.href="linha-do-tempo.html#"+encodeURIComponent(yKey(y))},
     onSaveLink:u=>saveOldLink(a.id,u),onClose:()=>{SD.cache={};renderSobeDesce()}});
 }
-function closeM(){player&&player.stop();$("modal").classList.remove("open")}
+function closeM(){player&&player.stop();$("modal").classList.remove("open","sobre");if(SO_ENVIO)avisarPai("envio-fim")}
+// ?envio=1: só a janela de enviar meme, aberta por cima do player em outra página (viewer.js, abrirEnvioAqui)
+var SO_ENVIO=document.documentElement.classList.contains("so-envio");
+function avisarPai(ns,msg){try{parent.postMessage({ns,msg},location.origin)}catch(e){}}
 new MutationObserver(()=>{const b=$("box");if(b&&!b.querySelector(".xclose")){const x=document.createElement("button");x.className="xclose";x.textContent="✕";x.setAttribute("aria-label","Fechar");x.onclick=closeM;b.prepend(x)}}).observe(document.getElementById("box"),{childList:true});
 
 // ---- Anti-duplicata: mesmo link ou mesmo nome não gera novo ticket ----
@@ -551,7 +557,9 @@ function dupCheck(url,name){
 }
 
 // ---- Enviar meme ----
-async function openSubmit(y){
+// de(): id da personalidade ou do programa, quando a pessoa clicou em "Enviar meme" na página dele (index.html#send/<id>)
+let ENV_PE=null,ENV_PR=null;
+async function openSubmit(y,de){
   // a sessão ainda está chegando (clique logo depois de abrir a página): espera em vez de pedir login de novo
   for(let i=0;i<24&&!nsLogado()&&!ECO.convidado&&(economiaEmCurso||SESSAO===null&&!ECO.indisponivel);i++)await new Promise(r=>setTimeout(r,250));
   if(barrarSemPapel("enviar um meme"))return;
@@ -563,7 +571,7 @@ async function openSubmit(y){
     $("box").innerHTML=`<div class="body lock"><div class="big">${icon("lock","big")}</div><h3>Enviar meme é a partir de <span style="color:${RANKS[1].color}">Banda larga</span></h3>
     <p>Pra não virar bagunça, quem acabou de chegar ainda não envia virais. Você precisa de <b>${fmt(RANKS[1].xp)} XP</b> (tem ${fmt(ECO.xp)}).<br>Ganhe XP visitando todo dia, abrindo pacotes e completando o álbum.</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="album.html" style="text-decoration:none">${icon("pack")}ABRIR PACOTE</a><button class="btn ghost" onclick="closeM()">Fechar</button></div></div>`;
-    $("modal").classList.add("open");return;
+    $("modal").classList.add("open");if(SO_ENVIO)avisarPai("envio-pronto");return;
   }
   const ANO_MAX=new Date().getFullYear(),yrs=[];for(let i=ANO_MAX;i>=1990;i--)yrs.push(i);
   const ano0=y&&/^\d{4}$/.test(String(y))?String(y):"";
@@ -571,7 +579,7 @@ async function openSubmit(y){
   ENV_IMG=null;
   $("box").innerHTML=`<form class="body f env" id="envF" novalidate>
    <h2 class="disp">${icon("cloud","h")}Salvar viral no acervo</h2>
-   <p class="env-intro">A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo. Campos com ${req} são obrigatórios.</p>
+   <p class="env-intro">A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo. Campos com ${req} são obrigatórios. <strong class="env-br">Só serão aceitos memes brasileiros.</strong></p>
    <div class="env-tipo" role="radiogroup" aria-label="O meme é um vídeo ou uma imagem?">
     <label class="env-tp"><input type="radio" name="sT" value="video" checked><span>${icon("video","in")}<b>Vídeo</b><small>YouTube, TikTok, X ou Instagram</small></span></label>
     <label class="env-tp"><input type="radio" name="sT" value="imagem"><span>${icon("photo","in")}<b>Imagem</b><small>Foto, print ou montagem</small></span></label>
@@ -580,7 +588,10 @@ async function openSubmit(y){
     <label for="sU">Link do vídeo ${req}</label>
     <div class="env-link"><input id="sU" type="url" inputmode="url" autocomplete="off" aria-required="true" aria-describedby="sUh sUe" placeholder="Cole o link do vídeo"><span class="env-rede" id="sUr" aria-live="polite"></span></div>
     <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p>
-    <div class="two"><div><label for="sI">Começar em</label><input id="sI" inputmode="numeric" autocomplete="off" placeholder="ex.: 1:30" aria-describedby="sIh sIe" maxlength="8">
+    <div id="sXr"></div>
+    <div class="two"><div><span class="env-lb" id="sIl0">Começar em</span><div class="env-ms" id="sI" role="group" aria-labelledby="sIl0" aria-describedby="sIh sIe">
+      <span><input id="sIm" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="8" aria-label="Minutos"><small aria-hidden="true">min</small></span>
+      <span><input id="sIs" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="5" aria-label="Segundos"><small aria-hidden="true">seg</small></span></div>
       <p class="env-hint" id="sIh">Opcional. Só para vídeo do YouTube.</p><p class="env-err" id="sIe"></p></div>
      <div><span class="env-lb" id="sVl">Vídeo vertical</span><div class="env-seg" role="radiogroup" aria-labelledby="sVl" aria-describedby="sVh">
       <label><input type="radio" name="sV" value="" checked><span>Automático</span></label><label><input type="radio" name="sV" value="true"><span>Sim</span></label><label><input type="radio" name="sV" value="false"><span>Não</span></label></div>
@@ -602,6 +613,7 @@ async function openSubmit(y){
       <p class="env-hint" id="sDh">Opcional: dia e mês. O ano vem do campo Ano.</p><p class="env-err" id="sMe"></p></div></div>
     <span class="env-lb" id="sCl">Categorias</span><div class="env-cats" id="sC" role="group" aria-labelledby="sCl" aria-describedby="sCh"></div>
     <p class="env-hint" id="sCh">Opcional. Marque quantas quiser; a primeira marcada é a principal.</p><p class="env-err" id="sCe"></p>
+    <div id="sPe"></div><div id="sPr"></div>
     <label for="sD">Conta pra quem não viveu (contexto)</label><textarea id="sD" rows="3" maxlength="2000" placeholder="O que aconteceu, onde passou, por que viralizou…" aria-describedby="sDsh sDe"></textarea><p class="env-hint" id="sDsh">Opcional.</p><p class="env-err" id="sDe"></p>
    </fieldset>
    <fieldset class="env-s"><legend><span class="env-n">3</span>Selo de cuidado</legend>
@@ -611,10 +623,10 @@ async function openSubmit(y){
    <div id="conf" aria-live="polite"></div>
    <div id="dup" aria-live="polite"></div>
    <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="closeM()">Cancelar</button></div></form>`;
-  envCats();envDias();
-  CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
+  envCats();envDias();await envDonos(de);
+  ENV_RX=null;CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
-  $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",confAgendar);
+  $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",()=>{envMinSeg();confAgendar()});$("sI").addEventListener("change",()=>envMinSeg(true));
   $("sY").addEventListener("change",()=>{envDias();envErro("sY","");confAgendar()});$("sM").addEventListener("change",envDias);
   $("envF").addEventListener("submit",ev=>{ev.preventDefault();sendSub()});
   $("envF").querySelectorAll("input[name=sT]").forEach(r=>r.addEventListener("change",envTipo));
@@ -625,7 +637,7 @@ async function openSubmit(y){
   $("sIlb").addEventListener("click",()=>envImagemLink($("sIl").value.trim()));
   $("sIl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();envImagemLink($("sIl").value.trim())}});
   ["sN","sI","sD","sCu"].forEach(k=>$(k).addEventListener("input",()=>envErro(k,"")));$("sM").addEventListener("change",()=>envErro("sM",""));
-  $("modal").classList.add("open");$("envF").querySelector("input[name=sT]").focus();
+  $("modal").classList.add("open");$("envF").querySelector("input[name=sT]").focus();if(SO_ENVIO)avisarPai("envio-pronto");
 }
 // vídeo ou imagem: troca o bloco 1 do formulário
 const envTipoAtual=()=>(($("envF")||document).querySelector("input[name=sT]:checked")||{}).value||"video";
@@ -666,22 +678,51 @@ function redeDoLink(u){u=String(u||"").trim();let m;
 function tempoDoLink(u){try{const x=new URL(u),t=x.searchParams.get("t")||x.searchParams.get("start")||new URLSearchParams(x.hash.slice(1)).get("t");if(!t)return"";
   const s=/^\d+s?$/.test(t)?parseInt(t):(()=>{const m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0})();
   return s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:""}catch(e){return""}}
+// "Começar em": minutos e segundos em caixas separadas (o teclado numérico do celular não tem os dois-pontos)
+const inicioSeg=t=>{const p=String(t||"").trim().split(":").map(Number);return p.length<4&&p.every(n=>Number.isInteger(n)&&n>=0)?p.reduce((a,n)=>a*60+n,0):0};
+function inicioPor(t){const s=inicioSeg(t);$("sIm").value=s?Math.floor(s/60):"";$("sIs").value=s?String(s%60).padStart(2,"0"):""}
+/** o tempo das duas caixas como texto (1:30 ou 1:02:03); "" = do começo */
+function inicioTxt(){const a=$("sIm").value.trim(),b=$("sIs").value.trim();if(!a&&!b)return"";if(!/^\d*$/.test(a+b))return a+":"+b;
+  const s=(+a||0)*60+(+b||0),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=n=>String(n).padStart(2,"0");return s?h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`:""}
+// colou "1:30" numa das caixas: divide entre as duas; ao sair, 90 segundos vira 1 min 30
+function envMinSeg(fim){const t=[$("sIm").value,$("sIs").value].find(v=>v.includes(":"));if(t){if(/:\d\d$/.test(t.trim())||fim)inicioPor(t);return}
+  if(fim&&+$("sIs").value>59)inicioPor(inicioTxt())}
 function envErro(id,msg){const e=$(id+"e"),c=$(id);if(e)e.textContent=msg||"";if(c&&c.setAttribute){if(msg)c.setAttribute("aria-invalid","true");else c.removeAttribute("aria-invalid")}}
-function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr"),ini=$("sI");envErro("sU","");
+function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");envErro("sU","");
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
-  const yt=!u||(r&&r.rede==="youtube");ini.disabled=!yt;if(!yt){ini.value="";envErro("sI","")}
-  else if(!ini.value){const t=tempoDoLink(u);if(t)ini.value=t}
+  const yt=!u||(r&&r.rede==="youtube");$("sIm").disabled=$("sIs").disabled=!yt;if(!yt){inicioPor("");envErro("sI","")}
+  else if(!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
+  envRecorteX(r&&r.rede==="x"?u:"");
   $("sVh").textContent=r&&r.curto?"Automático: abre em pé, como no app.":"O site descobre sozinho."}
+// vídeo do X: explica por que ele aparece diferente e a pessoa centraliza o vídeo na caixa do formato (recorte-x.js)
+let ENV_RX=null;
+async function envRecorteX(u){const box=$("sXr");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;
+  if(ENV_RX&&ENV_RX.id===id)return;if(ENV_RX){ENV_RX.ctl&&ENV_RX.ctl.destruir();ENV_RX=null}
+  if(!id)return;const eu=ENV_RX={id,ctl:null};
+  try{await carregarRecorteX()}catch(e){if(ENV_RX===eu)ENV_RX=null;return}
+  if(ENV_RX!==eu||!$("sXr"))return;
+  eu.ctl=RecorteX.montar($("sXr"),{url:u,aoMudar:(v,f)=>{if(f){const r=$("envF")&&$("envF").querySelector(`input[name=sV][value="${f==="9:16"?"true":"false"}"]`);if(r)r.checked=true}}})}
 function envDias(){const a=$("sY").value,m=$("sM").value,d=$("sDd"),sel=d.value,n=m?new Date(+a||2000,+m,0).getDate():31;
   d.innerHTML=`<option value="">Dia</option>`+Array.from({length:n},(_,i)=>`<option value="${String(i+1).padStart(2,"0")}">${i+1}</option>`).join("");
   d.value=+sel<=n?sel:"";d.disabled=!m||!a;$("sM").disabled=!a;if(!a){$("sM").value="";d.value=""}
   $("sDa").textContent=a?`de ${a}`:"escolha o ano"}
 // categorias de assunto (as de formato, Vídeos e Imagens, ficam de fora): a lista do banco, ou a do acervo carregado
 let ENV_CATS=null;
+// de quem é o meme: personalidade (sempre) e programa (quando a categoria é TV, ou quando já tem um escolhido)
+async function envDonos(de){
+  ENV_PE=ENV_PR=null;if(typeof Pers==="undefined")return;
+  if(de&&!Pers.achar(de))await Pers.carregar();
+  const p=de?Pers.achar(de):null,monta=()=>{if(!$("sPe"))return;const pe=ENV_PE?ENV_PE.ler():p?[p.id]:[],pr=ENV_PR?ENV_PR.ler():p?[p.id]:[],nv=ENV_PR?ENV_PR.novo():"";
+    ENV_PE=Pers.campo($("sPe"),{valor:pe,rotulo:"É meme de alguma personalidade?",dica:"Opcional. O meme entra na página dela na Memepédia."});
+    ENV_PR=Pers.campo($("sPr"),{programa:true,valor:pr,novo:nv,rotulo:"De qual programa?",dica:"Opcional. Se não estiver na lista, escreva o nome para adicionar.",aoMudar:envProgramas});envProgramas()};
+  monta();if(!Pers.chegou)Pers.carregar().then(monta);
+  if(p){$("sPe").insertAdjacentHTML("beforebegin",`<div class="env-de">${Pers.avatar(p)}<span>Este meme vai para a página de <b>${escapeHtml(p.nome)}</b>.</span></div>`);
+    if(Pers.ehPrograma(p)){const tv=[...$("sC").querySelectorAll("input")].find(i=>i.value==="TV");if(tv&&!tv.checked){tv.checked=true;tv.dataset.ord=Date.now()}envProgramas()}}}
+function envProgramas(){const b=$("sPr");if(!b||!ENV_PR)return;const tv=[...$("sC").querySelectorAll("input:checked")].some(i=>i.value==="TV");b.hidden=!tv&&!ENV_PR.ler().length&&!ENV_PR.novo()}
 function envCats(){const box=$("sC");if(!box)return;const marcadas=[...box.querySelectorAll("input:checked")].map(i=>i.value);
   const lista=(ENV_CATS||[...new Set(ALL.flatMap(catsDo))]).filter(c=>ehCategoria(c));
   box.innerHTML=lista.map(c=>`<label class="env-cat"><input type="checkbox" value="${escapeHtml(c)}" ${marcadas.includes(c)?"checked":""}><span>${icon(CAT_IC[c]||"star","in")}${escapeHtml(c)}</span></label>`).join("");
-  box.onchange=ev=>{const i=ev.target;if(i.checked)i.dataset.ord=Date.now();else delete i.dataset.ord};
+  box.onchange=ev=>{const i=ev.target;if(i.checked)i.dataset.ord=Date.now();else delete i.dataset.ord;envProgramas()};
   if(!ENV_CATS&&typeof apiGet==="function")apiGet("/api/categorias").then(d=>{if(d&&Array.isArray(d.itens)&&d.itens.length){ENV_CATS=d.itens.map(x=>x.nome);if($("sC"))envCats()}})}
 let lastDup=null;
 function liveCheck(){
@@ -697,7 +738,7 @@ function liveCheck(){
 // ---- conferência no servidor: os memes publicados mais parecidos (porcentagem) e a resposta "é outro meme", que vai junto
 // com o envio para a moderação avaliar (POST /api/envios/conferir; o servidor refaz a conta ao receber o envio) ----
 let CONF=null;
-function confCorpo(){const img=envTipoAtual()==="imagem",ini=img?"":$("sI").value.trim();
+function confCorpo(){const img=envTipoAtual()==="imagem",ini=img?"":inicioTxt();
   return{titulo:$("sN").value.trim(),url:img?"":$("sU").value.trim(),ano:+$("sY").value||undefined,descricao:$("sD").value.trim()||undefined,inicio:ini||undefined}}
 function confAgendar(){if(!CONF)return;clearTimeout(CONF.t);CONF.t=setTimeout(confBuscar,700)}
 async function confBuscar(){if(!CONF||!$("conf"))return;const c=confCorpo();
@@ -748,8 +789,8 @@ async function sendSub(){
   else if(!url)marca("sU","Cole o link do vídeo.");else if(!r)marca("sU","Use um link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram.");
   if(t.length<3)marca("sN","Escreva o nome do meme (pelo menos 3 letras).");
   if(!y)marca("sY","Escolha o ano em que viralizou.");
-  const ini=img?"":$("sI").value.trim();if(ini&&!/^(\d{1,5}|\d{1,2}:\d{2}(:\d{2})?)$/.test(ini))marca("sI","Use segundos (90) ou minutos:segundos (1:30).");
-  if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro);el&&el.focus();return}
+  envMinSeg(true);const ini=img?"":inicioTxt();if(ini&&!/^\d{1,3}:\d{2}(:\d{2})?$/.test(ini))marca("sI","Use só números: minutos e segundos.");
+  if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro==="sI"?"sIm":erro);el&&el.focus();return}
   if(CONF){clearTimeout(CONF.t);await confBuscar()}
   liveCheck();
   if(lastDup&&lastDup.lvl==="bad"&&!(CONF&&CONF.dados&&lastDup.why!=="link"))return;
@@ -759,22 +800,24 @@ async function sendSub(){
   }else if(lastDup&&lastDup.lvl==="warn"&&!($("sOk")&&$("sOk").checked))return toast("Confirme que não é o mesmo vídeo");
   const cats=[...$("sC").querySelectorAll("input:checked")].sort((a,b)=>(+a.dataset.ord||0)-(+b.dataset.ord||0)).map(i=>i.value);
   const mes=$("sM").value,dia=$("sDd").value,vert=($("envF").querySelector("input[name=sV]:checked")||{}).value||"";
-  const base={titulo:t,ano:+y,descricao:d||undefined,categorias:cats.length?cats:undefined,data:mes?`${y}-${mes}-${dia||"01"}`:undefined,cuidado_tipo:$("sS").value||undefined};
+  const donos=ENV_PE?[...ENV_PE.ler(),...ENV_PR.ler()]:[];
+  const base={personalidades:donos.length?donos:undefined,programa_novo:ENV_PR&&ENV_PR.novo()||undefined,titulo:t,ano:+y,descricao:d||undefined,categorias:cats.length?cats:undefined,data:mes?`${y}-${mes}-${dia||"01"}`:undefined,cuidado_tipo:$("sS").value||undefined};
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
       credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
-    :{...base,url,inicio:ini||undefined,vertical:vert===""?undefined:vert==="true"};
+    :{...base,url,inicio:ini||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
     await Api.enviar(corpo,{silencioso:true});
-    closeM();toast("Envio recebido! Ele entra na fila da moderação ⏳",3600);
+    const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
-    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",data:"sM",categorias:"sC",categoria:"sC",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
-    const campos=e&&e.campos?Object.entries(e.campos):[];campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
+    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
+    const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
+    campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
     $("dup").innerHTML=`<div class="chk bad">${escapeHtml(msg)}</div>`;
-    const f=campos.find(([k])=>C[k]);if(f)$(C[f[0]]).focus();
+    const f=campos.find(([k])=>C[k]);if(f)$(C[f[0]]==="sI"?"sIm":C[f[0]]).focus();
   }
 }
 function approveMine(s){s.status="approved";s.approvedAt=nsToday();s.by=null;NS.approvedCount++;nsSave();
@@ -867,11 +910,15 @@ let h=decodeURIComponent(location.hash.slice(1)).replace("mais","+");h=ANO_LEGAD
 if(ALA&&KEYS.length&&!KEYS.includes(cur))cur=KEYS[0]; // ano sem meme da ala no link
 renderWallet();renderAll();scheduleApprovals();
 if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h);history.replaceState(null,"",location.pathname)},300);
+// "Enviar meme" na página de uma personalidade ou programa da Memepédia: o formulário já abre com ela escolhida
+{const de=/^#send\/([a-z0-9-]{1,80})$/.exec(location.hash);if(de)setTimeout(()=>{openSubmit(null,de[1]);history.replaceState(null,"",location.pathname)},300)}
 // centraliza os raios do fundo no logo
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="busca.js?v=20261231zzzzzb"></script>
-<script src="/nav.js?v=20261231zzzzzb"></script>
+<script src="ceu.js?v=20261231zzzzztudob"></script>
+<script src="personalidades.js?v=20261231zzzzztudob"></script>
+<script src="busca.js?v=20261231zzzzztudob"></script>
+<script src="/nav.js?v=20261231zzzzztudob"></script>
 </body>
 </html>

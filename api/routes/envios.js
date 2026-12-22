@@ -22,12 +22,13 @@ const RESPOSTAS_CONFERENCIA = ['outro_meme'];
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
-import { TEMAS_CUIDADO } from '../lib/acervo-validacao.js';
+import { corteXOuNulo, TEMAS_CUIDADO } from '../lib/acervo-validacao.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 import { notificar } from '../lib/notificacoes.js';
+import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/personalidades.js';
 
 const MAX_ABERTOS = 5;
 const XP_ALINHADO_PADRAO = 3; // se regras_economia.xp_ganho não tiver "mod_alinhado"
@@ -39,6 +40,9 @@ async function corpo(req, res) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) { send(res, 400, { erro: 'json inválido' }); return null; }
   return b;
 }
+
+/** Nome de um programa que ainda não tem página (vira página quando o meme é aprovado). */
+const programaNovo = (v) => { if (v == null || v === '') return { nome: null }; const n = texto(v, 2, 60); return n ? { nome: n.replace(/\s+/g, ' ') } : { erro: 'nome do programa de 2 a 60 letras' }; };
 
 async function slugLivre(cli, titulo) {
   const base = slugDe(titulo);
@@ -73,18 +77,27 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     const yt = envio.tipo === 'imagem' ? null : youtubeId(envio.url), rede = yt || envio.tipo === 'imagem' ? null : videoDeRede(envio.url);
     const dataTxt = envio.data ? (envio.data instanceof Date ? envio.data.toISOString().slice(0, 10) : String(envio.data).slice(0, 10)) : null;
     if (envio.tipo !== 'imagem') await cli.query(
-      `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, youtube_id, inicio, vertical, video_url, cuidado_tipo, status)
-       VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,'publicado')`,
+      `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, youtube_id, inicio, vertical, video_url, video_corte, cuidado_tipo, status)
+       VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,$13,'publicado')`,
       [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
-        yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, envio.cuidado_tipo || null]);
+        yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, rede && rede.rede === 'x' ? envio.video_corte || null : null, envio.cuidado_tipo || null]);
     if (envio.tipo !== 'imagem' && Array.isArray(envio.categorias) && envio.categorias.length) await gravarCategorias(cli, memeId, envio.categorias);
+  }
+  // de quem é o meme: entra nas páginas escolhidas; programa que ainda não existia ganha a página agora
+  if (memeId) {
+    const donos = [...(envio.personalidades || [])];
+    if (envio.programa_novo) donos.push((await criarPersonalidade(cli, { nome: envio.programa_novo, tipo: 'programa' })).id);
+    if (donos.length) await cli.query('INSERT INTO personalidade_memes (personalidade_id, meme_id) SELECT id, $2 FROM personalidades WHERE id = ANY($1) ON CONFLICT DO NOTHING', [donos, memeId]);
   }
   await cli.query(
     'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, decidido_em = now() WHERE id = $1',
     [envio.id, resultado, motivo, memeId]);
   const tit = String(envio.titulo || '').slice(0, 80);
-  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', `Seu meme “${tit}” foi aprovado e já está no acervo!`, `/meme/${encodeURIComponent(memeId)}`);
-  else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${motivo ? ': ' + String(motivo).slice(0, 90) : '.'}`, null);
+  // os avisos levam para "Meus envios", já no envio decidido (lá estão a situação, o motivo inteiro e o link do meme)
+  const link = `/#envios/${envio.id}`, porque = motivo ? ': ' + String(motivo).slice(0, 90) : '.';
+  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
+  else if (resultado === 'ajuste') await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” precisa de um ajuste${porque}`, link);
+  else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${porque}`, link);
 
   if (resultado === 'aprovado') {
     const regras = await carregarRegras(cli);
@@ -155,11 +168,14 @@ function validarCampos(b) {
     else inicio = s;
   }
   if (!ehImagem && b.vertical != null && typeof b.vertical !== 'boolean') erros.vertical = 'true, false ou vazio (automático)';
+  // recorte do vídeo do X (formato e posição escolhidos no formulário); em outra rede não existe
+  let corte = null;
+  if (rede && rede.rede === 'x' && b.video_corte != null) { try { corte = corteXOuNulo(b.video_corte); } catch (e) { erros.video_corte = e.message; } }
   const cuidado = b.cuidado_tipo == null || b.cuidado_tipo === '' ? null : b.cuidado_tipo;
   if (cuidado !== null && !TEMAS_CUIDADO.includes(cuidado)) erros.cuidado_tipo = 'tema do selo de cuidado';
   if (b.descricao != null && b.descricao !== '' && !descricao) erros.descricao = 'até 2000 caracteres';
   if (Object.keys(erros).length) return { erros };
-  return { ehImagem, titulo, descricao, url, yt, rede, imagem, credPor, credUrl, categoria, extras, data, inicio, vertical: ehImagem ? null : b.vertical ?? null, cuidado };
+  return { ehImagem, titulo, descricao, url, yt, rede, imagem, credPor, credUrl, categoria, extras, data, inicio, vertical: ehImagem ? null : b.vertical ?? null, corte, cuidado };
 
 }
 
@@ -179,6 +195,9 @@ export default function registrar(r) {
     if (typeof cf !== 'object' || Array.isArray(cf) || (resposta !== null && !RESPOSTAS_CONFERENCIA.includes(resposta)) || (cf.nota != null && cf.nota !== '' && !nota)) {
       return send(res, 422, { erro: 'campos inválidos', campos: { conferencia: 'resposta "outro_meme" e nota de até 200 caracteres' } });
     }
+
+    const donos = await lerIds(pool, b.personalidades), novo = programaNovo(b.programa_novo);
+    if (donos.erro || novo.erro) return send(res, 422, { erro: 'campos inválidos', campos: { ...(donos.erro ? { personalidades: donos.erro } : {}), ...(novo.erro ? { programa_novo: novo.erro } : {}) } });
 
     const norm = url ? normalizarUrl(url) : '/' + imagem;
     const { rows: [abertos] } = await pool.query("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aberto'", [usuario.id]);
@@ -201,12 +220,12 @@ export default function registrar(r) {
     } : null;
     try {
       const { rows: [e] } = await pool.query(
-        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, conferencia)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
-         RETURNING id, titulo, ano, categoria, url, status, criado_em, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, credito_por, credito_url`,
+        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, conferencia, video_corte, personalidades, programa_novo)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+         RETURNING id, titulo, ano, categoria, url, status, criado_em, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, video_corte, categorias, cuidado_tipo, tipo, imagem, credito_por, credito_url, personalidades, programa_novo`,
         [usuario.id, titulo, b.ano, categoria, url || '/' + imagem, norm, descricao, data, ehImagem ? null : inicio, ehImagem ? null : b.vertical ?? null, extras, cuidado,
           ehImagem ? 'imagem' : 'video', imagem, ehImagem && Number.isInteger(b.imagem_largura) ? b.imagem_largura : null, ehImagem && Number.isInteger(b.imagem_altura) ? b.imagem_altura : null, credPor, credUrl,
-          conferencia]);
+          conferencia, v.corte, donos.lista, novo.nome]);
       return send(res, 201, { ok: true, envio: e, conferencia });
     } catch (e) {
       if (e.code === '23503') return send(res, 422, { erro: 'campos inválidos', campos: { categorias: 'categoria inexistente' } });
@@ -249,19 +268,27 @@ export default function registrar(r) {
 
   r.get('/api/envios/meus', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
-      'SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100', [usuario.id]);
-    return send(res, 200, { itens: rows });
+      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em, tipo, imagem, editado_em
+         FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100`, [usuario.id]);
+    // quantos em cada situação (todos, mesmo os que passam dos 100 da lista)
+    const { rows: cont } = await pool.query('SELECT status, count(*)::int AS n FROM envios WHERE usuario_id = $1 GROUP BY status', [usuario.id]);
+    const totais = { aberto: 0, aprovado: 0, rejeitado: 0, ajuste: 0, duplicado: 0 };
+    for (const c of cont) totais[c.status] = c.n;
+    return send(res, 200, { itens: rows, totais });
   }, { autenticada: true });
 
   // ---------- moderação ----------
-  // fila: só envios abertos de outras pessoas; mostra o meu voto e QUANTOS votos há, nunca os votos dos outros (voto cego)
+  // fila: só envios abertos de outras pessoas; mostra o meu voto, QUANTOS votos há e as mensagens de recusa que a equipe escreveu
+  // (o voto continua cego: aprovações, pedidos de ajuste e recusas sem mensagem não aparecem)
+  const RECUSAS = `(SELECT coalesce(json_agg(json_build_object('quem', mu.apelido, 'voto', v.voto, 'motivo', v.motivo, 'em', v.criado_em) ORDER BY v.criado_em), '[]'::json)
+                 FROM votos_moderacao v JOIN usuarios mu ON mu.id = v.moderador_id WHERE v.envio_id = e.id AND v.voto IN ('rejeitado','duplicado') AND v.motivo IS NOT NULL)`
   r.get('/api/mod/fila', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
-              to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
-              e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia,
+              to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.video_corte, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
+              e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia, e.personalidades, e.programa_novo,
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
-              (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos
+              (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos, ${RECUSAS} AS recusas
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
         WHERE e.status = 'aberto' AND e.usuario_id <> $1 ORDER BY e.criado_em, e.id LIMIT 200`, [usuario.id]);
     // semelhantes: os 4 memes do acervo ou envios da fila mais parecidos, com a porcentagem (duplicado × parecido × outro meme)
@@ -270,6 +297,15 @@ export default function registrar(r) {
       const todos = acervo.concat(fila);
       for (const e of rows) e.semelhantes = maisParecidos(e, todos);
     }
+    return send(res, 200, { itens: rows });
+  }, { papel: 'moderador' });
+
+  // últimos envios recusados, com a mensagem de cada pessoa da equipe: todo moderador e admin lê
+  r.get('/api/mod/recusados', async ({ res, pool }) => {
+    const { rows } = await pool.query(
+      `SELECT e.id, e.titulo, e.ano, e.status, e.decidido_em, u.apelido AS autor, ${RECUSAS} AS recusas
+         FROM envios e JOIN usuarios u ON u.id = e.usuario_id
+        WHERE e.status IN ('rejeitado','duplicado') ORDER BY e.decidido_em DESC NULLS LAST, e.id DESC LIMIT 30`);
     return send(res, 200, { itens: rows });
   }, { papel: 'moderador' });
 
@@ -305,6 +341,7 @@ export default function registrar(r) {
         await auditar({ ...ctx, pool: cli }, 'envio.decidir', 'envios:' + e.id, { resultado: d.resultado, por: d.por, votos: votos.length, ...(fim.memeId ? { meme: fim.memeId } : {}) });
         return { decidido: d.resultado, por: d.por, meme_id: fim.memeId, votos: votos.length };
       });
+      if (memeAprovado) esquecerPersonalidades(pool);
       if (memeAprovado) await completarVideoX(pool, memeAprovado); // post do X: guarda o vídeo para tocar no player do site (melhor esforço)
       return send(res, 200, { ok: true, ...out });
     } catch (e) {
@@ -319,7 +356,7 @@ export default function registrar(r) {
     const { req, res, pool, params, usuario } = ctx;
     if (limited('modedit:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     const b = await corpo(req, res); if (!b) return;
-    const EDITAVEIS = ['titulo', 'ano', 'data', 'categoria', 'categorias', 'descricao', 'url', 'inicio', 'vertical', 'cuidado_tipo', 'origem_url', 'credito_por', 'credito_url'];
+    const EDITAVEIS = ['titulo', 'ano', 'data', 'categoria', 'categorias', 'descricao', 'url', 'inicio', 'vertical', 'video_corte', 'cuidado_tipo', 'origem_url', 'credito_por', 'credito_url', 'personalidades', 'programa_novo'];
     const desconhecidos = Object.keys(b).filter((k) => !EDITAVEIS.includes(k));
     if (desconhecidos.length) return send(res, 422, { erro: 'campos inválidos', desconhecidos });
     try {
@@ -331,16 +368,19 @@ export default function registrar(r) {
         const ehImagem = e.tipo === 'imagem';
         // o envio como está + o que o moderador mudou, validado como um envio novo
         const atual = { tipo: e.tipo, titulo: e.titulo, ano: e.ano, data: e.data_txt, categorias: [e.categoria, ...(e.categorias || [])].filter(Boolean),
-          descricao: e.descricao, cuidado_tipo: e.cuidado_tipo,
+          descricao: e.descricao, cuidado_tipo: e.cuidado_tipo, personalidades: e.personalidades, programa_novo: e.programa_novo,
           ...(ehImagem ? { imagem: e.imagem, origem_url: /^https?:\/\//.test(e.url || '') ? e.url : null, credito_por: e.credito_por, credito_url: e.credito_url }
-            : { url: e.url, inicio: e.inicio, vertical: e.vertical }) };
+            : { url: e.url, inicio: e.inicio, vertical: e.vertical, video_corte: e.video_corte }) };
         const novo = { ...atual, ...b };
+        if (b.url !== undefined && b.url !== e.url && b.video_corte === undefined) novo.video_corte = null; // outro post: o recorte antigo não serve
         if (b.categoria != null && b.categorias === undefined) novo.categorias = (atual.categorias || []).slice(1);
-        if (ehImagem) { delete novo.url; delete novo.inicio; delete novo.vertical; } else { delete novo.origem_url; delete novo.credito_por; delete novo.credito_url; }
+        if (ehImagem) { delete novo.url; delete novo.inicio; delete novo.vertical; delete novo.video_corte; } else { delete novo.origem_url; delete novo.credito_por; delete novo.credito_url; }
         // ano trocado e data antiga de outro ano: a data cai (fica só o ano), em vez de travar a edição
         if (b.ano !== undefined && b.data === undefined && novo.data && +String(novo.data).slice(0, 4) !== novo.ano) novo.data = null;
         const v = validarCampos(novo);
         if (v.erros) throw Object.assign(new ErroNegocio(422, 'campos inválidos'), { campos: v.erros });
+        const donos = await lerIds(cli, novo.personalidades), prog = programaNovo(novo.programa_novo);
+        if (donos.erro || prog.erro) throw Object.assign(new ErroNegocio(422, 'campos inválidos'), { campos: donos.erro ? { personalidades: donos.erro } : { programa_novo: prog.erro } });
         const url = v.ehImagem ? (v.url || '/' + v.imagem) : v.url;
         const norm = v.url && !v.ehImagem ? normalizarUrl(v.url) : e.url_normalizada;
         if (norm !== e.url_normalizada) {
@@ -353,15 +393,15 @@ export default function registrar(r) {
         }
         const { rows: [x] } = await cli.query(
           `UPDATE envios SET titulo = $2, ano = $3, categoria = $4, categorias = $5, descricao = $6, data = $7, inicio = $8, vertical = $9, cuidado_tipo = $10,
-                  url = $11, url_normalizada = $12, credito_por = $13, credito_url = $14, editado_em = now(), editado_por = $15
+                  url = $11, url_normalizada = $12, credito_por = $13, credito_url = $14, editado_em = now(), editado_por = $15, video_corte = $16, personalidades = $17, programa_novo = $18
             WHERE id = $1
-            RETURNING id, titulo, ano, categoria, categorias, descricao, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, cuidado_tipo, url, credito_por, credito_url, editado_em`,
+            RETURNING id, titulo, ano, categoria, categorias, descricao, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, video_corte, cuidado_tipo, url, credito_por, credito_url, editado_em, personalidades, programa_novo`,
           [e.id, v.titulo, novo.ano, v.categoria, v.extras, v.descricao, v.data, v.ehImagem ? null : v.inicio, v.ehImagem ? null : v.vertical, v.cuidado,
-            url, norm, v.ehImagem ? v.credPor : null, v.ehImagem ? v.credUrl : null, usuario.id]);
+            url, norm, v.ehImagem ? v.credPor : null, v.ehImagem ? v.credUrl : null, usuario.id, v.corte, donos.lista, prog.nome]);
         const { rowCount: ajustes } = await cli.query("DELETE FROM votos_moderacao WHERE envio_id = $1 AND voto = 'ajuste'", [e.id]);
         const mudou = EDITAVEIS.filter((k) => b[k] !== undefined && JSON.stringify(b[k]) !== JSON.stringify(atual[k] ?? null));
         await auditar({ ...ctx, pool: cli }, 'envio.editar', 'envios:' + e.id, { campos: mudou, votos_ajuste_removidos: ajustes });
-        await notificar(cli, e.usuario_id, 'envio_editado', `A moderação ajustou o seu envio “${String(x.titulo).slice(0, 80)}”. Ele continua na fila.`, null, usuario.id);
+        await notificar(cli, e.usuario_id, 'envio_editado', `A moderação ajustou o seu envio “${String(x.titulo).slice(0, 80)}”. Ele continua na fila.`, `/#envios/${e.id}`, usuario.id);
         return { envio: x, votos_ajuste_removidos: ajustes };
       });
       return send(res, 200, { ok: true, ...out });

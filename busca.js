@@ -35,7 +35,14 @@ const PESSOAS=[
  ["Professor Girafales",["girafales"],null,"p"],["Caco Antibes",["caco antibes"],null,"p"],["Carminha",["carminha"],null,"p"],
  ["Nazaré Tedesco",["nazare tedesco","nazare confusa"],null,"p"],["Joseph Climber",["joseph climber"],null,"p"],["Dollynho",["dollynho"],null,"p"],["Fofão",["fofao"],null,"p"]
 ].map(([n,a,x,t,st])=>({n,a,x:x||[],t:t||"pessoa",st:!!st}));
-const TIPO_PESSOA={pessoa:"Pessoa",g:"Grupo",p:"Personagem"};
+const TIPO_PESSOA={pessoa:"Pessoa",g:"Grupo",p:"Personagem",programa:"Programa"};
+// personalidades e programas com página na Memepédia (cadastro do painel): entram no lugar dos nomes repetidos da lista acima
+let BZ_CAD=null;
+function pessoasDaBusca(){
+  const c=typeof Pers==="undefined"?[]:Pers.itens;if(BZ_CAD&&BZ_CAD.c===c)return BZ_CAD.L;
+  const nomes=new Set(c.flatMap(p=>[foldB(p.nome),...(p.termos||[])]));
+  const L=c.map(p=>({n:p.nome,a:p.termos||[],x:[],t:p.tipo==="personagem"?"p":p.tipo,cad:p})).concat(PESSOAS.filter(p=>![foldB(p.n),...p.a].some(a=>nomes.has(a))));
+  BZ_CAD={c,L};BZ_PES=new Map();return L}
 
 const foldB=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
@@ -83,13 +90,14 @@ function buscarMemes(q,lista){
 function bzIndice(){if(BZ_BASE===ALL)return;BZ_BASE=ALL;BZ_PES=new Map();BZ_TXT=new Map();for(const m of ALL)BZ_TXT.set(m,{t:foldB(m.t),d:foldB(m.d)})}
 function memesDaPessoa(p){
   bzIndice();if(BZ_PES.has(p.n))return BZ_PES.get(p.n);
+  if(p.cad){const ids=new Set(p.cad.memes),l=ALL.filter(m=>ids.has(m.id)).sort((a,b)=>a.y-b.y);BZ_PES.set(p.n,l);return l}
   const sim=p.a.map(palavra);
   // nomes parecidos que não são a pessoa (ex.: Silvio Santos ≠ Silvio Santos do Ceará) saem do texto antes de procurar
   const out=ALL.filter(m=>{const t=BZ_TXT.get(m);if(!t)return false;let s=p.st?t.t:t.t+" · "+t.d;for(const x of p.x)s=s.split(x).join(" ");return sim.some(r=>r.test(s))}).sort((a,b)=>a.y-b.y);
   BZ_PES.set(p.n,out);return out;
 }
 const corPessoa=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};
-const avPessoa=p=>`<span class="bz-av" style="--c:${corPessoa(p.n)}" aria-hidden="true">${icon("user")}</span>`; // só o bonequinho, na cor da pessoa
+const avPessoa=p=>p.cad?Pers.avatar(p.cad,"bz-foto"):`<span class="bz-av" style="--c:${corPessoa(p.n)}" aria-hidden="true">${icon("user")}</span>`; // só o bonequinho, na cor da pessoa
 // destaca a parte digitada (sem acento/maiúscula importar)
 function marcar(txt,qf){const t=String(txt),f=foldB(t);if(f.length!==t.length)return escapeHtml(t);
   // cada palavra digitada é destacada onde aparece (de preferência no começo de uma palavra)
@@ -101,7 +109,7 @@ const miniArte=a=>a.cuidado?(ehMais18(a)?'<i class="cdo-18b" aria-hidden="true">
 // monta as sugestões para o texto digitado
 function sugerir(q){
   bzIndice();const qf=foldB(q).trim().replace(/\s+/g," ");if(!qf)return null;
-  const G={anos:[],pessoas:[],cats:[],memes:[],total:0};
+  const G={anos:[],pessoas:[],programas:[],cats:[],memes:[],total:0};
   // ano (ou começo dele): 2014, 201, 1998 → só os anos que têm meme
   const qa=qf.replace(/^anos?\s+/,"");
   if(/^\d{2,4}$/.test(qa)){
@@ -113,7 +121,8 @@ function sugerir(q){
   // pessoas: o nome começa com o que foi digitado (ou alguma palavra do nome)
   if(qf.length>=2){
     const ok=p=>{const n=foldB(p.n);return n.startsWith(qf)||n.includes(" "+qf)||p.a.some(a=>a.startsWith(qf)||a.includes(" "+qf))};
-    G.pessoas=PESSOAS.filter(ok).map(p=>({p,L:memesDaPessoa(p)})).filter(x=>x.L.length).sort((a,b)=>b.L.length-a.L.length).slice(0,4);
+    const R=pessoasDaBusca().filter(ok).map(p=>({p,L:memesDaPessoa(p)})).filter(x=>x.L.length).sort((a,b)=>b.L.length-a.L.length);
+    G.pessoas=R.filter(x=>x.p.t!=="programa").slice(0,4);G.programas=R.filter(x=>x.p.t==="programa").slice(0,3);
   }
   // categorias
   const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));
@@ -138,7 +147,8 @@ function pintarSugestoes(q){
   const grupo=(rot,itens)=>itens?`<div class="bz-g" role="group" aria-label="${rot}"><div class="bz-h" aria-hidden="true">${rot}</div>${itens}</div>`:"";
   let h="";
   h+=grupo("Linha do tempo",G.anos.map(x=>op(`<span class="bz-ic">${icon("timeline")}</span><span class="bz-tx"><b>${x.dec?"Anos "+x.dec:escapeHtml(yLab(x.k))}</b><small>Ver na linha do tempo · ${x.n} meme${x.n===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>{location.href="linha-do-tempo.html#"+encodeURIComponent(x.k)})).join(""));
-  h+=grupo("Pessoas",G.pessoas.map(x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes")).join(""));
+  const linhaPes=x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes");
+  h+=grupo("Pessoas",G.pessoas.map(linhaPes).join(""))+grupo(G.programas.length>1?"Programas":"Programa",G.programas.map(linhaPes).join(""));
   h+=grupo("Categorias",G.cats.map(x=>op(`<span class="bz-ic">${icon(x.f==="imagem"?"photo":CAT_IC[x.c]||"video")}</span><span class="bz-tx"><b>${x.f?(x.f==="video"?"Todos os vídeos":"Todas as imagens"):marcar(x.c,qf)}</b><small>${x.f?"Formato":"Categoria"} · ${x.n} meme${x.n===1?"":"s"}</small></span>`,()=>x.f?pickCat("Todas",x.f):pickCat(x.c))).join(""));
   h+=grupo(G.parecido?"Memes parecidos":"Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
   if(G.total>G.memes.length)h+=op(`<span class="bz-tx"><b>Ver todos os ${G.total} resultados para “${escapeHtml(q.trim())}”</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>verTodosBusca(q),"bz-tudo");
@@ -164,9 +174,10 @@ function mostrarPessoa(p){PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="
 // cabeçalho da pessoa em cima da lista (chamado pelo renderGrid)
 function cabecalhoPessoa(L){
   const anos=L.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos);
-  return `<div class="bz-pcard">${avPessoa(PESSOA)}<div><b>${escapeHtml(PESSOA.n)}</b><small>${TIPO_PESSOA[PESSOA.t]} · ${L.length} meme${L.length===1?"":"s"} no acervo${anos.length?` · ${de===ate?de:de+" a "+ate}`:""}</small></div><button type="button" class="bz-x" onclick="PESSOA=null;setView('todos')">${icon("xmark")}Ver todos os memes</button></div>`;
+  return `<div class="bz-pcard">${avPessoa(PESSOA)}<div><b>${escapeHtml(PESSOA.n)}</b><small>${TIPO_PESSOA[PESSOA.t]} · ${L.length} meme${L.length===1?"":"s"} no acervo${anos.length?` · ${de===ate?de:de+" a "+ate}`:""}</small></div><span class="bz-acts">${PESSOA.cad?`<a class="bz-x bz-memep" href="memepedia.html#${encodeURIComponent(PESSOA.cad.id)}">${icon("book")}Ver na Memepédia</a>`:""}<button type="button" class="bz-x" onclick="PESSOA=null;setView('todos')">${icon("xmark")}Ver todos os memes</button></span></div>`;
 }
 
+if(typeof Pers!=="undefined")Pers.carregar();
 (function ligarBusca(){
   const inp=document.getElementById("q");if(!inp)return;
   const srch=inp.closest(".srch");

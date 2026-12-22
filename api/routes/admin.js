@@ -148,6 +148,23 @@ export default function registrar(r) {
   });
 
   // log de auditoria (somente leitura). Filtros: acao, usuario_id; paginação por cursor: antes=<id> (mais antigos que ele).
+  // quem mexeu: ?alvo=memes:x → as últimas mudanças do item; ?alvos=a,b,c → só a última de cada (o "Alterado por" das listas)
+  r.get('/api/admin/historico', async ({ res, pool, url }) => {
+    const ok = (x) => /^[a-z_]{1,30}:[^\s,]{1,100}$/.test(x);
+    const um = url.searchParams.get('alvo'), varios = [...new Set((url.searchParams.get('alvos') || '').split(',').filter(ok))].slice(0, 200);
+    const COLS = "l.id, l.acao, l.alvo, l.detalhe, l.criado_em, COALESCE(u.apelido, CASE WHEN l.detalhe->>'via' = 'mcp' THEN 'MCP' ELSE 'sistema' END) AS quem";
+    if (um) {
+      if (!ok(um)) return send(res, 400, { erro: 'alvo inválido' });
+      const { rows } = await pool.query(`SELECT ${COLS} FROM log_auditoria l LEFT JOIN usuarios u ON u.id = l.usuario_id WHERE l.alvo = $1 ORDER BY l.id DESC LIMIT 40`, [um]);
+      return send(res, 200, { itens: rows });
+    }
+    const { rows } = varios.length ? await pool.query(
+      `SELECT x.* FROM unnest($1::text[]) AS a(alvo) CROSS JOIN LATERAL (
+         SELECT l.alvo, l.acao, l.criado_em, COALESCE(u.apelido, CASE WHEN l.detalhe->>'via' = 'mcp' THEN 'MCP' ELSE 'sistema' END) AS quem
+           FROM log_auditoria l LEFT JOIN usuarios u ON u.id = l.usuario_id WHERE l.alvo = a.alvo ORDER BY l.id DESC LIMIT 1) x`, [varios]) : { rows: [] };
+    return send(res, 200, { ultimas: Object.fromEntries(rows.map(({ alvo, ...x }) => [alvo, x])) });
+  });
+
   r.get('/api/admin/log', async ({ res, pool, url }) => {
     const q = url.searchParams;
     const limite = Math.min(Math.max(parseInt(q.get('limite'), 10) || 50, 1), 200);

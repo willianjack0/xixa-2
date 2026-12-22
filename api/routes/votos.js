@@ -54,6 +54,11 @@ export default function registrar(r) {
     const temV = 'v' in b || 'to' in b, temS = 's' in b || 'starTo' in b;
     if (!temV && !temS) return send(res, 400, { erro: 'envie v (-1, 0 ou 1) e/ou s (0 a 5)' });
     const v = temV ? clampV('v' in b ? b.v : b.to) : null, s = temS ? clampS('s' in b ? b.s : b.starTo) : null;
+    // selo de conteúdo sensível: compartilha, mas não recebe nota (o +18 é só faixa etária e recebe). Tirar um voto antigo pode.
+    if (v || s) {
+      const { rows: [c] } = await pool.query("SELECT 1 FROM memes WHERE id = $1 AND cuidado_tipo IS NOT NULL AND cuidado_tipo <> 'adulto'", [b.id]);
+      if (c) return send(res, 422, { erro: 'este meme tem selo de conteúdo sensível e não recebe nota' });
+    }
     // O voto e o ganho de moeda andam juntos na mesma transação (com a trava do usuário o teto diário não estoura em corrida).
     // Só o PRIMEIRO voto do meme paga (linha nova em votos_usuario); trocar o voto ou as estrelas depois não paga.
     const { m, moedas } = await transacao(pool, async (cli) => {

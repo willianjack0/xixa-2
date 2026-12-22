@@ -98,7 +98,9 @@ const medir = () => {
 };
 // o que fica de fora, com justificativa: arte das cartas travadas ("???" é placeholder), cores semânticas de raridade,
 // e o visual de época da linha do tempo (cada época tem paleta própria, fora do azul da marca)
-const FORA = /card\.lock|\.kv > b|\.kv b|chipR|\.lt-stage|ep-fb|\.lt-top|\.lt-marcas|\.lt-chips/;
+// e os textos sobre as rochas da página inicial (.facts e .note): o fundo é desenhado atrás, não é ancestral deles; o contraste
+// real é medido pelos pixels no front-ceu-inferno.test.js, em 390, 820 e 1280px
+const FORA = /section\.facts|\.note|card\.lock|\.kv > b|\.kv b|chipR|\.lt-stage|ep-fb|\.lt-top|\.lt-marcas|\.lt-chips/;
 
 for (const pagina of ["/index.html", "/album.html", "/memepedia.html"]) for (const tema of ["light", "dark"]) for (const [w, h] of [[1280, 900], [390, 844]]) {
   test(`texto >= 4,5:1 e fontes >= 12px: ${pagina} (${tema}, ${w}px)`, opts, async () => {

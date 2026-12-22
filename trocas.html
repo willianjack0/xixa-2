@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzb"></script>
-<script src="gate.js?v=20261231zzzzzb"></script>
-<script src="cliente-economia.js?v=20261231zzzzzb"></script>
+<script src="erros-site.js?v=20261231zzzzztudob"></script>
+<script src="gate.js?v=20261231zzzzztudob"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudob"></script>
 <title>Trocas de figurinhas · NÃO SALVO</title>
 <meta name="description" content="Troque figurinhas repetidas com outros colecionadores do Não Salvo: mural de ofertas, propostas e limites do dia.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/trocas.html">
@@ -31,48 +31,47 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzzzb">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzztudob">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
 <main class="tr" id="conteudo">
   <section class="tr-hero" aria-labelledby="trT">
     <div class="tr-hero-tx">
-      <h1 id="trT">Trocas</h1>
-      <p class="tr-lead">Troque as figurinhas repetidas por outras da mesma raridade que faltam no seu álbum. A primeira cópia de cada carta nunca sai de lá.</p>
-    </div>
-    <div class="tr-hero-ac">
-      <button type="button" class="tr-bt pri tr-cta" id="btCriar"><i data-ic="convert"></i> Montar trocas</button>
-      <a class="tr-bt" href="album.html"><i data-ic="album"></i> Ver meu álbum</a>
+      <h1 id="trT">Trocar figurinhas</h1>
+      <p class="tr-lead">Você dá uma repetida e recebe uma que falta no seu álbum. A primeira cópia de cada figurinha nunca sai de lá.</p>
+      <div class="tr-hero-ac">
+        <button type="button" class="tr-bt pri tr-cta" id="btCriar"><i data-ic="convert"></i> Oferecer uma repetida</button>
+        <a class="tr-bt" href="album.html"><i data-ic="album"></i> Ver meu álbum</a>
+      </div>
     </div>
     <ol class="tr-passo3" aria-label="Como funciona">
-      <li><b aria-hidden="true">1</b><span><strong>Escolha uma repetida</strong>Só as cópias extras entram em troca.</span></li>
-      <li><b aria-hidden="true">2</b><span><strong>Peça uma que falta</strong>Sempre da mesma raridade, 1 por 1.</span></li>
-      <li><b aria-hidden="true">3</b><span><strong>Alguém aceita</strong>As duas figurinhas trocam de álbum na hora.</span></li>
+      <li><span class="p3-fig rep" aria-hidden="true"><i></i><i></i></span><strong>Escolha a repetida</strong></li>
+      <li><span class="p3-fig falta" aria-hidden="true"><i>?</i></span><strong>Diga o que quer</strong></li>
+      <li><span class="p3-fig troca" aria-hidden="true"><i></i><b>⇄</b><i></i></span><strong>Alguém aceita e troca</strong></li>
     </ol>
   </section>
 
   <div id="aviso"></div>
-  <div id="hoje"></div>
-
   <div class="tr-abas" role="tablist" aria-label="Trocas" id="abas">
-    <button type="button" role="tab" id="tab-mural" aria-controls="painel" aria-selected="true" data-aba="mural"><i class="tr-ab-ic" data-ic="bookmark"></i>Mural <span class="c" id="nMur" hidden></span></button>
-    <button type="button" role="tab" id="tab-recebidas" aria-controls="painel" aria-selected="false" data-aba="recebidas"><i class="tr-ab-ic" data-ic="mail"></i>Recebidas <span class="n" id="nRec" hidden></span></button>
-    <button type="button" role="tab" id="tab-minhas" aria-controls="painel" aria-selected="false" data-aba="minhas"><i class="tr-ab-ic" data-ic="send"></i>Minhas ofertas <span class="c" id="nMin" hidden></span></button>
-    <button type="button" role="tab" id="tab-montar" aria-controls="painel" aria-selected="false" data-aba="montar"><i class="tr-ab-ic" data-ic="collections"></i>Montar trocas</button>
+    <button type="button" role="tab" id="tab-mural" aria-controls="painel" aria-selected="true" data-aba="mural"><i class="tr-ab-ic" data-ic="bookmark"></i>Ofertas <span class="c" id="nMur" hidden></span></button>
+    <button type="button" role="tab" id="tab-montar" aria-controls="painel" aria-selected="false" data-aba="montar"><i class="tr-ab-ic" data-ic="convert"></i>Oferecer</button>
+    <button type="button" role="tab" id="tab-recebidas" aria-controls="painel" aria-selected="false" data-aba="recebidas"><i class="tr-ab-ic" data-ic="mail"></i>Pra você <span class="n" id="nRec" hidden></span></button>
+    <button type="button" role="tab" id="tab-minhas" aria-controls="painel" aria-selected="false" data-aba="minhas"><i class="tr-ab-ic" data-ic="send"></i>Minhas <span class="c" id="nMin" hidden></span></button>
   </div>
   <div id="filtros" class="tr-filtros"></div>
   <section id="painel" role="tabpanel" aria-live="polite" aria-labelledby="tab-mural"><p class="tr-nota" role="status">Carregando as ofertas…</p></section>
+  <div id="hoje"></div>
   <details class="tr-ajuda" id="ajuda"><summary>Dúvidas sobre as trocas</summary><div class="ai" id="ajudaCorpo"></div></details>
 </main>
 
-<script src="common.js?v=20261231zzzzzb"></script>
-<script src="sons-pacote.js?v=20261231zzzzzb"></script>
-<script src="conquistas.js?v=20261231zzzzzb"></script>
-<script src="data.js?v=20261231zzzzzb"></script>
-<script src="trocas.js?v=20261231zzzzzb"></script>
+<script src="common.js?v=20261231zzzzztudob"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudob"></script>
+<script src="conquistas.js?v=20261231zzzzztudob"></script>
+<script src="data.js?v=20261231zzzzztudob"></script>
+<script src="trocas.js?v=20261231zzzzztudob"></script>
 <script>
 renderHeader("trocas",{sub:menuSite([{k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"}])});
 setSubOn("trocas");
@@ -83,13 +82,13 @@ const T=window.Trocas;
 document.querySelectorAll("main [data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic,e.className));
 $("ajudaCorpo").innerHTML=T.ajudaHTML(false);
 
-let DADOS={mural:[],recebidas:[],minhas:[]},L=null,QTD={},DISP={},RES={},aba="mural",filtro="todas",raridade="",carregou=false;
+let DADOS={mural:[],recebidas:[],minhas:[]},L=null,QTD={},DISP={},RES={},aba="mural",raridade="",carregou=false;
 const num=v=>typeof v==="number"&&isFinite(v);
 
 // ---- dados ----
 function norm(o){
   return{id:o.id,status:o.status||"aberta",quem:o.proponente||"",para:o.destinatario||null,aceitoPor:o.aceito_por||null,
-    oferecida:o.oferecida,pedida:o.pedida,expira:o.expira_em||null,decidido:o.decidido_em||null,minha:!!o.minha,paraMim:!!o.para_mim,
+    oferecida:o.oferecida,pedida:o.pedida,qualquer:!!o.qualquer,servem:o.servem||[],expira:o.expira_em||null,decidido:o.decidido_em||null,minha:!!o.minha,paraMim:!!o.para_mim,
     posso:typeof o.pode_aceitar==="boolean"?o.pode_aceitar:undefined,bloqueio:o.bloqueio||null,moedas:o.moedas_por_lado};
 }
 async function carregarAlbum(){
@@ -138,68 +137,69 @@ function hojeHTML(l){
   if(num(l.moedas_hoje))h+=med(icon("coin"),"Moedas hoje",l.moedas_hoje,null,"gd");
   if(num(l.sequencia_dias)&&l.sequencia_dias>0){const d=l.sequencia_dias,ch=((d-1)%7)+1,f=num(l.proxima_meta)?Math.max(0,l.proxima_meta-d):null;
     h+=`<div class="hj seq2" title="Se faltar um dia, a sequência espera: perder 1 dia não zera."><span class="hj-ic" aria-hidden="true">${icon("flame")}</span><span class="hj-tx"><small>Sequência</small><b>${d} dia${d>1?"s":""}</b><span class="seq-t" aria-hidden="true">${[1,2,3,4,5,6,7].map(k=>`<i${k<=ch?' class="f"':""}></i>`).join("")}</span>${f?`<em>mais ${f} para +${num(l.proxima_recompensa)?l.proxima_recompensa:""} moedas</em>`:""}</span></div>`}
-  return h?`<div class="tr-hoje" role="group" aria-label="Seus números de hoje">${h}</div><p class="tr-nota">${esc(T.viraEm(l))} Criar oferta não conta como troca do dia. ${esc(T.restantesTexto(l))}</p>`:"";
+  return h?`<div class="tr-hoje" role="group" aria-label="Seus números de hoje">${h}</div><p class="tr-nota">${esc(T.viraEm(l))} ${esc(T.restantesTexto(l))}</p>`:"";
 }
 function podeAceitar(o){
   // o servidor manda eu_posso_aceitar + motivo; sem isso, confere pelo álbum carregado (o servidor confere de novo)
   if(o.posso===false)return{ok:false,txt:T.textoMotivo({erro:o.bloqueio&&o.bloqueio.erro},o.bloqueio&&o.bloqueio.codigo)};
   if(o.posso===true)return{ok:true};
+  if(o.qualquer)return o.servem.length?{ok:true}:{ok:false,txt:T.textoMotivo(null,"nenhuma_serve")};
   const p=T.info(o.pedida),q=T.info(o.oferecida);
   if(p.r==="Mítico")return{ok:false,txt:T.textoMotivo(null,"raridade_bloqueada")};
   if((QTD[q.id]||0)>0)return{ok:false,txt:T.textoMotivo(null,"voce_ja_tem")};
   if((DISP[p.id]||0)<1)return{ok:false,txt:`Você não tem ${p.name} repetida.`};
   return{ok:true};
 }
+// "qualquer uma que eu não tenha": as repetidas da pessoa nessa raridade, cada uma dizendo se serve ou não
+function serveHTML(o){
+  const r=T.info(o.oferecida).r,ok=o.servem.map(T.info),nao=Object.values(T.IDX).filter(c=>c.r===r&&(DISP[c.id]||0)>0&&!o.servem.includes(c.id)&&c.id!==T.info(o.oferecida).id);
+  if(!ok.length&&!nao.length)return"";
+  const chip=(c,s)=>`<li class="${s?"sim":"nao"}"><span aria-hidden="true">${s?"✓":"✕"}</span>${esc(c.name)}<small>${s?"serve":"já tem"}</small></li>`,L=[...ok.map(c=>chip(c,1)),...nao.map(c=>chip(c,0))],mx=4;
+  return `<ul class="of-serve" aria-label="Suas repetidas nessa oferta">${L.slice(0,mx).join("")}${L.length>mx?`<li class="mais">+${L.length-mx}</li>`:""}</ul>`;
+}
 function ofertaHTML(o,lado){
-  const meu=lado==="minhas"&&o.minha;
-  const dou=T.info(meu?o.oferecida:o.pedida),recebo=T.info(meu?o.pedida:o.oferecida);
+  const meu=lado==="minhas"&&o.minha,rar=T.info(o.oferecida).r;
+  const LIVRE={id:"",r:rar,name:meu?"qualquer uma que falte":"uma repetida que falte pra "+o.quem};
+  const pede=o.qualquer&&!o.pedida?LIVRE:T.info(o.pedida),da=T.info(o.oferecida),dou=meu?da:pede,recebo=meu?pede:da;
   const aberta=o.status==="aberta",qt=QTD[dou.id]||0,nova=!meu&&(QTD[recebo.id]||0)===0;
+  const fig=(c,op)=>c===LIVRE?T.miniQualquer(rar):T.mini(c,op);
   const ap=l=>`<a href="perfil.html?u=${encodeURIComponent(l)}">${esc(l)}</a>`,av=l=>`<span class="of-av" aria-hidden="true">${esc(String(l||"?").charAt(0).toUpperCase())}</span>`;
-  let quem,ac="",etq="",bloq="";
+  let quem,ac="",etq="",bloq="",serve="";
   if(lado==="minhas"){
-    quem=o.minha?(o.para?`${av(o.para)}<span>Para ${ap(o.para)}</span>`:`<span class="of-av mural" aria-hidden="true">${icon("bookmark")}</span><span>No mural, para qualquer pessoa</span>`):`${av(o.quem)}<span>Proposta de ${ap(o.quem)}</span>`;
+    quem=o.minha?(o.para?`${av(o.para)}<span>Para ${ap(o.para)}</span>`:`<span class="of-av mural" aria-hidden="true">${icon("bookmark")}</span><span>Para qualquer pessoa</span>`):`${av(o.quem)}<span>Proposta de ${ap(o.quem)}</span>`;
     const S={aberta:["res",tempo(o.expira)||"aberta"],aceita:["ok",o.aceitoPor?`Aceita por ${o.aceitoPor}`:"Aceita"],recusada:["no","Recusada"],cancelada:["","Cancelada"],expirada:["","Expirou"]}[o.status]||["",o.status];
     etq=`<span class="etq ${S[0]}">${esc(S[1])}</span>`;
     if(aberta&&o.minha)ac=`<button type="button" class="tr-bt no" data-cancelar="${esc(o.id)}">Cancelar oferta</button>`;
   }else{
     const pa=podeAceitar(o),ganho=num(o.moedas)?o.moedas:0;
-    quem=`${av(o.quem)}<span>${ap(o.quem)} ${lado==="recebidas"?"propôs uma troca pra você":"quer trocar"}</span>`;
+    quem=`${av(o.quem)}<span>${ap(o.quem)}${lado==="recebidas"?" quer trocar com você":""}</span>`;
     etq=`<span class="etq res">${esc(tempo(o.expira)||"aberta")}</span>`;
-    if(pa.ok)ac=`<button type="button" class="tr-bt pri" data-aceitar="${esc(o.id)}">Aceitar troca${ganho&&(!L||!num(L.trocas_hoje)||L.trocas_hoje<L.trocas_max)?` <span class="of-gan">+${ganho} ${icon("coin")}</span>`:""}</button>`;
+    if(o.qualquer)serve=serveHTML(o);
+    if(pa.ok)ac=`<button type="button" class="tr-bt pri" data-aceitar="${esc(o.id)}">${o.qualquer&&o.servem.length>1?"Escolher e trocar":"Aceitar troca"}${ganho&&(!L||!num(L.trocas_hoje)||L.trocas_hoje<L.trocas_max)?` <span class="of-gan">+${ganho} ${icon("coin")}</span>`:""}</button>`;
     else bloq=`<p class="of-blq">${icon("lock")}${esc(pa.txt)}</p>`;
     if(lado==="recebidas")ac+=`<button type="button" class="tr-bt" data-recusar="${esc(o.id)}">Recusar</button>`;
   }
-  const resumo=meu?`Você dá <b>${esc(dou.name)}</b> e quer <b>${esc(recebo.name)}</b>`:`Você dá <b>${esc(dou.name)}</b> e recebe <b>${esc(recebo.name)}</b>`;
   return `<article class="of of2${bloq?" bloq":""}${aberta?"":" fechada"}" aria-label="Oferta: ${esc(dou.name)} por ${esc(recebo.name)}">
     <header class="of-quem">${quem}${etq}</header>
-    <div class="of-troca">
-      <figure><figcaption>Você dá</figcaption>${T.mini(dou,qt>1?{qt:`×${qt}`}:{})}</figure>
+    <div class="of-troca" style="--rc:var(--${esc(rar)})">
+      <figure class="dou"><figcaption>Você dá</figcaption>${fig(dou,qt>1?{qt:`×${qt}`}:{})}</figure>
       <span class="of-sw" aria-hidden="true">⇄</span>
-      <figure><figcaption>${meu?"Você quer":"Você recebe"}</figcaption>${T.mini(recebo)}${nova&&!bloq?`<span class="of-nova">Nova!</span>`:""}</figure>
+      <figure class="recebo"><figcaption>${meu?"Você quer":"Você recebe"}</figcaption>${fig(recebo)}${nova&&!bloq?`<span class="of-nova">Nova!</span>`:""}</figure>
     </div>
-    <p class="of-res">${resumo} <span class="of-rar" style="--rc:var(--${esc(dou.r)})">${esc(dou.r)}</span></p>
-    ${bloq}${ac?`<div class="ac">${ac}</div>`:""}</article>`;
+    ${serve}${bloq}${ac?`<div class="ac">${ac}</div>`:""}</article>`;
 }
 function vazio(titulo,texto,btn){return `<div class="tr-vazio"><p><b>${esc(titulo)}</b><br>${esc(texto)}</p>${btn||""}</div>`}
-function filtrar(lista){
-  return lista.filter(o=>{
-    const dou=T.info(o.pedida),rec=T.info(o.oferecida);
-    if(raridade&&rec.r!==raridade)return false;
-    if(filtro==="faltam"){const f=o.meFalta!=null?o.meFalta:(QTD[rec.id]||0)===0;if(!f)return false}
-    if(filtro==="dar"){const d=o.tenhoRepetida!=null?o.tenhoRepetida:(DISP[dou.id]||0)>0;if(!d)return false}
-    return true;
-  });
-}
+const filtrar=lista=>raridade?lista.filter(o=>T.info(o.oferecida).r===raridade):lista;
 function desenhar(){
   topo();
   document.querySelectorAll("#abas [role=tab]").forEach(b=>{const on=b.dataset.aba===aba;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
   $("painel").setAttribute("aria-labelledby","tab-"+aba);
   const fl=$("filtros");
-  if(aba==="mural"){
-    fl.innerHTML=[["todas","Todas"],["faltam","Que me faltam"],["dar","Que eu posso dar"]].map(([k,t])=>`<button type="button" class="tr-chip" aria-pressed="${filtro===k}" data-f="${k}">${t}</button>`).join("")+
-      `<label class="sr-only" for="fRar">Raridade</label><select id="fRar"><option value="">Raridade: todas</option>${RARITIES.filter(r=>r!=="Mítico").map(r=>`<option${raridade===r?" selected":""}>${r}</option>`).join("")}</select>`;
-    fl.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;desenhar()});
-    $("fRar").onchange=e=>{raridade=e.target.value;desenhar()};
+  if(aba==="mural"&&DADOS.mural.length>1){
+    const tem=new Set(DADOS.mural.map(o=>T.info(o.oferecida).r)),f=document.activeElement&&document.activeElement.closest("#filtros")?raridade:null;
+    fl.innerHTML=["",...RARITIES.filter(r=>r!=="Mítico"&&(tem.has(r)||r===raridade))].map(r=>`<button type="button" class="tr-chip" aria-pressed="${raridade===r}" data-r="${esc(r)}"${r?` style="--rc:var(--${esc(r)})"`:""}>${r?`<i aria-hidden="true"></i>${esc(r)}`:"Todas"}</button>`).join("");
+    fl.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{raridade=b.dataset.r;desenhar()});
+    if(f!=null){const b=fl.querySelector(`[data-r="${f}"]`);if(b)b.focus()}
   }else fl.innerHTML="";
   if(aba==="montar"){const p=$("painel"),f=document.activeElement&&document.activeElement.closest("#painel")?(document.activeElement.id||document.activeElement.dataset.dar):null;
     p.innerHTML=montarHTML();ligarMontar(p);p.querySelectorAll("[data-aceitar]").forEach(b=>b.onclick=()=>confirmarAceite(b.dataset.aceitar));
@@ -208,9 +208,13 @@ function desenhar(){
   if(!lista.length){
     const semRep=!Object.keys(DISP).some(k=>DISP[k]>0);
     p.innerHTML=aba==="mural"?(semRep?vazio("Você ainda não tem carta repetida para trocar.","Abra pacotes e volte aqui.",`<a class="tr-bt pri" href="album.html">Abrir pacote</a>`)
-        :vazio("Ninguém está oferecendo carta que falta pra você agora.","Que tal criar a sua oferta?",`<button type="button" class="tr-bt pri" data-criar>Criar oferta</button>`))
+        :vazio("Ninguém está oferecendo carta que falta pra você agora.","Ofereça uma repetida e espere alguém aceitar.",`<button type="button" class="tr-bt pri" data-criar>Oferecer uma repetida</button>`))
       :aba==="recebidas"?vazio("Nenhuma proposta por enquanto.","Quem visita seu perfil pode propor uma troca.")
-      :vazio("Você ainda não ofereceu nenhuma carta.","Escolha uma repetida e peça outra da mesma raridade.",`<button type="button" class="tr-bt pri" data-criar>Criar oferta</button>`);
+      :vazio("Você ainda não ofereceu nenhuma carta.","Escolha uma repetida e peça outra da mesma raridade.",`<button type="button" class="tr-bt pri" data-criar>Oferecer uma repetida</button>`);
+  }else if(aba==="mural"){
+    // o que dá para trocar agora vem primeiro e separado do que ainda não dá
+    const da=lista.filter(o=>podeAceitar(o).ok),nao=lista.filter(o=>!podeAceitar(o).ok),g=(t,sub,l,k)=>l.length?`<section class="tr-sec ${k}"><h2>${t} <span>${l.length}</span></h2><p>${sub}</p><div class="tr-lista">${l.map(o=>ofertaHTML(o,aba)).join("")}</div></section>`:"";
+    p.innerHTML=g("Dá pra trocar agora","Você tem a repetida e a figurinha falta no seu álbum.",da,"sim")+g("Ainda não dá pra você","Cada uma diz o que falta.",nao,"nao");
   }else p.innerHTML=`<div class="tr-lista">${lista.map(o=>ofertaHTML(o,aba)).join("")}</div>`;
   p.querySelectorAll("[data-criar]").forEach(b=>b.onclick=()=>criar());
   p.querySelectorAll("[data-aceitar]").forEach(b=>b.onclick=()=>confirmarAceite(b.dataset.aceitar));
@@ -234,28 +238,13 @@ const achar=id=>[...DADOS.mural,...DADOS.recebidas,...DADOS.minhas].find(o=>Stri
 // ---- aceitar (confirmação com o resultado) ----
 function confirmarAceite(id){
   const o=achar(id);if(!o)return;
-  const dou=T.info(o.pedida),rec=T.info(o.oferecida),n=QTD[dou.id]||0,nova=(QTD[rec.id]||0)===0;
-  const dlg=T.dialogo(`<form method="dialog" class="tr-f"><h2 id="trDlgT">Aceitar a troca?</h2>
-    <div class="tr-conf"><div><span class="rot">Você dá</span>${T.mini(dou)}</div><span class="seta" aria-hidden="true">→</span><div><span class="rot">Você recebe</span>${T.mini(rec)}</div></div>
-    <p class="tr-resumo">Você dá 1 <b>${esc(dou.name)}</b>${n>1?` (fica com ${n-1})`:""} e ganha <b>${esc(rec.name)}</b>${nova?", que é nova":""}.${L&&num(L.trocas_hoje)&&L.trocas_hoje>=L.trocas_max?" Você já fez as trocas do dia: ela vale a carta, mas não paga moedas.":""}</p>
-    <p class="tr-erro" role="alert" id="trErro"></p>
-    <div class="tr-rod"><button type="button" class="tr-bt" id="trVolta">Voltar</button><button type="submit" class="tr-bt pri" id="trOk" autofocus>Confirmar troca</button></div></form>`);
-  dlg.querySelector("#trVolta").onclick=T.fechar;
-  dlg.querySelector("form").onsubmit=async ev=>{
-    ev.preventDefault();const bt=dlg.querySelector("#trOk");bt.disabled=true;
-    try{
-      const r=await Api.trocaAceitar(id,{silencioso:true});
-      const g=r&&num(r.moedas_ganhas)?r.moedas_ganhas:0,th=L&&num(L.trocas_hoje)?L.trocas_hoje+1:null;
-      T.dialogo(`<form method="dialog" class="tr-f"><h2 id="trDlgT">Troca feita!</h2><div class="tr-conf tr-novo">${T.mini(rec)}</div>
-        <p class="tr-resumo"><b>${esc(rec.name)}</b> já está no seu álbum${nova?" (carta nova!)":""}.${g?` +${g} moedas`:" Sem moedas desta vez: o teto de trocas do dia já foi."}${th!=null&&L&&num(L.trocas_max)?` · ${th} de ${L.trocas_max} trocas hoje`:""}</p>
-        <div class="tr-rod"><a class="tr-bt" href="album.html">Ver no álbum</a><button type="submit" class="tr-bt pri" autofocus>Fechar</button></div></form>`);
-      recarregar();
-    }catch(e){
-      if(e&&e.status===401)return;
-      if(e&&T.OFERTA_SUMIU[e.codigo]){T.fechar();toast(T.textoMotivo(e),3600);recarregar();return}
-      bt.disabled=false;dlg.querySelector("#trErro").textContent=T.textoMotivo(e);
-    }
-  };
+  T.aceitar(o,{qtd:QTD,disp:DISP,limites:L,sumiu:recarregar,depois:(r,rec,nova)=>{
+    const g=r&&num(r.moedas_ganhas)?r.moedas_ganhas:0,th=L&&num(L.trocas_hoje)?L.trocas_hoje+1:null;
+    T.dialogo(`<form method="dialog" class="tr-f"><h2 id="trDlgT">Troca feita!</h2><div class="tr-conf tr-novo">${T.mini(rec)}</div>
+      <p class="tr-resumo"><b>${esc(rec.name)}</b> já está no seu álbum${nova?" (carta nova!)":""}.${g?` +${g} moedas`:" Sem moedas desta vez: o teto de trocas do dia já foi."}${th!=null&&L&&num(L.trocas_max)?` · ${th} de ${L.trocas_max} trocas hoje`:""}</p>
+      <div class="tr-rod"><a class="tr-bt" href="album.html">Ver no álbum</a><button type="submit" class="tr-bt pri" autofocus>Fechar</button></div></form>`);
+    recarregar();
+  }});
 }
 // ---- recusar: sem confirmação extra, com desfazer por 5 s (a recusa só é enviada depois) ----
 let pendente=null;
@@ -300,32 +289,34 @@ function candidatas(dar){
 function marcar(id){
   const i=MONT.sel.findIndex(x=>x.dar===id);
   if(i>=0)MONT.sel.splice(i,1);
-  else{if(MONT.sel.length>=vagas())return toast(T.textoMotivo(null,"limite_ofertas"),3200);MONT.sel.push({dar:id,quero:"",st:"",msg:""})}
+  else{if(MONT.sel.length>=vagas())return toast(T.textoMotivo(null,"limite_ofertas"),3200);MONT.sel.push({dar:id,quero:candidatas(T.IDX[id]).length?"*":"",st:"",msg:""})}
   desenhar();
 }
-function escolherPraMim(){
-  MONT.sel.forEach(x=>{
-    if(x.quero)return;
-    const cs=candidatas(T.IDX[x.dar]).filter(k=>!k.usada&&!MONT.sel.some(y=>y.quero===k.c.id));
-    const pick=cs.find(k=>k.mural)||cs[Math.floor(Math.random()*cs.length)];
-    if(pick){x.quero=pick.c.id;x.st="";x.msg=""}
-  });
-  desenhar();
+// escolher o que quer: "qualquer uma que eu não tenha" ou uma figurinha certa
+function escolherQuero(id){
+  const x=MONT.sel.find(y=>y.dar===id);if(!x)return;const dar=T.IDX[id],cs=candidatas(dar),mur=cs.filter(k=>k.mural),grupos=[];
+  if(mur.length)grupos.push(["Alguém já oferece",mur]);
+  const resto=cs.filter(k=>!k.mural).sort((a,b)=>a.c.ci-b.c.ci||a.c.i-b.c.i);if(resto.length)grupos.push([mur.length?"As outras que faltam":"As que faltam no seu álbum",resto]);
+  const op=k=>`<button type="button" class="tr-opt${k.c.id===x.quero?" on":""}${k.usada?" off":""}" data-pede="${esc(k.c.id)}"${k.usada?" disabled":""} aria-pressed="${k.c.id===x.quero}">${T.mini(k.c,{dim:k.usada})}${k.usada?"<small>Já pedida</small>":""}</button>`;
+  const dlg=T.dialogo(`<div class="tr-f"><h2 id="trDlgT">O que você quer por ${esc(dar.name)}?</h2>
+    <button type="button" class="tq-todas${x.quero==="*"?" on":""}" data-pede="*" aria-pressed="${x.quero==="*"}" autofocus>${T.miniQualquer(dar.r)}<span><b>Qualquer uma que eu não tenha</b><small>Vale qualquer ${esc(dar.r)} das ${cs.length} que faltam no seu álbum. É o jeito mais rápido de trocar.</small></span></button>
+    <p class="tq-ou"><span>ou escolha uma só</span></p>
+    ${grupos.map(([n,l])=>`<fieldset class="tr-lado"><legend>${esc(n)}</legend><div class="tr-grade">${l.map(op).join("")}</div></fieldset>`).join("")}
+    <div class="tr-rod"><button type="button" class="tr-bt" id="trVolta">Voltar</button></div></div>`,"larga");
+  dlg.querySelector("#trVolta").onclick=T.fechar;
+  dlg.querySelectorAll("[data-pede]").forEach(b=>b.onclick=()=>{x.quero=b.dataset.pede;x.st="";x.msg="";T.fechar();desenhar();const e=$("mq-"+id);if(e)e.focus()});
 }
 function linhaMesa(x){
-  const dar=T.IDX[x.dar],cs=candidatas(dar),q=x.quero?T.IDX[x.quero]:null;
-  const grupos={};cs.forEach(k=>{const g=k.mural?"★ Alguém oferece no mural":(COLLECTIONS[k.c.ci]||{}).n||"Outras";(grupos[g]=grupos[g]||[]).push(k)});
-  const ord=Object.keys(grupos).sort((a,b)=>(b[0]==="★")-(a[0]==="★"));
-  const sel=`<label class="sr-only" for="mq-${esc(x.dar)}">Carta que você quer em troca de ${esc(dar.name)}</label>
-    <select id="mq-${esc(x.dar)}" data-quero="${esc(x.dar)}"${MONT.publicando||x.st==="ok"?" disabled":""}><option value="">${cs.length?"Escolha a carta…":`Você já tem todas as ${esc(dar.r)}`}</option>
-    ${ord.map(g=>`<optgroup label="${esc(g)}">${grupos[g].map(k=>`<option value="${esc(k.c.id)}"${k.c.id===x.quero?" selected":""}${k.usada?" disabled":""}>${esc(k.c.name)}${k.usada?" (já pedida)":""}</option>`).join("")}</optgroup>`).join("")}</select>`;
-  const ja=q?DADOS.mural.find(o=>o.status==="aberta"&&T.info(o.oferecida).id===q.id&&T.info(o.pedida).id===dar.id&&podeAceitar(o).ok):null;
+  const dar=T.IDX[x.dar],livre=x.quero==="*",q=x.quero&&!livre?T.IDX[x.quero]:null,trava=MONT.publicando||x.st==="ok",tem=!!x.quero;
+  const casa=o=>o.status==="aberta"&&podeAceitar(o).ok&&(o.qualquer?o.servem.includes(dar.id):T.info(o.pedida).id===dar.id)&&(livre||q&&T.info(o.oferecida).id===q.id),ja=tem?DADOS.mural.find(casa):null;
   const st=x.st==="ok"?`<span class="mt-st ok">Publicada ✓</span>`:x.st==="vai"?`<span class="mt-st">Publicando…</span>`:x.msg?`<span class="mt-st no">${esc(x.msg)}</span>`:
-    ja?`<span class="mt-st dica">${esc(ja.quem)} já oferece essa troca. <button type="button" class="mt-lk" data-aceitar="${esc(ja.id)}">Aceitar agora</button></span>`:"";
+    !tem?`<span class="mt-st">Você já tem todas as ${esc(dar.r)}.</span>`:
+    ja?`<span class="mt-st dica">${esc(ja.quem)} já oferece ${livre?`<b>${esc(T.info(ja.oferecida).name)}</b>`:"essa troca"}. <button type="button" class="mt-lk" data-aceitar="${esc(ja.id)}">Aceitar agora</button></span>`:"";
   return `<li class="mt-lin${x.st==="ok"?" feita":""}" data-lin="${esc(x.dar)}">
-    <div class="mt-par">${T.mini(dar,{qt:`×${QTD[dar.id]}`})}<span class="seta" aria-hidden="true">⇄</span>${q?T.mini(q):`<span class="tc mt-vago" aria-hidden="true"><b>?</b><small>Escolha</small></span>`}</div>
-    <div class="mt-esc"><span class="mt-rot">Você dá <b>${esc(dar.name)}</b> e quer:</span>${sel}${st}</div>
-    <button type="button" class="mt-x" data-tirar="${esc(x.dar)}" aria-label="Tirar ${esc(dar.name)} da mesa"${MONT.publicando?" disabled":""}>✕</button></li>`;
+    <button type="button" class="mt-x" data-tirar="${esc(x.dar)}" aria-label="Tirar ${esc(dar.name)} da mesa"${MONT.publicando?" disabled":""}>✕</button>
+    <div class="of-troca" style="--rc:var(--${esc(dar.r)})"><figure><figcaption>Você dá</figcaption>${T.mini(dar,{qt:`×${QTD[dar.id]}`})}</figure><span class="of-sw" aria-hidden="true">⇄</span>
+      <figure><figcaption>Você quer</figcaption><button type="button" class="mt-quero" id="mq-${esc(x.dar)}" data-quero="${esc(x.dar)}"${trava||!tem?" disabled":""} aria-label="Você quer ${esc(livre?"qualquer uma que não tenha":q?q.name:"")}. Trocar escolha">${q?T.mini(q):T.miniQualquer(dar.r)}<span class="mt-muda">Mudar</span></button></figure></div>
+    ${st}</li>`;
 }
 function montarHTML(){
   if(L&&L.apta===false)return vazio("Sua conta ainda não pode trocar.",T.inaptaTexto(L)||"");
@@ -338,33 +329,32 @@ function montarHTML(){
   return `${agora?`<div class="mt-agora"><span>${agora===1?"1 oferta do mural já combina":`${agora} ofertas do mural já combinam`} com as suas repetidas.</span><button type="button" class="tr-bt" data-veragora>Ver e aceitar</button></div>`:""}
   <div class="mt-wrap">
    <section class="mt-col" aria-labelledby="mtRepT">
-    <div class="mt-cab"><h2 id="mtRepT"><span class="mt-n">1</span> Suas repetidas</h2><small>${n} de ${vg+0} ${vg===1?"vaga":"vagas"} · toque para pôr na mesa</small></div>
+    <div class="mt-cab"><h2 id="mtRepT"><span class="mt-n">1</span> Toque na repetida que você dá</h2><small>${n} de ${vg+0} ${vg===1?"vaga":"vagas"}</small></div>
     <div class="mt-grade" role="group" aria-label="Suas repetidas">${rep.map(({c,m})=>{const on=MONT.sel.some(x=>x.dar===c.id),cheio=!on&&n>=vg;
       return `<label class="tr-opt mt-op${on?" on":""}${m?" off":""}"><input type="checkbox" data-dar="${esc(c.id)}"${on?" checked":""}${m||MONT.publicando?" disabled":""}${cheio&&!m?' aria-describedby="mtCheio"':""}>${T.mini(c,{dim:!!m,qt:`×${QTD[c.id]}`})}<i class="mt-ck" aria-hidden="true">✓</i>${m?`<small>${esc(m)}</small>`:""}</label>`}).join("")}</div>
     ${n>=vg?`<p class="tr-nota mt-cheio" id="mtCheio">Mesa cheia: dá pra ter ${L?L.ofertas_max:5} ofertas abertas ao mesmo tempo.</p>`:""}
    </section>
    <section class="mt-col mt-mesa" aria-labelledby="mtMesaT">
-    <div class="mt-cab"><h2 id="mtMesaT"><span class="mt-n">2</span> Mesa de trocas</h2>${n?`<button type="button" class="tr-bt mt-auto" data-auto${falta&&!MONT.publicando?"":" disabled"}>🎲 Escolher pra mim</button>`:""}</div>
-    ${n?`<ol class="mt-lista">${MONT.sel.map(linhaMesa).join("")}</ol>`:`<div class="mt-vazia"><b>A mesa está vazia.</b><span>Marque as repetidas ao lado. Para cada uma, escolha a carta da mesma raridade que você quer receber.</span></div>`}
+    <div class="mt-cab"><h2 id="mtMesaT"><span class="mt-n">2</span> Confira a troca</h2>${n?`<small>toque em “Você quer” para mudar</small>`:""}</div>
+    ${n?`<ol class="mt-lista">${MONT.sel.map(linhaMesa).join("")}</ol>`:`<div class="mt-vazia"><div class="of-troca" aria-hidden="true"><span class="tc mt-vago"><b>+</b><small>Repetida</small></span><span class="of-sw">⇄</span><span class="tc mt-vago"><b>?</b><small>Que falta</small></span></div><b>Escolha uma repetida para começar.</b><span>Ela aparece aqui já pedindo “qualquer uma que eu não tenha”. Se quiser uma certa, é só mudar.</span></div>`}
     ${n?`<fieldset class="mt-para"><legend><span class="mt-n">3</span> Para quem</legend>
       <div class="mt-seg" role="radiogroup" aria-label="Para quem">
-        <label class="${MONT.para==="mural"?"on":""}"><input type="radio" name="mpara" value="mural"${MONT.para==="mural"?" checked":""}><b>Mural</b><small>qualquer pessoa aceita</small></label>
+        <label class="${MONT.para==="mural"?"on":""}"><input type="radio" name="mpara" value="mural"${MONT.para==="mural"?" checked":""}><b>Todo mundo</b><small>quem aceitar primeiro leva</small></label>
         <label class="${MONT.para==="pessoa"?"on":""}"><input type="radio" name="mpara" value="pessoa"${MONT.para==="pessoa"?" checked":""}><b>Uma pessoa</b><small>só ela vê</small></label></div>
       ${MONT.para==="pessoa"?`<label class="sr-only" for="mAp">Apelido de quem vai receber</label><input type="text" id="mAp" maxlength="20" autocomplete="off" placeholder="Apelido da pessoa" value="${esc(MONT.apelido)}">`:""}</fieldset>
-    <p class="mt-res">Cada carta oferecida fica reservada por 48 h. Se ninguém aceitar, ela volta sozinha. Criar oferta não conta como troca do dia.</p>
+    <p class="mt-res">A figurinha fica reservada por 48 h. Se ninguém aceitar, ela volta sozinha.</p>
     <button type="button" class="tr-bt pri blk" id="mtPub"${prontas&&!falta&&paraOk&&!MONT.publicando?"":" disabled"}>${MONT.publicando?"Publicando…":`Publicar ${prontas} ${prontas===1?"oferta":"ofertas"}`}</button>
-    ${falta&&!MONT.publicando?`<p class="tr-nota mt-falta">Falta escolher o que você quer em ${falta} ${falta===1?"carta":"cartas"}.</p>`:""}`:""}
+    `:""}
    </section>
   </div>`;
 }
 function ligarMontar(p){
   p.querySelectorAll("[data-dar]").forEach(i=>i.onchange=()=>marcar(i.dataset.dar));
   p.querySelectorAll("[data-tirar]").forEach(b=>b.onclick=()=>marcar(b.dataset.tirar));
-  p.querySelectorAll("[data-quero]").forEach(s=>s.onchange=()=>{const x=MONT.sel.find(y=>y.dar===s.dataset.quero);if(x){x.quero=s.value;x.st="";x.msg=""}desenhar()});
+  p.querySelectorAll("[data-quero]").forEach(b=>b.onclick=()=>escolherQuero(b.dataset.quero));
   p.querySelectorAll("input[name=mpara]").forEach(r=>r.onchange=()=>{MONT.para=r.value;desenhar();const a=$("mAp");if(a)a.focus()});
   const ap=$("mAp");if(ap)ap.oninput=()=>{MONT.apelido=ap.value.trim();const b=$("mtPub");if(b){const pr=MONT.sel.filter(x=>x.quero&&x.st!=="ok").length;b.disabled=!(pr&&!MONT.sel.some(x=>!x.quero)&&APELIDO_OK.test(MONT.apelido))}};
-  const au=p.querySelector("[data-auto]");if(au)au.onclick=escolherPraMim;
-  const va=p.querySelector("[data-veragora]");if(va)va.onclick=()=>{aba="mural";filtro="dar";desenhar()};
+  const va=p.querySelector("[data-veragora]");if(va)va.onclick=()=>{aba="mural";raridade="";desenhar()};
   const im=p.querySelector("[data-irminhas]");if(im)im.onclick=()=>{aba="minhas";desenhar()};
   const pb=$("mtPub");if(pb)pb.onclick=publicar;
 }
@@ -373,7 +363,7 @@ async function publicar(){
   MONT.publicando=true;let ok=0;
   for(const x of fila){
     x.st="vai";x.msg="";desenhar();
-    try{await Api.trocaCriar({carta_oferecida:x.dar,carta_pedida:x.quero,destinatario:MONT.para==="pessoa"?MONT.apelido:null},{silencioso:true});x.st="ok";ok++}
+    try{await Api.trocaCriar({carta_oferecida:x.dar,...(x.quero==="*"?{qualquer:true}:{carta_pedida:x.quero}),destinatario:MONT.para==="pessoa"?MONT.apelido:null},{silencioso:true});x.st="ok";ok++}
     catch(e){x.st="";if(e&&e.status===401){MONT.publicando=false;return}x.msg=T.textoMotivo(e);if(e&&e.codigo==="limite_ofertas")break}
   }
   MONT.publicando=false;
@@ -385,7 +375,7 @@ async function publicar(){
 }
 function criar(pre){
   aba="montar";
-  if(pre&&T.IDX[pre]&&(DISP[pre]||0)>0&&T.IDX[pre].r!=="Mítico"&&!MONT.sel.some(x=>x.dar===pre)&&MONT.sel.length<vagas())MONT.sel.push({dar:pre,quero:"",st:"",msg:""});
+  if(pre&&T.IDX[pre]&&(DISP[pre]||0)>0&&T.IDX[pre].r!=="Mítico"&&!MONT.sel.some(x=>x.dar===pre)&&MONT.sel.length<vagas())MONT.sel.push({dar:pre,quero:candidatas(T.IDX[pre]).length?"*":"",st:"",msg:""});
   desenhar();
   const alvo=pre?document.getElementById("mq-"+pre):null;
   (alvo||$("tab-montar")).focus();
@@ -403,6 +393,6 @@ async function onEconomiaPronta(){
   if(dar&&/^[A-Za-z0-9_-]+-\d+$/.test(dar)){history.replaceState(null,"",location.pathname+location.hash);criar(dar)}
 }
 </script>
-<script src="/nav.js?v=20261231zzzzzb"></script>
+<script src="/nav.js?v=20261231zzzzztudob"></script>
 </body>
 </html>

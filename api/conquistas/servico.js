@@ -28,10 +28,14 @@ export async function metricas(pool, usuario) {
              GROUP BY c.colecao_id HAVING count(*) = count(i.carta_id)) k))::int AS n`),
     um('SELECT coalesce(sum(valor), 0)::bigint AS n FROM movimentos_moeda WHERE usuario_id = $1'),
     um("SELECT count(*)::int AS n FROM trocas WHERE status = 'aceita' AND (proponente_id = $1 OR aceito_por = $1)"),
-    um("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aprovado'"),
+    // envios aprovados + memes que a pessoa (admin) pôs direto pelo painel e estão no ar
+    um(`SELECT ((SELECT count(*) FROM envios WHERE usuario_id = $1 AND status = 'aprovado')
+              + (SELECT count(DISTINCT l.alvo) FROM log_auditoria l JOIN memes m ON 'memes:' || m.id = l.alvo AND m.status = 'publicado'
+                  WHERE l.usuario_id = $1 AND l.acao = 'meme.criar' AND l.detalhe->>'via' = 'sessao'))::int AS n`),
     um("SELECT count(*)::int AS n FROM links_sugeridos WHERE usuario_id = $1 AND status = 'aprovado'"),
     // memepedia_edicoes não tem usuario_id: casa pelo apelido (mesmo limite conhecido da exclusão de conta)
-    um("SELECT count(*)::int AS n FROM memepedia_edicoes WHERE status = 'aprovado' AND lower(autor) = lower($1)", [usuario.apelido || '']),
+    um(`SELECT ((SELECT count(*) FROM memepedia_edicoes WHERE status = 'aprovado' AND lower(autor) = lower($1))
+              + (SELECT count(*) FROM personalidade_textos WHERE status = 'aprovado' AND usuario_id = $2))::int AS n`, [usuario.apelido || '', usuario.id]),
     um('SELECT count(*)::int AS n FROM recados WHERE autor_id = $1'),
     um('SELECT count(*)::int AS n FROM publicacoes WHERE usuario_id = $1'),
     um('SELECT count(*)::int AS n FROM comentarios WHERE usuario_id = $1 AND NOT oculto'),

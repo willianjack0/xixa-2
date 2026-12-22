@@ -85,14 +85,14 @@ test("conquista: o detalhe tem \"Compartilhar no Discord\" (só ganha), o diálo
   assert.ok(gif.length < 8 * 1024 * 1024, "cabe no Discord: " + gif.length);
   await page.click(".shr-arq:has(input[value=png])");
   await page.waitForFunction(() => !document.querySelector('[data-acao="discord"]').disabled);
-  // Discord: botão com o logo; copia a imagem e abre o Discord (sem o programa, cai no Discord do navegador)
+  // Discord sem o bot ligado: copia a imagem e abre direto no servidor da comunidade (nunca nas conversas da pessoa)
   assert.ok(await page.$('[data-acao="discord"] svg path'));
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
   await page.evaluate(() => { window.open = (u) => { window.__aberto = u; return null; }; });
-  await page.click('[data-acao="discord"]');
+  await page.click('[data-acao="discord"]'); await page.click(".dcs [data-vai]");
   await page.waitForFunction(() => window.__aberto, null, { timeout: 8000 });
-  assert.match(await page.evaluate(() => window.__aberto), /^https:\/\/discord\.com\/channels\/@me$/);
-  assert.match(await page.textContent(".shr-msg"), /Abrindo o Discord/);
+  assert.strictEqual(await page.evaluate(() => window.__aberto), "https://discord.com/channels/537014316713639946");
+  assert.match(await page.textContent(".dcs-ok"), /Copiada/); await page.click(".dcs-x"); await page.waitForFunction(() => !document.querySelector("dialog.dcs"));
   // controles com nome e alvo de toque
   const pequenos = await page.$$eval("dialog.shr-dlg button, dialog.shr-dlg .shr-lay-c, dialog.shr-dlg .shr-fd-c, dialog.shr-dlg .shr-swl", (l) => l.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()));
   assert.deepStrictEqual(pequenos, []);
@@ -141,4 +141,26 @@ test("perfil: o dono tem \"Imagem para o Discord\" na barra; a arte usa a rede d
   assert.strictEqual(dl.suggestedFilename(), "naosalvo-perfil-ana.png");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+test("Discord: a prévia do GIF é animada; o botão mostra só os canais do servidor e publica no escolhido (celular)", opts, async () => {
+  const { ctx, page, erros } = await abrirPerfil(); await page.setViewportSize({ width: 360, height: 740 }); let env = null;
+  const j = (r, o) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) }), serv = { id: "537014316713639946", nome: "Comunidade" };
+  await page.route("**/api/discord/canais", (r) => j(r, { ativo: true, membro: true, servidor: serv, canais: [{ id: "80001", nome: "avisos", categoria: null }, { id: "80002", nome: "memes", categoria: "Conversa" }, { id: "80003", nome: "geral", categoria: "Conversa" }] }));
+  await page.route("**/api/discord/compartilhar*", (r) => { const q = r.request(); env = { u: new URL(q.url()).searchParams, tipo: q.headers()["content-type"], ini: q.postDataBuffer().subarray(0, 6).toString() }; return j(r, { ok: true, servidor: serv, canal: { id: "80002", nome: "memes" }, caminho: "537014316713639946/80002/90001" }); });
+  await page.click(".cq-vit-i"); await page.click("dialog.cq-zoom [data-shr]"); await page.click(".shr-lay:has-text('Faixa')"); await page.click(".shr-arq:has(input[value=gif])");
+  await page.waitForSelector(".shr-gif:not([hidden])", { timeout: 60000 });
+  assert.ok(await page.$eval(".shr-gif", async (i) => { await i.decode(); return i.naturalWidth === 750 && i.src.startsWith("blob:"); })); assert.ok(await page.$eval("canvas.shr-cv", (c) => c.hidden));
+  // o GIF mexe mesmo: duas fotos da prévia são diferentes
+  const el = await page.$(".shr-gif"), a = await el.screenshot(); await page.waitForTimeout(450); assert.ok(!a.equals(await el.screenshot()), "prévia parada");
+  await page.evaluate(() => { window.open = (u) => { window.__aberto = u; return null; }; }); await page.click('[data-acao="discord"]'); await page.waitForSelector(".dcs-c");
+  assert.deepStrictEqual(await page.$$eval(".dcs-c b,.dcs-cat", (l) => l.map((x) => x.textContent)), ["avisos", "Conversa", "memes", "geral"]); assert.ok(await page.$eval(".dcs-ok", (b) => b.disabled));
+  await page.fill(".dcs [type=search]", "mem"); assert.strictEqual(await page.$$eval(".dcs-c", (l) => l.length), 1); await page.click(".dcs-c");
+  assert.strictEqual(await page.textContent(".dcs-ok"), "Enviar em #memes"); assert.ok(await page.evaluate(() => { const r = document.querySelector(".dcs").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+  await page.click(".dcs-ok"); await page.waitForSelector(".dcs [data-ver]");
+  assert.deepStrictEqual([env.u.get("canal"), env.tipo, env.ini], ["80002", "image/gif", "GIF89a"]); assert.match(env.u.get("texto"), /Desbloqueei a conquista/);
+  await page.waitForFunction(() => window.__aberto, null, { timeout: 8000 }); assert.strictEqual(await page.evaluate(() => window.__aberto), "https://discord.com/channels/537014316713639946/80002/90001");
+  // voltar para imagem: a prévia volta ao desenho parado
+  await page.click(".dcs-x"); await page.click(".shr-arq:has(input[value=png])"); await page.waitForFunction(() => document.querySelector(".shr-gif").hidden && !document.querySelector("canvas.shr-cv").hidden);
+  assert.deepStrictEqual(erros, []); await ctx.close();
 });

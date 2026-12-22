@@ -114,6 +114,7 @@ test("home, imersão: anos 90 iguais no claro e no escuro (fundo, janela, cartõ
       await page.waitForSelector("#tl[data-dec]");
       await page.evaluate(() => go("1995–1999"));
       await page.waitForTimeout(700); // o fundo tem transição de 0,4 s
+      await page.waitForFunction(() => { const t = document.querySelector("#tl"); return t.getAnimations({ subtree: true }).every((x) => !(x instanceof CSSTransition) || x.playState === "finished"); });
       estilos[tema] = await page.evaluate(() => { const st = (s, p) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const c = getComputedStyle(e, p || null); return [c.backgroundColor, c.backgroundImage, c.color, c.borderTopColor, c.textShadow].join("|"); };
         const o = {};
         for (const s of ["#tl", "#tl .cur", "#tl .cur h2", "#tl .cur p", "#tl .cur .lema", "#tl .cur .btn", "#tl .mini .card", "#tl .mini .card h3", "#tl .decs", "#tl .decs button.on", "#tl .decs button:not(.on)", "#tl .imv", "#tl .side .arw", "#tl .sec-title span", "#tl .y.on", "#tl a.vt-bottom", "#tl .mnav"]) o[s] = st(s);

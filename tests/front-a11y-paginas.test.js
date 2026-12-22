@@ -35,7 +35,8 @@ const PAGINAS = [
 //  - álbum: figurinhas/cartas e chips de raridade usam as cores de raridade como fundo ou texto (ex.: branco sobre --Mítico #ff4a4a = 3,3:1);
 //    trocar a paleta é decisão de design.
 //  - linha do tempo: 12 "skins" de época com fundo em imagem/gradiente atrás de texto translúcido; o cálculo por cor de fundo não mede isso.
-const IGNORAR_CONTRASTE = { album: ".chipR,.card,.vaga,.fig,.slot,.pk,.pack,.flip,[class*=Mítico],[class*=Lendário],[style*=\"color:var(--\"]", "linha-do-tempo": ".hd,.lt-wrap" };
+// index: os textos sobre as rochas têm o fundo desenhado atrás; quem mede é o front-ceu-inferno.test.js, pelos pixels
+const IGNORAR_CONTRASTE = { index: ".facts,.note", album: ".chipR,.card,.vaga,.fig,.slot,.pk,.pack,.flip,[class*=Mítico],[class*=Lendário],[style*=\"color:var(--\"]", "linha-do-tempo": ".hd,.lt-wrap" };
 const VPS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 
 async function abrir(p, vp, { tema = "light", reduzir = false } = {}) {

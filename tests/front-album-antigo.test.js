@@ -635,10 +635,10 @@ test("álbum expandido: trocar uma repetida acontece num painel em cima da mesa 
   assert.strictEqual(await page.$eval("#mesaDet", (m) => m.hidden), false);
   const rep = await page.$eval("#mesaDet .mz-rep-op:not(.off)", (b) => b.getAttribute("onclick").match(/'([^']+)'/)[1]);
   await page.click("#mesaDet .mz-rep-op:not(.off)");
-  await page.waitForSelector("#mesaDet input[name=mzq]");
-  const quero = await page.$eval("#mesaDet input[name=mzq]", (i) => i.value);
+  await page.waitForSelector("#mesaDet input[name=mzq]:not([value=\"*\"])");
+  const quero = await page.$eval("#mesaDet input[name=mzq]:not([value=\"*\"])", (i) => i.value);
   assert.strictEqual(await page.evaluate(([a, b]) => byId[a].r === byId[b].r && owned(byId[b]) === 0, [rep, quero]), true, "mesma raridade e que falta");
-  await page.click("#mesaDet label.tr-opt");
+  await page.click("#mesaDet label.tr-opt:nth-child(2)");
   await page.click("#mzPub");
   await page.waitForSelector('#mesaDet h2:has-text("Oferta publicada")');
   assert.deepStrictEqual(api.st.criadas, [{ carta_oferecida: rep, carta_pedida: quero, destinatario: null }]);

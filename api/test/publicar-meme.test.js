@@ -35,17 +35,18 @@ test('compartilhar meme no perfil: só publicado, sem duplicar, aparece no perfi
   assert.equal((await s.get('/api/perfil/' + a.u, como(a.u))).json.publicacoes.filter((x) => x.id === ok.json.id).length, 0);
 });
 
-test('meme com selo de cuidado não pode ser compartilhado no perfil nem aparece nas publicações', { skip }, async () => {
+test('meme com selo de cuidado ou +18: pode ser compartilhado no perfil, sempre sem a imagem', { skip }, async () => {
   const a = await novo();
   const { rows: [m] } = await db.pool.query("SELECT id FROM memes WHERE status = 'publicado' ORDER BY id DESC LIMIT 1");
   const ok = await s.post('/api/publicacoes', { meme_id: m.id }, como(a.u));
   assert.equal(ok.status, 201, JSON.stringify(ok.json));
-  await db.pool.query("UPDATE memes SET cuidado_tipo = 'racismo' WHERE id = $1", [m.id]);
   try {
-    const r = await s.post('/api/publicacoes', { meme_id: m.id }, como(a.u));
-    assert.equal(r.status, 422, 'com selo, recusa');
-    const pubs = (await s.get('/api/perfil/' + a.u, como(a.u))).json.publicacoes;
-    assert.equal(pubs.filter((x) => x.id === ok.json.id).length, 0, 'publicação antiga some enquanto o meme tem selo');
+    for (const [tipo, adulto] of [['racismo', false], ['adulto', true]]) {
+      await db.pool.query('UPDATE memes SET cuidado_tipo = $2 WHERE id = $1', [m.id, tipo]);
+      assert.equal((await s.post('/api/publicacoes', { meme_id: m.id }, como(a.u))).status, 201, tipo);
+      const p = (await s.get('/api/perfil/' + a.u, como(a.u))).json.publicacoes.find((x) => x.id === ok.json.id);
+      assert.deepEqual([p.meme.adulto, p.meme.imagem, p.meme.youtube_id], [adulto, null, null], tipo);
+    }
   } finally {
     await db.pool.query('UPDATE memes SET cuidado_tipo = NULL WHERE id = $1', [m.id]);
   }

@@ -1,0 +1,37 @@
+/* Recorte do vídeo do X (recorte-x.js): "Enviar meme", painel e "Ajustar recorte" do player. Só tokens do theme.css, claro e escuro. */
+.rx{display:grid;gap:12px;margin:10px 0 4px;min-width:0;font-family:Inter,sans-serif;color:var(--txt)}
+.rx[hidden],.rx [hidden]{display:none!important}
+.rx-ex{padding:12px 14px;border-radius:12px;background:var(--brand-soft);border-left:4px solid var(--brand);font-size:13.5px;line-height:1.5}
+.rx-ex b{display:block;font-size:14.5px}
+.rx-ex p{margin:4px 0 0}
+.rx-fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rx .rx-f{display:block;position:relative;margin:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.rx .rx-f input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.rx-f span{display:grid;justify-items:center;align-content:center;gap:2px;min-height:92px;padding:10px 6px;border-radius:12px;border:2px solid var(--line2);background:var(--panel);text-align:center}
+.rx-f b{font-size:13.5px;line-height:1.2;color:var(--txt)}
+.rx-f small{font-size:12px;color:var(--mut-strong)}
+.rx-f input:checked+span{border-color:var(--brand);background:var(--brand-soft)}
+.rx-f input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
+.rx-i{display:block;border:2px solid currentColor;border-radius:4px;margin-bottom:4px;color:var(--brand-text)}
+.rx-i16x9{width:36px;height:20px;margin-block:6px 10px}
+.rx-i1x1{width:28px;height:28px;margin-block:2px 6px}
+.rx-i9x16{width:19px;height:34px}
+.rx-palco{position:relative;height:clamp(300px,58vw,400px);overflow:hidden;border-radius:14px;background:#0b0f14;isolation:isolate}
+.rx-post{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;max-width:none;width:550px;height:1600px;visibility:hidden}
+.rx.ok .rx-post{visibility:visible}
+.rx-cx{position:absolute;box-sizing:border-box;border-radius:4px;box-shadow:0 0 0 3px #25aae3,0 0 0 9999px #05080cc7;pointer-events:none}
+.rx-cx::before,.rx-cx::after{content:"";position:absolute;background:#ffffff80}
+.rx-cx::before{left:50%;top:calc(50% - 11px);width:1px;height:22px}
+.rx-cx::after{top:50%;left:calc(50% - 11px);height:1px;width:22px}
+.rx-pega{position:absolute;inset:0;cursor:grab;touch-action:none}
+.rx-pega.pegou{cursor:grabbing}
+.rx-pega:focus-visible{outline:3px solid #ffbf00;outline-offset:-4px;border-radius:14px}
+.rx-esp{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px;text-align:center;color:#dce8f2;font-size:14px}
+.rx-pe{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rx .rx-z{text-transform:none;letter-spacing:0;flex:1 1 200px;display:flex;align-items:center;gap:10px;margin:0;font:600 13px Inter,sans-serif;color:var(--txt)}
+.rx .rx-z input{flex:1;min-width:0;width:auto;height:44px;padding:0;margin:0;accent-color:var(--brand)}
+.rx-b{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
+.rx-b:hover{border-color:var(--brand)}
+.rx-b:disabled{opacity:.5;cursor:default}
+.rx-m{margin:0;min-height:0;font-size:13px;color:var(--mut-strong)}
+.rx-m:empty{display:none}

@@ -136,9 +136,9 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
     // memes do acervo que a pessoa compartilhou no perfil pelo player (só os que continuam publicados)
     pool.query(
-      `SELECT p.id, p.legenda, p.criado_em, m.id AS meme_id, m.titulo, m.ano, m.youtube_id, m.emoji,
+      `SELECT p.id, p.legenda, p.criado_em, m.id AS meme_id, m.titulo, m.ano, m.youtube_id, m.emoji, m.cuidado_tipo,
               (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
-         FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado' AND m.cuidado_tipo IS NULL
+         FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado'
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
   ]);
   const l = [
@@ -156,7 +156,7 @@ const pubConquista = (r, ehMeu) => ({ id: 'c' + r.id, tipo: 'conquista', em: r.c
   conquista: conquistaPublica(CONQUISTA_POR_ID.get(r.conquista_id), { ganha_em: r.ganha_em }), pode_apagar: !!ehMeu });
 
 const pubMeme = (r, ehMeu) => ({ id: 's' + r.id, tipo: 'meme', compartilhado: true, em: r.criado_em, legenda: r.legenda || null, pode_apagar: !!ehMeu,
-  meme: { id: r.meme_id, titulo: r.titulo, ano: r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } });
+  meme: { id: r.meme_id, titulo: r.titulo, ano: r.ano || null, youtube_id: r.cuidado_tipo ? null : r.youtube_id || null, imagem: r.cuidado_tipo ? null : r.meme_imagem || null, emoji: r.cuidado_tipo ? (r.cuidado_tipo === 'adulto' ? '🔞' : '⚠️') : r.emoji || null, adulto: r.cuidado_tipo === 'adulto' } });
 
 /** Legenda opcional: mesma limpeza do recado, 1 a 140 caracteres; vazia = sem legenda. */
 function limparLegenda(v) {
@@ -208,8 +208,7 @@ export async function publicarMeme(pool, usuario, memeId, legenda) {
             (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
        FROM memes m WHERE m.id = $1 AND m.status = 'publicado'`, [memeId]);
   if (!m) throw new ErroNegocio(422, 'este meme não está no acervo');
-  // meme com selo de cuidado (inclusive +18) fica borrado no site e não é compartilhável: o perfil mostraria a imagem sem o aviso
-  if (m.cuidado_tipo) throw new ErroNegocio(422, 'meme com selo de cuidado não pode ser compartilhado');
+  // meme com selo de cuidado (ou +18) pode ser compartilhado, mas vai sem imagem: o perfil a mostraria sem o aviso
   const { rows: [r] } = await pool.query(
     `INSERT INTO publicacoes_memes (usuario_id, meme_id, legenda) VALUES ($1, $2, $3)
      ON CONFLICT (usuario_id, meme_id) DO UPDATE SET criado_em = now(), legenda = EXCLUDED.legenda

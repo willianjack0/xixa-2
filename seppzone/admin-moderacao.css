@@ -6,13 +6,44 @@
 .mod .mod-cont{letter-spacing:.4px;text-transform:none}
 .mod .mod-sec>.estado{background:var(--panel2)}
 
-/* cartões em grade: 1 coluna no celular, 2 no tablet, 3 no desktop largo */
-.mod .mod-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;align-items:start}
+/* cartões em grade: 1 coluna no celular, 2 no tablet, 3 ou mais no desktop; na mesma linha, todos com a mesma altura */
+.mod .mod-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;align-items:stretch}
 .mod .mod-item{display:flex;flex-direction:column;gap:2px;border-left:4px solid var(--brand);background:var(--panel)}
 .mod .mod-item .item-h h3{flex:1 1 100%;font-size:20px;line-height:1.2}
 .mod .mod-item .acts{margin-top:auto;padding-top:10px}
 .mod .mod-item .acts .b{flex:1 1 120px}
 .mod .mod-item textarea{background:var(--panel2);min-height:64px}
+/* fila de envios: o mesmo molde em todo cartão (capa 16:9, título em 2 linhas, texto em 2 linhas, votos no pé em 2 x 2) */
+.mod .mod-fila .mod-item{border-left:1px solid var(--line);padding:0;gap:8px;overflow:hidden}
+.mod .mod-fila .mod-item>*{margin-block:0;margin-inline:14px}
+.mod .mod-fila .mod-capa{position:relative;display:block;margin-inline:0;aspect-ratio:16/9;background:var(--sunk);border-bottom:1px solid var(--line);text-decoration:none;overflow:hidden}
+.mod .mod-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mod .mod-capa-r,.mod .mod-capa-a{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:8px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);font:700 12px/1.5 Inter,sans-serif}
+.mod .mod-capa-a{top:auto;bottom:10px;left:auto;right:10px;color:var(--brand-ink)}
+.mod .mod-capa:not(:has(img)) .mod-capa-r{inset:0;margin:auto;width:max-content;height:max-content;font-size:16px;padding:8px 16px}
+.mod .mod-capa:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+.mod .mod-fila h3{font-size:18px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mod .mod-fila h3:focus{outline:none}
+.mod .mod-dados{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod .mod-quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod .mod-selos{display:flex;gap:6px;min-height:24px;overflow:hidden}
+.mod .mod-selos .chip{min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
+.mod .mod-desc{font-size:14px;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.mod .mod-desc.vazio{color:var(--mut-strong);font-style:italic}
+.mod .mod-fila details>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font:600 13px/1.35 Inter,sans-serif;list-style:none}
+.mod .mod-fila details>summary::-webkit-details-marker{display:none}
+.mod .mod-fila details>summary::after{content:"+";margin-left:auto;font-size:18px;color:var(--brand-ink)}
+.mod .mod-fila details[open]>summary::after{content:"–"}
+.mod .mod-fila details>summary:focus-visible{outline:3px solid var(--brand);outline-offset:-2px;border-radius:8px}
+.mod .mod-fila :is(.mod-mais,.mod-motivo){border-top:1px solid var(--line)}
+.mod .mod-mais dl{margin:0 0 10px;display:grid;gap:8px;font-size:14px}
+.mod .mod-mais dt{font-size:12px;font-weight:700;color:var(--mut-strong)}
+.mod .mod-mais dd{margin:0;overflow-wrap:anywhere}
+.mod .mod-mais>.txt{margin-bottom:10px;font-size:14px;overflow-wrap:anywhere}
+.mod .mod-motivo .campo{margin-bottom:10px}
+.mod .mod-fila .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding:12px 0 14px;border-top:1px solid var(--line)}
+.mod .mod-fila .acts .b{width:100%;min-height:44px;padding-inline:8px}
+.mod .mod-votei{margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .mod .mod-item.atrasada{border-left-color:var(--bad)}
 .mod .mod-item .cd{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);font-size:13px}
 .mod .mod-item .cd.bad{border-color:var(--bad)}
@@ -44,7 +75,12 @@
 .mod .mod-sem{border:1px solid var(--line2);border-left-width:4px;border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--panel2)}
 .mod .mod-sem.duplicado{border-left-color:var(--bad)}
 .mod .mod-sem.parecido{border-left-color:var(--warn)}
-.mod .mod-sem-top{margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mod .mod-fila .mod-sem{margin-block:0;padding:0 12px}
+.mod .mod-fila .mod-sem[open]{padding-bottom:12px}
+.mod .mod-sem-nada{min-height:46px;display:flex;align-items:center;font-size:13px;color:var(--mut-strong)}
+.mod .mod-sem-top>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.mod .mod-sem-top .chip{flex:none}
+.mod .mod-sem[open] .mod-sem-top>span:last-child{white-space:normal}
 .mod .mod-sem-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mod .mod-sem-it{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 10px;align-items:start}
 .mod .mod-sem-img{width:64px;height:36px;object-fit:cover;border-radius:6px;background:var(--line2);display:block}

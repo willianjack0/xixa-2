@@ -543,34 +543,32 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec] .vt-bottom{position:relative;z-index:3;max-width:max-content;margin:12px auto 0;padding:0 18px;border-radius:99px;background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 :root[data-theme="dark"] #tl[data-dec] .vt-bottom{background:#111;color:#fff;box-shadow:0 0 0 1px #ffffff33}
 /* "Hoje na história" ao lado do logo (no lugar dos Clássicos): vídeo grande à esquerda, texto à direita */
-/* "Hoje na história" ao lado do logo: folhinha de calendário arrancada à esquerda; vídeo, título e texto à direita */
-.hoje-top{--folha:112px;--folha-gap:16px;width:100%;max-width:560px;justify-self:center;margin-inline:auto}
+/* "Hoje na história" ao lado do logo: a data num papiro à esquerda; vídeo, título e texto à direita */
+.hoje-top{--folha:158px;--folha-gap:14px;width:100%;max-width:560px;justify-self:center;margin-inline:auto}
 .hoje-top .hj-slide{display:grid;grid-template-columns:var(--folha) 1fr;gap:var(--folha-gap);align-items:center}
 /* bolinhas e botão do dado centralizados embaixo do vídeo (a coluna à direita da folhinha) */
 .hoje-top .hj-dots{padding-left:calc(var(--folha) + var(--folha-gap))}
 .hoje-top .dado-btn{position:relative;left:calc((var(--folha) + var(--folha-gap)) / 2)}
 .hoje-top .hj-nota{font-size:14px}
-.folha{position:relative;margin-top:10px;padding:0 0 14px;border-radius:12px;background:#fff;color:#13233a;text-align:center;transform:rotate(-3deg);
-  box-shadow:0 12px 26px #0a6a9a33,0 0 0 1px #0a6a9a14;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.folha:before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:16px;background:repeating-linear-gradient(90deg,#6b7a90 0 4px,transparent 4px 13px);border-radius:3px}
+/* papiro: arte pronta em /tema/papiro.webp (borda rasgada). O texto fica no miolo claro: as folgas de cima e de baixo são a parte rasgada */
+.folha{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;margin-left:-6px;padding:17px 10px 31px;background:url(/tema/papiro.webp) 50% 50%/100% 100% no-repeat;color:#2b1605;text-align:center;transform:rotate(-2deg);filter:drop-shadow(0 6px 7px #3a2a0a4d);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .hj-slide:hover .folha{transform:rotate(0)}
-.folha small{display:block;padding:8px 4px 6px;border-radius:12px 12px 0 0;background:#c4343a;color:#fff;font:800 12px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
-.folha b{display:block;margin-top:2px;font:700 56px/1 Rajdhani,sans-serif;color:#13233a}
-.folha b.a4{font-size:36px;padding:10px 0 4px}
-.folha em{display:block;font-style:normal;font:700 14px Inter,sans-serif;color:#4a5b72}
-.folha .ago-b{position:static;display:inline-block;margin-top:8px;padding:3px 8px;box-shadow:none}
-:root[data-theme="dark"] .folha{background:#1d2433;color:#f1f4fa;box-shadow:0 12px 26px #0008,0 0 0 1px #ffffff1f}
-:root[data-theme="dark"] .folha b{color:#fff}:root[data-theme="dark"] .folha em{color:#b9c4d6}
+.folha small{font:700 21px/1.05 "EB Garamond",Georgia,serif}
+.folha small::first-letter{text-transform:uppercase}
+.folha b{margin-top:4px;font:700 70px/.8 "EB Garamond",Georgia,serif;letter-spacing:-1px;font-variant-numeric:lining-nums}
+.folha b.a4{margin:4px 0 2px;font-size:58px;line-height:.9}
+.folha em{margin-top:6px;font:700 26px/1 "EB Garamond",Georgia,serif;letter-spacing:.5px;font-variant-numeric:lining-nums}
+.folha .ago-b{position:static;margin-top:7px;padding:6px 11px;border-radius:6px;background:#8f1d14;color:#fff;font:700 15.5px/1 Inter,sans-serif;white-space:nowrap;box-shadow:none}
 .hj-corpo{min-width:0}
 .hj-corpo .tthumb{width:100%;aspect-ratio:16/9;border:0;padding:0;cursor:pointer}
 .hj-corpo h3{margin:9px 0 2px;font:700 19px/1.15 Rajdhani,sans-serif}
 .hj-corpo p{margin:0 0 6px;font-size:13.5px;line-height:1.45;color:var(--mut)}
-@media(max-width:600px){.hoje-top{--folha:92px;--folha-gap:14px;max-width:none}.hoje-top .dado-btn{left:0} /* no celular o dado fica no meio da tela */
+@media(max-width:600px){.hoje-top{--folha:136px;--folha-gap:10px;max-width:none}.hoje-top .dado-btn{left:0} /* no celular o dado fica no meio da tela */
  .hoje-top .hj-slide{align-items:start}
-  .folha{margin-top:12px}.folha small{font-size:12px;letter-spacing:.5px;padding:8px 2px 6px}.folha b{font-size:48px}.folha b.a4{font-size:30px;padding:10px 0 4px}
-  .folha em{font-size:13px}.folha .ago-b{font-size:12px;padding:3px 7px;margin-top:6px}.folha:before{left:8px;right:8px}
+  .folha{min-height:180px;padding:15px 6px 28px}.folha small{font-size:19px}.folha b{font-size:62px}.folha b.a4{font-size:49px}
+  .folha em{font-size:23px}.folha .ago-b{font-size:15px;padding:5px 9px}
   .hj-corpo h3{font-size:18px;margin-top:10px}.hj-corpo p{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.folha{transition:none}.hj-slide:hover .folha{transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.folha{transition:none}.hj-slide:hover .folha{transform:rotate(-2deg)}}
 .cal b.a4{font-size:21px;padding:9px 0 10px}
 /* Ranking de XP na página inicial: top 5 */
 .rkh{display:flex;flex-direction:column;gap:2px;margin-top:6px}
@@ -650,6 +648,9 @@ body:has(main .facts) .nsft2{margin-top:22px}
 /* ===== "Enviar meme": 3 blocos (vídeo, meme, selo), obrigatórios com *, rede reconhecida no link, data presa ao ano ===== */
 .box.form:has(.env){max-width:640px}
 .env .env-intro{margin:4px 0 6px;color:var(--mut);font-size:13.5px}
+.env .env-br{display:block;width:fit-content;margin-top:8px;padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 18%,var(--panel));border:1px solid var(--gold);color:var(--txt);font-size:14px}
+.env-de{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--txt);font-size:14px}
+.bz-acts{display:flex;flex-wrap:wrap;gap:8px}.bz-memep{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand);text-decoration:none}
 .env .env-req{color:#d0353e;margin-left:2px}
 .env-s{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:14px 0 0;background:color-mix(in srgb,var(--sunk) 45%,transparent);min-width:0}
 .env-s legend{display:flex;align-items:center;gap:8px;padding:0 6px;font:800 14px Inter,sans-serif;color:var(--txt)}
@@ -671,6 +672,12 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .env-seg span{display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;cursor:pointer;font-weight:700}
 .env-seg input:checked+span{background:var(--panel);box-shadow:0 1px 3px #0002,0 0 0 1px var(--line);color:var(--brand-text)}
 .env-seg input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:1px}
+/* Começar em: minutos e segundos */
+.env-ms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.env-ms span{position:relative;display:block}
+.f .env-ms input{min-height:44px;margin:0;padding-right:46px}
+.env-ms small{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:600 13px Inter,sans-serif;color:var(--mut-strong);pointer-events:none}
+.env-ms[aria-invalid=true] input{border-color:var(--bad)}
 .env-dm{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) auto;gap:6px;align-items:center}
 .env-ano{font-weight:800;font-size:13px;white-space:nowrap;color:var(--txt)}
 .env-cats{display:flex;flex-wrap:wrap;gap:8px}

@@ -70,7 +70,7 @@ function criarApi(over = {}) {
       if (p === "/api/trocas" && m === "POST") {
         const b = st.bodies["POST /api/trocas"];
         if (st.criarErro) return json(route, 422, st.criarErro);
-        const t = { id: 99, status: "aberta", minha: true, para_mim: false, mural: !b.destinatario, proponente: "teste", destinatario: b.destinatario || null, oferecida: carta({ id: b.carta_oferecida, nome: "x" }), pedida: carta({ id: b.carta_pedida, nome: "y" }), expira_em: new Date(Date.now() + 48 * 36e5).toISOString(), moedas_por_lado: 5 };
+        const t = { id: 99, status: "aberta", minha: true, para_mim: false, mural: !b.destinatario, proponente: "teste", destinatario: b.destinatario || null, oferecida: carta({ id: b.carta_oferecida, nome: "x" }), qualquer: !!b.qualquer, pedida: b.qualquer ? null : carta({ id: b.carta_pedida, nome: "y" }), expira_em: new Date(Date.now() + 48 * 36e5).toISOString(), moedas_por_lado: 5 };
         st.minhas.unshift(t);
         return json(route, 201, { troca: t });
       }
@@ -180,21 +180,24 @@ test("trocas: montar trocas com várias repetidas publica tudo e abre a aba Minh
   await page.waitForSelector(".of");
   await page.click("#btCriar");
   await page.waitForSelector("#tab-montar[aria-selected=true]");
-  assert.match(await page.$eval("#painel", (e) => e.textContent), /A mesa está vazia/);
+  assert.match(await page.$eval("#painel", (e) => e.textContent), /Escolha uma repetida para começar/);
   await page.click(`input[data-dar="${RAROS[0].id}"]`, { force: true });
   await page.click(`input[data-dar="${RAROS[3].id}"]`, { force: true });
   assert.strictEqual(await page.$$eval(".mt-lin", (l) => l.length), 2);
-  assert.ok(await page.$eval("#mtPub", (b) => b.disabled), "sem escolher o que quer, não publica");
-  const ops = await page.$$eval(`#mq-${RAROS[0].id} option[value]:not([value=""])`, (l) => l.map((o) => o.value));
-  assert.strictEqual(ops.length, RAROS.length - 2, "só Raras que faltam");
-  await page.selectOption(`#mq-${RAROS[0].id}`, RAROS[1].id);
-  assert.match(await page.$eval(`[data-lin="${RAROS[0].id}"]`, (e) => e.textContent), /ana_flogueira já oferece/);
-  assert.ok(await page.$eval(`#mq-${RAROS[3].id} option[value="${RAROS[1].id}"]`, (o) => o.disabled), "não pede a mesma carta duas vezes");
-  await page.click("[data-auto]");
+  // já entra pedindo "qualquer uma que eu não tenha"; tocar em "Você quer" abre as figurinhas para escolher uma certa
+  assert.match(await page.$eval(`[data-lin="${RAROS[0].id}"]`, (e) => e.textContent), /Qualquer uma.*ana_flogueira já oferece/s);
+  await page.click(`#mq-${RAROS[0].id}`);
+  assert.strictEqual(await page.$$eval('.tr-dlg [data-pede]:not([data-pede="*"])', (l) => l.length), RAROS.length - 2, "só Raras que faltam");
+  await page.click(`.tr-dlg [data-pede="${RAROS[1].id}"]`);
+  assert.match(await page.$eval(`[data-lin="${RAROS[0].id}"]`, (e) => e.textContent), /ana_flogueira já oferece essa troca/);
+  await page.click(`#mq-${RAROS[3].id}`);
+  assert.ok(await page.$eval(`.tr-dlg [data-pede="${RAROS[1].id}"]`, (o) => o.disabled), "não pede a mesma carta duas vezes");
+  await page.click("#trVolta");
   assert.match(await page.$eval("#mtPub", (b) => b.textContent), /Publicar 2 ofertas/);
   await page.click("#mtPub");
   await page.waitForFunction(() => document.getElementById("tab-minhas").getAttribute("aria-selected") === "true");
   assert.strictEqual(api.n("POST /api/trocas"), 2);
+  assert.deepStrictEqual(api.st.bodies["POST /api/trocas"], { carta_oferecida: RAROS[3].id, qualquer: true, destinatario: null });
   assert.strictEqual(api.st.minhas.length, 2);
   await page.waitForSelector("[data-cancelar]");
   assert.deepStrictEqual(erros, []);
@@ -205,7 +208,8 @@ test("trocas: ?dar= já põe a carta na mesa; limite de ofertas explica o motivo
   const a = await abrir(`/trocas.html?dar=${RAROS[0].id}`);
   await a.page.waitForSelector(`.mt-lin[data-lin="${RAROS[0].id}"]`);
   assert.ok(await a.page.$eval(`input[data-dar="${RAROS[0].id}"]`, (e) => e.checked));
-  await a.page.selectOption(`#mq-${RAROS[0].id}`, RAROS[2].id);
+  await a.page.click(`#mq-${RAROS[0].id}`);
+  await a.page.click(`.tr-dlg [data-pede="${RAROS[2].id}"]`);
   await a.page.click("#mtPub");
   await a.page.waitForFunction(() => document.getElementById("tab-minhas").getAttribute("aria-selected") === "true");
   assert.deepStrictEqual(a.api.st.bodies["POST /api/trocas"], { carta_oferecida: RAROS[0].id, carta_pedida: RAROS[2].id, destinatario: null });
@@ -284,6 +288,25 @@ test("perfil: ofertas da pessoa no mural aparecem mesmo sem vitrine e dá pra ac
   await page.click(".tr-dlg #trOk");
   await page.waitForFunction(() => !document.querySelector(".tr-dlg[open]"));
   assert.strictEqual(api.n("POST /api/trocas/11/aceitar"), 1);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("trocas: oferta \"qualquer uma que eu não tenha\" diz quais repetidas servem e manda a escolhida", opts, async () => {
+  const exp = new Date(Date.now() + 20 * 36e5).toISOString(), livre = (id, o) => ({ id, status: "aberta", minha: false, proponente: "ana_flogueira", oferecida: carta(RAROS[1]), qualquer: true, pedida: null, expira_em: exp, moedas_por_lado: 5, ...o });
+  const { ctx, page, api, erros } = await abrir("/trocas.html", { qtd: { [RAROS[0].id]: 3, [RAROS[3].id]: 2, [RAROS[4].id]: 2 },
+    mural: [livre(11, { pode_aceitar: true, bloqueio: null, servem: [RAROS[0].id, RAROS[3].id] }), livre(14, { proponente: "bia", pode_aceitar: false, bloqueio: { codigo: "nenhuma_serve", erro: "x" }, servem: [] })] }, { width: 360, height: 740 });
+  await page.waitForSelector(".of");
+  assert.match(await page.$eval(".tr-sec.sim", (e) => e.innerText), /Dá pra trocar agora/);
+  assert.deepStrictEqual(await page.$$eval(".tr-sec.sim .of-serve li", (l) => l.map((x) => x.className)), ["sim", "sim", "nao"]);
+  assert.match(await page.$eval(".tr-sec.nao", (e) => e.innerText), /Suas repetidas dessa raridade a pessoa já tem/);
+  await page.click('[data-aceitar="11"]');
+  assert.ok(await page.$eval("#trOk", (b) => b.disabled), "primeiro escolhe qual entrega");
+  await page.click(`input[name=entrego][value="${RAROS[3].id}"]`, { force: true });
+  assert.ok(await semRolagemLateral(page));
+  await page.click("#trOk");
+  await page.waitForFunction(() => /Troca feita/.test(document.querySelector(".tr-dlg")?.textContent || ""));
+  assert.deepStrictEqual(api.st.bodies["POST /api/trocas/11/aceitar"], { carta_entregue: RAROS[3].id });
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

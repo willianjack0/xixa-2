@@ -143,7 +143,10 @@ test("player preenchido: na home o vídeo ocupa a largura da janela (sem faixas 
     const tem = await page.evaluate((id) => MEMES.some((m) => m.id === id), id);
     if (!tem) continue;
     await page.evaluate((id) => openViewer(MEMES.find((m) => m.id === id)), id);
-    await page.waitForTimeout(400);
+    // espera a janela terminar de abrir (ela entra crescendo) antes de medir
+    await page.waitForFunction(() => { const v = document.querySelector(".vw"), m = v && v.querySelector(".yc>main"); if (!m || !v.querySelector(".vp-screen")) return false;
+      return v.getAnimations({ subtree: true }).filter((a) => a.effect.target.contains(m) && a.effect.getComputedTiming().iterations !== Infinity).every((a) => a.playState === "finished"); });
+    await page.waitForTimeout(150);
     const r = await page.evaluate(() => {
       const main = document.querySelector(".vw .yc>main"), yc = main.parentElement, tela = document.querySelector(".vw .vp-screen");
       const cy = getComputedStyle(yc), larg = yc.clientWidth - parseFloat(cy.paddingLeft) - parseFloat(cy.paddingRight);

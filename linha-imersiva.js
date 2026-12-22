@@ -52,6 +52,10 @@
   const YT={};
   const dur=m=>{const x=m.yt&&YT[m.yt];return (x&&x.duracao)||m.dur||null};
   const mmss=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época; sem envio, é o Não Salvo
+  const dono=(m,padrao)=>m&&m.env?escapeHtml(m.env):padrao;
+  const arr=(m,padrao)=>m&&m.env?"@"+escapeHtml(m.env):padrao; // com arroba
+  const av=m=>m&&m.env?`<i class="ii-av ii-gato" aria-hidden="true"${fotoGato(m.env)}></i>`:'<i class="ii-av" aria-hidden="true"></i>';
   const canal=m=>m.yt&&YT[m.yt]&&YT[m.yt].canal||null;
   const hora=(m,j)=>`${String(8+(hs(m.id)+j)%15).padStart(2,"0")}:${String((hs(m.id)>>>3)%60).padStart(2,"0")}`;
 
@@ -83,7 +87,7 @@
 
   // post de rede de texto (Twitter 2019, Koo, Threads, Bluesky)
   const post=(e,m,j,c,o)=>{const H=c.H,lk=LK(m);
-    return art(e,m,`<i class="ii-av" aria-hidden="true"></i><div class="ii-pb"><div class="ii-nm" aria-hidden="true"><b>Não Salvo</b> <span>${o.arroba} · ${num(m,1,23)}h</span></div>
+    return art(e,m,`${av(m)}<div class="ii-pb"><div class="ii-nm" aria-hidden="true"><b>${dono(m,"Não Salvo")}</b> <span>${m.env?(e==="thr"?"":"@")+dono(m)+(e==="bsky"?".bsky.social":""):o.arroba} · ${num(m,1,23)}h</span></div>
       ${o.pill&&j%5===0?`<span class="ii-pill" aria-hidden="true">${o.pill}</span>`:""}<p class="ii-txt" aria-hidden="true">${T(um(C[e],m,j),m,H).replace(/\n/g,"<br>")}</p>
       <div class="ii-card">${H.th(m)}<div class="ii-cx"><h3>${ab(m,H)}</h3>${ds(m,H)}</div></div>
       <div class="ii-acs" aria-hidden="true"><span>${H.icon("comment")}${H.short(Math.round(lk/7))}</span><span class="rt">${H.icon("reblog")}${H.short(Math.round(lk/2))}</span><span class="lk">${H.icon("heart")}${H.short(lk)}</span><span>${H.icon("share")}</span></div></div>`)};
@@ -120,6 +124,18 @@
 
   // ===== anos 90: home page pessoal =====
   LTI.contador=()=>{const v=SITE.v;return v===null?"···.···.···":String(v+1).padStart(9,"0").replace(/\B(?=(\d{3})+(?!\d))/g,".")};
+  // visitante nº 1.000.000 (e 2.000.000, 3.000.000…): janela dos anos 90 com o prêmio. O servidor decide quem ganhou, uma vez por milhão.
+  let MILHAO=0;
+  LTI.conferirMilhao=()=>{if(MILHAO||typeof Api==="undefined"||!Api.visitanteMilhao||typeof SESSAO==="undefined"||!SESSAO||!SESSAO.usuario)return;MILHAO=1;
+    Api.visitanteMilhao({silencioso:true}).then(r=>{if(r&&r.novo&&r.milhao)LTI.janelaMilhao(r)}).catch(()=>{MILHAO=0})};
+  LTI.janelaMilhao=r=>{const n=Number(r.milhao).toLocaleString("pt-BR"),d=document.createElement("dialog");d.className="v1m";d.setAttribute("aria-labelledby","v1mT");
+    d.innerHTML=`<div class="v1m-t"><span>Aviso importante!!! - Netscape Navigator</span><button type="button" aria-label="Fechar">X</button></div>
+      <div class="v1m-c"><div class="v1m-faixa" aria-hidden="true"></div><h2 id="v1mT">PARABÉNS!!!</h2><p>Você é o visitante nº</p>
+      <div class="v1m-n" role="img" aria-label="${n}">${[...n].map(c=>`<i${c==="."?' class="p"':""}>${c}</i>`).join("")}</div>
+      <p>E isto <u>não é</u> pegadinha: você ganhou!</p><div class="v1m-g"><b>+${r.xp_ganho} XP</b><b>+${r.moedas_ganhas} moedas</b></div>
+      <button type="button" class="v1m-ok" autofocus>Clique aqui!!!</button><p class="v1m-r">Já está na sua conta. Volte sempre à minha home page.</p></div>`;
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>d.close());d.addEventListener("close",()=>d.remove());document.body.appendChild(d);d.showModal();
+    if(r.carteira&&typeof ECO!=="undefined"){ECO.moedas=r.carteira.moedas;ECO.xp=r.carteira.xp;if(typeof renderWallet==="function")renderWallet()}};
   LTI.topo["95"]=()=>`<div class="ii-90top" aria-hidden="true"><div class="ii-mq"><span>Bem-vindo à minha home page!!! Melhor visualizado em 800x600 com o Netscape</span></div><div class="ii-90c">Você é o visitante nº <b>${LTI.contador()}</b></div><div class="ii-obra">Página em construção</div></div>`;
   LTI.item["95"]=(m,j,c)=>{const H=c.H,[q,t]=um(C["95"],m,j);return art("95",m,`<h3><span class="ii-novo" aria-hidden="true">NOVO!</span>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-90d">${H.esc(H.data(m))}</div><div class="ii-gb" aria-hidden="true"><b>Livro de visitas:</b> “${T(t,m,H)}” assinado por <u>${H.esc(q)}</u></div>`)};
 
@@ -129,13 +145,13 @@
   const falasUol=(m,j)=>{const h=hs(m.id+"|"+j),a=h%NICKS_UOL.length,b=(a+1+(h>>>4)%(NICKS_UOL.length-1))%NICKS_UOL.length,f=h>>>9;
     return [[NICKS_UOL[a],C.uol[f%C.uol.length]],[NICKS_UOL[b],C.uol[(f+1+(h>>>3)%(C.uol.length-1))%C.uol.length]]]};
   LTI.lado.uol=()=>`<div class="ii-sala" aria-hidden="true"><b>Pessoas na sala (49)</b>${["NãoSalvo",...NICKS_UOL].map(n=>`<span>${n}</span>`).join("")}</div>`;
-  LTI.item.uol=(m,j,c)=>{const H=c.H;return art("uol",m,`<div class="ii-fl"><span class="ii-hr" aria-hidden="true">(${hora(m,j)})</span> <b class="ii-ns">NãoSalvo</b> <span aria-hidden="true">fala para</span> <b aria-hidden="true">Todos</b>:</div><h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}
-    <div class="ii-rs" aria-hidden="true">${falasUol(m,j).map(([q,t],i)=>`<p>(${hora(m,j+i+1)}) <b>${q}</b> fala para <b>NãoSalvo</b>: ${H.esc(t)}</p>`).join("")}</div>`)};
+  LTI.item.uol=(m,j,c)=>{const H=c.H;return art("uol",m,`<div class="ii-fl"><span class="ii-hr" aria-hidden="true">(${hora(m,j)})</span> <b class="ii-ns">${dono(m,"NãoSalvo")}</b> <span aria-hidden="true">fala para</span> <b aria-hidden="true">Todos</b>:</div><h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}
+    <div class="ii-rs" aria-hidden="true">${falasUol(m,j).map(([q,t],i)=>`<p>(${hora(m,j+i+1)}) <b>${q}</b> fala para <b>${dono(m,"NãoSalvo")}</b>: ${H.esc(t)}</p>`).join("")}</div>`)};
   LTI.fim.uol=()=>`<div class="ii-falar" aria-hidden="true"><span>Falar para: <b>Todos ▾</b></span><span class="ii-in">Digite sua mensagem…</span><span class="ii-bt">ENVIAR</span></div>`;
 
   // ===== 2001: ICQ =====
   LTI.lado.icq=c=>contatos(c,"ii-icqct",`<i class="ii-flor"></i>ICQ · #31415926`);
-  LTI.item.icq=(m,j,c)=>{const H=c.H,ext=vid(m)?"avi":"jpg";return art("icq",m,`<div class="ii-tb" aria-hidden="true"><i class="ii-flor"></i>Mensagem de NãoSalvo (#31415926)<span class="ii-uh">uh-oh!</span></div>
+  LTI.item.icq=(m,j,c)=>{const H=c.H,ext=vid(m)?"avi":"jpg";return art("icq",m,`<div class="ii-tb" aria-hidden="true"><i class="ii-flor"></i>Mensagem de ${dono(m,"NãoSalvo")} (#31415926)<span class="ii-uh">uh-oh!</span></div>
     <div class="ii-cp"><div class="ii-de">Recebida em ${H.esc(H.data(m))}, ${hora(m,j)}</div><div class="ii-txt"><h3>${ab(m,H)}</h3>${ds(m,H)}</div>
      <div class="ii-arq">${H.th(m)}<div aria-hidden="true">Arquivo recebido: <b>${H.esc(m.id)}.${ext}</b> (${num(m,1,9)},${num(m,0,10)} MB)<br>${dur(m)?`<span class="ii-mut">Tempo do vídeo: ${mmss(dur(m))}</span>`:""}</div></div>
      <div class="ii-bts" aria-hidden="true"><span>Responder</span><span>Aceitar</span><span>Fechar</span></div></div>`)};
@@ -154,9 +170,9 @@
 
   // ===== 2004 e 2006: Orkut =====
   LTI.topo.ork=c=>`<div class="ii-okt" aria-hidden="true"><b>orkut</b><span>Início</span><span>Scraps</span><span>Amigos</span><span>Comunidades</span></div><div class="ii-okh">Página de recados de Não Salvo (${c.L.length})</div>`;
-  LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd>★★★</dd><dt>confiável</dt><dd>●●●</dd><dt>legal</dt><dd>●●●</dd><dt>sexy</dt><dd>●○○</dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
+  LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd><i class="ok2-fa"></i><i class="ok2-fa"></i><i class="ok2-fa"></i></dd><dt>confiável</dt><dd><i class="ok2-sm"></i><i class="ok2-sm"></i><i class="ok2-sm"></i></dd><dt>legal</dt><dd><i class="ok2-cb"></i><i class="ok2-cb"></i><i class="ok2-cb"></i></dd><dt>sexy</dt><dd><i class="ok2-co"></i><i class="ok2-co off"></i><i class="ok2-co off"></i></dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
   // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade, quando a API responde)
-  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=canal(m)||q,foto=x&&x.foto;
+  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=m.env||canal(m)||q,foto=!m.env&&x&&x.foto;
     return art("ork",m,`<i class="ii-av${foto?"":" ii-gato"}" aria-hidden="true"${foto?"":fotoGato(quem)}>${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
 
   // ===== 2005: Fotolog =====
@@ -166,16 +182,16 @@
 
   // ===== 2007 e 2008: MSN =====
   LTI.lado.msn=c=>contatos(c,"ii-msnct",`<i class="ii-boneco"></i>Contatos`);
-  LTI.item.msn=(m,j,c)=>{const H=c.H,atn=j%4===0;return art("msn",m,`<div class="ii-tb" aria-hidden="true"><i class="ii-boneco"></i><div><b>~*~ NãoSalvo ~*~ •°o.O ${um(C.msnNick,m,j)} O.o°•</b><span>${H.icon("music")}Ouvindo: ${H.esc(m.t)}</span></div></div>
-    <div class="ii-cp">${atn?`<div class="ii-atn" aria-hidden="true">NãoSalvo enviou-lhe um pedido de atenção!</div>`:""}<div class="ii-diz" aria-hidden="true"><b>~*~ NãoSalvo ~*~</b> diz:</div><p class="ii-fala" aria-hidden="true">${emoTxt(um(C.msn,m,j),H)}</p><h3 class="ii-fala">${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
-     <div class="ii-diz" aria-hidden="true"><b>você</b> diz:</div><p class="ii-fala ii-eu" aria-hidden="true">${emoTxt(um(C.msnEu,m,j+1),H)}</p></div><div class="ii-dig" aria-hidden="true">NãoSalvo está digitando uma mensagem…</div>`,atn?" ii-atnw":"")};
+  LTI.item.msn=(m,j,c)=>{const H=c.H,atn=j%4===0;return art("msn",m,`<div class="ii-tb" aria-hidden="true"><i class="ii-boneco"></i><div><b>~*~ ${dono(m,"NãoSalvo")} ~*~ •°o.O ${um(C.msnNick,m,j)} O.o°•</b><span>${H.icon("music")}Ouvindo: ${H.esc(m.t)}</span></div></div>
+    <div class="ii-cp">${atn?`<div class="ii-atn" aria-hidden="true">${dono(m,"NãoSalvo")} enviou-lhe um pedido de atenção!</div>`:""}<div class="ii-diz" aria-hidden="true"><b>~*~ ${dono(m,"NãoSalvo")} ~*~</b> diz:</div><p class="ii-fala" aria-hidden="true">${emoTxt(um(C.msn,m,j),H)}</p><h3 class="ii-fala">${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
+     <div class="ii-diz" aria-hidden="true"><b>você</b> diz:</div><p class="ii-fala ii-eu" aria-hidden="true">${emoTxt(um(C.msnEu,m,j+1),H)}</p></div><div class="ii-dig" aria-hidden="true">${dono(m,"NãoSalvo")} está digitando uma mensagem…</div>`,atn?" ii-atnw":"")};
 
   // ===== 2009 e 2010: Twitter do passarinho (os itens já são tweets; ganha a caixa "O que você está fazendo?") =====
   LTI.topo.tw=()=>`<div class="ii-twq" aria-hidden="true"><b>O que você está fazendo?</b><span class="ii-in"></span><div><span class="ii-cnt">140</span><span class="ii-bt">atualizar</span></div></div>`;
 
   // ===== 2011 e 2012: Facebook =====
   LTI.lado.fb=c=>{const H=c.H,L=mesmos(c,6);return`<div class="ii-tk"><b aria-hidden="true">Atividade</b>${L.map((m,i)=>`<p><span aria-hidden="true">${H.esc(C.fb[i%C.fb.length][0])} ${C.fbAt[i%3]} </span><button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button></p>`).join("")}</div><div class="ii-chat" aria-hidden="true">Bate-papo (12)</div>`};
-  LTI.item.fb=(m,j,c)=>{const H=c.H,lk=LK(m),cut=c.k==="2012";return art("fb",m,`<div class="ii-who"><i class="ii-av" aria-hidden="true"></i><div><b aria-hidden="true">Não Salvo</b><span aria-hidden="true"> compartilhou ${vid(m)?"um vídeo":"uma foto"}.</span><br><span class="ii-mut">${H.esc(H.data(m))}</span></div></div>
+  LTI.item.fb=(m,j,c)=>{const H=c.H,lk=LK(m),cut=c.k==="2012";return art("fb",m,`<div class="ii-who">${av(m)}<div><b aria-hidden="true">${dono(m,"Não Salvo")}</b><span aria-hidden="true"> compartilhou ${vid(m)?"um vídeo":"uma foto"}.</span><br><span class="ii-mut">${H.esc(H.data(m))}</span></div></div>
     <h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}<div class="ii-ac" aria-hidden="true">${cut?"Cutucar":"Curtir"} · Comentar · Compartilhar</div>
     <div class="ii-cur" aria-hidden="true">${H.icon("thumbUp")}Você e outras ${H.fmt(lk)} pessoas curtiram isso.</div>${cms("fb",m,j,2,H)}<div class="ii-esc" aria-hidden="true"><span>Escreva um comentário…</span></div>`)};
   LTI.apos.fb=()=>"";
@@ -191,7 +207,7 @@
   LTI.fim.zap=()=>`<div class="ii-zin" aria-hidden="true"><span class="ii-in">Digite uma mensagem</span><span class="ii-mic">${icon("mic")}</span></div>`;
 
   // ===== 2015: Vine =====
-  LTI.item.vine=(m,j,c)=>{const H=c.H;return art("vine",m,`${H.th(m)}<span class="ii-loop" aria-hidden="true">↻ 6s</span><h3>${ab(m,H)}</h3><div class="ii-ft" aria-hidden="true"><span>@naosalvo</span><b>↻ ${H.short(VW(m))} loops</b></div>`)};
+  LTI.item.vine=(m,j,c)=>{const H=c.H;return art("vine",m,`${H.th(m)}<span class="ii-loop" aria-hidden="true">↻ 6s</span><h3>${ab(m,H)}</h3><div class="ii-ft" aria-hidden="true"><span>${arr(m,"@naosalvo")}</span><b>↻ ${H.short(VW(m))} loops</b></div>`)};
 
   // ===== 2016: Snapchat =====
   LTI.topo.snap=()=>`<div class="ii-snh" aria-hidden="true"><b>Bate-papo</b><span>Toque para ver · os snaps somem depois de vistos</span></div>`;
@@ -204,16 +220,16 @@
 
   // ===== 2017: Instagram =====
   LTI.topo.ig=c=>{const H=c.H;return`<div class="ii-sts">${mesmos(c,12).map(m=>`<button class="ii-st" data-ver="${H.esc(m.id)}" title="${H.esc(m.t)}"><i style="background-image:url('${H.esc(m.img||(m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:""))}')"></i><span>${H.esc(m.t)}</span></button>`).join("")}</div>`};
-  LTI.item.ig=(m,j,c)=>{const H=c.H,lk=LK(m);return art("ig",m,`<div class="ii-igh" aria-hidden="true"><i class="ii-av"></i><b>naosalvo</b><span>Brasil</span></div>${H.th(m)}
+  LTI.item.ig=(m,j,c)=>{const H=c.H,lk=LK(m);return art("ig",m,`<div class="ii-igh" aria-hidden="true">${av(m)}<b>${dono(m,"naosalvo")}</b><span>Brasil</span></div>${H.th(m)}
     <div class="ii-iga" aria-hidden="true">${H.icon("heart")}${H.icon("comment")}${H.icon("send")}<span></span>${H.icon("bookmark")}</div><div class="ii-igl" aria-hidden="true">${H.fmt(lk)} curtidas</div>
     <h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-igv" aria-hidden="true">Ver todos os ${num(m,12,300)} comentários</div>${cms("ig",m,j,2,H)}<div class="ii-igd">${H.esc(H.data(m))}</div>`)};
 
   // ===== 2018: YouTube (a era dos youtubers) =====
   // o logo é o desenhado do player do site (TV com antena), não o do YouTube
   LTI.topo.yt=c=>`<div class="ii-ytb" aria-hidden="true"><b class="ii-ytl"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" fill="#fff"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg>YouTube</b><span class="ii-in">memes ${c.H.esc(c.lab)}</span></div>`;
-  LTI.lado.yt=c=>{const H=c.H;return`<div class="ii-ytn"><b aria-hidden="true">A seguir</b>${c.L.slice(-5).map(m=>`<button class="ii-ytr" data-ver="${H.esc(m.id)}">${H.th(m)}<span><b>${H.esc(m.t)}</b><small>Não Salvo · ${H.short(VW(m))} visualizações</small></span></button>`).join("")}</div>`};
+  LTI.lado.yt=c=>{const H=c.H;return`<div class="ii-ytn"><b aria-hidden="true">A seguir</b>${c.L.slice(-5).map(m=>`<button class="ii-ytr" data-ver="${H.esc(m.id)}">${H.th(m)}<span><b>${H.esc(m.t)}</b><small>${dono(m,"Não Salvo")} · ${H.short(VW(m))} visualizações</small></span></button>`).join("")}</div>`};
   LTI.item.yt=(m,j,c)=>{const H=c.H;return art("yt",m,`${H.th(m)}<div class="ii-ytx"><h3>${ab(m,H)}</h3><div class="ii-ytv"><span>${H.fmt(VW(m))} visualizações</span><span>${H.esc(H.data(m))}</span><span aria-hidden="true">${H.icon("thumbUp")}${H.short(LK(m))}</span></div>
-    <div class="ii-ytc" aria-hidden="true"><i class="ii-av"></i><div><b>Não Salvo</b><small>1,2 mi de inscritos</small></div><span class="ii-insc">INSCRITO</span><span class="ii-sino">${H.icon("bell")}</span></div>${ds(m,H)}</div>`)};
+    <div class="ii-ytc" aria-hidden="true">${av(m)}<div><b>${dono(m,"Não Salvo")}</b><small>1,2 mi de inscritos</small></div><span class="ii-insc">INSCRITO</span><span class="ii-sino">${H.icon("bell")}</span></div>${ds(m,H)}</div>`)};
 
   // ===== 2019: Twitter BR (tema escuro) =====
   LTI.topo.tw19=()=>`<div class="ii-pgh" aria-hidden="true">Página inicial</div><div class="ii-wq" aria-hidden="true"><i class="ii-av"></i><span>O que está acontecendo?</span><span class="ii-bt">Tweetar</span></div>`;
@@ -231,8 +247,8 @@
     <div class="ii-lch" aria-hidden="true"><b>Chat ao vivo</b><div class="ii-lr">${[...ch,...ch].map(([q,t])=>`<p><b>${q}</b> ${H.esc(t)}</p>`).join("")}</div></div><div class="ii-lx"><h3>${ab(m,H)}</h3>${ds(m,H)}</div>`)};
 
   // ===== 2021: Kwai e 2025/2026: vídeo curto (TikTok) =====
-  const curto=(e,m,j,c,extra)=>{const H=c.H,lk=LK(m);return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true"><i class="ii-av"></i><span>${H.icon("heart")}${H.short(LK(m))}</span><span>${H.icon("comment")}${H.short(lk)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
-    <div class="ii-cap"><b aria-hidden="true">@naosalvo</b><h3>${ab(m,H)}</h3>${ds(m,H)}<span class="ii-som" aria-hidden="true">${H.icon("music")}${extra}</span></div>`)};
+  const curto=(e,m,j,c,extra)=>{const H=c.H,lk=LK(m);return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true">${av(m)}<span>${H.icon("heart")}${H.short(LK(m))}</span><span>${H.icon("comment")}${H.short(lk)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
+    <div class="ii-cap"><b aria-hidden="true">${arr(m,"@naosalvo")}</b><h3>${ab(m,H)}</h3>${ds(m,H)}<span class="ii-som" aria-hidden="true">${H.icon("music")}${extra}</span></div>`)};
   // moedas: as da conta de quem está vendo (convidado não tem)
   LTI.topo.kwai=()=>{const eco=typeof ECO!=="undefined"&&ECO.pronto&&!ECO.convidado?ECO:null;
     return`<div class="ii-kwt" aria-hidden="true"><span>Seguindo</span><b>Descobrir</b><span>Perto</span>${eco?`<span class="ii-coin">${icon("coin")}${fmt(eco.moedas)} moeda${eco.moedas===1?"":"s"}</span>`:""}</div>`};
@@ -253,7 +269,7 @@
     <div class="ii-msp" aria-hidden="true"><i class="ii-av"></i><div class="ii-msq"><b>Não Salvo</b><span>"memes desde sempre"</span><span>Masculino · Brasil</span><span class="ii-on">${H.icon("user")}Online agora!</span></div>
      <div class="ii-msm"><small>Música do perfil</small><b>${m?H.esc(m.t):"Não Salvo"}</b><div class="ii-msb"><i class="pl"></i><span><i></i></span><small>0:12</small></div></div></div>`};
   LTI.lado.mysp=c=>{const H=c.H;return`<div class="ii-mt8"><b aria-hidden="true">Top 8 de Não Salvo</b><div>${mesmos(c,8).map(m=>`<button class="ii-mt8i" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`).join("")}</div></div>`};
-  LTI.item.mysp=(m,j,c)=>{const H=c.H;return art("mysp",m,`<div class="ii-msbh" aria-hidden="true">Blog de Não Salvo · ${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
+  LTI.item.mysp=(m,j,c)=>{const H=c.H;return art("mysp",m,`<div class="ii-msbh" aria-hidden="true">Blog de ${dono(m,"Não Salvo")} · ${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
     <div class="ii-msc" aria-hidden="true"><b>Comentários de amigos (${num(m,2,60)})</b>${pega(C.mysp,m,j,2).map(([q,t])=>`<div class="ii-msci"><i${fotoGato(q)}></i><p><b>${q}</b>${emoTxt(t,H)}</p></div>`).join("")}</div>`)};
 
   // seguidores do blog: fotos de gatos de verdade (domínio público / CC0, créditos em gatos/creditos.json), umas normais e outras engraçadas
@@ -270,13 +286,13 @@
       <div><b aria-hidden="true">Arquivo do blog</b><p aria-hidden="true">▼ ${H.esc(c.lab)} (${c.L.length})</p>${Object.entries(g).map(([k,its])=>`<p class="ii-bgm" aria-hidden="true">► ${H.esc(k)} (${its.length})</p>${its.slice(0,4).map(m=>`<button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button>`).join("")}`).join("")}</div>
       <div aria-hidden="true"><b>Quem sou eu</b><p>Não Salvo · guardando a internet brasileira antes que ela suma.</p></div></div>`};
   LTI.item.blog=(m,j,c)=>{const H=c.H,n=num(m,1,40);return art("blog",m,`<div class="ii-bgd" aria-hidden="true">${H.esc(diaSem(m))}${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
-    <div class="ii-bgf" aria-hidden="true">Postado por Não Salvo às ${hora(m,j)} · <u>${n} comentários</u> · Marcadores: <u>${H.esc((m.c||"memes").toLowerCase())}</u></div>
+    <div class="ii-bgf" aria-hidden="true">Postado por ${dono(m,"Não Salvo")} às ${hora(m,j)} · <u>${n} comentários</u> · Marcadores: <u>${H.esc((m.c||"memes").toLowerCase())}</u></div>
     ${j%3===0?`<div class="ii-bgc" aria-hidden="true">${pega(C.blog,m,j,2).map(([q,t])=>`<p><b>${q}</b> disse… ${H.esc(t)}</p>`).join("")}</div>`:""}`)};
 
   // ===== 2011: Tumblr (painel com reblog, notas e tags) =====
   // (os tipos de post coloridos do painel viraram os filtros do ano: ver .th-tumb .lt-chips no CSS)
   LTI.lado.tumb=c=>{const H=c.H,m=c.L[0];return`<div class="ii-tbr"><b aria-hidden="true">Radar</b>${m?`<button class="ii-tbri" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`:""}<b aria-hidden="true">Blogs recomendados</b><div aria-hidden="true">${["memesbr","gifsdobrasil","internetnostalgia","reblogsdaquarta"].map(n=>`<p><i></i>${n}<span>Seguir</span></p>`).join("")}</div></div>`};
-  LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=LK(m);return art("tumb",m,`<i class="ii-tba" aria-hidden="true"></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>naosalvo</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
+  LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=LK(m);return art("tumb",m,`<i class="ii-tba" aria-hidden="true"></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>${dono(m,"naosalvo")}</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
     <div class="ii-tbx"><h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-tbt" aria-hidden="true">${pega(C.tumb,m,j,4).map(t=>`#${H.esc(t)}`).join(" ")}</div></div>
     <div class="ii-tbf" aria-hidden="true"><span>${H.fmt(nt)} notas</span><span>${H.icon("share")}${H.icon("comment")}${H.icon("reblog")}${H.icon("heart")}</span></div></div>`)};
 
@@ -285,7 +301,7 @@
   LTI.topo.pin=c=>`<div class="ii-pnh" aria-hidden="true"><span class="ii-pnb">Início</span><span>Explorar</span><span class="ii-in">${c.H.icon("search")}Pesquisar memes ${c.H.esc(c.lab)}</span></div>
     <div class="ii-pnch" aria-hidden="true">${["memes brasileiros","reação","humor","pra mandar no grupo","clássicos"].map((t,i)=>`<span${i?"":' class="on"'}>${t}</span>`).join("")}</div>`;
   LTI.item.pin=(m,j,c)=>{const H=c.H;return art("pin",m,`<div class="ii-pnc" style="--ar:${PROP[hs(m.id)%PROP.length]}">${H.th(m)}<span class="ii-pns" aria-hidden="true">Salvar</span><span class="ii-pnp" aria-hidden="true">${H.esc(um(C.pin,m,j))}</span></div>
-    <h3>${ab(m,H)}</h3><div class="ii-pnu" aria-hidden="true"><i class="ii-av"></i><span>Não Salvo</span><small>${H.short(LK(m))} salvos</small></div>`)};
+    <h3>${ab(m,H)}</h3><div class="ii-pnu" aria-hidden="true">${av(m)}<span>${dono(m,"Não Salvo")}</span><small>${H.short(LK(m))} salvos</small></div>`)};
 
   window.LTI=LTI;
 })();

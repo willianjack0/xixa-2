@@ -95,12 +95,35 @@ for (const rede of ["orkut", "fotolog", "flogao", "flickr", "weheartit", "tumblr
       m.cw = await page.$eval("[data-cmts] .ci .cmt-t", (e) => e.getBoundingClientRect().width); m.box = await page.$eval("[data-cmts]", (e) => e.getBoundingClientRect().width);
       assert.ok(m.w >= 44 && m.h >= 44, JSON.stringify(m));
       assert.ok(m.fs >= 12 && m.vis, JSON.stringify(m));
+      // contraste do "excluir" (ou da lixeira) e do "confirmar?" com o que está atrás, medido pelos pixels: o fundo é a cor mais comum
+      const contraste = async (nome) => {
+        const b = await page.$("[data-cmts] .cx"); await page.mouse.move(0, 0);
+        const img = (await b.screenshot({ path: process.env.SHOT ? path.join(process.env.SHOT, `bt-${rede}-${tema}-${nome}.png`) : undefined })).toString("base64");
+        return page.evaluate(async ([img, armado]) => {
+          const e = document.querySelector("[data-cmts] .cx"), i = new Image(); i.src = "data:image/png;base64," + img; await i.decode();
+          const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
+          const y = armado ? Math.round(i.height * .3) : 0, h = armado ? Math.round(i.height * .4) : i.height, d = x.getImageData(0, y, i.width, h).data, n = {};
+          for (let k = 0; k < d.length; k += 4) { const q = [d[k], d[k + 1], d[k + 2]].join(); n[q] = (n[q] || 0) + 1; }
+          const fundo = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0].split(",").map(Number), texto = getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+          const L = (v) => { v = v.map((z) => { z /= 255; return z <= .03928 ? z / 12.92 : ((z + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+          const [p, q] = [L(fundo), L(texto)].sort((a, b) => b - a); return (p + .05) / (q + .05);
+        }, [img, nome === "armado"]);
+      };
+      assert.ok(await contraste("normal") >= 4.5, "contraste do excluir " + await contraste("normal"));
       const cores = await page.$eval("[data-cmts] .ci", (ci) => [getComputedStyle(ci).color, getComputedStyle(ci.querySelector(".cmt-t")).color]);
       assert.strictEqual(cores[1], cores[0], "o texto do comentário herda a cor da rede: " + cores);
       // a linha com botão tem a mesma folga (padding do tema) que a linha sem botão: o alvo não estica a linha
       const folga = await page.$$eval("[data-cmts] .ci", (l) => l.map((ci) => ci.getBoundingClientRect().height - ci.querySelector(".cmt-t").getBoundingClientRect().height));
       assert.ok(Math.abs(folga[0] - folga[1]) <= 2, "folga " + JSON.stringify(folga) + " " + JSON.stringify(m));
       assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rolagem horizontal");
+      await page.click("[data-cmts] .cx");
+      const cc = await contraste("armado"); assert.ok(cc >= 4.5, "contraste do confirmar " + cc);
+      const ar = await page.$eval("[data-cmts] .cx", (b) => { const r = b.getBoundingClientRect(); return { w: r.width, h: r.height, cabe: b.scrollWidth <= b.clientWidth + 1 }; });
+      assert.ok(ar.w >= 44 && ar.h >= 44 && ar.cabe, "confirmar inteiro no botão " + JSON.stringify(ar));
+      const corte = await page.$eval("[data-cmts] .cx", (b) => { const l = b.closest(".cl"), a = l.getBoundingClientRect(), r = b.getBoundingClientRect(); return { cima: r.top + 11 - a.top, lado: l.scrollLeft, sobra: l.scrollWidth - l.clientWidth }; });
+      assert.ok(corte.cima >= 0 && corte.lado === 0 && corte.sobra <= 0, "pílula inteira e lista sem rolar para o lado " + JSON.stringify(corte));
+      if (process.env.SHOT) await (await page.$("[data-cmts]")).screenshot({ path: path.join(process.env.SHOT, `cz-${rede}-${tema}.png`) });
+      assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rolagem horizontal ao confirmar");
       assert.deepStrictEqual(erros, []);
       await ctx.close();
     });

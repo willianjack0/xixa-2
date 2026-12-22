@@ -16,7 +16,7 @@ export default function registrar(r) {
     if (id && !VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
     const { rows } = await pool.query(
       `SELECT DISTINCT ON (meme_id, campo) meme_id, campo, texto, fonte, autor, revisado_em
-         FROM memepedia_edicoes WHERE status = 'aprovado' ${id ? 'AND meme_id = $1' : ''}
+         FROM memepedia_edicoes WHERE status = 'aprovado' AND EXISTS (SELECT 1 FROM memes m WHERE m.id = meme_id AND m.status = 'publicado') ${id ? 'AND meme_id = $1' : ''}
         ORDER BY meme_id, campo, revisado_em DESC`, id ? [id] : []);
     const out = {};
     rows.forEach((x) => { (out[x.meme_id] ||= {})[x.campo] = { texto: x.texto, fonte: x.fonte, autor: x.autor, em: x.revisado_em }; });

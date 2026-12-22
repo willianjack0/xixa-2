@@ -77,20 +77,11 @@ test("copy curta (as 4 frases, mais curtas que antes) e título em Baloo 2 15px,
 });
 
 for (const tema of ["light", "dark"]) {
-  test(`título do timer na cor de marca (texto) e o resto em --txt; contraste >= 4,5:1 (${tema})`, opts, async () => {
+  // o fundo é a arte das rochas (escura nos dois temas): títulos brancos. O contraste pelos pixels fica no front-ceu-inferno.test.js
+  test(`títulos brancos sobre as rochas, o do timer igual aos outros (${tema})`, opts, async () => {
     const { ctx, page } = await abrir({ w: 1280, h: 900, tema });
-    const r = await page.evaluate(() => {
-      const css = (v) => { const t = document.createElement("i"); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; };
-      const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); return m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); };
-      const L = ([r, g, b]) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-      const bg = parse(getComputedStyle(document.body).backgroundColor);
-      const cr = (c) => { const x = L(parse(c)), y = L(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-      const bs = [...document.querySelectorAll(".fact b")].map((b) => getComputedStyle(b).color), ss = [...document.querySelectorAll(".fact span")].map((b) => getComputedStyle(b).color);
-      return { tempo: bs[3], brandText: css("--brand-text"), txt: css("--txt"), outros: bs.slice(0, 3), ratios: [...bs, ...ss].map(cr) };
-    });
-    assert.strictEqual(r.tempo, r.brandText, "título do timer em --brand-text");
-    assert.ok(r.outros.every((c) => c === r.txt), "demais títulos em --txt");
-    assert.ok(r.ratios.every((x) => x >= 4.5), "contraste: " + r.ratios.map((x) => x.toFixed(2)));
+    const cores = await page.evaluate(() => [...document.querySelectorAll(".fact b")].map((b) => getComputedStyle(b).color));
+    assert.deepStrictEqual(cores, Array(4).fill("rgb(255, 255, 255)"));
     await ctx.close();
   });
 }
@@ -135,7 +126,7 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
   });
 }
 
-test("timer: copy nova antes e depois de 1 minuto, título do timer continua na cor de marca", opts, async () => {
+test("timer: copy nova antes e depois de 1 minuto", opts, async () => {
   const { ctx, page, erros } = await abrir({ w: 390, h: 844, relogio: true });
   const ler = () => page.evaluate(() => [document.getElementById("timerB").textContent, document.getElementById("timer").textContent]);
   assert.deepStrictEqual(await ler(), ["Você chegou agora", "Bem-vindo ao museu."]);

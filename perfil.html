@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzb"></script>
-<script src="gate.js?v=20261231zzzzzb"></script>
-<script src="cliente-economia.js?v=20261231zzzzzb"></script>
+<script src="erros-site.js?v=20261231zzzzztudob"></script>
+<script src="gate.js?v=20261231zzzzztudob"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudob"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzzb">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzzb">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzztudob">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzzzb"></script>
-<script src="sons-pacote.js?v=20261231zzzzzb"></script>
-<script src="conquistas.js?v=20261231zzzzzb"></script>
-<script src="data.js?v=20261231zzzzzb"></script>
-<script src="player.js?v=20261231zzzzzb"></script>
-<script src="viewer.js?v=20261231zzzzzb"></script>
-<script src="alertas.js?v=20261231zzzzzb"></script>
-<script src="trocas.js?v=20261231zzzzzb"></script>
-<script src="perfil-classicos.js?v=20261231zzzzzb"></script>
+<script src="common.js?v=20261231zzzzztudob"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudob"></script>
+<script src="conquistas.js?v=20261231zzzzztudob"></script>
+<script src="data.js?v=20261231zzzzztudob"></script>
+<script src="player.js?v=20261231zzzzztudob"></script>
+<script src="viewer.js?v=20261231zzzzztudob"></script>
+<script src="alertas.js?v=20261231zzzzztudob"></script>
+<script src="trocas.js?v=20261231zzzzztudob"></script>
+<script src="perfil-classicos.js?v=20261231zzzzztudob"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -135,6 +135,7 @@ const quando=d=>{const x=new Date(d);if(isNaN(x))return"";const s=(Date.now()-x)
 const caminhoImg=p=>p?(/^https?:\/\//i.test(String(p))?String(p):"/"+String(p).replace(/^\/+/,"")):""; // capa de rede (pbs.twimg.com...) já vem com endereço completo
 const THUMB_YT=y=>`https://i.ytimg.com/vi/${y}/mqdefault.jpg`;
 function urlArte(imagem,meme,yt){
+  if(meme&&meme.cuidado)return ""; // selo de cuidado ou +18: nunca mostra a imagem aqui, sem o aviso
   if(imagem)return miniImg(caminhoImg(imagem));
   if(meme&&meme.img)return miniImg(caminhoImg(meme.img));
   const y=yt||(meme&&meme.yt);return y&&/^[A-Za-z0-9_-]{11}$/.test(y)?THUMB_YT(y):"";
@@ -457,13 +458,13 @@ function vitrineHTML(){
 const tempoOf=d=>{const ms=new Date(d)-Date.now();if(!(ms>0))return"";const h=Math.floor(ms/36e5);return h>=1?`expira em ${h} h`:`expira em ${Math.max(1,Math.round(ms/6e4))} min`};
 function ofertasHTML(ofs,eu,ap){
   if(!ofs.length)return "";
-  const it=o=>{const d=Trocas.info(o.oferecida),q=Trocas.info(o.pedida);
+  const it=o=>{const d=Trocas.info(o.oferecida),q=o.qualquer?{name:`qualquer ${d.r} que ${eu?"falte":"falte pra "+ap}`}:Trocas.info(o.pedida);
     let ac;
     if(eu)ac=`<span class="vit-ofs-st">${esc(tempoOf(o.expira_em))}</span>`;
     else if(!nsLogado())ac=`<button type="button" class="vit-q" data-aceitarof="${esc(o.id)}">Entre para trocar</button>`;
     else if(o.pode_aceitar===false)ac=`<span class="vit-ofs-why">${esc(Trocas.textoMotivo({erro:o.bloqueio&&o.bloqueio.erro},o.bloqueio&&o.bloqueio.codigo))}</span>`;
     else ac=`<button type="button" class="vit-q" data-aceitarof="${esc(o.id)}">Aceitar troca</button>`;
-    return `<li class="vit-of${o.pode_aceitar===true?" pode":""}"><div class="vit-of-par">${Trocas.mini(d)}<span class="seta" aria-hidden="true">⇄</span>${Trocas.mini(q)}</div>
+    return `<li class="vit-of${o.pode_aceitar===true?" pode":""}"><div class="vit-of-par">${Trocas.mini(d)}<span class="seta" aria-hidden="true">⇄</span>${o.qualquer?Trocas.miniQualquer(d.r):Trocas.mini(q)}</div>
       <p><span>${eu?"Você dá":`${ap} dá`} <b>${esc(d.name)}</b></span><span>${eu?"e quer":"em troca de"} <b>${esc(q.name)}</b></span><small>${esc(d.r)}${eu?"":` · ${esc(tempoOf(o.expira_em))}`}</small></p>${ac}</li>`};
   return `<h3 class="vit-h3">No mural agora (${ofs.length})</h3><p class="vit-sub">${eu?"As suas ofertas abertas aparecem aqui para quem visita.":`Ofertas que ${ap} deixou no mural. Quem aceitar primeiro leva.`}${eu?` <a href="trocas.html#minhas">Gerenciar</a>`:""}</p>
     <ul class="vit-ofs">${ofs.map(it).join("")}</ul>`;
@@ -471,15 +472,8 @@ function ofertasHTML(ofs,eu,ap){
 function aceitarOferta(id){
   if(!nsLogado())return avisoLogin("trocar figurinhas");
   const o=((P.trocas&&P.trocas.ofertas)||[]).find(x=>String(x.id)===String(id));if(!o)return;
-  const d=Trocas.info(o.oferecida),q=Trocas.info(o.pedida);
-  const dlg=Trocas.dialogo(`<form method="dialog" class="tr-f"><h2 id="trDlgT">Aceitar a troca?</h2>
-    <div class="tr-conf"><div><span class="rot">Você dá</span>${Trocas.mini(q)}</div><span class="seta" aria-hidden="true">→</span><div><span class="rot">Você recebe</span>${Trocas.mini(d)}</div></div>
-    <p class="tr-sub">Você entrega 1 <b>${esc(q.name)}</b> repetida e recebe <b>${esc(d.name)}</b> de ${esc(P.perfil.apelido)}.</p><p class="tr-erro" role="alert" id="trErro"></p>
-    <div class="tr-rod"><button type="button" class="tr-bt" id="trVolta">Voltar</button><button type="submit" class="tr-bt pri" id="trOk" autofocus>Confirmar troca</button></div></form>`);
-  dlg.querySelector("#trVolta").onclick=Trocas.fechar;
-  dlg.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const bt=dlg.querySelector("#trOk");bt.disabled=true;
-    try{await Api.trocaAceitar(o.id,{silencioso:true});Trocas.fechar();toast(`Troca feita! ${d.name} já está no seu álbum.`,4200);try{await atualizarCarteira();renderWallet()}catch(e){}carregar(P.perfil.apelido)}
-    catch(e){if(e&&e.status===401)return;bt.disabled=false;dlg.querySelector("#trErro").textContent=Trocas.textoMotivo(e)}};
+  Trocas.aceitar(o,{quem:P.perfil.apelido,sumiu:()=>carregar(P.perfil.apelido),depois:async(r,d)=>{Trocas.fechar();toast(`Troca feita! ${d.name} já está no seu álbum.`,4200);
+    try{await atualizarCarteira();renderWallet()}catch(e){}carregar(P.perfil.apelido)}});
 }
 async function mostrarTrocas(on){
   try{await Api.perfil({mostrar_trocas:on});P.perfil.mostrar_trocas=on;P.trocas=Object.assign({},P.trocas,{mostrar:on});montar();
@@ -836,6 +830,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzzzb"></script>
+<script src="/nav.js?v=20261231zzzzztudob"></script>
 </body>
 </html>
