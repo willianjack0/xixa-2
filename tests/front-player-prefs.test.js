@@ -294,6 +294,8 @@ test("selo +18: aviso próprio (Proibido para menores de 18), botão 'Tenho 18 a
   const txt = await page.textContent(".vw .cdo-in");
   assert.match(txt, /Proibido para menores de 18/); assert.match(txt, /maiores de 18 anos/); assert.match(txt, /Classificação indicativa/);
   assert.doesNotMatch(txt, /É crime/);
+  // vídeo de outra plataforma: o aviso diz que quem verifica a idade é a plataforma (ECA Digital: autodeclaração não basta)
+  if (await page.evaluate(() => !!plataformaDoMeme(MEMES.find((x) => x.id === "selo-teste")))) { assert.match(txt, /Quem confere a sua idade/); assert.match(txt, /ECA Digital/); }
   assert.match(await page.textContent(".vw .cdo-ver"), /Tenho 18 anos ou mais/);
   assert.strictEqual(await page.textContent(".vw .cdo-in .cdo-18b"), "+18");
   if (process.env.SHOT) { await page.waitForTimeout(900); await page.screenshot({ path: process.env.SHOT }); }
@@ -302,4 +304,18 @@ test("selo +18: aviso próprio (Proibido para menores de 18), botão 'Tenho 18 a
   assert.strictEqual(await page.evaluate(() => seloNome(MEMES.find((x) => x.id === "selo-teste"))), "Proibido para menores de 18");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+test("aviso de suicídio no celular: o CVV aparece inteiro, antes de tudo e acima dos botões; a lei fala de quem incentiva", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2009"); await page.setViewportSize({ width: 390, height: 760 });
+  await page.evaluate(() => { MEMES.find((x) => x.id === "selo-teste").cuidado = { tipo: "suicidio", nota: "Piada com o tema." }; }); await abrirMeme(page, "selo-teste"); await page.waitForTimeout(500);
+  const r = await page.evaluate(() => { const c = document.querySelector(".vw .cdo-in"), a = c.querySelector(".cdn-apoio").getBoundingClientRect(); return { primeiro: c.querySelector(".cdn-bd").firstElementChild.className, visivel: a.bottom <= c.querySelector(".cdo-ver").getBoundingClientRect().top, lei: c.querySelector(".cdn-lei summary").textContent }; });
+  assert.deepStrictEqual(r, { primeiro: "cdn-apoio", visivel: true, lei: "Incentivar o suicídio é crime" });
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("aviso +18: vídeo que toca no nosso player não promete verificação de idade da plataforma", opts, async () => {
+  const { ctx, page } = await abrir("/linha-do-tempo.html#2009");
+  const t = await page.evaluate(() => { const c = { tipo: "adulto" }, x = { tipo: "x" }; return [{ yt: "a", cuidado: c }, { rede: x, cuidado: c }, { rede: x, mp4: { src: "v" }, cuidado: c }].map((m) => /Quem confere a sua idade/.test(cuidadoAvisoHTML(m))); });
+  assert.deepStrictEqual(t, [true, true, false]); await ctx.close();
 });
