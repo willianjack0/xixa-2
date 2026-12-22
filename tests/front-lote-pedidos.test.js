@@ -133,7 +133,10 @@ test("admin: filtros novos, quem alterou, título com sugestão, sem emoji, sím
   await page.click("#p-memes .autoria-b"); await page.waitForSelector(".hist-l"); assert.match(await page.textContent(".hist-l"), /bia.*Editou o meme.*Nyan → Nyan Cat/s); await page.click("dialog[open] footer button");
   const campo = async (rot) => "#" + await page.$$eval("#p-memes label", (l, r) => l.find((x) => x.textContent === r).htmlFor, rot);
   await page.selectOption(await campo("Link"), "sem"); await page.selectOption(await campo("Ordem"), "recentes"); await page.waitForTimeout(200);
-  assert.ok(urls.some((u) => /link=sem/.test(u) && /ordem=recentes/.test(u))); assert.match(await page.textContent("#p-memes .meme-lin"), /Adicionado em/);
+  assert.ok(urls.some((u) => /link=sem/.test(u) && /ordem=recentes/.test(u)));
+  assert.deepStrictEqual(await page.$$eval(await campo("Link") + " option", (o) => o.map((x) => x.textContent)), ["Todos", "YouTube", "X (Twitter)", "Instagram", "TikTok", "Só vídeos sem link"]);
+  for (const v of ["youtube", "x", "instagram", "tiktok"]) { await page.selectOption(await campo("Link"), v); await page.waitForTimeout(80); assert.ok(urls.some((u) => u.includes("link=" + v)), v); }
+  assert.match(await page.textContent("#p-memes .meme-lin"), /Adicionado em/);
   await page.click(".mem-novo"); await page.click('dialog[open] button:has-text("Vídeo")'); await page.waitForSelector(".ti-info:not([hidden])");
   assert.match(await page.textContent(".ti-info"), /Luva de Pedreiro: Receba!.*Tiririca - Florentina.*Pânico na TV \| Jô Suado.*só uma sugestão/s);
   assert.ok(!(await page.$$eval("dialog[open] label", (l) => l.some((x) => /emoji/i.test(x.textContent)))));

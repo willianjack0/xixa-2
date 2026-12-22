@@ -10,8 +10,8 @@
   "use strict";
   const RAR=["comum","rara","epica","lendaria","mitica"];
   const NOME_RAR={comum:"Comum",rara:"Rara",epica:"Épica",lendaria:"Lendária",mitica:"Mítica"};
-  const GRUPO={album:"Álbum e pacotes",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
-  const ORDEM_GRUPO=["especial","album","trocas","comunidade","exploracao","frequencia","pixelmeme","secretas"];
+  const GRUPO={album:"Álbum e pacotes",envios:"Memes aprovados",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",jogos:"Jogos",patentes:"Patentes e moderação",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
+  const ORDEM_GRUPO=["especial","envios","album","trocas","comunidade","exploracao","frequencia","jogos","patentes","pixelmeme","secretas"];
   // moldura (3 tons), miolo (2 tons) e brilho de cada raridade
   const COR={
     comum:{f:["#f4f7fb","#aeb9c7","#5d6878"],m:["#5f708a","#27303f"],g:"#9fb0c8"},
@@ -105,6 +105,38 @@
     diamante:p("M14 8H34L43 19L24 42L5 19Z")+p("M5 19H43")+p("M14 8L19 19L24 42L29 19L34 8")+p("M19 19L24 8L29 19"),
     cadeado:p("M11 22H37V42H11Z")+p("M16 22V16A8 8 0 0 1 32 16V22")+cf(24,30,3.4)+f("M22.5 31H25.5L26.5 37H21.5Z"),
     interroga:p("M16 16A8 8 0 1 1 28 22.5C25.5 24 24 25.5 24 29V31")+cf(24,38.5,3),
+    // jogos da página inicial, patentes e todos os anos juntos (dez/2026)
+    microfone:p("M18 6H30V24A6 6 0 0 1 18 24Z")+p("M11 21A13 13 0 0 0 37 21M24 34V42M16 42H32")+p("M18 12H24M18 18H24"),
+    balao_ar:p("M24 5A13 13 0 0 1 37 18C37 26 30 29 28 34H20C18 29 11 26 11 18A13 13 0 0 1 24 5Z")+p("M24 5C18 11 18 26 22 34M24 5C30 11 30 26 26 34")+f("M19 37H29V43H19Z"),
+    disco:c(24,24,18)+c(24,24,6)+cf(24,24,2)+p("M24 11A13 13 0 0 1 37 24M24 37A13 13 0 0 1 11 24"),
+    tridente:p("M24 44V6M10 9V18A14 11 0 0 0 38 18V9")+f("M24 2L28 9H20Z")+f("M10 4L14 11H6Z")+f("M38 4L42 11H34Z")+p("M19 36H29"),
+    et:p("M24 6C34 6 40 13 40 21C40 32 30 42 24 42C18 42 8 32 8 21C8 13 14 6 24 6Z")+f("M13 20C19 20 22 24 22 29C16 29 13 25 13 20Z")+f("M35 20C29 20 26 24 26 29C32 29 35 25 35 20Z")+p("M21 36H27"),
+    passaro:p("M8 27C8 16 17 10 26 10C33 10 37 15 37 20L44 23L36 27C35 36 28 40 21 40C13 40 8 35 8 27Z")+p("M25 19L32 22")+cf(30,22.5,2)+p("M13 27C17 34 25 33 27 27")+p("M20 10L17 4M25 10L25 3"),
+    fichas:c(16,17,10)+c(32,17,10)+c(24,31,10)+cf(16,17,3)+cf(32,17,3)+cf(24,31,3),
+    aureola:p("M9 11A15 4.5 0 1 0 39 11A15 4.5 0 1 0 9 11Z")+c(24,31,12)+p("M18 29Q20 27 22 29M26 29Q28 27 30 29M19 35Q24 39 29 35"),
+    luva:p("M13 40V28C8 25 7 11 17 9C27 5 38 9 38 19C38 25 36 28 33 29V40Z")+p("M13 34H33")+p("M17 20C17 26 24 27 27 23")+p("M22 9V15M28 9V15"),
+    gol:p("M5 40V10H43V40")+p("M13 10V28M21 10V28M29 10V28M37 10V28M5 17H43M5 24H43")+cf(24,36,6),
+    balanca:p("M24 6V40M15 42H33M9 13H39")+f("M3 27L9 13L15 27A6 5 0 0 1 3 27Z")+p("M33 27L39 13L45 27A6 5 0 0 1 33 27Z"),
+    cambalhota:cf(34,12,4.5)+p("M29 18C21 15 13 21 14 30C15 37 23 39 28 35")+p("M27 20L33 28L41 26M28 35L36 41M20 36L12 42")+p("M8 22A17 17 0 0 1 20 7L16 4M20 7L16 11"),
+    tesouro:p("M6 22A9 11 0 0 1 15 11H33A9 11 0 0 1 42 22V40H6Z")+p("M6 24H42M14 11.500V40M34 11.500V40")+f("M20 20H28V31H20Z"),
+    fones:p("M8 30V24A16 16 0 0 1 40 24V30")+f("M5 27H14V41H9A4 4 0 0 1 5 37Z")+f("M34 27H43V37A4 4 0 0 1 39 41H34Z")+p("M21 34V25L28 23V32")+cf(19.5,34,2.2)+cf(26.5,32,2.2),
+    escudo:p("M24 5C29 9 35 10 41 10V23C41 33 33 40 24 44C15 40 7 33 7 23V10C13 10 19 9 24 5Z")+p("M16 24L22 30L33 18"),
+    fogao:p("M8 6H40V42H8Z")+p("M8 17H40")+cf(15,11.5,2.2)+cf(24,11.5,2.2)+cf(33,11.5,2.2)+p("M14 23H34V36H14Z")+f("M24 24C28 28 28 30 28 31A4 3.5 0 0 1 20 31C20 30 21 27 24 24Z"),
+    globo:c(24,24,18)+p("M6 24H42M24 6C15 14 15 34 24 42M24 6C33 14 33 34 24 42M9.5 14H38.500M9.5 34H38.5"),
+    carro:p("M4 32V25L10 22L15 12H33L38 22L44 25V32Z")+p("M10 22H38M24 12V22")+cf(13,34,5)+cf(35,34,5)+f("M39 24H44V28H39Z"),
+    carimbo:p("M18 6H30L28 14V22H20V14Z")+f("M11 22H37V31H11Z")+p("M8 36H40M8 42H40"),
+    mao:p("M14 27V13A3 3 0 0 1 20 13V9A3 3 0 0 1 26 9V11A3 3 0 0 1 32 11V16A3 3 0 0 1 38 16V30C38 39 32 44 25 44C18 44 15 40 11 34L6 26C8 22 12 23 14 27Z")+p("M20 13V23M26 11V23M32 16V24"),
+    jornal:p("M6 9H36V41H10A4 4 0 0 1 6 37Z")+p("M36 17H42V37A4 4 0 0 1 38 41")+f("M11 14H31V20H11Z")+f("M11 25H20V35H11Z")+p("M24 26H31M24 31H31M24 35H31"),
+    chuteira:p("M5 12L14 9L22 21L38 27C43 29 44 32 43 36H7C5 28 4 20 5 12Z")+p("M17 20L22 16M21 24L26 19M26 26L30 22")+f("M9 36H13V42H9Z")+f("M20 36H24V42H20Z")+f("M34 36H38V42H34Z"),
+    projetil:f("M24 4C30 10 32 16 32 22H16C16 16 18 10 24 4Z")+p("M16 22H32V38H16Z")+f("M14 38H34V43H14Z")+p("M7 14L4 11M7 24H3M41 14L44 11M41 24H45"),
+    caminhao:p("M3 13H28V34H3Z")+p("M28 20H37L44 27V34H28Z")+cf(12,36,4.5)+cf(35,36,4.5)+est(15.5,23,6,2.6)+f("M34 23H37L40 27H34Z"),
+    cachorro:p("M13 14C17 10 31 10 35 14L38 28C38 37 31 42 24 42C17 42 10 37 10 28Z")+f("M13 13L4 19L8 31L12 26Z")+f("M35 13L44 19L40 31L36 26Z")+cf(19,23,2)+cf(29,23,2)+f("M20 29H28L24 33Z")+p("M24 33V36M19 36Q24 40 29 36"),
+    piramide:p("M24 6L45 40H3Z")+p("M24 6L31 40")+p("M12.5 25H28.500M7.5 33H30")+cf(39,10,3.5)+p("M39 3V4.500M46 10H44.500M44 5L43 6"),
+    danca:cf(27,8,4.5)+p("M26 14L22 27L31 33L28 44M22 27L14 34L8 41M25 17L36 20L42 12M25 17L15 20L9 13")+p("M38 34L42 32M39 40L44 41"),
+    despertador:c(24,27,14)+p("M24 18V27L30 30")+f("M5 15A8 8 0 0 1 16 7Z")+f("M43 15A8 8 0 0 0 32 7Z")+p("M14 38L10 43M34 38L38 43"),
+    rebobina:f("M23 12V36L6 24Z")+f("M42 12V36L25 24Z")+p("M4 12V36"),
+    alianca:c(18,29,12)+c(31,29,12)+f("M13 9L18 15L23 9L20.5 5H15.500Z"),
+    loja:p("M7 20V42H41V20")+p("M5 20L9 7H39L43 20A5 5 0 0 1 33.5 20A5 5 0 0 1 24 20A5 5 0 0 1 14.5 20A5 5 0 0 1 5 20Z")+f("M19 29H29V42H19Z")+p("M12 27H14M34 27H36"),
     // Pixel Meme (em breve): quadradinhos, tela, lupa, mira, gráfico, alvo de pixels e pódio
     pixel:f("M8 8H18V18H8ZM30 8H40V18H30ZM19 19H29V29H19ZM8 30H18V40H8ZM30 30H40V40H30Z")+p("M8 8H40V40H8Z"),
     fliper:p("M14 42V10L18 5H30L34 10V42Z")+p("M17 11H31V24H17Z")+f("M20 14H23V17H20ZM25 18H28V21H25Z")+cf(20,31,2.4)+p("M27 29V33")+p("M10 42H38"),
@@ -123,10 +155,12 @@
     "moedas-1000":"saco","moedas-5000":"moedas",mesa:"sofa","troca-1":"troca","trocas-10":"caixa","trocas-50":"oculos","trocas-100":"bola",publicou:"camera",
     "publicou-10":"labios",visual:"tesoura","perfis-10":"olho","perfis-50":"porta","recados-10":"megafone","recados-50":"cadeira","comentarios-10":"balao",
     "comentarios-50":"baloes","votos-20":"estrela","votos-100":"coracao","link-aprovado":"tv","links-5":"caneta","memepedia-1":"livro","memepedia-25":"capelo",
-    "envio-aprovado":"vhs","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
+    "envio-aprovado":"vhs","envios-3":"chuteira","envios-10":"projetil","envios-25":"caminhao","envios-50":"cachorro","envios-100":"piramide","envios-mes-3":"danca","envios-meses-3":"despertador","envios-decadas-3":"rebobina","envios-meses-12":"alianca","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
     "verbetes-200":"lampada","linha-completa":"mapa","anos-10":"pegadas",decadas:"relogio","aleatorio-20":"dado",sobre:"pergaminho","sequencia-3":"caneca",
     "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
-    "pagina-404":"chinelo","pixel-1":"pixel","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"placa",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
+    "pagina-404":"chinelo","pixel-1":"pixel","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"placa",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata","todos-anos":"microfone","memes-anos-15":"balao_ar","memes-anos-todos":"disco","todos-anos-fim":"loja",
+    "juizo-1":"tridente","ano-1":"et","copa-1":"passaro","jogos-todos":"fichas","juizo-completo":"aureola","ano-10":"luva","copa-fases":"gol","juizo-30":"balanca","copa-campeao":"cambalhota","ano-25":"tesouro",
+    "patente-colaborador":"fones","patente-moderador":"escudo","patente-zap":"fogao","patente-viral":"globo","patente-lenda":"carro","mod-1":"carimbo","mod-25":"mao","mod-100":"jornal",platina:"diamante"};
   const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
   // ícone solto (lista, abas, avisos): o mesmo traço dos emblemas, na cor do texto ao lado
   const ico=(nome,tam,cls)=>`<svg class="cq-ico-s${cls?" "+cls:""}" viewBox="0 0 48 48" width="${tam||16}" height="${tam||16}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${G[nome]||G.estrela}</svg>`;
@@ -223,6 +257,7 @@
     let host=document.getElementById("cqAvisos");if(!host){host=document.createElement("div");host.id="cqAvisos";host.className="cq-avisos";host.setAttribute("aria-live","polite");document.body.appendChild(host)}
     const a=document.createElement("a");a.className="cq-aviso cq-av-"+r;a.href="perfil.html#conquista-"+encodeURIComponent(x.id);
     a.innerHTML=`<span class="cq-av-e">${emblema(x,{tam:58})}</span><span class="cq-av-t"><small>Conquista desbloqueada · ${esc(NOME_RAR[r])}</small><b>${esc(x.nome)}</b><span>${esc(x.desc)}</span></span>`;
+    a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();clearTimeout(t);sai();abrirMinha(x.id).then(ok=>{if(!ok)location.href=a.href})});
     host.appendChild(a);requestAnimationFrame(()=>a.classList.add("on"));som("conquista",r);
     const dur=r==="rara"?5600:4600;
     const sai=()=>{a.classList.add("sai");setTimeout(()=>a.remove(),reduz()?0:420)};
@@ -307,7 +342,7 @@
     for(let i=0;i<n;i++){const a=(i*137.5)%360,dist=38+((i*29)%48),tam=r==="mitica"?3+(i%4)*1.6:2.5+(i%3)*1.5;
       h+=`<i style="--a:${a.toFixed(1)}deg;--d:${dist}%;--t:${tam.toFixed(1)}px;--atraso:${((i*.37)%3).toFixed(2)}s;--dur:${(2.6+(i%5)*.55).toFixed(2)}s"></i>`}
     return `<span class="cq-zoom-fx" aria-hidden="true">${r==="lendaria"||r==="mitica"?'<span class="cq-zoom-aura"></span>':""}${r==="mitica"?'<span class="cq-zoom-aurora"></span>':""}<span class="cq-zoom-pts">${h}</span></span>`}
-  function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
+  function detalhe(x,origem,dono){if(!x)return;const de=()=>dono||donoConquistas();const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
     document.querySelector("dialog.cq-zoom")?.remove();
     const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
     d.innerHTML=`<div class="cq-zoom-in">${g?efeitos(r):""}<button type="button" class="cq-x" data-x aria-label="Fechar">✕</button>
@@ -316,7 +351,7 @@
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
       <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",15)} Em breve: chega com o jogo Pixel Meme, na Memepédia`:`${ico("cadeado",15)} Ainda bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
-      ${g&&donoConquistas().eu?`<div class="cq-shr">${logado()&&window.Api&&Api.publicar?`<button type="button" class="shrbtn" data-pub><span class="ci">${typeof icon==="function"?icon("share"):ico("camera",18)}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}
+      ${g&&de().eu?`<div class="cq-shr">${logado()&&window.Api&&Api.publicar?`<button type="button" class="shrbtn" data-pub><span class="ci">${typeof icon==="function"?icon("share"):ico("camera",18)}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}
         ${typeof carregarCompartilhar==="function"?`<button type="button" class="shrbtn shr-discord" data-shr><span class="ci">${typeof ICO_DISCORD==="string"?ICO_DISCORD:""}</span><span class="tx">Compartilhar no Discord<small>Imagem ou GIF da conquista</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}</div>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
     document.body.appendChild(d);d.showModal();som("conquistaPassa");
@@ -334,22 +369,35 @@
           <label for="cqPubL">Legenda (opcional)</label><textarea id="cqPubL" maxlength="140" rows="3" placeholder="Escreva algo sobre essa conquista…"></textarea><small id="cqPubN" aria-live="polite">140 caracteres restantes</small>
           <div class="cq-pubf-bt"><button type="button" class="cq-bt pri" data-pubok>Publicar no meu perfil</button><button type="button" class="cq-bt" data-pubx>Cancelar</button></div><p class="cq-pub-msg" role="status" aria-live="polite"></p></div>`;
         const t=caixa.querySelector("textarea");t.oninput=()=>{caixa.querySelector("#cqPubN").textContent=`${140-[...t.value].length} caracteres restantes`};t.focus();
-        caixa.querySelector("[data-pubx]").onclick=()=>{d.close();detalhe(x,origem)};
+        caixa.querySelector("[data-pubx]").onclick=()=>{d.close();detalhe(x,origem,dono)};
         caixa.querySelector("[data-pubok]").onclick=async ev=>{const b=ev.currentTarget,m=caixa.querySelector(".cq-pub-msg");b.disabled=true;m.textContent="Publicando…";
           try{await Api.publicar({conquista_id:x.id,legenda:t.value.trim()||null},{silencioso:true});som("conquistaPassa");
             try{document.dispatchEvent(new CustomEvent("ns:publicou",{detail:{tipo:"conquista",id:x.id}}))}catch(er){}
             m.textContent="Publicado no seu perfil!";if(typeof toast==="function")toast("Publicado no seu perfil!");
             caixa.querySelector(".cq-pubf-bt").innerHTML=`${u&&!/perfil\.html/.test(location.pathname)?`<a class="cq-bt pri" href="perfil.html?u=${encodeURIComponent(u.apelido)}">Ver no meu perfil</a>`:""}<button type="button" class="cq-bt" data-x>Fechar</button>`}
           catch(er){b.disabled=false;m.textContent=(er&&er.erro)||"Não consegui publicar agora."}};return}
-      const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();if(!dono.eu)return;sb.disabled=true;
-        carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:dono.apelido,gato:dono.gato,eu:dono.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
+      const sb=e.target.closest("[data-shr]");if(sb){const q=de();if(!q.eu)return;sb.disabled=true;
+        carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:q.apelido,gato:q.gato,eu:q.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
     d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
     d.addEventListener("close",()=>{setTimeout(()=>d.remove(),30);if(origem&&origem.isConnected&&origem.focus)try{origem.focus({preventScroll:true})}catch(e){}});
     d.querySelector("[data-x]").focus({preventScroll:true})}
 
+  // clique no aviso ou no sininho: abre a conquista de quem está logado aqui mesmo, sem passar pelo perfil.
+  // devolve false se não achar (aí quem chamou segue o link)
+  async function abrirMinha(id,nome){
+    const acha=r=>r&&r.itens&&r.itens.find(x=>x.ganha_em&&(id?x.id===id:x.nome===nome));
+    let r=ULTIMO,x=acha(r);
+    if(!x){if(!window.Api||!Api.conquistas||!logado())return false;
+      try{r=await Api.conquistas({silencioso:true})}catch(e){return false}ULTIMO=r;x=acha(r)}
+    if(!x)return false;
+    // já está vendo: não comemora de novo depois
+    const i=FILA.findIndex(f=>f.id===x.id);if(i>=0)FILA.splice(i,1);
+    if((r.nao_vistas||[]).includes(x.id)&&!VISTAS.has(x.id))marcar(x.id);
+    const u=SESSAO.usuario;detalhe(x,null,{apelido:u.apelido,gato:u.avatar_gato,eu:true});return true}
+
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
-  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",pixelmeme:"pixel",secretas:"interroga"};
+  const IC_GRUPO_N={especial:"coroa",envios:"vhs",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",jogos:"tridente",patentes:"escudo",pixelmeme:"pixel",secretas:"interroga"};
   const icGrupo=(gk,tam)=>ico(IC_GRUPO_N[gk]||"estrela",tam||18);
   const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
     kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,
@@ -443,5 +491,5 @@
   // a visita do dia pode ter saído antes deste arquivo carregar: confere uma vez quando a sessão estiver pronta
   (()=>{let n=0;const t=setInterval(()=>{if(logado()){clearInterval(t);agendar(1800)}else if(++n>40)clearInterval(t)},500)})();
 
-  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,ultimo:()=>ULTIMO};
+  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,abrirMinha,ultimo:()=>ULTIMO};
 })();

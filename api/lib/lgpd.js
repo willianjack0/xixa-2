@@ -69,8 +69,8 @@ export async function excluirConta(ctx, confirmar) {
     // conteúdo público fica, sem o nome: onde o apelido foi copiado como texto, troca pelo neutro
     await cli.query('UPDATE comentarios SET autor = $2 WHERE usuario_id = $1', [id, novo]);
     await cli.query('UPDATE links_sugeridos SET autor = $2, ip_hash = NULL WHERE usuario_id = $1', [id, novo]);
-    // memepedia_edicoes não tem usuario_id: casa pelo apelido atual (limite conhecido: edições de apelidos antigos não são alcançadas)
-    await cli.query('UPDATE memepedia_edicoes SET autor = $2, ip_hash = NULL WHERE lower(autor) = lower($1)', [u.apelido, novo]);
+    // memepedia_edicoes: pela conta e pelo apelido atual (edições antigas, sem usuario_id, só casam pelo apelido)
+    await cli.query('UPDATE memepedia_edicoes SET autor = $2, ip_hash = NULL WHERE lower(autor) = lower($1) OR usuario_id = $3', [u.apelido, novo, id]);
 
     await cli.query(
       `UPDATE usuarios SET apelido = $2, avatar_gato = '{}', usar_foto = false, perfil_layout = 'orkut', carta_favorita = NULL, meme_favorito = NULL, mostrar_trocas = false, conquistas_destaque = '{}', figurinhas_destaque = '{}', trocas_destaque = '{}', sons_epoca = NULL, alertas_epoca = NULL, linha_imersiva = NULL, novidades_vistas = '{}',

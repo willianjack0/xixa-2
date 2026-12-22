@@ -64,7 +64,7 @@ test("Moderação (mecanismo do dev: papel + data-gate): escondida para usuário
   assert.ok(!(await itens()).some((t) => t.includes("Moderação")), "menu sem Moderação");
   assert.strictEqual(await visivel(page, '[data-gate="moderador"]'), false, "Fila → escondido");
   await page.evaluate(() => openMod());
-  await page.waitForFunction(() => /só para moderadores/.test(document.body.innerText));
+  await page.waitForFunction(() => /moderação abre na patente Moderador/.test(document.body.innerText));
   assert.deepStrictEqual(erros, []);
   await ctx.close();
   for (const papel of ["moderador", "admin"]) {

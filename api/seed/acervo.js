@@ -35,14 +35,23 @@ const CATEGORIAS = [
   ['Zoeira', 'zoeira', '🤡'], ['Imagens', 'photo', '📸'], ['Esportes', 'sports', '⚽'], ['LGBTQIAPN+', 'star', '🏳️‍🌈']
 ];
 
-// common.js: RANKS. Permissões acumulam: cada patente herda as da anterior (ver exigePatente na Fase 2).
+// common.js: RANKS (a mesma lista). O que cada uma libera de verdade: enviar (Banda larga), salvar link (Colaborador), moderar quem tem
+// patente menor (Moderador, lib/moderacao.js) e desempatar (Dono de comunidade). As outras são só reconhecimento.
 const PATENTES = [
   ['discado', 'Discado', 0, '#9aa3b2', 'Navega no acervo, abre pacotes e coleciona cartas.', ['acervo.ver', 'album.usar', 'voto.dar', 'comentario.escrever']],
-  ['banda_larga', 'Banda larga', 150, '#2fbf5b', 'Pode enviar vídeos para o acervo.', ['envio.criar']],
+  ['banda_larga', 'Banda larga', 150, '#2fbf5b', 'Pode enviar memes (vídeos e fotos) para o acervo.', ['envio.criar']],
   ['colaborador', 'Colaborador', 500, '#2f86ff', 'Pode salvar o link de virais antigos que estão sem vídeo.', ['link.salvar']],
-  ['moderador', 'Moderador', 1500, '#a855f7', 'Modera envios de quem tem patente menor.', ['mod.fila', 'mod.edicoes', 'mod.remocoes', 'admin.feedback', 'admin.contribuidores', 'admin.comentarios', 'admin.log']],
-  ['dono', 'Dono de comunidade', 4000, '#f5b70a', 'Selo dourado no perfil e voto de minerva na moderação.', ['mod.desempate', 'admin.usuarios']],
-  ['lenda', 'Lenda da internet', 10000, '#ff3b47', 'Selo vermelho de lenda. Respeito máximo.', ['admin.regras']]
+  ['lan_house', 'Rato de lan house', 1000, '#0ea5a4', 'Passou da meia hora grátis e já tem máquina preferida.', []],
+  ['scrap', 'Só add com scrap', 1500, '#e0489b', 'Não aceita qualquer um: tem que deixar recado antes.', []],
+  ['moderador', 'Moderador', 2500, '#a855f7', 'Modera os memes e as edições da Memepédia de quem tem patente menor.', ['mod.fila', 'mod.edicoes']],
+  ['dono', 'Dono de comunidade', 4000, '#f5b70a', 'Selo dourado e voto de minerva: desempata a moderação.', ['mod.desempate']],
+  ['textao', 'Autor de textão', 6500, '#3b5bdb', 'Não discute: escreve um textão e sai andando.', []],
+  ['zap', 'Tio do Zap', 10000, '#16a34a', 'Bom dia, grupo! Repasse para 10 contatos.', []],
+  ['verificado', 'Verificado raiz', 15000, '#0891d1', 'Tem o selo de quem é verificado na zoeira.', []],
+  ['viral', 'Viral nacional', 22000, '#f97316', 'Saiu da bolha e foi parar no jornal da noite.', []],
+  ['patrimonio', 'Patrimônio da zoeira', 30000, '#b45309', 'Tombado pelo museu: não pode mais ser removido da internet.', []],
+  ['zoeira', 'Zoeira sem limites', 42000, '#d946ef', 'A zoeira nunca termina, e a prova é esta patente.', []],
+  ['lenda', 'Lenda da internet', 60000, '#ff3b47', 'Selo vermelho de lenda. Respeito máximo.', []]
 ];
 
 // common.js: ODDS, DUP_VALUE, REWARD, XP_GAIN, PACK_SIZE · album.html: PACKS, GOLD_ODDS

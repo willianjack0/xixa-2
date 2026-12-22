@@ -162,7 +162,7 @@ test('aprovar por consenso: cria o meme (sem raridade), paga autor (XP e moedas)
   const regras = Object.fromEntries((await q('SELECT chave, valor FROM regras_economia')).map((x) => [x.chave, x.valor]));
   assert.equal(await xpDe(autor), xp0[0] + regras.xp_ganho.envio_aprovado);
   assert.equal(await moedasDe(autor), moedas0 + regras.recompensa_moedas.envio_aprovado);
-  assert.equal(await xpDe(m1), xp0[1] + 3); assert.equal(await xpDe(m2), xp0[2] + 3);
+  assert.equal(await xpDe(m1), xp0[1] + 15); assert.equal(await xpDe(m2), xp0[2] + 15);
   for (const id of [autor, m1, m2]) { // cache == razão
     const [x] = await q('SELECT u.xp::int AS xp, u.moedas::int AS mo, COALESCE((SELECT sum(valor) FROM eventos_xp WHERE usuario_id = u.id),0)::int AS xr, COALESCE((SELECT sum(valor) FROM movimentos_moeda WHERE usuario_id = u.id),0)::int AS mr FROM usuarios u WHERE u.id = $1', [id]);
     assert.equal(x.xp, x.xr); assert.equal(x.mo, x.mr);
@@ -175,12 +175,13 @@ test('aprovar por consenso: cria o meme (sem raridade), paga autor (XP e moedas)
   assert.equal((await GET('/api/envios/meus', 'autor1')).json.itens[0].status, 'aprovado');
 });
 
-test('rejeitar por consenso: guarda o motivo, não cria meme e não paga ninguém', { skip }, async () => {
-  const [autor] = [await uid('spammer')], xp0 = await xpDe(autor);
+test('rejeitar por consenso: guarda o motivo, não cria meme, não paga o autor e paga quem moderou', { skip }, async () => {
+  const [autor, mo] = [await uid('spammer'), await uid('mod2')], xp0 = await xpDe(autor), xpM = await xpDe(mo);
   const idE = (await q("SELECT id FROM envios WHERE titulo = 'Spam 0'"))[0].id;
   await POST(`/api/mod/fila/${idE}/voto`, { voto: 'rejeitado', motivo: 'sem contexto' }, 'mod1');
   const r = await POST(`/api/mod/fila/${idE}/voto`, { voto: 'rejeitado' }, 'mod2');
   assert.equal(r.json.decidido, 'rejeitado');
+  assert.equal(await xpDe(mo), xpM + 15, 'recusar certo também vale XP');
   const [e] = await q('SELECT status, motivo, meme_id FROM envios WHERE id = $1', [idE]);
   assert.deepEqual(e, { status: 'rejeitado', motivo: 'sem contexto', meme_id: null });
   assert.equal(await xpDe(autor), xp0);

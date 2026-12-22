@@ -266,7 +266,7 @@ test("celular: a chave cabe no topo (escrito Imersão, 44 px) e o 'Ver todos os 
   assert.ok(b.h >= 44 && b.w >= 44, JSON.stringify(b)); assert.notStrictEqual(b.tx, "none", "mostra a palavra Imersão");
   assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersão", "sem emoji");
   assert.strictEqual(await page.$eval("#tl .sec-title > a", (e) => getComputedStyle(e).display), "none");
-  assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "block");
+  assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "flex");
   assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec), "imersiva por padrão também no celular");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();

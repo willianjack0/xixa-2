@@ -20,9 +20,9 @@ body.home .hd{background:var(--bg)}
 @keyframes ceuAnda{to{transform:translate3d(calc(-1*var(--p)),0,0)}}
 .ceu.fora .cm,.ceu.fora .pisca,.ceu.fora .rays,.limiar.fora .brasa,.limiar.fora .rochas::before,.limiar.fora .rochas::after{animation-play-state:paused}
 .ceu .est{position:absolute;left:0;top:68px;width:100%;height:620px}
-/* quase sempre quieta; o brilho dura cerca de 1 s a cada 9 a 18 s (--t), cada estrela num momento (--d) */
-.ceu .pisca{position:absolute;width:var(--e);height:var(--e);margin:calc(var(--e)/-2) 0 0 calc(var(--e)/-2);opacity:.45;transform:scale(.75);animation:ceuPisca var(--t) ease-in-out infinite var(--d)}
-@keyframes ceuPisca{0%,88%,100%{opacity:.45;transform:scale(.75)}94%{opacity:.85;transform:scale(1)}}
+/* paradas; o ceu.js acende uma de cada vez (.brilha), uma logo depois da outra */
+.ceu .pisca{position:absolute;width:var(--e);height:var(--e);margin:calc(var(--e)/-2) 0 0 calc(var(--e)/-2);opacity:.45;transform:scale(.75)}.ceu .pisca.brilha{animation:ceuPisca 1.15s ease-in-out}
+@keyframes ceuPisca{0%,100%{opacity:.45;transform:scale(.75)}45%{opacity:1;transform:scale(1.15)}}
 @media(max-width:1199px){.ceu .larga{display:none}}
 
 /* atrás dos memes */

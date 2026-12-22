@@ -21,6 +21,11 @@
     s.buffer=ruido(a);s.playbackRate.value=.8+Math.random()*.4;fl.type=tipo;fl.frequency.setValueAtTime(f,t0);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t0+d);fl.Q.value=q;
     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+ataque);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
     const out=saida(a,pan||(pan2!=null?.001:0));if(pan2!=null&&out.pan)out.pan.linearRampToValueAtTime(pan2,t0+d);s.connect(fl);fl.connect(g);g.connect(out);s.start(t0,Math.random());s.stop(t0+d+.05)}
+  // chiado contínuo (TV sem sinal): toca até chamar fim(); vol(v) ajusta na hora
+  function chiado(v){const a=ctx();if(!a)return null;const s=a.createBufferSource(),alto=a.createBiquadFilter(),baixo=a.createBiquadFilter(),g=a.createGain();
+    s.buffer=ruido(a);s.loop=true;alto.type="highpass";alto.frequency.value=700;baixo.type="lowpass";baixo.frequency.value=7500;g.gain.value=0;
+    const vol=(x,t=.08)=>g.gain.setTargetAtTime(x,a.currentTime,t);s.connect(alto);alto.connect(baixo);baixo.connect(g);g.connect(M);s.start(0,Math.random());vol(v);
+    return {vol,fim(){vol(0,.04);s.stop(a.currentTime+.3)}}}
   function brilho(t,n,base,v){for(let i=0;i<n;i++)tom({f:nota(base+[0,4,7,12,16,19,24][i%7]),t:t+i*.045,d:.35,tipo:"triangle",v,pan:Math.random()*1.4-.7})}
   function acorde(ns,t,d,tipo,v){ns.forEach(n=>{tom({f:nota(n),t,d,tipo,v,ataque:.02,det:-6});tom({f:nota(n),t,d,tipo:"sine",v:v*.7,ataque:.02,det:6})})}
   const seguro=fn=>function(){try{return fn.apply(null,arguments)}catch(e){}};
@@ -88,5 +93,6 @@
       if(c){[[84,.7],[84,.82],[88,.94],[91,1.1]].forEach(([n,t],i)=>tom({f:nota(n),t,d:i===3?1:.12,tipo:"square",v:.07}));acorde([60,67,72,76,79],1.1,2,"sawtooth",.03);
         for(let i=0;i<8;i++){const t=1.2+i*.11+Math.random()*.03;tom({f:nota(98),t,d:.08,tipo:"square",v:.05});tom({f:nota(103),t:t+.05,d:.25,tipo:"square",v:.05})}}})
   };
+  SOM.kit={tom,sopro,chiado,brilho,acorde,nota,seguro}; // peças para os sons dos jogos (jogos.js)
   window.SOM=SOM;
 })();

@@ -136,7 +136,7 @@ test("usuário comum logado: vê Ranking, Álbum e Enviar meme, mas NÃO a Moder
   assert.strictEqual(await page.evaluate(() => document.documentElement.dataset.papel), "logado");
   assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('[data-gate="moderador"]')).display), "none", "Fila → escondida");
   await page.evaluate(() => openMod()); // chamada direta também é barrada
-  await page.waitForFunction(() => /só para moderadores/.test(document.getElementById("toast").textContent));
+  await page.waitForFunction(() => /moderação abre na patente Moderador/.test(document.getElementById("toast").textContent));
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

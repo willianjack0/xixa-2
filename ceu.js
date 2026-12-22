@@ -1,5 +1,5 @@
 // Página inicial: do céu ao inferno. Desenha atrás do conteúdo (nada aqui recebe clique nem é lido por leitor de tela):
-// - .ceu: nuvens em duas camadas andando devagar para a esquerda, estrelas no modo noturno (com um brilho de vez em quando) e os raios do logo (#rays);
+// - .ceu: nuvens em duas camadas andando devagar para a esquerda, estrelas no modo noturno (brilham uma de cada vez) e os raios do logo (#rays);
 // - .meio: o céu descendo, atrás dos memes, até ficar laranja/vermelho (no noturno: estrelas soltas);
 // - .limiar: rochas com lava, fumaça subindo (canvas) e brasas, atrás dos "facts".
 // O fogo do rodapé vale para o site todo e fica no theme.css + renderFooter (common.js).
@@ -34,13 +34,23 @@ function camada(bolas,luz,corpo,yc,ala,frente){
   const tinta=ala?`<g fill="url(#${k}h)" style="mix-blend-mode:${ala.mistura}" opacity="${ala.forca}">${circulos}</g><g fill="url(#${k}v)">${circulos}</g>`:"";
   return `<svg viewBox="0 0 ${T} ${H}" preserveAspectRatio="none"><defs>${defs}${defsAla}<linearGradient id="${k}c" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yc}" y2="${H-60}">${paradas(corpo)}</linearGradient></defs><g fill="url(#${k}c)">${circulos}</g>${brilho}${tinta}</svg>`;
 }
-// estrelas: 110 pontinhos parados e 12 maiores que, de vez em quando, dão um brilho rápido (cada uma no seu tempo)
+// estrelas: 110 pontinhos parados e 12 maiores que brilham uma de cada vez, em ordem sorteada (brilhar)
 // [x em %, y em px, tamanho]; ficam nos vãos do topo, fora dos textos. As de baixo (y > 260) só aparecem em tela larga
 const ESTRELAS=[[40,112,1.1],[46,250,.7],[57,100,.55],[70,94,.9],[83,122,.5],[92,98,.7],[97.4,230,.8],[97,340,.5],[2.2,130,.6],[2.6,236,.45],[3,340,.5],[41.5,330,.45]];
 function estrelas(){
   const R=sorteio(3),pontos=Array.from({length:110},()=>`<circle cx="${(R()*T).toFixed()}" cy="${(12+R()*R()*560).toFixed()}" r="${(.6+R()*1.1).toFixed(2)}" opacity="${(.25+R()*.6).toFixed(2)}"/>`).join("");
   return `<svg class="est" viewBox="0 0 ${T} 900" preserveAspectRatio="xMidYMin slice"><g fill="#cfe4ff">${pontos}</g></svg>`+
-    ESTRELAS.map(([x,y,s])=>{const t=9+R()*9;return `<svg class="pisca${y>260?" larga":""}" viewBox="-16 -16 32 32" style="left:${x}%;top:${y}px;--e:${(s*30).toFixed()}px;--t:${t.toFixed(1)}s;--d:-${(R()*t).toFixed(1)}s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg>`}).join("");
+    ESTRELAS.map(([x,y,s])=>`<svg class="pisca${y>260?" larga":""}" viewBox="-16 -16 32 32" style="left:${x}%;top:${y}px;--e:${(s*30).toFixed()}px"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg>`).join("");
+}
+// uma estrela por vez: acende, apaga e só então vem a próxima. Passa por todas as que estão à vista antes de repetir; parada fora da tela ou em outra aba
+let filaE=[],ultE=null,relE=0;
+function brilhar(){
+  if(!ceu||ceu.classList.contains("fora")||document.hidden||raiz.dataset.theme!=="dark")return;
+  const V=[...ceu.querySelectorAll(".pisca")];if(V.some(e=>e.classList.contains("brilha")))return;
+  const vale=e=>e.isConnected&&e.style.visibility!=="hidden"&&e.getClientRects().length;
+  filaE=filaE.filter(vale);
+  if(!filaE.length){filaE=V.filter(vale).sort(()=>Math.random()-.5);if(filaE.length>1&&filaE[0]===ultE)filaE.push(filaE.shift())}
+  const e=ultE=filaE.shift();if(!e)return;e.classList.add("brilha");e.addEventListener("animationend",()=>e.classList.remove("brilha"),{once:true});
 }
 // atrás dos memes, à noite: poucas estrelas soltas e uma cadente, só no meio (nada atrás do título nem do "Enviar meme")
 function noite(){
@@ -73,6 +83,7 @@ function montar(){
   document.body.prepend(ceu,meio,limiar);
   ceu.insertBefore(rays,ceu.querySelector(".cm"));
   posicionar();[ceu,limiar].forEach(e=>obs.observe(e));fumaca(limiar);
+  clearInterval(relE);filaE=[];if(N&&!matchMedia("(prefers-reduced-motion:reduce)").matches)relE=setInterval(brilhar,1250);
 }
 // estrela que ficaria atrás de um texto do topo some (a frase de "Hoje na história da internet brasileira" muda de tamanho conforme o dia)
 function livrarTextos(){

@@ -29,9 +29,10 @@ import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 import { notificar } from '../lib/notificacoes.js';
 import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/personalidades.js';
+import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
 
 const MAX_ABERTOS = 5;
-const XP_ALINHADO_PADRAO = 3; // se regras_economia.xp_ganho não tiver "mod_alinhado"
+const XP_ALINHADO_PADRAO = 15; // se regras_economia.xp_ganho não tiver "mod_alinhado"
 
 const texto = (v, min, max) => (typeof v === 'string' && v.trim().length >= min && v.trim().length <= max ? v.trim() : null);
 
@@ -99,13 +100,16 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
   else if (resultado === 'ajuste') await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” precisa de um ajuste${porque}`, link);
   else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${porque}`, link);
 
-  if (resultado === 'aprovado') {
+  // quem enviou só ganha se aprovado; quem votou com o resultado ganha também na recusa (senão valeria a pena aprovar tudo). Ajuste não fecha o envio de vez.
+  if (resultado !== 'ajuste') {
     const regras = await carregarRegras(cli);
     const xpAlinhado = Number.isInteger(regras.xp_ganho.mod_alinhado) ? regras.xp_ganho.mod_alinhado : XP_ALINHADO_PADRAO;
     const premios = new Map(); // usuario_id -> { xp: [[valor, motivo]], moedas: [[valor, motivo]] }
     const dar = (id, tipo, valor, mot) => { const p = premios.get(id) || { xp: [], moedas: [] }; p[tipo].push([valor, mot]); premios.set(id, p); };
-    dar(envio.usuario_id, 'xp', regras.xp_ganho.envio_aprovado, 'envio_aprovado');
-    dar(envio.usuario_id, 'moedas', regras.recompensa_moedas.envio_aprovado, 'envio_aprovado');
+    if (resultado === 'aprovado') {
+      dar(envio.usuario_id, 'xp', regras.xp_ganho.envio_aprovado, 'envio_aprovado');
+      dar(envio.usuario_id, 'moedas', regras.recompensa_moedas.envio_aprovado, 'envio_aprovado');
+    }
     for (const v of votos.filter((x) => x.voto === resultado && x.moderador_id !== envio.usuario_id)) dar(v.moderador_id, 'xp', xpAlinhado, 'mod_alinhado');
     for (const id of [...premios.keys()].sort((a, b) => a - b)) { // ordem fixa: evita deadlock entre decisões simultâneas
       await travarUsuario(cli, id);
@@ -282,7 +286,7 @@ export default function registrar(r) {
   // (o voto continua cego: aprovações, pedidos de ajuste e recusas sem mensagem não aparecem)
   const RECUSAS = `(SELECT coalesce(json_agg(json_build_object('quem', mu.apelido, 'voto', v.voto, 'motivo', v.motivo, 'em', v.criado_em) ORDER BY v.criado_em), '[]'::json)
                  FROM votos_moderacao v JOIN usuarios mu ON mu.id = v.moderador_id WHERE v.envio_id = e.id AND v.voto IN ('rejeitado','duplicado') AND v.motivo IS NOT NULL)`
-  r.get('/api/mod/fila', async ({ res, pool, usuario }) => {
+  r.get('/api/mod/fila', async ({ res, pool, usuario, mod }) => {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
               to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.video_corte, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
@@ -290,7 +294,7 @@ export default function registrar(r) {
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
               (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos, ${RECUSAS} AS recusas
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
-        WHERE e.status = 'aberto' AND e.usuario_id <> $1 ORDER BY e.criado_em, e.id LIMIT 200`, [usuario.id]);
+        WHERE e.status = 'aberto' AND e.usuario_id <> $1 AND ${abaixoDoTeto('u', 2)} ORDER BY e.criado_em, e.id LIMIT 200`, [usuario.id, mod.teto]);
     // semelhantes: os 4 memes do acervo ou envios da fila mais parecidos, com a porcentagem (duplicado × parecido × outro meme)
     if (rows.length) {
       const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
@@ -298,16 +302,16 @@ export default function registrar(r) {
       for (const e of rows) e.semelhantes = maisParecidos(e, todos);
     }
     return send(res, 200, { itens: rows });
-  }, { papel: 'moderador' });
+  }, { moderacao: true });
 
-  // últimos envios recusados, com a mensagem de cada pessoa da equipe: todo moderador e admin lê
-  r.get('/api/mod/recusados', async ({ res, pool }) => {
+  // últimos envios recusados, com a mensagem de cada pessoa que moderou: quem modera lê (por patente, só os de quem tem patente menor)
+  r.get('/api/mod/recusados', async ({ res, pool, mod }) => {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.status, e.decidido_em, u.apelido AS autor, ${RECUSAS} AS recusas
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
-        WHERE e.status IN ('rejeitado','duplicado') ORDER BY e.decidido_em DESC NULLS LAST, e.id DESC LIMIT 30`);
+        WHERE e.status IN ('rejeitado','duplicado') AND ${abaixoDoTeto('u', 1)} ORDER BY e.decidido_em DESC NULLS LAST, e.id DESC LIMIT 30`, [mod.teto]);
     return send(res, 200, { itens: rows });
-  }, { papel: 'moderador' });
+  }, { moderacao: true });
 
   // voto: { voto: aprovado | rejeitado | ajuste | duplicado, motivo?: texto até 300 }. Pode trocar o voto enquanto o envio estiver aberto.
   r.post(/^\/api\/mod\/fila\/(\d{1,18})\/voto$/, async (ctx) => {
@@ -324,16 +328,16 @@ export default function registrar(r) {
         if (!e) throw new ErroNegocio(404, 'envio não encontrado');
         if (e.status !== 'aberto') throw new ErroNegocio(409, 'esse envio já foi decidido');
         if (Number(e.usuario_id) === Number(usuario.id)) throw new ErroNegocio(403, 'você não vota no próprio envio');
-        const { rows: [eu] } = await cli.query('SELECT papel FROM usuarios WHERE id = $1', [usuario.id]);
+        await conferirAutor(cli, ctx.mod, e.usuario_id); // patente maior modera patente menor
         const antes = (await cli.query('SELECT moderador_id, voto, motivo FROM votos_moderacao WHERE envio_id = $1 AND moderador_id <> $2', [e.id, usuario.id])).rows;
         await cli.query(
           `INSERT INTO votos_moderacao (envio_id, moderador_id, voto, motivo) VALUES ($1,$2,$3,$4)
            ON CONFLICT (envio_id, moderador_id) DO UPDATE SET voto = EXCLUDED.voto, motivo = EXCLUDED.motivo, criado_em = now()`,
           [e.id, usuario.id, b.voto, motivo]);
         const votos = [...antes.map((v) => ({ ...v, moderador_id: Number(v.moderador_id) })), { moderador_id: Number(usuario.id), voto: b.voto, motivo }];
-        // desempate: só vale o voto de um admin dado DEPOIS de já haver 2+ votos sem consenso
+        // desempate (voto de minerva): só vale o voto de um admin ou de quem é Dono de comunidade ou mais, dado DEPOIS de já haver 2+ votos sem consenso
         const dividido = antes.length >= 2 && !decidir(antes).resultado;
-        const d = decidir(votos, { desempate: dividido && eu.papel === 'admin' ? b.voto : null });
+        const d = decidir(votos, { desempate: dividido && ctx.mod.desempata ? b.voto : null });
         await auditar({ ...ctx, pool: cli }, 'envio.votar', 'envios:' + e.id, { voto: b.voto }); // no mesmo cliente: se a transação desfizer, o log some junto
         if (!d.resultado) return { decidido: null, votos: votos.length };
         const fim = await fechar(cli, ctx, e, votos, d.resultado, d.por);
@@ -348,7 +352,7 @@ export default function registrar(r) {
       if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message });
       throw e;
     }
-  }, { papel: 'moderador' });
+  }, { moderacao: true });
 
   // edição pelo moderador (no lugar de "pedir ajuste" ao autor): { campos do envio } — só os enviados mudam; valida igual ao envio.
   // O envio continua aberto e os votos de "ajuste" caem (o ajuste foi feito); os outros votos ficam. O autor é avisado.
@@ -365,6 +369,7 @@ export default function registrar(r) {
         if (!e) throw new ErroNegocio(404, 'envio não encontrado');
         if (e.status !== 'aberto') throw new ErroNegocio(409, 'esse envio já foi decidido');
         if (Number(e.usuario_id) === Number(usuario.id)) throw new ErroNegocio(403, 'você não edita o próprio envio pela moderação');
+        await conferirAutor(cli, ctx.mod, e.usuario_id);
         const ehImagem = e.tipo === 'imagem';
         // o envio como está + o que o moderador mudou, validado como um envio novo
         const atual = { tipo: e.tipo, titulo: e.titulo, ano: e.ano, data: e.data_txt, categorias: [e.categoria, ...(e.categorias || [])].filter(Boolean),
@@ -409,7 +414,7 @@ export default function registrar(r) {
       if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message, ...(e.campos ? { campos: e.campos } : {}) });
       throw e;
     }
-  }, { papel: 'moderador' });
+  }, { moderacao: true });
 
   // ---------- remoções (prazo de 72 h) ----------
   // público: dono do conteúdo pede a remoção (o botão do rodapé "Peça a remoção")

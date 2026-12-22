@@ -3,14 +3,14 @@
 // linha do tempo, perfis visitados, página 404 e código secreto) vêm de marcas que o site manda (POST /api/conquistas/evento),
 // validadas no servidor; como não dão prêmio, não há o que ganhar trapaceando.
 //  raridade: comum < rara < épica < lendária < mítica (quanto mais rara, mais bonita e mais longa a animação)
-//  grupo: album | trocas | comunidade | exploracao | frequencia | secretas | especial
+//  grupo: album | envios | trocas | comunidade | exploracao | frequencia | jogos | patentes | pixelmeme | secretas | especial
 //  meme: id do verbete da Memepédia que deu nome à conquista
 //  secreta: até ganhar, aparece como "???"
 //  em_breve: aparece na lista, bloqueada para todos, e ninguém ganha ainda (a métrica não existe). Fica de fora da platina.
 //    Para lançar: tire o em_breve e passe a contar a métrica em servico.js.
 // Nunca reaproveite um id: ele fica gravado em conquistas_usuario.
 export const RARIDADES = ['comum', 'rara', 'epica', 'lendaria', 'mitica'];
-export const GRUPOS = ['album', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'pixelmeme', 'secretas', 'especial'];
+export const GRUPOS = ['album', 'envios', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'jogos', 'patentes', 'pixelmeme', 'secretas', 'especial'];
 
 const c = (id, nome, desc, emoji, raridade, grupo, meme, metrica, meta = 1, extra = {}) => ({ id, nome, desc, emoji, raridade, grupo, meme, metrica, meta, ...extra });
 const S = { secreta: true };
@@ -44,9 +44,19 @@ export const CONQUISTAS = [
   c('votos-20', 'Classificando as Divas', 'Avaliou 20 memes.', '⭐', 'comum', 'comunidade', 'ladygaga-rihanna-katyperry-madonna-beyonce', 'votos', 20),
   c('link-aprovado', 'Sônia, Você Tá no YouTube!', 'Sugeriu um link de vídeo que foi aprovado.', '📺', 'rara', 'comunidade', 'sonia-no-youtube', 'links', 1),
   c('memepedia-1', 'Raciocínio Racional', 'Teve o primeiro texto publicado na Memepédia.', '📖', 'rara', 'comunidade', 'raciocinio-racional', 'memepedia', 1),
-  c('envio-aprovado', 'Vocês Vão Ter Que Me Engolir', 'Teve o primeiro meme aprovado no acervo.', '📼', 'epica', 'comunidade', 'zagallo-vao-ter-que-me-engolir', 'envios', 1),
   c('memepedia-25', 'Charles Henriquepédia', 'Teve 25 textos publicados na Memepédia.', '🎓', 'lendaria', 'comunidade', 'charles-henriquepedia', 'memepedia', 25),
-  c('envios-5', 'Me Dá Ibagens!', 'Teve 5 memes aprovados no acervo.', '👑', 'lendaria', 'comunidade', 'datena-me-da-imagens', 'envios', 5),
+  // ---- memes enviados e aprovados: degraus e volta todo mês ----
+  c('envio-aprovado', 'Vocês Vão Ter Que Me Engolir', 'Teve o primeiro meme aprovado no acervo.', '📼', 'epica', 'envios', 'zagallo-vao-ter-que-me-engolir', 'envios', 1),
+  c('envios-3', 'Vem Pro Fut!', 'Teve 3 memes aprovados no acervo.', '📣', 'epica', 'envios', 'vem-pro-fut-vem', 'envios', 3),
+  c('envios-5', 'Me Dá Ibagens!', 'Teve 5 memes aprovados no acervo.', '👑', 'lendaria', 'envios', 'datena-me-da-imagens', 'envios', 5),
+  c('envios-10', 'Casca de Bala', 'Teve 10 memes aprovados no acervo.', '💥', 'lendaria', 'envios', 'casca-de-bala', 'envios', 10),
+  c('envios-25', 'Carreta Furacão', 'Teve 25 memes aprovados no acervo.', '🚚', 'lendaria', 'envios', 'carreta-furacao', 'envios', 25),
+  c('envios-50', 'Vira-Lata Caramelo', 'Teve 50 memes aprovados no acervo.', '🐕', 'mitica', 'envios', 'vira-lata-caramelo', 'envios', 50),
+  c('envios-100', 'Eu Sou Faraó', 'Teve 100 memes aprovados no acervo.', '🔺', 'mitica', 'envios', 'eu-sou-farao', 'envios', 100),
+  c('envios-mes-3', 'Desenrola, Bate, Joga de Ladin', 'Teve 3 memes aprovados no mesmo mês.', '🕺', 'epica', 'envios', 'desenrola-bate-joga-de-ladin', 'envios_mes', 3),
+  c('envios-meses-3', 'Acorda, Pedrinho!', 'Teve memes aprovados em 3 meses diferentes.', '⏰', 'epica', 'envios', 'acorda-pedrinho', 'envios_meses', 3),
+  c('envios-decadas-3', 'Voltei Pra Te Arrasar', 'Teve memes aprovados de 3 décadas diferentes.', '⏪', 'epica', 'envios', 'pisponelly-voltei-pra-te-arrasar', 'envios_decadas', 3),
+  c('envios-meses-12', 'Um Ano de Namoro', 'Teve memes aprovados em 12 meses diferentes.', '💍', 'lendaria', 'envios', 'casal-dancando-1-ano-de-namoro', 'envios_meses', 12),
   // ---- exploração ----
   c('memes-25', 'Pipoca com Sal', 'Assistiu 25 memes diferentes.', '🍿', 'comum', 'exploracao', 'pipoca-com-sal-palhaco-cacarola', 'memes', 25),
   c('memes-100', 'Taca-le Pau Nesse Carrinho!', 'Assistiu 100 memes diferentes.', '🛒', 'rara', 'exploracao', 'taca-le-pau-marcos', 'memes', 100),
@@ -82,7 +92,32 @@ export const CONQUISTAS = [
   c('sobre', 'Quem Não Tem Dinheiro Conta História', 'Leu a história do Não Salvo em Sobre o projeto.', '📜', 'comum', 'exploracao', 'paulinho-gogo-conta-historia', 'sobre', 1),
   c('dias-100', 'Aguardem Mais 72 Horas', 'Visitou o museu em 100 dias diferentes.', '⏳', 'epica', 'frequencia', 'aguardem-72-horas', 'dias', 100),
   c('dias-365', 'Hoje É Dia de Rock, Bebê!', 'Visitou o museu em 365 dias diferentes.', '🎸', 'mitica', 'frequencia', 'hoje-e-dia-de-rock-bebe', 'dias', 365),
+  // ---- todos os anos juntos (dez/2026) ----
+  c('todos-anos', 'Rap dos Memes', 'Abriu a lista com os memes de todos os anos juntos.', '🎤', 'comum', 'exploracao', 'rap-dos-memes', 'todos_anos', 1),
+  c('memes-anos-15', 'Voar, Voar, Subir, Subir', 'Assistiu memes de 15 anos diferentes.', '🎈', 'rara', 'exploracao', 'voar-voar-subir-subir', 'memes_anos', 15),
+  c('memes-anos-todos', 'Bomba Patch: 100% Atualizado', 'Assistiu pelo menos um meme de cada ano da linha do tempo.', '💿', 'epica', 'exploracao', 'bomba-patch-100-atualizado', 'memes_anos_todos', 1),
+  // ---- jogos da página inicial (Juízo Final, Que ano foi isso? e Copa dos Memes) ----
+  c('juizo-1', 'Morre, Diabo!', 'Deu o primeiro veredito no Juízo Final.', '😈', 'comum', 'jogos', 'morre-diabo', 'juizo_votos', 1),
+  c('ano-1', 'Olha o Bicho Vindo!', 'Jogou a primeira partida de Que ano foi isso?', '👾', 'comum', 'jogos', 'olha-bicho-vindo-deadspace', 'ano_partidas', 1),
+  c('copa-1', 'Canarinho Pistola', 'Deu o primeiro voto na Copa dos Memes.', '🐤', 'comum', 'jogos', 'canarinho-pistola', 'copa_votos', 1),
+  c('jogos-todos', 'Topa Tudo Por Dinheiro', 'Jogou os três jogos da página inicial.', '🕹️', 'rara', 'jogos', 'topa-tudo-por-dinheiro-nao-consegue-ne-moises', 'jogos_jogados', 3),
+  c('juizo-completo', 'O Sangue de Jesus Tem Poder', 'Julgou todos os memes de um mesmo Juízo Final.', '😇', 'rara', 'jogos', 'o-sangue-de-jesus-tem-poder', 'juizo_completos', 1),
+  c('ano-10', 'Já Acabou, Jéssica?', 'Acertou 10 anos em uma só partida de Que ano foi isso?', '🥊', 'rara', 'jogos', 'ja-acabou-jessica', 'ano_acertos', 10),
+  c('copa-fases', 'Hoje Tem Gol do Gabigol', 'Votou nas quartas, na semifinal e na final da mesma Copa.', '🥅', 'rara', 'jogos', 'hoje-tem-gol-do-gabigol', 'copa_fases', 3),
+  c('juizo-30', 'Aceita Que Dói Menos', 'Ficou do lado do veredito final em 30 memes do Juízo Final.', '⚖️', 'epica', 'jogos', 'aceita-que-doi-menos', 'juizo_acertos', 30),
+  c('copa-campeao', 'A Cambalhota do Vampeta', 'Votou no meme campeão na final da Copa.', '🤸', 'epica', 'jogos', 'galvao-e-penta', 'copa_campeao', 1),
+  c('ano-25', 'Eu Zerei Todos!', 'Acertou 25 anos em uma só partida de Que ano foi isso?', '🏴‍☠️', 'lendaria', 'jogos', 'davy-jones-eu-zerei-todos', 'ano_acertos', 25),
+  // ---- patentes e moderação (a meta é o XP da patente: igual a PATENTES em seed/acervo.js) ----
+  c('patente-colaborador', 'Doidão do Napster', 'Chegou à patente Colaborador.', '🔗', 'comum', 'patentes', 'doidao-do-napster', 'xp', 500),
+  c('patente-moderador', 'Estou Sentindo uma Treta', 'Chegou à patente Moderador e abriu a Moderação.', '🛡️', 'rara', 'patentes', 'estou-sentindo-uma-treta', 'xp', 2500),
+  c('patente-zap', 'A Negociação do Fogão', 'Chegou à patente Tio do Zap.', '💬', 'epica', 'patentes', 'fogao-whatsapp-audio-compra-venda', 'xp', 10000),
+  c('patente-viral', 'Menos a Luiza, Que Está no Canadá', 'Chegou à patente Viral nacional.', '✈️', 'lendaria', 'patentes', 'luiza-esta-no-canada', 'xp', 22000),
+  c('patente-lenda', 'Stefhany Absoluta', 'Chegou à última patente: Lenda da internet.', '🚗', 'mitica', 'patentes', 'stefhany-crossfox', 'xp', 60000),
+  c('mod-1', 'Carimbo Miguel', 'Acertou a primeira decisão na Moderação.', '📮', 'rara', 'patentes', 'carimbo-miguel', 'mod_certas', 1),
+  c('mod-25', 'Para, Para, Para!', 'Acertou 25 decisões na Moderação.', '✋', 'epica', 'patentes', 'joao-kleber-para-para-para', 'mod_certas', 25),
+  c('mod-100', 'Isso É uma Vergonha!', 'Acertou 100 decisões na Moderação.', '📰', 'lendaria', 'patentes', 'boris-casoy-isso-e-uma-vergonha', 'mod_certas', 100),
   // ---- secretas ----
+  c('todos-anos-fim', 'Ficamos Fechado Dentro do Supermercado', 'Rolou até o fim da lista com os memes de todos os anos.', '🛒', 'epica', 'secretas', 'ficamos-fechado-dentro-do-supermercado', 'todos_anos_fim', 1, S),
   c('pagina-404', 'Cadê o Chinelo?', 'Achou a página que não existe (erro 404).', '🩴', 'rara', 'secretas', 'cade-o-chinelo', 'pagina404', 1, S),
   c('madrugada', 'Que Viagem É Essa, Véi?', 'Começou o dia no museu entre meia-noite e 5 da manhã.', '🌙', 'rara', 'secretas', 'que-viagem-e-essa-vei', 'madrugada', 1, S),
   c('jujubas-10', 'Cadê a Teté? Sumiu!', 'Achou a jujuba escondida 10 vezes.', '🍬', 'epica', 'secretas', 'sumiu-cade-cadeatete-tete', 'jujubas', 10, S),

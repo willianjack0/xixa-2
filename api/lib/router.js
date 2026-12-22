@@ -5,6 +5,7 @@ import { send, ehAdmin, ipDe } from './http.js';
 import { verificarCsrf, METODOS_SEGUROS } from './csrf.js';
 import { exigePatente } from './patente.js';
 import { exigePapel, papelDoUsuario, papelAtinge } from './papel.js';
+import { exigeModeracao } from './moderacao.js';
 import { FilaCheia } from './semaforo.js';
 
 // pg.Pool com connectionTimeoutMillis: "timeout exceeded when trying to connect" quando não há conexão livre a tempo
@@ -13,6 +14,7 @@ const ehSobrecarga = (e) => e instanceof FilaCheia || /timeout exceeded when try
 // Opções de rota: { autenticada: true } exige usuário (sessão do login Discord; stub só em dev/teste);
 //                   { patente: 'moderador' } além disso exige essa patente ou maior (calculada do XP, no servidor).
 //                   { papel: 'moderador' | 'admin' } exige esse papel (coluna usuarios.papel, lida do banco a cada chamada).
+//                   { moderacao: true } equipe OU patente Moderador+ pelo XP (lib/moderacao.js); a rota limita pelo ctx.mod.teto.
 // /api/admin/*: vale o token de emergência OU sessão de um usuário com papel admin.
 // Sessão por cookie + método que altera dados => CSRF obrigatório (header X-CSRF + Origin). Ver lib/csrf.js.
 export function criarRouter({ pool, adminToken = '', autenticar = null, extras = {} }) {
@@ -47,7 +49,7 @@ export function criarRouter({ pool, adminToken = '', autenticar = null, extras =
         const ctx = { req, res, url, ip, params, pool, adminToken, adminPorSessao, ...extras };
         // rotas abertas que querem saber quem está logado (sem exigir login): null quando não há sessão
         ctx.usuarioOpcional = async () => { try { return autenticar ? await autenticar(req, pool) : null; } catch { return null; } };
-        if (rota.autenticada || rota.patente || rota.papel) {
+        if (rota.autenticada || rota.patente || rota.papel || rota.moderacao) {
           const usuario = autenticar ? await autenticar(req, pool) : null;
           if (!usuario) return send(res, 401, { erro: 'login necessário' });
           if (usuario.banido) return send(res, 403, { erro: 'conta suspensa' });
@@ -59,6 +61,7 @@ export function criarRouter({ pool, adminToken = '', autenticar = null, extras =
           ctx.usuario = usuario;
           if (rota.patente && !(await exigePatente(rota.patente)(ctx))) return; // já respondeu 403
           if (rota.papel && !(await exigePapel(rota.papel)(ctx))) return; // já respondeu 403
+          if (rota.moderacao && !(await exigeModeracao(ctx))) return; // já respondeu 403
         }
         return await rota.tratador(ctx);
       }

@@ -30,6 +30,7 @@ async function usuario(apelido) {
 
 test('POST /api/links guarda o minuto do link; aprovados devolve { yt, inicio } só quando tem minuto', { skip }, async () => {
   const u = await usuario('link_minuto');
+  await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 500, 'teste', 'colab')", [u.id]); // salvar link: patente Colaborador
   const como = { headers: { 'X-Test-User': u.apelido } };
   assert.equal((await s.post('/api/links', { id: 'havaianas-de-pau', yt: 'AAAAAAAAAA1', inicio: 90 }, como)).status, 201);
   assert.equal((await s.post('/api/links', { id: 'o-pintinho-piu', yt: 'AAAAAAAAAA2', inicio: 'abc' }, como)).status, 201);

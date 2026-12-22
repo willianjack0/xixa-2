@@ -152,19 +152,33 @@ test("trocar o tema redesenha o céu (estrelas só no noturno), sem duplicar nad
   await fechar();
 });
 
-test("noite: sem lua nem constelações; as estrelas que brilham ficam fora dos textos e brilham só de vez em quando", opts, async () => {
+test("noite: sem lua nem constelações; as estrelas que brilham ficam fora dos textos", opts, async () => {
   for (const dia of ["2026-12-21", "2026-12-22"]) for (const [w, url] of [[1280, "index.html"], [1280, "index.html?ala=lgbt"], [1500, "index.html"], [1900, "index.html"], [1000, "index.html"], [820, "index.html"], [390, "index.html"], [390, "index.html?ala=lgbt"], [320, "index.html"]]) {
     const { page, fechar } = await abrir({ w, url, tema: "dark", dia });
     const r = await page.evaluate(() => {
       const E = [...document.querySelectorAll(".pisca")].filter((e) => getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden"), bate = [], it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const D = E.map((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(e).width) * .3]; });
       while (it.nextNode()) { const n = it.currentNode; if (!n.data.trim() || n.parentElement.closest("script,style,.ceu,.ala-faixa") || !n.parentElement.offsetParent || getComputedStyle(n.parentElement).visibility === "hidden") continue; const g = document.createRange(); g.selectNodeContents(n); for (const b of g.getClientRects()) if (D.some(([x, y, d]) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < d)) bate.push(n.data.trim().slice(0, 30)); }
-      return { bate, n: E.length, tempos: E.map((e) => parseFloat(getComputedStyle(e).animationDuration)), lua: document.querySelectorAll(".lua").length, linhas: document.querySelectorAll(".noite path").length };
+      return { bate, n: E.length, lua: document.querySelectorAll(".lua").length, linhas: document.querySelectorAll(".noite path").length };
     });
-    assert.deepStrictEqual(r.bate, [], `${dia} ${w}px ${url}`); assert.ok(r.n >= 6, `${w}px: ${r.n} estrelas`); assert.ok(r.tempos.every((t) => t >= 9), "intervalo longo"); assert.ok(new Set(r.tempos).size >= r.n - 1, "cada uma no seu tempo");
+    assert.deepStrictEqual(r.bate, [], `${dia} ${w}px ${url}`); assert.ok(r.n >= 6, `${w}px: ${r.n} estrelas`);
     assert.strictEqual(r.lua, 0); assert.strictEqual(r.linhas, 1, "só a estrela cadente");
     await fechar();
   }
+});
+
+test("noite: as estrelas brilham uma de cada vez, todas antes de repetir; quietas com movimento reduzido", opts, async () => {
+  const { page, fechar } = await abrir({ w: 390, tema: "dark" });
+  const r = await page.evaluate(async () => {
+    const E = [...document.querySelectorAll(".pisca")], ordem = [], vis = E.filter((e) => e.style.visibility !== "hidden" && e.getClientRects().length).length; let max = 0, ant = null;
+    const fim = performance.now() + 1250 * (vis + 1);
+    while (performance.now() < fim) { const b = E.filter((e) => e.classList.contains("brilha")); max = Math.max(max, b.length); if (b[0] && b[0] !== ant) ordem.push(E.indexOf(b[0])); ant = b[0] || null; await new Promise((k) => setTimeout(k, 25)); }
+    return { max, ordem, vis };
+  });
+  assert.strictEqual(r.max, 1, "nunca duas juntas"); assert.ok(r.ordem.length >= r.vis - 1, JSON.stringify(r)); const k = r.ordem.slice(0, r.vis - 1); assert.strictEqual(new Set(k).size, k.length, "sem repetir antes da hora");
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.evaluate(() => { document.documentElement.dataset.theme = "light"; }); await page.waitForTimeout(200); await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; }); await page.waitForTimeout(1600);
+  assert.strictEqual(await page.locator(".brilha").count(), 0);
+  await fechar();
 });
 
 test("ala LGBTQIAPN+: nuvens com arco-íris e fogo nas cores da bandeira; fora dela, não", opts, async () => {

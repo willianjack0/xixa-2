@@ -127,24 +127,49 @@ O cabeçalho mostra o gato, o nome e *Gato nível N* (nível = posição da pate
 ### 🏆 5.1. Ranking & Patentes
 - **Ranking da galera** (home, menu *Ranking*): lista ordenada por XP, calculada pelo servidor a partir do razão de XP (`GET /api/ranking?metrica=xp`).
 - **Ranking de colecionadores** (álbum): por cartas coletadas (`metrica=cartas`).
-- **6 patentes por XP**, e quem tem patente maior modera quem tem menor:
+- **14 patentes por XP**, cada uma com o seu emblema (`patentes.js`), que aparece no ranking, no perfil e na trilha de *Seu progresso*. A lista vive em `RANKS` (`common.js`) e em `PATENTES` (`api/seed/acervo.js`) e as duas precisam ser iguais:
 
 | Patente | XP | O que libera |
 |---|---|---|
 | Discado | 0 | Navegar no acervo, abrir pacotes e colecionar cartas |
-| Banda larga | 150 | Enviar vídeos para o acervo |
-| Colaborador | 500 | Salvar o link de virais antigos que estão sem vídeo |
-| Moderador | 1.500 | Moderar envios de quem tem patente menor |
-| Dono de comunidade | 4.000 | Selo dourado no perfil e voto de minerva na moderação |
-| Lenda da internet | 10.000 | Selo vermelho de lenda |
+| Banda larga | 150 | **Enviar memes** (vídeos e fotos) para o acervo |
+| Colaborador | 500 | **Salvar o link** de virais antigos que estão sem vídeo |
+| Rato de lan house | 1.000 | Emblema próprio |
+| Só add com scrap | 1.500 | Emblema próprio |
+| Moderador | 2.500 | **Moderar** os memes enviados e as edições da Memepédia de quem tem patente menor |
+| Dono de comunidade | 4.000 | **Voto de minerva:** desempata a moderação |
+| Autor de textão | 6.500 | Emblema próprio |
+| Tio do Zap | 10.000 | Emblema próprio |
+| Verificado raiz | 15.000 | Emblema próprio |
+| Viral nacional | 22.000 | Emblema próprio |
+| Patrimônio da zoeira | 30.000 | Emblema próprio |
+| Zoeira sem limites | 42.000 | Emblema próprio |
+| Lenda da internet | 60.000 | Emblema próprio |
 
-- **Como ganhar XP:** visita diária +10, abrir pacote +5, carta nova (2 a 60 conforme a raridade), envio aprovado +50, link antigo salvo +10, coleção completa +100 e cada moderação +15.
+- **Patente maior modera patente menor.** Ao chegar em **Moderador** (2.500 XP) a moderação abre sozinha, sem ninguém precisar promover, e a pessoa recebe um aviso explicando onde ela fica. A patente é calculada no servidor a cada chamada (`api/lib/moderacao.js`).
+
+| Quem | O que vê no painel (`/seppzone/`) |
+|---|---|
+| Patente Moderador ou maior (por XP) | Só a aba **Moderação**: fila de memes, edições da Memepédia e recusados, sempre de quem tem patente **menor**, e os próprios envios. Nunca decide o que é dela mesma nem o que é da equipe |
+| Papel `moderador` (dado por um admin) | Moderação completa (envios de todos, artes de cartas e pedidos de remoção), Memepédia e Pessoas e programas |
+| Papel `admin` | Tudo |
+
+- **Freio:** em *Usuários*, um admin pode **pausar a moderação** de alguém que chegou lá por XP. A pessoa continua com o XP e a patente; fica tudo no log.
+- **Como ganhar XP:** visita diária +10, abrir pacote +5, carta nova (2 a 60 conforme a raridade), envio aprovado +50, link antigo salvo +10, coleção completa +100, jujuba do dia +15, troca concluída +5 e cada moderação +15 (paga quando o envio é decidido e o seu voto foi o vencedor, tanto para aprovar quanto para recusar).
+
+### 🎖️ 5.2. Conquistas
+**98 conquistas** (e 7 do Pixel Meme, em breve), cada uma com o nome de um meme do acervo e um emblema próprio, da Comum à Mítica. O servidor confere tudo (`api/conquistas/`); elas não dão moedas nem XP. As mais novas:
+
+- **Jogos** (10): primeiro veredito, campanha completa e 30 acertos no Juízo Final; primeira partida, 10 e 25 acertos em *Que ano foi isso?*; primeiro voto, as três fases e o meme campeão na Copa; e jogar os três.
+- **Patentes e moderação** (8): chegar a Colaborador, Moderador, Tio do Zap, Viral nacional e Lenda da internet; acertar 1, 25 e 100 decisões na moderação.
+- **Memes aprovados** (11, em aba própria): 1, 3, 5, 10, 25, 50 e 100 memes aprovados; 3 no mesmo mês; em 3 e em 12 meses diferentes; e de 3 décadas diferentes.
+- **Todos os anos juntos** (4): abrir a lista completa, assistir memes de 15 anos diferentes, assistir um meme de cada ano e uma secreta.
 
 ### ☁️ 6. Envio de Vídeos, Anti-Duplicação e Moderação
-Os envios e a fila têm backend real (`api/routes/envios.js`): `POST /api/envios`, `GET /api/envios/meus`, fila em `/api/mod/fila` (quem modera também pode **ajustar o envio** com `PATCH /api/mod/fila/:id`: o envio continua na fila, os votos de "ajuste" caem e o autor é avisado; título em CAIXA ALTA é corrigido sozinho) e pedidos de remoção em `/api/remocoes`, com prazo de 72 h. **Dois votos iguais fecham o envio**; votos divididos esperam o desempate de um admin; as recompensas entram no razão de moedas e XP.
+Os envios e a fila têm backend real (`api/routes/envios.js`): `POST /api/envios`, `GET /api/envios/meus`, fila em `/api/mod/fila` (quem modera também pode **ajustar o envio** com `PATCH /api/mod/fila/:id`: o envio continua na fila, os votos de "ajuste" caem e o autor é avisado; título em CAIXA ALTA é corrigido sozinho) e pedidos de remoção em `/api/remocoes`, com prazo de 72 h. **Dois votos iguais fecham o envio**; votos divididos esperam o desempate de um **Dono de comunidade** (ou patente maior) ou de um admin; as recompensas entram no razão de moedas e XP.
 - **Enviar vídeo** (exige conta e patente Banda larga): link original (YouTube, TikTok, X, Instagram), nome, ano, categoria e contexto ("Conta pra quem não viveu"). Quem ainda não tem a patente vê uma tela explicando como ganhar XP.
 - **Anti-duplicação em tempo real:** o link é normalizado (YouTube, TikTok, X e Instagram viram um id) e comparado com acervo e fila; o nome é comparado por similaridade. Igual ou muito parecido bloqueia o envio; parecido pede confirmação.
-- **Fila de moderação:** envios reais de outros usuários, com aviso de possível duplicata; aprovar e recusar ficam liberados só para quem pode moderar.
+- **Fila de moderação:** envios reais de outros usuários, com aviso de possível duplicata; aprovar e recusar ficam liberados para a equipe e para quem chegou à patente Moderador, que só vê envios de quem tem patente menor (seção 5.1).
 - **Recompensas:** envio aprovado = +25 moedas e +50 XP; link antigo salvo = +5 moedas e +10 XP.
 
 ### 💬 7. Rodapé, Feedback e Aviso Legal
@@ -500,6 +525,7 @@ naosalvo-2/
 ├── gate.js                 # Barreira de login do site
 ├── cliente-economia.js     # Cliente da API de economia, álbum e ranking
 ├── nav.js                  # Analytics de navegação anônimo
+├── patentes.js             # Emblemas (SVG) das 14 patentes
 ├── common.js               # Sessão, criador de gatinho, XP/patentes/moedas,
 │                           #   ícones, tema, cabeçalho, rodapé e feedback
 ├── data.js                 # MEMES (283), YEAR_INFO e COLLECTIONS (11 coleções, 603 cartas)
@@ -555,7 +581,7 @@ naosalvo-2/
    - O nome é comparado por similaridade de texto (ignora acentos, artigos e "versão/HD"). A partir de 82% bloqueia o envio; entre 55% e 81% avisa e pede confirmação de que não é o mesmo vídeo.
 2. **Ciclo de moderação:**
    - Envios entram como pendentes com um ticket.
-   - Quem tem patente maior que a do autor (a partir de Moderador) pode aprovar ou recusar; a fila sinaliza possíveis duplicatas. Cada moderação vale +15 XP.
+   - Quem tem patente maior que a do autor (a partir de Moderador) pode aprovar ou recusar; a fila sinaliza possíveis duplicatas. Dois votos iguais decidem, um Dono de comunidade ou admin desempata, e cada voto vencedor vale +15 XP.
 3. **Gamificação e recompensas:**
    - 1 pacote grátis por dia (acumula até 7) e 1 pacote de boas-vindas.
    - Envio aprovado: +25 moedas e +50 XP. Link antigo salvo: +5 moedas e +10 XP. Coleção completa: +100 moedas e +100 XP.

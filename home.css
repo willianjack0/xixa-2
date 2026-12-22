@@ -352,7 +352,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 @media(max-width:760px){
   #tl .sec-title>a{display:none}                     /* "Ver memes de todos os anos" desce para o pé do cartão */
   .imv{min-height:44px;min-width:44px;padding:0 10px;gap:6px}
-  .vt-bottom{display:block;text-align:center;margin-top:12px;font:700 14px Inter,sans-serif;color:var(--brand-text);text-decoration:underline;min-height:44px;line-height:44px}
 }
 #tl[data-dec] .imv{background:#ffffffee;color:#13233a;border-color:#ffffff88}
 :root[data-theme="dark"] #tl[data-dec] .imv{background:#000000cc;color:#fff;border-color:#ffffff44}
@@ -367,7 +366,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec="90"]::after{content:"Melhor visualizado em 800x600 com Netscape Navigator 3.0   ·   Última atualização: 14/03/1998" / "";position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;color:#c0c0c0;font:12px "Times New Roman",serif;background:#00005a}
 #tl[data-dec="90"] .sec-title span{color:#ffff00;font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;text-shadow:2px 2px #000}
 #tl[data-dec="90"] .sec-title .ico{color:#0ff}
-#tl[data-dec="90"] .sec-title a{color:#0ff;text-decoration:underline}
 #tl[data-dec="90"] .decs{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;padding:3px}
 #tl[data-dec="90"] .decs button{border-radius:0;color:#000;font-family:"MS Sans Serif",Tahoma,sans-serif;border:2px solid;border-color:#fff #404040 #404040 #fff;background:#c0c0c0}
 #tl[data-dec="90"] .decs button.on{border-color:#404040 #fff #fff #404040;background:#a8a8a8;box-shadow:none;color:#000}
@@ -395,7 +393,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec="2000"] .stage::after{content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%2210.6%22 cy=%224.4%22 r=%222.7%22 fill=%22%232f7be5%22/%3E%3Cpath d=%22M6.1 13.6c0-3.6 2-5.6 4.5-5.6s4.5 2 4.5 5.6z%22 fill=%22%232f7be5%22/%3E%3Ccircle cx=%226%22 cy=%226.2%22 r=%222.9%22 fill=%22%233fb43a%22 stroke=%22%23fff%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M1 15.4c0-3.7 2.2-5.9 5-5.9s5 2.2 5 5.9z%22 fill=%22%233fb43a%22 stroke=%22%23fff%22 stroke-width=%22.8%22/%3E%3C/svg%3E") "  " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M2 11.4v2.8h12v-2.8%22 stroke=%22%23fff%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M8 1.6v8.2M4.6 6.6L8 10l3.4-3.4%22 stroke=%22%2357d14b%22 stroke-width=%222.2%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") "  " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M4.8 8v3h3%22 stroke=%22%23fff%22 stroke-width=%221%22 fill=%22none%22/%3E%3Crect x=%22.8%22 y=%221.6%22 width=%228%22 height=%226.2%22 rx=%22.9%22 fill=%22%23eef3fb%22/%3E%3Crect x=%221.9%22 y=%222.7%22 width=%225.8%22 height=%223.8%22 fill=%22%233a8ee6%22/%3E%3Crect x=%227.2%22 y=%227.8%22 width=%228%22 height=%226.2%22 rx=%22.9%22 fill=%22%23eef3fb%22/%3E%3Crect x=%228.3%22 y=%228.9%22 width=%225.8%22 height=%223.8%22 fill=%22%233a8ee6%22/%3E%3C/svg%3E") "  " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M1.8 5.8h3l4-3.4v11.2l-4-3.4h-3z%22 fill=%22%23eef3fb%22/%3E%3Cpath d=%22M11 5.4c1.2 1.4 1.2 3.8 0 5.2M12.9 3.8c2.1 2.4 2.1 6 0 8.4%22 stroke=%22%23eef3fb%22 stroke-width=%221.2%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") "    21:47" / "";display:flex;align-items:center;white-space:pre;position:absolute;right:0;bottom:0;z-index:2;height:38px;padding:0 14px 0 12px;color:#fff;font:12px/1 Tahoma,sans-serif;background:linear-gradient(180deg,#19a0f2 0,#0e86e0 15%,#0b78d4 85%,#0a64bd);border-left:1px solid #0a3f95;box-shadow:inset 1px 0 #44b6ff}
 #tl[data-dec="2000"] .sec-title span{color:#fff;text-shadow:1px 1px 2px #0008}
 #tl[data-dec="2000"] .sec-title .ico{color:#fff}
-#tl[data-dec="2000"] .sec-title a{color:#fff;background:#0a54d6;border:1px solid #fff8;border-radius:4px}
 #tl[data-dec="2000"] .decs{background:#ece9d8;border:1px solid #003c74;border-radius:6px}
 #tl[data-dec="2000"] .decs button{color:#0a246a;font-family:Tahoma,sans-serif;border-radius:4px}
 #tl[data-dec="2000"] .decs button.on{background:linear-gradient(#5dbb4a,#2e8b22);color:#fff;box-shadow:inset 0 1px #fff7}
@@ -425,7 +422,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 :root[data-theme="dark"] #tl[data-dec="2010"]::after{opacity:1;filter:none;content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22112%22 height=%2222%22 viewBox=%220 0 112 22%22%3E%3Cg fill=%22%23b0b3b8%22%3E%3Ccircle cx=%228%22 cy=%227%22 r=%223.4%22/%3E%3Cpath d=%22M1.5 19c0-4 3-6.4 6.5-6.4S14.5 15 14.5 19z%22/%3E%3Ccircle cx=%2215.5%22 cy=%228%22 r=%222.8%22 opacity=%22.85%22/%3E%3Cpath d=%22M12.5 13.4c.9-.6 2-.9 3-.9 3 0 5.3 2.1 5.3 5.5h-4.6c0-1.9-1.4-3.6-3.7-4.6z%22 opacity=%22.85%22/%3E%3Cpath d=%22M45 4h11.5c1.4 0 2.5 1.1 2.5 2.5v6c0 1.4-1.1 2.5-2.5 2.5H50l-3.6 3v-3H45c-1.4 0-2.5-1.1-2.5-2.5v-6C42.5 5.1 43.6 4 45 4z%22/%3E%3Cpath d=%22M40 8.3v5.2c0 2 1.6 3.6 3.6 3.6h.4v2.4l2.7-2.4h.6%22 fill=%22none%22 stroke=%22%23b0b3b8%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2296%22 cy=%2211%22 r=%228.2%22/%3E%3Cpath d=%22M88.5 9.5c2.5.4 3.8-1 3.4-3 1.6-.8 3.5-.3 4.4 1.3-.7 1.5.4 2.6 2 2.6 1-.9 2.3-.6 3.5.5M92 18c-.3-2 .9-3.2 2.8-3.2 1.1-.1 1.6-1.4 1.1-2.4M100.5 16c.1-1.3 1.1-2.1 2.6-2%22 fill=%22none%22 stroke=%22%23242526%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") / ""}
 #tl[data-dec="2010"] .sec-title span{color:#4b4f56;font-family:Arial,sans-serif}
 #tl[data-dec="2010"] .sec-title .ico{color:#4267b2}
-#tl[data-dec="2010"] .sec-title a{color:#365899}
 #tl[data-dec="2010"] .decs{background:#fff;border:1px solid #dddfe2;border-radius:3px}
 #tl[data-dec="2010"] .decs button{color:#4b4f56;font-family:Arial,sans-serif;border-radius:2px}
 #tl[data-dec="2010"] .decs button.on{background:#4267b2;color:#fff;box-shadow:none}
@@ -448,7 +444,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec="2020"]{background:radial-gradient(60% 80% at 0% 0%,#25f4ee33,transparent 60%),radial-gradient(60% 80% at 100% 100%,#fe2c5533,transparent 60%),#0b0b10;border:0;border-radius:22px;color:#fff}
 #tl[data-dec="2020"] .sec-title span{color:#fff}
 #tl[data-dec="2020"] .sec-title .ico{color:#25f4ee}
-#tl[data-dec="2020"] .sec-title a{color:#fff;background:#d4153f;border-radius:6px}
 #tl[data-dec="2020"] .decs{background:transparent;gap:18px;padding:0}
 #tl[data-dec="2020"] .decs button{color:#ffffffaa;background:none;border-radius:0;padding:0 4px;font-size:16px;font-weight:800}
 #tl[data-dec="2020"] .decs button.on{color:#fff;background:none;box-shadow:inset 0 -3px 0 #fff}
@@ -492,22 +487,20 @@ body:has(main .facts) .nsft2{margin-top:22px}
   --bg:#eaf6fd;--panel:#ffffff;--panel2:#f3faff;--sunk:#f6fbff;--line:#cfe4f3;--line2:#a9d3ee;--txt:#0b2a3a;--mut:#46636f;--mut-strong:#34505c;--faint:#546f7e;
   --brand-text:#0a6a9a;--brand-ink:#055669;--brand-soft:#e1f2fc;--gold-text:#946200}
 :root[data-theme="dark"] #tl[data-dec="90"] .imv{background:#c0c0c0;color:#000;border:0}
-:root[data-theme="dark"] #tl[data-dec="90"] a.vt-bottom.vt-bottom{background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 :root[data-theme="dark"] #tl[data-dec="2000"]{background:radial-gradient(circle at 86% 18%,#fffbe0 0 22px,#fffbe033 23px 34px,transparent 35px),radial-gradient(circle at 15% 25%,#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(circle at 60% 10%,#fff 1px,transparent 1.6px) 0 0/110px 110px,radial-gradient(140% 70% at 30% 115%,#1f4a1a 0 45%,transparent 45.5%),radial-gradient(120% 60% at 85% 120%,#183c14 0 45%,transparent 45.5%),linear-gradient(180deg,#050b24 0%,#0e2253 55%,#1d3b7a 75%)}
 :root[data-theme="dark"] #tl[data-dec="2000"]::before{display:none}
 /* tudo que fica em cima do céu usa as cores do tema claro (janela, cartões, abas, setas, chave Imersão) */
-:root[data-theme="dark"] #tl[data-dec="2000"] :is(.cur,.mini,.decs,.side .arw,.vt-bottom){color-scheme:light;
+:root[data-theme="dark"] #tl[data-dec="2000"] :is(.cur,.mini,.decs,.side .arw){color-scheme:light;
   --bg:#eaf6fd;--panel:#ffffff;--panel2:#f3faff;--sunk:#f6fbff;--line:#cfe4f3;--line2:#a9d3ee;--txt:#0b2a3a;--mut:#46636f;--mut-strong:#34505c;--faint:#546f7e;
   --brand-text:#0a6a9a;--brand-ink:#055669;--brand-soft:#e1f2fc;--gold-text:#946200}
 :root[data-theme="dark"] #tl[data-dec="2000"] :is(.cur,.mini,.decs){color:var(--txt)}
 :root[data-theme="dark"] #tl[data-dec="2000"] .imv{background:linear-gradient(180deg,#fff 0,#ece9d8 85%,#d6d0c0);color:#0a246a;border-color:#003c74}
-:root[data-theme="dark"] #tl[data-dec="2000"] a.vt-bottom.vt-bottom{background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 
 /* 2010: o feed no modo escuro */
 :root[data-theme="dark"] #tl[data-dec="2010"]{background:#18191a}
 :root[data-theme="dark"] #tl[data-dec="2010"]::before{background:#242526;color:#2d88ff;border-bottom-color:#3a3b3c}
 :root[data-theme="dark"] #tl[data-dec="2010"] .sec-title span,:root[data-theme="dark"] #tl[data-dec="2010"] .y,:root[data-theme="dark"] #tl[data-dec="2010"] .side,:root[data-theme="dark"] #tl[data-dec="2010"] .side b{color:#b0b3b8}
-:root[data-theme="dark"] #tl[data-dec="2010"] .sec-title a,:root[data-theme="dark"] #tl[data-dec="2010"] .y.on{color:#4599ff}
+:root[data-theme="dark"] #tl[data-dec="2010"] .y.on{color:#4599ff}
 :root[data-theme="dark"] #tl[data-dec="2010"] .decs{background:#242526;border-color:#3a3b3c}
 :root[data-theme="dark"] #tl[data-dec="2010"] .decs button{color:#e4e6eb}
 :root[data-theme="dark"] #tl[data-dec="2010"] .decs button.on{background:#1866d0;color:#fff}
@@ -523,7 +516,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 :root[data-theme="dark"] #tl[data-dec="2010"] .mini .card h3{color:#e4e6eb}
 /* 2010 no escuro: contraste reforçado (textos, ícones desenhados, trilho e bolinhas) */
 :root[data-theme="dark"] #tl[data-dec="2010"] .sec-title span,:root[data-theme="dark"] #tl[data-dec="2010"] .y,:root[data-theme="dark"] #tl[data-dec="2010"] .side,:root[data-theme="dark"] #tl[data-dec="2010"] .side b{color:#d0d4da}
-:root[data-theme="dark"] #tl[data-dec="2010"] .sec-title .ico,:root[data-theme="dark"] #tl[data-dec="2010"] .sec-title a,:root[data-theme="dark"] #tl[data-dec="2010"] .y.on,:root[data-theme="dark"] #tl[data-dec="2010"] .cur .lema{color:#8cc0ff}
+:root[data-theme="dark"] #tl[data-dec="2010"] .sec-title .ico,:root[data-theme="dark"] #tl[data-dec="2010"] .y.on,:root[data-theme="dark"] #tl[data-dec="2010"] .cur .lema{color:#8cc0ff}
 :root[data-theme="dark"] #tl[data-dec="2010"] .y::before{background:#4a5260!important;opacity:1}
 :root[data-theme="dark"] #tl[data-dec="2010"] .y:not(.on)::after{background:#8a93a0}
 :root[data-theme="dark"] #tl[data-dec="2010"] .cur::before{content:"Não Salvo\A há 12 anos · " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226.3%22 fill=%22none%22 stroke=%22%238cc0ff%22 stroke-width=%221.3%22/%3E%3Cpath d=%22M1.8 8h12.4M8 1.7c-2.4 3.4-2.4 9.2 0 12.6M8 1.7c2.4 3.4 2.4 9.2 0 12.6%22 stroke=%22%238cc0ff%22 stroke-width=%221.1%22 fill=%22none%22/%3E%3C/svg%3E") / "";color:#8cc0ff}
@@ -539,9 +532,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 @media(max-width:760px){:root[data-theme="dark"] #tl[data-dec="2000"]{background:radial-gradient(circle at 90% 26px,#fffbe0 0 12px,#fffbe033 13px 19px,transparent 20px),radial-gradient(circle at 15% 25%,#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(140% 70% at 30% 115%,#1f4a1a 0 45%,transparent 45.5%),linear-gradient(180deg,#050b24 0%,#0e2253 55%,#1d3b7a 75%)}}
 
 @media(prefers-reduced-motion:reduce){#tl[data-dec]{transition:none}}
-/* "Ver memes de todos os anos" no pé (celular) em cima do cenário: pílula sólida para ler bem em qualquer década */
-#tl[data-dec] .vt-bottom{position:relative;z-index:3;max-width:max-content;margin:12px auto 0;padding:0 18px;border-radius:99px;background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
-:root[data-theme="dark"] #tl[data-dec] .vt-bottom{background:#111;color:#fff;box-shadow:0 0 0 1px #ffffff33}
 /* "Hoje na história" ao lado do logo (no lugar dos Clássicos): vídeo grande à esquerda, texto à direita */
 /* "Hoje na história" ao lado do logo: a data num papiro à esquerda; vídeo, título e texto à direita */
 .hoje-top{--folha:158px;--folha-gap:14px;width:100%;max-width:560px;justify-self:center;margin-inline:auto}
@@ -762,3 +752,24 @@ body.home .hero p.hero-sub{max-width:460px;color:#062338;font-size:18px;font-wei
 @media(max-width:600px){body.home .hero p.hero-sub{font-size:17px}}
 /* espaço dos jogos reservado antes de carregarem, para a página não pular */
 #jogos{min-height:754px}@media(max-width:760px){#jogos{min-height:830px}}
+/* "Ver memes de todos os anos" na linha do tempo do início: o mesmo botão da linha do tempo completa (.lt-bus).
+   No computador fica ao lado da Imersão; no celular, no pé do cartão. Com a Imersão ligada, vira um botão da década. */
+#tl a.tl-todos{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 14px/1.2 Inter,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;text-shadow:none;white-space:nowrap;cursor:pointer;transition:border-color .15s,filter .15s}
+#tl a.tl-todos .ico{width:18px;height:18px;margin:0;color:inherit!important}
+#tl a.tl-todos:hover{border-color:var(--brand);background:var(--panel)}
+#tl a.tl-todos:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+#tl a.vt-bottom{display:none}
+@media(max-width:760px){#tl .sec-title>a.tl-todos{display:none}#tl a.vt-bottom{display:flex;position:relative;z-index:3;width:max-content;max-width:100%;margin:14px auto 0}}
+/* 90: botão cinza do Windows 95 */
+#tl[data-dec="90"] a.tl-todos{border:0;border-radius:0;background:#c0c0c0;color:#000;font:bold 14px Tahoma,"MS Sans Serif",sans-serif;box-shadow:inset -1px -1px #404040,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+#tl[data-dec="90"] a.tl-todos .ico{color:#000080!important}
+#tl[data-dec="90"] a.tl-todos:active{box-shadow:inset 1px 1px #404040,inset -1px -1px #fff,inset 2px 2px #808080}
+/* 2000: o verde do menu Iniciar do XP */
+#tl[data-dec="2000"] a.tl-todos{border:1px solid #1e5f17;border-radius:4px 14px 14px 4px;background:linear-gradient(#2f8423,#2a7d1f 45%,#1f6617);color:#fff;font:italic bold 15px "Trebuchet MS",Tahoma,sans-serif;box-shadow:inset 0 1px #ffffff88,inset 0 -2px 3px #0004,0 2px 6px #0005}
+/* 2010: botão azul do Facebook */
+#tl[data-dec="2010"] a.tl-todos{border:1px solid #365899;border-radius:4px;background:#4267b2;color:#fff;font:bold 14px Helvetica,Arial,sans-serif}
+:root[data-theme="dark"] #tl[data-dec="2010"] a.tl-todos{background:#1866d0;border-color:#1866d0}
+/* 2020: vermelho do TikTok, com o fantasma ciano */
+#tl[data-dec="2020"] a.tl-todos{border:0;border-radius:8px;background:#d4153f;color:#fff;font:800 14px Inter,sans-serif;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fff}
+#tl:is([data-dec="2000"],[data-dec="2010"],[data-dec="2020"]) a.tl-todos:hover{filter:brightness(1.12)}
+#tl[data-dec="2000"] .sec-title{position:relative;z-index:3} /* a nuvem passa por trás dos botões */

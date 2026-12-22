@@ -9,7 +9,7 @@ import { PAPEIS } from '../lib/papel.js';
 import { notificar, avisoCargo } from '../lib/notificacoes.js';
 
 const ID = /^\d{1,18}$/;
-const CAMPOS = 'id, apelido, papel, xp, moedas, banido, criado_em, ultimo_acesso';
+const CAMPOS = 'id, apelido, papel, xp, moedas, banido, criado_em, ultimo_acesso, moderacao_bloqueada, xp >= (SELECT xp_minimo FROM patentes WHERE id = \'moderador\') AS patente_modera';
 const escaparLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
 export default function registrar(r) {
@@ -58,6 +58,20 @@ export default function registrar(r) {
     const ORDEM = { usuario: 0, moderador: 1, admin: 2 };
     const av = ORDEM[b.papel] > ORDEM[u.papel] ? avisoCargo(b.papel) : null;
     if (av) await notificar(pool, u.id, 'cargo', av.texto, av.link, ctx.adminPorSessao?.id ?? null);
+    return send(res, 200, { ok: true, usuario: novo });
+  });
+
+  // freio da moderação por patente: { bloqueada: true|false, motivo? }. Não mexe no XP nem na patente; o papel da equipe não é afetado.
+  r.post(/^\/api\/admin\/usuarios\/(\d+)\/moderacao$/, async (ctx) => {
+    const { req, res, pool, params } = ctx;
+    const b = await lerJson(req);
+    if (!b || typeof b !== 'object' || Array.isArray(b) || typeof b.bloqueada !== 'boolean') return send(res, 400, { erro: 'envie { bloqueada: true | false }' });
+    const motivo = typeof b.motivo === 'string' ? b.motivo.trim().slice(0, 200) : '';
+    const u = await alvoDaAcao(ctx, params[0]);
+    if (!u) return;
+    if (u.moderacao_bloqueada === b.bloqueada) return send(res, 200, { ok: true, sem_mudanca: true, usuario: u });
+    const { rows: [novo] } = await pool.query(`UPDATE usuarios SET moderacao_bloqueada = $2 WHERE id = $1 RETURNING ${CAMPOS}`, [u.id, b.bloqueada]);
+    await auditar(ctx, b.bloqueada ? 'usuario.moderacao_bloquear' : 'usuario.moderacao_liberar', 'usuarios:' + u.id, motivo ? { motivo } : {});
     return send(res, 200, { ok: true, usuario: novo });
   });
 

@@ -258,7 +258,7 @@ test("moderação: 'Seus envios' mostra os envios da própria conta (a fila nunc
   const txt = await page.textContent("#p-moderacao");
   assert.match(txt, /Meu envio <img src=x onerror=window.__xss=1>/, "o título aparece como texto");
   assert.match(txt, /Rejeitado/); assert.match(txt, /já existe/);
-  assert.match(txt, /outra pessoa com papel de moderador precisa votar/);
+  assert.match(txt, /outra pessoa da moderação precisa votar/);
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
   assert.deepStrictEqual(erros, []);
   await ctx.close();

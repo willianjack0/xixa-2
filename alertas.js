@@ -27,14 +27,14 @@ const ALERTAS=[
   {som:"msn-chamar-atencao",id:"msn-nudge",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Cid chamou sua atenção!",s:sndNudge,shake:1},
   {som:"msn-entrou",id:"msn-nick",v:"msn",y:[2005,2009],ic:"user",ti:"",tx:"Lipe mudou o nick para ~*~ [ToKaNDo]: Restart ~*~",s:sndChime},
   {som:"msn-entrou",id:"msn-ouvindo",v:"msn",y:[2005,2009],ic:"music",ti:"",tx:"Cid está ouvindo: Calypso – Dançando Calypso",s:sndChime},
-  {som:"orkut",id:"ork-depo",v:"scrap",y:[2005,2009],ic:"heart",ti:"orkut",tx:"Você tem 3 depoimentos pendentes.",s:sndPop},
-  {som:"orkut",id:"ork-visita",v:"scrap",y:[2005,2009],ic:"user",ti:"orkut",tx:"Fulano visitou seu perfil.",s:sndPop},
+  {som:"orkut",id:"ork-depo",v:"scrap",y:[2005,2009],ic:"heart",ti:"nãorkut",tx:"Você tem 3 depoimentos pendentes.",s:sndPop},
+  {som:"orkut",id:"ork-visita",v:"scrap",y:[2005,2009],ic:"user",ti:"nãorkut",tx:"Fulano visitou seu perfil.",s:sndPop},
   {som:"orkut",id:"ork-sorte",v:"scrap",y:[2005,2009],ic:"star",ti:"sorte do dia",tx:"Um meme vai mudar o seu dia.",s:sndPop},
   {som:"moeda",id:"lan-5min",v:"lanw",y:[2004,2009],ic:"clock",ti:"LAN HOUSE",tx:"Faltam 5 minutos! Coloca mais R$ 1,00 aí, campeão.",s:sndCoin},
   {som:"moeda",id:"lan-fecha",v:"lanw",y:[2004,2009],ic:"volume",ti:"LAN HOUSE",tx:"Desliga o fone que a lan vai fechar.",s:sndCoin},
   // ===== Facebook / Twitter / fim do Orkut (2010–2012) =====
-  {som:"orkut",id:"ork-fb",v:"scrap",y:[2010,2012],ic:"user",ti:"orkut",tx:"Fulano saiu do Orkut e agora está no Facebook.",s:sndPop},
-  {som:"orkut",id:"scrap",v:"scrap",y:[2010,2012],ic:"comment",ti:"orkut",tx:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop},
+  {som:"orkut",id:"ork-fb",v:"scrap",y:[2010,2012],ic:"user",ti:"nãorkut",tx:"Fulano saiu do Nãorkut e agora está no Facebook.",s:sndPop},
+  {som:"orkut",id:"scrap",v:"scrap",y:[2010,2012],ic:"comment",ti:"nãorkut",tx:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop},
   {som:"facebook",id:"fb-colheita",v:"fb",y:[2010,2012],ic:"user",ti:"facebook",tx:"Tia Cida te convidou para jogar Colheita Feliz.",s:sndPop},
   {som:"facebook",id:"fb-cutucou",v:"fb",y:[2010,2013],ic:"user",ti:"facebook",tx:"Fulano te cutucou.",bt:"Cutucar de volta",ok:"Você cutucou Fulano de volta.",s:sndPop},
   {som:"twitter",id:"twt-baleia",v:"twt",y:[2010,2012],ic:"alert",ti:"Twitter está sobrecarregado",tx:"Muitos tweets! Tente novamente em instantes.",s:sndDing},
@@ -42,7 +42,7 @@ const ALERTAS=[
   // ===== WhatsApp / Facebook (2013–2016) =====
   {som:"whatsapp",id:"zap-familia",v:"zap",y:[2013,2016],ic:"comment",ti:"Família ❤",tx:"47 mensagens novas",s:sndPop},
   {som:"whatsapp",id:"zap-bomdia",v:"zap",y:[2013,2016],ic:"comment",ti:"Família ❤",tx:"Tia Neide: 🌻 Bom dia! Que Deus abençoe o seu dia.",s:sndPop},
-  {som:"whatsapp",id:"zap-corrente",v:"zap",y:[2013,2016],ic:"alert",ti:"Grupo da Firma",tx:"URGENTE: o WhatsApp vai ser pago, mande para 10 contatos!!",s:sndPop},
+  {som:"whatsapp",id:"zap-corrente",v:"zap",y:[2013,2016],ic:"alert",ti:"Grupo da Firma",tx:"URGENTE: o WhatSalvo vai ser pago, mande para 10 contatos!!",s:sndPop},
   {som:"facebook",id:"fb-marcou",v:"fb2",y:[2013,2016],ic:"photo",ti:"facebook",tx:"Fulano te marcou em uma foto.",s:sndPop},
   {som:"facebook",id:"fb-lembra",v:"fb2",y:[2015,2016],ic:"clock",ti:"Lembranças",tx:"Veja o que você postou há 3 anos.",s:sndPop},
   {som:"snapchat",id:"snap-print",v:"snap",y:[2013,2016],ic:"alert",ti:"Snapchat",tx:"Fulano tirou print da conversa!",s:sndDing},
@@ -52,22 +52,22 @@ const ALERTAS=[
   // ===== TikTok / Pix / lives (2017+) =====
   {som:"tiktok",id:"tt-pausa",v:"tt",y:[2018,2030],ic:"clock",ti:"",tx:"Você está assistindo há 2 horas. Que tal uma pausa?",bt:"Continuar assistindo",ok:"Tá bom, só mais um.",s:sndPop},
   {som:"whatsapp",id:"golpe",v:"zap",y:[2019,2030],ic:"comment",ti:"+55 11 9xxxx-xxxx",tx:"Oi mãe, troquei de número, salva esse.",s:sndPop},
-  {som:"instagram",id:"live",v:"igs",y:[2017,2030],ic:"video",ti:"instagram",tx:"Fulano começou uma transmissão ao vivo.",s:sndPop},
+  {som:"instagram",id:"live",v:"igs",y:[2017,2030],ic:"video",ti:"nãostagram",tx:"Fulano começou uma transmissão ao vivo.",s:sndPop},
   {som:"whatsapp",id:"zap-audio",v:"zap",y:[2016,2030],ic:"volume",ti:"Família ❤",tx:"Tia Neide enviou um áudio de 4:37.",s:sndPop},
   {som:"iphone",id:"wifi-vizinho",v:"ios",y:[2014,2030],ic:"culture",ti:"Wi-Fi",tx:"Conectado a “NET_VIZINHO_2G” (sem senha).",s:sndDing},
-  {som:"instagram",id:"story-crush",v:"igs",y:[2017,2030],ic:"eye",ti:"instagram",tx:"Seu crush viu seu story.",s:sndPop},
+  {som:"instagram",id:"story-crush",v:"igs",y:[2017,2030],ic:"eye",ti:"nãostagram",tx:"Seu crush viu seu story.",s:sndPop},
   {som:"twitter",id:"x-fora",v:"ios",y:[2024,2024],ic:"alert",ti:"X",tx:"Não foi possível carregar. O X está suspenso no Brasil.",s:sndDing},
   // ===== só fotos (por rede) =====
-  {som:"notificacao",id:"ftl-dia",v:"ftl",net:["fotolog"],ic:"photo",ti:"fotolog",tx:"Você já postou sua foto do dia. Volte amanhã!",s:sndDing},
-  {som:"notificacao",id:"ftl-cheio",v:"ftl",net:["fotolog"],ic:"comment",ti:"fotolog",tx:"Seu livro de visitas está cheio (20 assinaturas).",s:sndDing},
-  {som:"orkut",id:"ork-add",v:"scrap",net:["orkut"],ic:"comment",ti:"orkut",tx:"Fulano deixou um scrap: “me add aí!”",s:sndPop},
-  {som:"orkut",id:"ork-fake",v:"scrap",net:["orkut"],ic:"alert",ti:"orkut",tx:"Cuidado: este perfil pode ser fake.",s:sndPop},
-  {som:"orkut",id:"ork-comu",v:"scrap",net:["orkut"],ic:"user",ti:"orkut",tx:"Fulano te convidou para a comunidade “Eu odeio acordar cedo”.",s:sndPop},
+  {som:"notificacao",id:"ftl-dia",v:"ftl",net:["fotolog"],ic:"photo",ti:"nãotolog",tx:"Você já postou sua foto do dia. Volte amanhã!",s:sndDing},
+  {som:"notificacao",id:"ftl-cheio",v:"ftl",net:["fotolog"],ic:"comment",ti:"nãotolog",tx:"Seu livro de visitas está cheio (20 assinaturas).",s:sndDing},
+  {som:"orkut",id:"ork-add",v:"scrap",net:["orkut"],ic:"comment",ti:"nãorkut",tx:"Fulano deixou um scrap: “me add aí!”",s:sndPop},
+  {som:"orkut",id:"ork-fake",v:"scrap",net:["orkut"],ic:"alert",ti:"nãorkut",tx:"Cuidado: este perfil pode ser fake.",s:sndPop},
+  {som:"orkut",id:"ork-comu",v:"scrap",net:["orkut"],ic:"user",ti:"nãorkut",tx:"Fulano te convidou para a comunidade “Eu odeio acordar cedo”.",s:sndPop},
   {som:"tumblr",id:"tum-reblog",v:"tum",net:["tumblr"],ic:"reblog",ti:"tumblr",tx:"naosalvo reblogou seu post.",s:sndPop},
   {som:"tumblr",id:"tum-manut",v:"tum",net:["tumblr"],ic:"alert",ti:"tumblr",tx:"O Tumblr está em manutenção. Volte daqui a pouco.",s:sndDing},
-  {som:"instagram",id:"ig-filtro",v:"igs",net:["ig15"],ic:"photo",ti:"instagram",tx:"Aplicando filtro Valencia…",s:sndPop},
-  {som:"instagram",id:"ig-stories",v:"igs",net:["ig"],ic:"user",ti:"instagram",tx:"Fulano mencionou você nos stories.",s:sndPop},
-  {som:"instagram",id:"ig-close",v:"igs",net:["ig"],ic:"star",ti:"instagram",tx:"Você foi adicionado aos Melhores Amigos de alguém.",s:sndPop}
+  {som:"instagram",id:"ig-filtro",v:"igs",net:["ig15"],ic:"photo",ti:"nãostagram",tx:"Aplicando filtro Valencia…",s:sndPop},
+  {som:"instagram",id:"ig-stories",v:"igs",net:["ig"],ic:"user",ti:"nãostagram",tx:"Fulano mencionou você nos stories.",s:sndPop},
+  {som:"instagram",id:"ig-close",v:"igs",net:["ig"],ic:"star",ti:"nãostagram",tx:"Você foi adicionado aos Melhores Amigos de alguém.",s:sndPop}
 ];
 
 

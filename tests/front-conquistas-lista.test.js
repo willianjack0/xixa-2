@@ -28,7 +28,7 @@ const IT = [mk("pacotes-25", "Pegando Fogo", "Abriu 25 pacotes.", "rara", "album
   { id: "madrugada", nome: "???", desc: "Conquista secreta. Continue explorando o museu.", raridade: "rara", grupo: "secretas", secreta: true, ganha_em: null, pct: 2, meme: null, spoiler: { nome: "Que Viagem É Essa, Véi?" } }];
 const CQ = { total: IT.length, ganhas: 2, destaque: ["mitica"], destaque_escolhido: false, itens: IT, nao_vistas: [] };
 
-async function abrir(hash) {
+async function abrir(hash, pagina, notif, cq) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   const posts = [];
@@ -36,17 +36,17 @@ async function abrir(hash) {
     const req = route.request(), p = decodeURIComponent(new URL(req.url()).pathname).toLowerCase(), j = (s, o) => route.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
     if (req.method() === "POST" && p === "/api/publicacoes") { posts.push(req.postDataJSON()); return j(201, { id: "c1", tipo: "conquista" }); }
     if (p === "/api/eu") return j(200, { usuario: { id: 2, apelido: "Ana", avatar_gato: GATO, cadastro_completo: true }, patente: { id: "x", nome: "Discada", cor: "#888" }, moedas: 1, xp: 1, csrf: "t" });
-    if (p === "/api/conquistas") return j(200, CQ);
+    if (p === "/api/conquistas") return j(200, cq || CQ);
     if (p === "/api/perfil/ana/recados") return j(200, { itens: [] });
     if (p === "/api/perfil/ana") return j(200, { perfil: { apelido: "Ana", avatar_gato: GATO, layout: "orkut", membro_desde: "2026-11-01T12:00:00Z", eh_meu: true, figurinhas_destaque: [] }, patente: { id: "b", nome: "Banda larga", cor: "#2fbf5b" }, xp: 200, carta_favorita: null, meme_favorito: null, recados: 0, visitas: { total: 1, hoje: 1 },
       interacoes: { notas: { votos: 0 }, marcas: {}, minhas_marcas: [], toques: {} }, conquistas: CQ, album: { total: 120, tenho: 0, colecoes_completas: 0, colecoes: [{ id: "orkut", nome: "Orkut", total: 10, tenho: 0, completa: false }], cartas: [] },
       publicacoes: [{ id: "c9", tipo: "conquista", em: "2026-12-16T12:00:00Z", legenda: null, pode_apagar: true, conquista: IT[1] }], trocas: { mostrar: false } });
     if (p === "/api/carteira") return j(200, { usuario: { id: 2, apelido: "x" }, moedas: 1, xp: 1, pacotes: [] });
-    if (p === "/api/notificacoes") return j(200, { nao_lidas: 0, itens: [] });
+    if (p === "/api/notificacoes") return j(200, { nao_lidas: (notif || []).length, itens: notif || [] });
     return j(404, {});
   });
   const page = await ctx.newPage(); const erros = []; page.on("pageerror", (e) => erros.push(e.message));
-  await page.goto(base + "/perfil.html?u=Ana" + (hash || ""));
+  await page.goto(base + (pagina || "/perfil.html?u=Ana") + (hash || ""));
   return { ctx, page, erros, posts };
 }
 
@@ -83,5 +83,33 @@ test("lista: quase lá com a legenda, lista/grade guardada, revelar o nome das s
   await page.click("[data-revelar=madrugada]"); assert.match(t, /Conquista secreta\. Continue explorando/, "a legenda continua secreta");
   await page.keyboard.press("Escape");
   assert.ok(await page.$("#pf .pcq"), "publicação da conquista no perfil");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("clicar na notificação de conquista abre o pop-up na página atual, sem ir para o perfil", opts, async () => {
+  const em = "2026-12-20T10:00:00Z", notif = [{ id: "1", tipo: "conquista", texto: "Conquista desbloqueada: Unicórnio", link: "/perfil.html#conquista-mitica", lida: false, criada_em: em },
+    { id: "2", tipo: "conquista", texto: "Conquista desbloqueada: Pegando Fogo", link: "/perfil.html#conquistas", lida: false, criada_em: em },
+    { id: "3", tipo: "conquista", texto: "Conquista desbloqueada: Sumida", link: "/perfil.html#conquista-sumida", lida: false, criada_em: em }];
+  const { ctx, page, erros } = await abrir("", "/sobre.html", notif);
+  for (const [id, nome] of [["1", "Unicórnio"], ["2", "Pegando Fogo"]]) {
+    await page.click("#ntB"); await page.click(`[data-nt="${id}"]`);
+    await page.waitForSelector("dialog.cq-zoom[open]");
+    assert.equal(await page.textContent("dialog.cq-zoom h2"), nome);
+    assert.ok(await page.$("dialog.cq-zoom .shrbtn"), "é minha: dá para compartilhar");
+    assert.match(page.url(), /sobre\.html/); assert.ok(await page.$eval("#ntP", (p) => p.hidden));
+    await page.keyboard.press("Escape"); await page.waitForSelector("dialog.cq-zoom", { state: "detached" });
+  }
+  // se a conquista não existir mais, segue o link como antes
+  await page.click("#ntB"); await page.click('[data-nt="3"]'); await page.waitForURL(/perfil\.html/);
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("o aviso que desce no topo também abre o pop-up na hora", opts, async () => {
+  const { ctx, page, erros } = await abrir("", "/sobre.html", [], { ...CQ, nao_vistas: ["pacotes-25"] });
+  await page.click(".cq-aviso", { timeout: 15000 });
+  await page.waitForSelector("dialog.cq-zoom[open]");
+  assert.equal(await page.textContent("dialog.cq-zoom h2"), "Pegando Fogo");
+  assert.match(page.url(), /sobre\.html/);
+  if (process.env.FOTO) { await page.waitForTimeout(900); await page.screenshot({ path: process.env.FOTO }); }
   assert.deepStrictEqual(erros, []); await ctx.close();
 });

@@ -23,12 +23,15 @@ export default function registrar(r) {
     return send(res, 200, out, { 'Cache-Control': 'public, max-age=120' });
   });
 
-  r.post('/api/memepedia', async ({ req, res, pool, ip, chaveHmac }) => {
+  r.post('/api/memepedia', async ({ req, res, pool, ip, chaveHmac, usuarioOpcional }) => {
     if (limited('mp:' + ip, 12)) return send(res, 429, { erro: 'Muitos envios seguidos. Aguarde um pouco.' });
     const b = await lerJson(req);
     if (b === undefined) return send(res, 400, { erro: 'json inválido' });
     if (b['bot-field']) return send(res, 201, { ok: true });
-    const id = String(b.id || ''), campo = String(b.campo || ''), texto = cleanTexto(b.texto, 2000), autor = clean(b.autor, 20);
+    const id = String(b.id || ''), campo = String(b.campo || ''), texto = cleanTexto(b.texto, 2000);
+    // com conta, quem assina é a conta (o usuario_id diz a patente de quem escreveu); sem conta, o nome digitado
+    const conta = await usuarioOpcional(), dono = conta && !conta.banido ? (await pool.query('SELECT id, apelido FROM usuarios WHERE id = $1', [conta.id])).rows[0] : null;
+    const autor = dono && dono.apelido || clean(b.autor, 20);
     let fonte = clean(b.fonte, 300);
     if (!VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
     if (!CAMPOS_MEMEPEDIA.includes(campo)) return send(res, 422, { erro: 'Campo inválido.' });
@@ -40,8 +43,8 @@ export default function registrar(r) {
       "SELECT count(*)::int AS n FROM memepedia_edicoes WHERE meme_id = $1 AND ip_hash = $2 AND status = 'pendente'", [id, ipHash]);
     if (qt.n >= EDICOES_PENDENTES_POR_IP) return send(res, 429, { erro: 'Você já tem edições deste meme esperando a moderação.' });
     try {
-      await pool.query('INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, ip_hash) VALUES ($1,$2,$3,$4,$5,$6)',
-        [id, campo, texto, fonte || null, autor, ipHash]);
+      await pool.query('INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, ip_hash, usuario_id) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+        [id, campo, texto, fonte || null, autor, ipHash, dono ? dono.id : null]);
     } catch (e) {
       if (e.code === '23503') return send(res, 404, { erro: 'meme não encontrado' });
       throw e;
@@ -65,8 +68,8 @@ export default function registrar(r) {
     const { rows: [u] } = await pool.query('SELECT apelido FROM usuarios WHERE id = $1', [usuario.id]);
     try {
       await pool.query(
-        "INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, status, revisado_em) VALUES ($1,$2,$3,$4,$5,'aprovado',now())",
-        [id, campo, texto, fonte || null, u.apelido]);
+        "INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, status, revisado_em, usuario_id) VALUES ($1,$2,$3,$4,$5,'aprovado',now(),$6)",
+        [id, campo, texto, fonte || null, u.apelido, usuario.id]);
       await auditar(ctx, 'memepedia.direto', 'memes:' + id, { campo, fonte: fonte || null });
     } catch (e) {
       if (e.code === '23503') return send(res, 404, { erro: 'meme não encontrado' });
@@ -97,10 +100,11 @@ export default function registrar(r) {
  * somentePendente: só decide edição que ainda está pendente (409 senão). O UPDATE é condicional ao status lido: duas decisões
  * ao mesmo tempo não se atropelam (a segunda recebe 409). Devolve { status, corpo } para quem chama responder.
  */
-export async function decidirEdicao(ctx, id, st, { somentePendente = false } = {}) {
+export async function decidirEdicao(ctx, id, st, { somentePendente = false, conferir = null } = {}) {
   const { pool } = ctx;
-  const { rows: [antes] } = await pool.query('SELECT id, meme_id, campo, status FROM memepedia_edicoes WHERE id = $1', [id]);
+  const { rows: [antes] } = await pool.query('SELECT id, meme_id, campo, status, usuario_id FROM memepedia_edicoes WHERE id = $1', [id]);
   if (!antes) return { status: 404, corpo: { erro: 'não encontrado' } };
+  if (conferir) await conferir(antes);
   if (somentePendente && antes.status !== 'pendente') return { status: 409, corpo: { erro: 'essa edição já foi decidida' } };
   if (antes.status !== st) {
     const { rowCount } = await pool.query('UPDATE memepedia_edicoes SET status = $1, revisado_em = now() WHERE id = $2 AND status = $3', [st, id, antes.status]);

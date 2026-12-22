@@ -4,7 +4,7 @@ Continuação da Fase 3 de `PLANO-IMPLEMENTACAO.md`. Começa pelo backend; o fro
 
 ## Regras de acesso (decididas)
 
-- **Papel** (`usuarios.papel`): `usuario` < `moderador` < `admin`. É separado da patente (XP): a patente é mérito, o papel é permissão.
+- **Papel** (`usuarios.papel`): `usuario` < `moderador` < `admin`. É separado da patente (XP): a patente é mérito, o papel é permissão. Única exceção (22/12/2026): a patente Moderador ou maior abre a aba Moderação do painel, só com memes e Memepédia de quem tem patente menor (`api/lib/moderacao.js`).
 - O primeiro admin é o usuário `yorkshiremaconhadoa` (definido na migração 017, uma vez, só se a conta existir).
 - Usuário comum **não vê** a aba Moderação. Sessão deslogada **não vê** Ranking, Álbum, Moderação nem Enviar meme (o menu esconde e a página manda para o login; a API já responde 401 nas rotas autenticadas).
 - O servidor é a autoridade: o front só esconde; toda rota confere o papel no banco a cada chamada.

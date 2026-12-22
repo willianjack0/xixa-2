@@ -91,7 +91,7 @@ const sndBtn=()=>`<button class="snd" data-act="snd" aria-pressed="${SND.on}" ti
 const alrBtn=(m,nat)=>{const on=typeof alertasLigados==="function"?alertasLigados(m):true;return`<button class="snd alr${nat?" nat":""}" data-act="alr" aria-pressed="${on}" title="Alertas da época: ${on?"ligados":"desligados"}">${icon(on?"bell":"bellOff")}<span>Alertas</span></button>`};
 const ctlBtns=m=>sndBtn()+alrBtn(m);
 const headBar=(e,m)=>{
-  const logo=`<span class="yl ylt" role="img" aria-label="YouTube"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" class="tela"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg><b>YouTube</b></span>`,snd=ctlBtns(m),x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
+  const logo=`<span class="yl ylt" role="img" aria-label="NãoTube"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" class="tela"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg><b>NãoTube</b></span>`,snd=ctlBtns(m),x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
   if(e===1)return`<header class="yh1"><div class="t1">${logo}<div class="lk"><a>Cadastre-se</a> | <a>Login</a> | <a>Ajuda</a>${snd}${x}</div></div><nav><a class="on">Vídeos</a><a>Categorias</a><a>Canais</a><a>Comunidade</a></nav><div class="sr"><input placeholder="" aria-label="Pesquisar vídeos"><button>Pesquisar</button><a href="#" data-act="env">Enviar vídeos</a></div></header>`;
   if(e===2)return`<header class="yh2">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button>Pesquisar</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk">${snd}${x}</div></header>`;
   if(e===3)return`<header class="yh3">${logo}<div class="sr"><input aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><a class="up" href="#" data-act="env">Enviar</a><div class="lk">${snd}${x}</div></header>`;
@@ -165,12 +165,12 @@ function videoPage(m,rel){
   const e=vEra(m.y),T=escapeHtml(m.t),pl=playerHTML(m,true);
   const vw=`<span class="vwc" data-views></span>`;
   if(e===0)return`<div class="xp">
-    <div class="xpw wmp"><div class="xtb"><span>${icon("video","xi")}${escapeHtml(m.id)}.wmv - Reprodutor de Mídia</span><span class="xc"><i>_</i><i>□</i><b data-act="close">✕</b></span></div>
+    <div class="xpw wmp"><div class="xtb"><span>${icon("video","xi")}${escapeHtml(m.id)}.wmv - Reprodutor de Mídia Perdida</span><span class="xc"><i>_</i><i>□</i><b data-act="close">✕</b></span></div>
       <div class="xmn"><span>Arquivo</span><span>Exibir</span><span>Reproduzir</span><span>Ferramentas</span><span>Ajuda</span><span class="xctl">${ctlBtns(m)}</span></div>
       <div class="xbody">${pl}</div>
       <div class="xinfo"><h2>${T}</h2><p>${descTxt(m)}</p><div class="xmeta">Recebido por e-mail em ${dNum(m)} · ${escapeHtml(m.c)} · ${vw}</div>
         <div class="xrt"><b>Gostou? Dê sua nota antes de encaminhar para 10 amigos:</b><div data-rt></div><button class="xsh" data-act="share">${icon("mail","in")}Encaminhar link</button></div>${linkBox(m)}${btns(m.y)}</div></div>
-    <div class="xtask"><span class="xstart">iniciar</span><span class="xt on">${icon("video","xi")}Reprodutor de Mídia</span><span class="xtray">${icon("culture","xi")}Conectado a 52,0 Kbps <b data-clock></b></span></div></div>`;
+    <div class="xtask"><span class="xstart">iniciar</span><span class="xt on">${icon("video","xi")}Reprodutor de Mídia Perdida</span><span class="xtray">${icon("culture","xi")}Conectado a 52,0 Kbps <b data-clock></b></span></div></div>`;
   const chan=(k)=>{
     if(k===1)return`<div class="cb1"><img src="${avSrc(m)}" alt=""><div><small>De:</small> <a>${canal(m)}</a><br><small>Adicionado: ${dExt(m)}</small><br><span class="vs1">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p><dl><dt>Categoria:</dt><dd><a>${escapeHtml(m.c)}</a></dd><dt>Tags:</dt><dd><a>meme</a> <a>${m.y}</a> <a>viral</a> <a>naosalvo</a></dd></dl></div>`;
     if(k===2)return`<div class="cb2"><div class="r"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a><small>${dNum(m)}</small></div><span class="vs2">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p></div>`;
@@ -217,14 +217,14 @@ if(typeof MEMES!=="undefined")MEMES.forEach(marcarVertical);
 // até 2013 o vídeo chegava encaminhado no WhatsApp; Snapchat (2014+), musical.ly (2016–2017), Stories do Instagram (2016+),
 // TikTok (2018+), Kwai (2019+), Reels (2020+) e Shorts (2021+). Quem assiste já segue o perfil (Inscrito/Seguindo).
 const APPS_CURTOS={
-  zap:{top:`<span class="tkt tkt-logo"><b>WhatsApp</b><span class="tkz">Família ❤</span></span>`,seguir:"Contato salvo",tag:"#encaminhado"},
+  zap:{top:`<span class="tkt tkt-logo"><b>WhatSalvo</b><span class="tkz">Família ❤</span></span>`,seguir:"Contato não salvo",tag:"#encaminhado"},
   snap:{top:`<span class="tkt tkt-logo"><i class="tk-fant" aria-hidden="true"></i><b>Stories</b></span>`,seguir:"Amigo",tag:"#snap"},
-  musically:{top:`<span class="tkt tkt-logo"><b>musical.ly</b></span>`,seguir:"Seguindo",tag:"#musically"},
-  stories:{top:`<span class="tkt tkt-logo"><b>Instagram</b><span class="tkz">Stories</span></span>`,seguir:"Seguindo",tag:"#stories"},
+  musically:{top:`<span class="tkt tkt-logo"><b>musicalvo.ly</b></span>`,seguir:"Seguindo",tag:"#musicalvoly"},
+  stories:{top:`<span class="tkt tkt-logo"><b>Nãostagram</b><span class="tkz">Stories Não Salvos</span></span>`,seguir:"Seguindo",tag:"#storiesnaosalvos"},
   tiktok:{top:`<span class="tkt"><b>Para você</b><span>Seguindo</span></span>`,seguir:"Seguindo",tag:"#fyp"},
-  reels:{top:`<span class="tkt tkt-logo"><b>Reels</b></span>`,seguir:"Seguindo",tag:"#reels"},
-  shorts:{top:`<span class="tkt tkt-logo"><i class="tk-yt" aria-hidden="true"></i><b>Shorts</b></span>`,seguir:"Inscrito",tag:"#shorts"},
-  kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguindo",tag:"#kwai"}
+  reels:{top:`<span class="tkt tkt-logo"><b>Réus</b></span>`,seguir:"Seguindo",tag:"#reus"},
+  shorts:{top:`<span class="tkt tkt-logo"><svg class="tk-sem" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5"/><path class="pl" d="M11 8.8v10.4l8.5-5.2z"/><path d="M6 6l16 16"/></svg><b>SemShorts</b></span>`,seguir:"Inscrito",tag:"#semshorts"},
+  kwai:{top:`<span class="tkt tkt-logo"><b>kwase</b></span>`,seguir:"Seguindo",tag:"#kwase"}
 };
 const APPS_DO_ANO=y=>y<2014?["zap"]:y<2016?["snap"]:y<2018?["snap","musically","stories"]:y<2019?["tiktok","stories"]:y<2020?["tiktok","kwai","stories"]:y<2021?["tiktok","kwai","reels"]:["tiktok","reels","shorts","kwai"];
 // vídeo que veio do TikTok ou de um Reel abre com a cara do próprio app de onde ele saiu; os outros sorteiam um app da época a cada vez
@@ -249,10 +249,10 @@ function photoPage(m,rel){
   const photoCredit=m=>m.credit?`<small class="pcred">Imagem: <a href="${escapeHtml(m.credit.url)}" target="_blank" rel="noopener">${escapeHtml(m.credit.by)}</a> · direitos dos autores originais</small>`:"";
   const img=m.img?`<img class="pimg" src="${escapeHtml(m.img)}" alt="${T}" referrerpolicy="no-referrer">${photoCredit(m)}`:`<div class="pimg ph" style="background:${vpGrad(m.t)}">${m.art||""}<small>foto do acervo</small></div>`;
   const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
-  if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">fotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
+  if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">nãotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
     <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
       <div class="gb"><h4>livro de visitas</h4><div data-like-photo></div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
-  if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">orkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
+  if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">nãorkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
     <main><div class="okb">Início › ${CANAL} › Álbuns › Memes ${m.y}</div><h2>${T}</h2><div class="okn"><a>« anterior</a><span>foto 1 de ${relList(rel,12).length+1}</span><a>próxima »</a></div><div class="okf">${img}</div><p>${descTxt(m)}</p><div data-like-photo></div>
       <div class="okc"><h4>comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
@@ -261,18 +261,18 @@ function photoPage(m,rel){
       <div class="tf"><span data-notes></span><div class="ti"><i>${icon("share","in")}</i>${coment()}<i>${icon("reblog","in")}</i><div data-like-photo></div></div></div><div class="cmt" data-cmts></div></div></div>${btns(m.y)}</main></div></div>`;
   const RL=(n,c)=>relList(rel,n).map(r=>`<a class="ri ${c}" href="#" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b></a>`).join("");
   const nv=Math.max(12,Math.round((m.saves||100)*4.2));
-  if(k==="flogao")return`<div class="pg flogao"><header><b class="fgl">flog<span>ão</span></b><span class="fgu">flogao.com.br/naosalvo</span><span class="fgp">PLUS</span>${x}</header>
+  if(k==="flogao")return`<div class="pg flogao"><header><b class="fgl">flog<span>não</span></b><span class="fgu">flognao.com.br/naosalvo</span><span class="fgp">PLUS</span>${x}</header>
     <div class="fgw"><main><div class="fgd">${dNum(m)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
       <div class="fgr"><h4>recados</h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><img src="${AV}" alt=""><b>naosalvo</b><small>Brasil · online agora</small><h5>flogs favoritos</h5><div class="fgg">${RL(6,"fgi")}</div></aside></div></div>`;
-  if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><i></i><i></i>flickr</b><nav><a href="#" data-act="perf">Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
+  if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><svg viewBox="0 0 46 28" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="#ffb01f"/><path d="M27 3l3 4M34 1v5" stroke="#8fd3e8" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="18" r="8.5" fill="#2bb3d6"/></svg>flicou</b><nav><a href="#" data-act="perf">Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
     <div class="fks">${img}</div>
     <div class="fkw"><main><div class="fka"><img src="${AV}" alt=""><div><b>${T}</b><small>por <u>${CANAL}</u></small></div></div><p>${descTxt(m)}</p>
       <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div data-like-photo></div><span>Tirada em ${dNum(m)}</span></div>
       <div class="fkt"><h4>Tags</h4><span>meme</span><span>${m.y}</span><span>brasil</span><span>${escapeHtml((m.c||"humor").toLowerCase())}</span></div>
       <div class="fkc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><h5>Mais fotos de ${CANAL}</h5><div class="fkg">${RL(9,"fki")}</div></aside></div></div>`;
-  if(k==="weheartit")return`<div class="pg weheartit"><header><b class="whl">we <i>${icon("heart","in")}</i> it</b><div class="sr"><input placeholder="Buscar imagens"></div><nav><a>Início</a><a>Coleções</a></nav>${x}</header>
+  if(k==="weheartit")return`<div class="pg weheartit"><header><b class="whl">we lost <svg viewBox="0 0 30 26" role="img" aria-label="coração partido"><path d="M14 24C6 18 1 13.5 1 8a6.5 6.5 0 0 1 12-3.5l-2.5 5 4 4-3 4.5z"/><path transform="translate(2.5 1.5) rotate(7 20 12)" d="M15 24c8-6 13-10.5 13-16A6.5 6.5 0 0 0 15.5 4.500l-2.5 5 4 4-3 4.5z"/></svg> it</b><div class="sr"><input placeholder="Buscar imagens"></div><nav><a>Início</a><a>Coleções</a></nav>${x}</header>
     <div class="whw"><main><div class="whc">${img}<div class="whb"><div data-like-photo></div><span>${icon("share","in")}</span></div></div>
       <div class="whx"><div class="wha"><img src="${AV}" alt=""><div><b>naosalvo</b><small>postou em ${dNum(m)}</small></div></div><h2>${T}</h2><p>${descTxt(m)}</p>
       <div class="wht"><span>#meme</span><span>#brasil</span><span>#${m.y}</span><span>#lol</span></div>
@@ -285,7 +285,7 @@ function photoPage(m,rel){
       <div class="pnc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></article>
       <h5>Mais ideias para você</h5><div class="png">${RL(10,"pnm")}</div></div></div>`;
   const old=k==="ig15";
-  return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">${old?"Instagram":"Instagram"}</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Entrar")}">${icon("user","in")}</i>${x}</div></header>
+  return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">Nãostagram</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Entrar")}">${icon("user","in")}</i>${x}</div></header>
     <div class="igw"><article><div class="igh"><img src="${AV}" alt=""><b>naosalvo</b>${old?`<span class="igt">${ago(m.y).replace("há ","")}</span>`:`<i>${icon("more","in")}</i>`}</div>${img}
       <div class="igb"><div data-like-photo></div>${coment()}${old?"":`<i>${icon("share","in")}</i><i class="bm">${icon("bookmark","in")}</i>`}</div>
       <div class="igc"><b data-likes></b><p><b>naosalvo</b> ${T} — ${descTxt(m)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
@@ -293,7 +293,7 @@ function photoPage(m,rel){
 
 
 // texto do botão de curtir de cada rede de fotos (Instagram e Tumblr: só o coração)
-function fotoCurtir(k,on,n){const t={fotolog:[on?"Flog favoritado":"Favoritar este flog",` (${fmt(n)})`],flogao:[on?"Favoritado":"Favoritar este flogão",` (${fmt(n)})`],orkut:[on?"Você curtiu":"Curtir",` · ${fmt(n)}`],
+function fotoCurtir(k,on,n){const t={fotolog:[on?"Flog favoritado":"Favoritar este flog",` (${fmt(n)})`],flogao:[on?"Favoritado":"Favoritar este flognão",` (${fmt(n)})`],orkut:[on?"Você curtiu":"Curtir",` · ${fmt(n)}`],
   flickr:[on?"Nos seus favoritos":"Favoritar",` · ${fmt(n)}`],weheartit:[on?"Você curtiu":"Curtir",` · ${fmt(n)}`],pinterest:[on?"Você reagiu":"Reagir",` · ${fmt(n)}`]}[k];return t?`<span>${t[0]}${t[1]}</span>`:""}
 // ---- comentários da comunidade nas fotos ----
 const CMT_TXT={

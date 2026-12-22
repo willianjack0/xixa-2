@@ -236,9 +236,17 @@ const RANKS=[
  {id:"discado",name:"Discado",xp:0,color:"#9aa3b2",can:"Navega no acervo, abre pacotes e coleciona cartas."},
  {id:"banda_larga",name:"Banda larga",xp:150,color:"#2fbf5b",can:"Pode enviar memes (vídeos e fotos) para o acervo."},
  {id:"colaborador",name:"Colaborador",xp:500,color:"#2f86ff",can:"Pode salvar o link de virais antigos que estão sem vídeo."},
- {id:"moderador",name:"Moderador",xp:1500,color:"#a855f7",can:"Modera envios de quem tem patente menor."},
- {id:"dono",name:"Dono de comunidade",xp:4000,color:"#f5b70a",can:"Selo dourado no perfil e voto de minerva na moderação."},
- {id:"lenda",name:"Lenda da internet",xp:10000,color:"#ff3b47",can:"Selo vermelho de lenda. Respeito máximo."}
+ {id:"lan_house",name:"Rato de lan house",xp:1000,color:"#0ea5a4",can:"Passou da meia hora grátis e já tem máquina preferida."},
+ {id:"scrap",name:"Só add com scrap",xp:1500,color:"#e0489b",can:"Não aceita qualquer um: tem que deixar recado antes."},
+ {id:"moderador",name:"Moderador",xp:2500,color:"#a855f7",can:"Modera os memes e as edições da Memepédia de quem tem patente menor."},
+ {id:"dono",name:"Dono de comunidade",xp:4000,color:"#f5b70a",can:"Selo dourado e voto de minerva: desempata a moderação."},
+ {id:"textao",name:"Autor de textão",xp:6500,color:"#3b5bdb",can:"Não discute: escreve um textão e sai andando."},
+ {id:"zap",name:"Tio do Zap",xp:10000,color:"#16a34a",can:"Bom dia, grupo! Repasse para 10 contatos."},
+ {id:"verificado",name:"Verificado raiz",xp:15000,color:"#0891d1",can:"Tem o selo de quem é verificado na zoeira."},
+ {id:"viral",name:"Viral nacional",xp:22000,color:"#f97316",can:"Saiu da bolha e foi parar no jornal da noite."},
+ {id:"patrimonio",name:"Patrimônio da zoeira",xp:30000,color:"#b45309",can:"Tombado pelo museu: não pode mais ser removido da internet."},
+ {id:"zoeira",name:"Zoeira sem limites",xp:42000,color:"#d946ef",can:"A zoeira nunca termina, e a prova é esta patente."},
+ {id:"lenda",name:"Lenda da internet",xp:60000,color:"#ff3b47",can:"Selo vermelho de lenda. Respeito máximo."}
 ];
 const rankOf=xp=>{let r=RANKS[0];RANKS.forEach(k=>{if(xp>=k.xp)r=k});return r}; // só para usuários de exemplo (fila/ranking de mentira)
 
@@ -260,14 +268,19 @@ async function atualizarCarteira(){
   const c=await Api.carteira();
   ECO=Object.assign(ECO,c,{pronto:true});
   if(typeof sumirJujubaSePega==="function")sumirJujubaSePega();
-  if(antes&&ECO.patente&&ECO.patente.id!==antes)showRankToast(ECO.patente);
+  if(antes&&ECO.patente&&ECO.patente.id!==antes){showRankToast(ECO.patente);patenteMudou()}
   return ECO;
 }
 // Revelação em curso (ex.: abrir pacote): quem está revelando liga holdWallet(true). Enquanto isso nada é
 // buscado nem redesenhado (a carteira entregaria o resultado). holdWallet(false) busca a carteira, desenha
 // e só então mostra o aviso de nova patente (se mudou).
 let walletHold=false;
-function showRankToast(r){setTimeout(()=>toast(`🎖️ Nova patente: ${r.nome}!`,4200),600)}
+function showRankToast(r){setTimeout(()=>{toast(`Nova patente: ${r.nome}!`,4200);const t=document.getElementById("toast"),e=window.emblemaPatente?emblemaPatente(r.id):"";if(t&&e)t.insertAdjacentHTML("afterbegin",e)},600)}
+// subiu de patente: o que ela libera (menu Moderação, aviso de boas-vindas) vale na hora, sem recarregar a página
+async function patenteMudou(){
+  try{const eu=await Api.eu();if(!eu||!eu.usuario||!SESSAO)return;Object.assign(SESSAO,{patente:eu.patente,moderacao:eu.moderacao,aviso_cargo:eu.aviso_cargo});
+    aplicarGates();updateAccount();if(typeof avisoCargoAuto==="function")avisoCargoAuto()}catch(e){}
+}
 async function holdWallet(on){
   walletHold=!!on;if(walletHold)return;
   try{await atualizarCarteira()}catch(e){}
@@ -448,7 +461,8 @@ const INFO_ECO=()=>`<b class="wl-tt">Como ganhar moedas e XP</b>
     <li>Abrir um pacote: <b>5</b>; figurinha nova: <b>2 a 60</b> (pela raridade)</li>
     <li>Completar uma troca: <b>5</b></li>
     <li>Completar uma coleção: <b>100</b></li>
-    <li>Meme enviado e aprovado: <b>50</b>; link antigo aprovado: <b>10</b></li></ul></div>
+    <li>Meme enviado e aprovado: <b>50</b>; link antigo aprovado: <b>10</b></li>
+    <li>Moderar um meme e acertar a decisão: <b>15</b> (da patente Moderador em diante)</li></ul></div>
   <small class="wl-rod">Moedas compram pacotes de figurinhas no álbum. XP sobe a sua patente.</small>${infoOkBotao("moedas")}`;
 const infoEcoBotao=()=>`<button type="button" class="wl-i" aria-label="Como ganhar moedas e XP" aria-expanded="false" aria-controls="wlTip">i</button><div class="wl-tip" id="wlTip" role="tooltip">${INFO_ECO()}</div>`;
 let _infoEcoDoc=false;
@@ -479,7 +493,9 @@ const meuApelido=()=>(SESSAO&&SESSAO.usuario&&SESSAO.usuario.apelido)||"";
 // Quem vê o quê: o papel (usuario | moderador | admin) vem do servidor em GET /api/eu. Isto só ESCONDE; cada rota confere de novo.
 // Ranking, Álbum, Moderação e Enviar meme só para quem tem sessão; Moderação só para moderador/admin. Sem sessão (ou convidado) nada disso aparece.
 const nsLogado=()=>!!(SESSAO&&SESSAO.usuario);
-const nsEhModerador=()=>!!SESSAO&&(SESSAO.papel==="moderador"||SESSAO.papel==="admin");
+// Moderação: papel da equipe OU patente (Moderador em diante, por XP): GET /api/eu → moderacao. Por patente: só memes e Memepédia.
+const nsModPorPatente=()=>!!(SESSAO&&SESSAO.moderacao&&SESSAO.moderacao.tipo==="patente");
+const nsEhModerador=()=>!!SESSAO&&(SESSAO.papel==="moderador"||SESSAO.papel==="admin"||nsModPorPatente());
 const SO_LOGADO=["rank","album","trocas","mod","send"];
 const subVisivel=x=>x.sp||(x.k==="mod"?nsEhModerador():SO_LOGADO.includes(x.k)?nsLogado():true);
 // marca <html data-papel="logado moderador"> e esconde [data-gate="logado"|"moderador"] fora disso (enquanto a sessão não chega, tudo escondido)
@@ -496,7 +512,7 @@ function aplicarGates(){
 function barrarSemPapel(acao,moderacao){
   // só pede login a quem já é convidado/deslogado de fato; com a economia ainda carregando ou fora do ar, deixa o aviso de indisponível das próprias funções falar
   if(!nsLogado()){if(ECO.convidado){avisoLogin(acao);return true}return false}
-  if(moderacao&&!nsEhModerador()){toast("A moderação é só para moderadores.",3200);return true}
+  if(moderacao&&!nsEhModerador()){toast(`A moderação abre na patente Moderador (${fmt(RANKS.find(k=>k.id==="moderador").xp)} XP).`,3600);return true}
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
@@ -693,10 +709,11 @@ function rkAvatar(it){
   const ini=escapeHtml(String(it.apelido||"?").charAt(0).toUpperCase());
   return gatoValido(it.avatar_gato)?catSVG(it.avatar_gato):ini;
 }
+const emblema=(quem,cls)=>window.emblemaPatente?emblemaPatente(quem,cls):""; // patentes.js
 function rkLinha(it,unid){
   const eu=meuApelido()&&String(it.apelido).toLowerCase()===meuApelido().toLowerCase();
   const pat=RANKS.find(k=>k.name===it.patente),cor=escapeHtml(pat?pat.color:"#9aa3b2");
-  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt selo-pat" style="${corSelo(pat?pat.color:"")}">${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
+  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt selo-pat" style="${corSelo(pat?pat.color:"")}">${emblema(it.patente)}${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
 }
 async function carregarRanking(el,metrica){
   if(!el)return;
@@ -908,11 +925,11 @@ function openTestPanel(){
   const pct=nx?Math.max(0,Math.min(100,Math.round((xp-(p.xp_minimo||0))/Math.max(1,nx.xp_minimo-(p.xp_minimo||0))*100))):100;
   const atual=RANKS.findIndex(k=>ECO.patente&&k.id===ECO.patente.id);
   const trilha=RANKS.map((k,i)=>{const st=atual<0?"":i<atual?"feita":i===atual?"on":"falta";
-    return `<li class="tp-rk ${st}" style="--rk:${escapeHtml(k.color)}"><i aria-hidden="true">${st==="feita"?icon("check"):st==="falta"?icon("lock"):""}</i><div><b>${escapeHtml(k.name)}${st==="on"?` <em>você está aqui</em>`:""}</b><small>${k.xp?fmt(k.xp)+" XP":"Começo"} · ${escapeHtml(k.can)}</small></div></li>`}).join("");
+    return `<li class="tp-rk ${st}" style="--rk:${escapeHtml(k.color)}"><i aria-hidden="true">${emblema(k.id)}${st==="feita"?`<u>${icon("check")}</u>`:st==="falta"?`<u>${icon("lock")}</u>`:""}</i><div><b>${escapeHtml(k.name)}${st==="on"?` <em>você está aqui</em>`:""}</b><small>${k.xp?fmt(k.xp)+" XP":"Começo"} · ${escapeHtml(k.can)}</small></div></li>`}).join("");
   const card=(ic,rot,val,extra)=>`<div class="tp-card${extra?" "+extra:""}"><span aria-hidden="true">${icon(ic)}</span><b>${val}</b><small>${rot}</small></div>`;
   const m=nspAbrir("tp","tp-box",`<div class="tp-hero" style="--rk:${cor}"><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button>
      <span class="tp-av" aria-hidden="true">${u?avatarSessaoHTML(u):icon("user")}</span>
-     <div class="tp-id"><small>Seu progresso</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
+     <div class="tp-id"><small>Seu progresso</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div><span class="tp-emb" aria-hidden="true">${emblema(p.id)}</span></div>
    <div class="tp-bd">
    <div class="tp-prog" style="--rk:${cor}"><div class="tp-pl"><b>${fmt(xp)} XP</b><span>${nx?`faltam ${fmt(nx.faltam)} XP para <b>${escapeHtml(nx.nome)}</b>`:"Patente máxima! Respeito."}</span></div>
      <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
@@ -1297,13 +1314,13 @@ function avisoLegal(f){
   if(g&&Date.now()-g.em<3e5){por(g.t);return}
   fetch("/api/textos/aviso-legal",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;por(d.texto);try{sessionStorage.setItem(K,JSON.stringify({t:d.texto,em:Date.now()}))}catch(e){}}).catch(()=>{});
 }
-// botão de voltar ao topo: aparece depois de descer uma tela e meia
+// botão de voltar ao topo: aparece depois de descer uma tela e meia (na linha do tempo, meia tela) ou, em página curta, da metade para baixo
 function botaoTopo(){
   if(document.getElementById("nsTopo")||document.documentElement.classList.contains("so-envio"))return;
   const b=document.createElement("button");b.type="button";b.id="nsTopo";b.className="ns-topo";b.hidden=true;b.setAttribute("aria-label","Voltar ao topo");b.title="Voltar ao topo";
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
   document.body.appendChild(b);let q=0;
-  const ver=()=>{q=0;b.hidden=scrollY<innerHeight*1.5};
+  const ver=()=>{q=0;const sobra=document.documentElement.scrollHeight-innerHeight;b.hidden=sobra<240||scrollY<Math.min(innerHeight*(document.querySelector(".lt-stage")?.5:1.5),sobra*.5)};
   addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
   b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
 }
@@ -1504,7 +1521,10 @@ const Notif=(()=>{
       b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
       document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
       document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
-      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a){marcar([a.dataset.nt]);const h=/^\/#envios(?:\/(\d+))?$/.exec(a.getAttribute("href"));if(h&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);abrirMeusEnvios(h[1])}}if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
+      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a){marcar([a.dataset.nt]);const h=/^\/#envios(?:\/(\d+))?$/.exec(a.getAttribute("href"));if(h&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);abrirMeusEnvios(h[1])}
+        // conquista: abre o pop-up dela na página em que a pessoa está (as antigas só têm o nome no texto)
+        const c=/^\/?perfil\.html#conquista(?:s|-([a-z0-9-]{1,60}))$/.exec(a.getAttribute("href")),nm=c&&!c[1]&&/^Conquista desbloqueada: (.+)$/.exec((D.itens.find(x=>String(x.id)===a.dataset.nt)||{}).texto||"");
+        if(c&&(c[1]||nm)&&window.Conquistas&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);Conquistas.abrirMinha(c[1],nm&&nm[1]).then(ok=>{if(!ok)location.href=a.href})}}if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
     contador();if(!timer)iniciar()}
   function contador(){const b=botao();if(!b)return;const n=D.nao_lidas,el=document.getElementById("ntN");
     el.hidden=!n;el.textContent=n>9?"9+":String(n);
@@ -1546,7 +1566,8 @@ function tremerTela(){const b=document.body;if(!b)return;
 // ---- Aviso de cargo novo (moderador / admin): explica onde fica a Moderação ou a Área Admin ----
 // Abre pela notificação "cargo" (link #cargo). Mostra só o botão do cargo da pessoa.
 function abrirAvisoCargo(papelForcado){
-  const papel=papelForcado||(SESSAO&&SESSAO.papel);if(papel!=="admin"&&papel!=="moderador")return;
+  let papel=papelForcado||(SESSAO&&SESSAO.papel);if(papel!=="admin"&&papel!=="moderador"&&!papelForcado&&nsModPorPatente())papel="patente";
+  if(!["admin","moderador","patente"].includes(papel))return;const pp=papel==="patente";
   const adm=papel==="admin",u=(SESSAO&&SESSAO.usuario)||{apelido:"Você"};
   const nome=adm?"Área Admin":"Moderação",dest=adm?"/seppzone/":"/seppzone/#moderacao";
   const pat=SESSAO&&SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
@@ -1561,10 +1582,10 @@ function abrirAvisoCargo(papelForcado){
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&o.classList.contains("open"))fecharAvisoCargo()})}
   o.innerHTML=`<div class="cg-box ${adm?"cg-admin":"cg-mod"}" role="dialog" aria-modal="true" aria-labelledby="cgT">
     <button type="button" class="sg-x cg-x" data-cg-x aria-label="Fechar">×</button>
-    <div class="cg-top"><span class="cg-sel" aria-hidden="true">${icon("moderation")}</span>
-      <p class="cg-k">${mudou?"Mudou de lugar":"Novo cargo"}</p>
-      <h2 id="cgT">${mudou?`A ${nome} mudou de lugar!`:`Agora você é ${adm?"admin":"moderador(a)"}!`}</h2>
-      <p class="cg-s">${mudou?`Agora ela fica no menu do seu gatinho, no topo do site. É só seguir os dois passos abaixo.`:adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
+    <div class="cg-top"><span class="cg-sel${pp?" emb":""}" aria-hidden="true">${pp?emblema(SESSAO&&SESSAO.patente?SESSAO.patente.id:"moderador")||icon("moderation"):icon("moderation")}</span>
+      <p class="cg-k">${mudou?"Mudou de lugar":pp?"Nova patente":"Novo cargo"}</p>
+      <h2 id="cgT">${mudou?`A ${nome} mudou de lugar!`:pp?"Agora você ajuda a moderar!":`Agora você é ${adm?"admin":"moderador(a)"}!`}</h2>
+      <p class="cg-s">${mudou?`Agora ela fica no menu do seu gatinho, no topo do site. É só seguir os dois passos abaixo.`:adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":pp?"O seu XP abriu a Moderação: você vota nos memes enviados e nas edições da Memepédia de quem tem patente menor que a sua. Cada decisão certa em um meme vale 15 XP.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
     <div class="cg-como"><h3>Onde fica a ${nome}</h3>
       <ol class="cg-passos">
         <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>

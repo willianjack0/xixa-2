@@ -191,7 +191,7 @@ function lerPng(buf) {
 }
 const lumRgb = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const razao = (a, b) => { const x = lumRgb(a), y = lumRgb(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-const PATENTES = [["discado", "#9aa3b2"], ["banda_larga", "#2fbf5b"], ["colaborador", "#2f86ff"], ["moderador", "#a855f7"], ["dono", "#f5b70a"], ["lenda", "#ff3b47"]];
+const PATENTES = [["discado", "#9aa3b2"], ["banda_larga", "#2fbf5b"], ["colaborador", "#2f86ff"], ["lan_house", "#0ea5a4"], ["scrap", "#e0489b"], ["moderador", "#a855f7"], ["dono", "#f5b70a"], ["textao", "#3b5bdb"], ["zap", "#16a34a"], ["verificado", "#0891d1"], ["viral", "#f97316"], ["patrimonio", "#b45309"], ["zoeira", "#d946ef"], ["lenda", "#ff3b47"]];
 
 async function medirXp(layout, cor, tema) {
   const { ctx, page } = await abrir(layout, { width: 1280, height: 900 }, { tema });

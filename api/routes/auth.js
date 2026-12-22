@@ -6,6 +6,7 @@ import { verificarCsrf } from '../lib/csrf.js';
 import { patenteDoUsuario } from '../lib/patente.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { papelDoUsuario } from '../lib/papel.js';
+import { acessoModeracao } from '../lib/moderacao.js';
 import { ErroNegocio, carteira } from '../economia/servico.js';
 import { lerPerfil, atualizarPerfil } from './../auth/perfil.js';
 import {
@@ -91,15 +92,16 @@ export default function registrar(r) {
 
   // quem sou eu: perfil, patente (pelo XP, no servidor), saldo e o token CSRF desta sessão
   r.get('/api/eu', async ({ res, pool, usuario }) => {
-    let atual, proxima, c, perfil, papel, direto, avisado;
+    let atual, proxima, c, perfil, papel, direto, avisado, mod;
     try {
-      [{ atual, proxima }, c, perfil, papel, direto, avisado] = await Promise.all([
+      [{ atual, proxima }, c, perfil, papel, direto, avisado, mod] = await Promise.all([
         patenteDoUsuario(pool, usuario.id),
         carteira(pool, usuario),
         lerPerfil(pool, usuario.id),
         papelDoUsuario(pool, usuario.id),
         podeEditarDireto(pool, usuario.id),
-        pool.query('SELECT cargo_avisado FROM usuarios WHERE id = $1', [usuario.id]).then((r) => r.rows[0]?.cargo_avisado ?? null)
+        pool.query('SELECT cargo_avisado FROM usuarios WHERE id = $1', [usuario.id]).then((r) => r.rows[0]?.cargo_avisado ?? null),
+        acessoModeracao(pool, usuario.id)
       ]);
     } catch (e) {
       if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message });
@@ -110,9 +112,11 @@ export default function registrar(r) {
       patente: atual && { id: atual.id, nome: atual.nome, cor: atual.cor, xp_minimo: atual.xp_minimo },
       proxima_patente: proxima && { id: proxima.id, nome: proxima.nome, xp_minimo: proxima.xp_minimo, faltam: proxima.xp_minimo - c.xp },
       papel, // usuario | moderador | admin: o front só mostra Moderação/Admin a quem tem o papel (a API confere de novo)
+      // null | { tipo: 'equipe' | 'patente', desempata }: 'patente' = Moderador+ pelo XP, só memes e edições da Memepédia de quem tem patente menor
+      moderacao: mod && { tipo: mod.tipo, desempata: mod.desempata },
       edita_direto: direto, // equipe/moderação: Memepédia e links publicados sem fila (a API confere de novo)
       // papel novo ainda não explicado: o site abre o pop-up "Agora você é moderador(a)/admin!" e depois chama POST /api/eu/cargo-visto
-      aviso_cargo: (papel === 'moderador' || papel === 'admin') && avisado !== papel ? papel : null,
+      aviso_cargo: (papel === 'moderador' || papel === 'admin') && avisado !== papel ? papel : mod && mod.tipo === 'patente' && avisado !== 'patente' ? 'patente' : null,
       aviso_cargo_mudou: (papel === 'moderador' || papel === 'admin') && avisado === 'antigo:' + papel, // já era da equipe: "mudou de lugar"
       moedas: c.moedas, xp: c.xp,
       csrf: usuario.csrf || null // enviar em X-CSRF nas chamadas que alteram dados
@@ -122,7 +126,8 @@ export default function registrar(r) {
   // o pop-up do cargo novo foi visto: grava o papel atual para não abrir de novo (em qualquer aparelho)
   r.post('/api/eu/cargo-visto', async ({ res, pool, usuario }) => {
     const { rows: [u] } = await pool.query(
-      `UPDATE usuarios SET cargo_avisado = papel WHERE id = $1 AND papel IN ('moderador', 'admin') RETURNING cargo_avisado`, [usuario.id]);
+      `UPDATE usuarios SET cargo_avisado = CASE WHEN papel IN ('moderador', 'admin') THEN papel ELSE 'patente' END
+        WHERE id = $1 AND (papel IN ('moderador', 'admin') OR $2) RETURNING cargo_avisado`, [usuario.id, (await acessoModeracao(pool, usuario.id))?.tipo === 'patente']);
     return send(res, 200, { ok: true, cargo_avisado: u ? u.cargo_avisado : null });
   }, { autenticada: true });
 

@@ -210,3 +210,56 @@ test('novas marcas: ala LGBTQIAPN+, categorias (só as que existem, uma vez cada
   for (const id of ['ala-lgbt', 'compartilhou']) assert.ok(ganhas(r).includes(id), id);
   assert.equal(ganhas(r).includes('categorias-5'), cats.length >= 5, '5 categorias');
 });
+
+test('jogos: primeiro voto, campanha inteira, acertos, partida e copa viram conquista', { skip }, async () => {
+  const { u, id } = await novo(), ms = await q("SELECT id FROM memes WHERE status = 'publicado' ORDER BY id LIMIT 10");
+  assert.equal(ganhas(await GET('/api/conquistas', u)).filter((x) => /^(juizo|ano-\d+|copa|jogos)/.test(x) && !/^anos/.test(x)).length, 0);
+  for (const [i, m] of ms.entries()) await q("INSERT INTO juizo_memes (dia, ordem, meme_id, salvo, nao_salvo, fechado_em) VALUES ('2025-01-01', $1, $2, 3, $3, now())", [i + 1, m.id, i < 4 ? 1 : 9]);
+  await q("INSERT INTO juizo_votos (dia, meme_id, quem, usuario_id, salvo) VALUES ('2025-01-01', $1, 'u:' || $2, $2::bigint, true)", [ms[0].id, id]);
+  let r = await GET('/api/conquistas', u); assert.ok(ganhas(r).includes('juizo-1')); assert.ok(!ganhas(r).includes('juizo-completo'));
+  for (const m of ms.slice(1)) await q("INSERT INTO juizo_votos (dia, meme_id, quem, usuario_id, salvo) VALUES ('2025-01-01', $1, 'u:' || $2, $2::bigint, true)", [m.id, id]);
+  r = await GET('/api/conquistas', u); assert.ok(ganhas(r).includes('juizo-completo'));
+  assert.deepEqual(item(r, 'juizo-30').progresso, { atual: 4, meta: 30 }, 'só os 4 em que venceu "salvo"');
+  await q("INSERT INTO ano_partidas (usuario_id, dia, pontos, acertos) VALUES ($1, '2025-01-01', 100, 9), ($1, '2025-01-01', 900, 12)", [id]);
+  const [c] = await q("INSERT INTO copas (inicio, campeao, fechada_em) VALUES ('2025-01-01', $1, now()) RETURNING id", [ms[0].id]);
+  for (const f of [1, 2, 3]) { await q('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1,$2,1,$3,$4)', [c.id, f, ms[0].id, ms[1].id]); await q('INSERT INTO copa_votos (copa_id, fase, ordem, usuario_id, meme_id) VALUES ($1,$2,1,$3,$4)', [c.id, f, id, ms[f === 3 ? 0 : 1].id]); }
+  const g = ganhas(await GET('/api/conquistas', u));
+  for (const x of ['ano-1', 'ano-10', 'copa-1', 'copa-fases', 'copa-campeao', 'jogos-todos']) assert.ok(g.includes(x), x);
+  assert.ok(!g.includes('ano-25')); assert.ok(!g.includes('juizo-30'));
+});
+
+test('patentes e moderação: metas iguais às patentes do banco; decisões certas contam', { skip }, async () => {
+  const P = Object.fromEntries((await q('SELECT id, xp_minimo FROM patentes')).map((p) => [p.id, p.xp_minimo]));
+  for (const x of CONQUISTAS.filter((y) => y.metrica === 'xp')) assert.equal(x.meta, P[x.id.replace('patente-', '')], x.id);
+  const { u, id } = await novo();
+  await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 2499, 'teste', 'x')", [id]);
+  assert.ok(!ganhas(await GET('/api/conquistas', u)).includes('patente-moderador'));
+  await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 15, 'mod_alinhado', 'envio:1')", [id]);
+  const g = ganhas(await GET('/api/conquistas', u)); for (const x of ['patente-colaborador', 'patente-moderador', 'mod-1']) assert.ok(g.includes(x), x);
+  assert.ok(!g.includes('patente-zap')); assert.ok(!g.includes('mod-25'));
+});
+
+test('todos os anos: abrir a lista, chegar ao fim (secreta) e assistir um meme de cada ano', { skip }, async () => {
+  const { u } = await novo();
+  assert.equal(item(await GET('/api/conquistas', u), 'todos-anos-fim').nome, '???');
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'todosanos' }, u)).json.nova, true);
+  assert.equal((await POST('/api/conquistas/evento', { tipo: 'todosanos', ref: 'outra' }, u)).json.nova, false, 'uma marca só');
+  let g = ganhas(await GET('/api/conquistas', u)); assert.ok(g.includes('todos-anos')); assert.ok(!g.includes('todos-anos-fim'));
+  await POST('/api/conquistas/evento', { tipo: 'todosfim' }, u);
+  const porAno = await q("SELECT DISTINCT ON (e.ano) m.id FROM eras e JOIN memes m ON m.status = 'publicado' AND m.ano BETWEEN e.ano AND coalesce(e.ano_fim, e.ano) ORDER BY e.ano, m.id");
+  for (const m of porAno.slice(1)) await POST('/api/conquistas/evento', { tipo: 'meme', ref: m.id }, u);
+  g = ganhas(await GET('/api/conquistas', u)); assert.ok(g.includes('todos-anos-fim')); assert.ok(!g.includes('memes-anos-todos'));
+  await POST('/api/conquistas/evento', { tipo: 'meme', ref: porAno[0].id }, u);
+  g = ganhas(await GET('/api/conquistas', u)); assert.ok(g.includes('memes-anos-todos')); assert.equal(g.includes('memes-anos-15'), porAno.length >= 15);
+});
+
+test('memes aprovados: degraus, 3 no mês, meses e décadas diferentes; recusado e pendente não contam', { skip }, async () => {
+  const { u, id } = await novo(); let k = 0;
+  const env = (em, ano, st = 'aprovado') => q("INSERT INTO envios (usuario_id, url, titulo, ano, categoria, status, decidido_em) VALUES ($1, $2, $3, $4, 'TV', $5, $6)", [id, 'https://exemplo.com/' + u + ++k, 'Meme ' + k, ano, st, em]);
+  await env('2025-01-31T23:30:00-03:00', 1999); await env('2025-02-01T12:00:00Z', 2005); await env('2025-02-10T12:00:00Z', 2006, 'rejeitado'); await env(null, 2015, 'aberto');
+  let r = await GET('/api/conquistas', u); assert.ok(ganhas(r).includes('envio-aprovado'));
+  assert.deepEqual(['envios-3', 'envios-mes-3', 'envios-meses-3', 'envios-decadas-3'].map((x) => item(r, x).progresso.atual), [2, 1, 2, 2], 'mês pelo horário de Brasília');
+  await env('2025-02-11T12:00:00Z', 2006); await env('2025-02-12T12:00:00Z', 2015); await env('2025-03-12T12:00:00Z', 2015);
+  r = await GET('/api/conquistas', u); for (const x of ['envios-3', 'envios-5', 'envios-mes-3', 'envios-meses-3', 'envios-decadas-3']) assert.ok(ganhas(r).includes(x), x);
+  assert.ok(!ganhas(r).includes('envios-10')); assert.equal(item(r, 'envios-meses-12').progresso.atual, 3); assert.equal(item(r, 'envios-100').grupo, 'envios');
+});

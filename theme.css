@@ -1112,3 +1112,23 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .mm-etq{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .etq{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 14px;border-radius:11px;font:800 14px/1.25 Inter,sans-serif}.etq .ico{flex:none;width:19px;height:19px;margin:0;color:inherit}
 .etq-copa{background:linear-gradient(#ffe48a,#ffc53d);color:#3d2600;box-shadow:inset 0 0 0 1px #b9790066}.etq-juizo{background:linear-gradient(#fff,#d5effd);color:#0a4a70;box-shadow:inset 0 0 0 1px #2a93c966}
+/* emblemas das patentes (patentes.js) */
+.ptn{display:block;width:100%;height:auto;flex:none;overflow:visible}
+.selo-pat .ptn{display:inline-block;width:16px;height:16px;margin:-3px 4px -3px -1px;vertical-align:middle}
+.pf-pat .ptn{width:22px;height:22px;margin:-4px 0 -4px -5px}
+.toast .ptn{display:inline-block;width:30px;height:30px;margin:-8px 8px -8px 0;vertical-align:middle}
+.tp-emb{position:relative;flex:none;width:74px;margin-left:auto;filter:drop-shadow(0 5px 10px #0005)}
+.tp-hero:has(.tp-emb){padding-right:58px}
+.tp-trilha::before{left:23px;top:24px;bottom:24px}
+.tp-rk{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:5px 10px 5px 0}
+.tp-rk>i,.tp-rk.feita>i,.tp-rk.falta>i,.tp-rk.on>i{width:48px;height:48px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit}
+.tp-rk>i .ptn{width:42px;height:42px}
+.tp-rk.on>i .ptn{width:48px;height:48px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rk) 65%,transparent))}
+.tp-rk.falta>i .ptn{filter:grayscale(1);opacity:.5}
+.tp-rk>i u{position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;text-decoration:none;background:#1f8a4c;color:#fff;box-shadow:0 0 0 2px var(--panel)}
+.tp-rk.falta>i u{background:#5b6778}
+.tp-rk>i u .ico{width:11px;height:11px;stroke-width:2.6}
+.cg-sel.emb{background:none;box-shadow:none}
+.cg-sel.emb .ptn{width:100%;height:auto}
+.cg-sel.emb::before,.cg-sel.emb::after{display:none}
+@media(max-width:480px){.tp-emb{width:54px}.tp-hero{gap:12px;padding-left:16px}.tp-av{width:62px;height:62px}}

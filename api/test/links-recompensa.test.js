@@ -49,6 +49,8 @@ test('POST /api/links: sem login = 401', { skip }, async () => {
 });
 
 test('POST /api/links: autor no corpo = 422', { skip }, async () => {
+  const u = await criarUsuario('vitima');
+  await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 500, 'teste', 'colab')", [u.id]); // salvar link: patente Colaborador
   const r = await s.post('/api/links', {
     id: 'havaianas-de-pau',
     yt: 'dQw4w9WgXcQ',
@@ -56,10 +58,12 @@ test('POST /api/links: autor no corpo = 422', { skip }, async () => {
   }, { headers: { 'X-Test-User': 'vitima' } });
   assert.equal(r.status, 422);
   assert.match(r.json.erro, /O autor é definido pela conta logada/);
+  assert.equal((await s.post('/api/links', { id: 'havaianas-de-pau', yt: 'curto' }, { headers: { 'X-Test-User': 'vitima' } })).status, 422);
 });
 
 test('POST /api/links: com login grava usuario_id da sessão e autor = apelido da conta', { skip }, async () => {
   const u = await criarUsuario('enviador_link_1');
+  await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 500, 'teste', 'colab')", [u.id]); // salvar link: patente Colaborador
   const memeId = 'havaianas-de-pau';
 
   const r = await s.post('/api/links', {

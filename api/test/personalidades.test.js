@@ -101,12 +101,19 @@ test('envio: pessoa escolhida e programa novo viram páginas quando o meme é ap
   assert.equal((await achar('programa-inventado')).tipo, 'programa');
 });
 
+test('textos iniciais (migração 078): páginas já vêm preenchidas, com fonte em link e sem texto repetido', { skip }, async () => {
+  const t = (await s.get('/api/personalidades/textos')).json;
+  assert.ok(Object.keys(t).length > 130);
+  for (const c of ['origem', 'porque', 'hoje', 'curiosidades']) assert.ok(t.gretchen[c].texto.length > 20, c);
+  for (const [id, x] of Object.entries(t)) for (const [c, v] of Object.entries(x)) assert.ok(v.fonte === null || /^https:\/\/\S+$/.test(v.fonte), id + ' ' + c);
+});
+
 test('textos: visitante com conta vai para a moderação; aprovado aparece com o autor', { skip }, async () => {
   assert.equal((await s.post('/api/personalidades/texto', { id: 'xuxa', campo: 'origem', texto: 'Apresentadora infantil.' })).status, 401);
   assert.equal((await s.post('/api/personalidades/texto', { id: 'xuxa', campo: 'origem', texto: 'curto' }, como('autora'))).status, 422);
   const r = await s.post('/api/personalidades/texto', { id: 'xuxa', campo: 'origem', texto: 'Apresentadora infantil.', fonte: 'javascript:1' }, como('autora'));
   assert.deepEqual([r.status, r.json.publicado], [201, false]);
-  assert.equal((await s.get('/api/personalidades/textos')).json.xuxa, undefined);
+  assert.notEqual((await s.get('/api/personalidades/textos')).json.xuxa.origem.texto, 'Apresentadora infantil.'); // o pendente não aparece
   assert.equal((await s.get('/api/mod/personalidades/textos', como('autora'))).status, 403);
   const [t] = (await s.get('/api/mod/personalidades/textos', como('moda'))).json.itens;
   assert.equal(t.nome, 'Xuxa'); assert.equal(t.fonte, null);

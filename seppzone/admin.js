@@ -24,6 +24,9 @@ const trocar = (el, ...kids) => { el.replaceChildren(...kids.flat().filter((k) =
 let _u = 0; const uid = (p) => p + (++_u);
 const quando = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); };
 const seguro = (u) => { try { const x = new URL(String(u)); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } };
+// papel de quem está no painel: o da equipe ou "patente" (chegou a Moderador pelo XP: só a aba Moderação, com memes e Memepédia)
+const ehPatente = () => !!eu && eu.papel !== "admin" && eu.papel !== "moderador" && !!eu.moderacao;
+const papelPainel = () => (ehPatente() ? "patente" : eu.papel);
 const PAPEL = { usuario: "Usuário", moderador: "Moderador", admin: "Admin" };
 const RARIDADES_CARTA = ["Comum", "Relevante", "Raro", "Relíquia", "Lendário", "Mítico"];
 const STATUS_MEME = { publicado: "Publicado", oculto: "Oculto", removido: "Removido" };
@@ -492,7 +495,7 @@ function listaPaginada(box, { buscar, desenhar, vazio: txtVazio, resumo }) {
 const ACAO_ROT = { "meme.criar": "Criou o meme", "meme.editar": "Editou o meme", "link.direto": "Trocou o link", "carta.criar": "Criou a carta", "carta.editar": "Editou a carta", "carta.arte_aprovar": "Aprovou uma arte", "carta.arte_rejeitar": "Recusou uma arte",
   "colecao.editar": "Editou a coleção", "era.editar": "Editou a era", "memepedia.direto": "Escreveu na Memepédia", "memepedia.moderar": "Moderou um texto da Memepédia", "memepedia.restaurar": "Restaurou um texto da Memepédia",
   "personalidade.criar": "Criou a página", "personalidade.editar": "Editou a página", "personalidade.memes": "Mudou os memes da página", "personalidade.moderar": "Moderou um texto", "personalidade.texto": "Escreveu um texto",
-  "sobre.editar": "Editou o Sobre", "sobre.restaurar": "Restaurou uma versão", "texto.editar": "Editou o texto", "texto.restaurar": "Restaurou uma versão", "usuario.papel": "Mudou o papel", "usuario.banir": "Baniu", "usuario.desbanir": "Desbaniu" };
+  "sobre.editar": "Editou o Sobre", "sobre.restaurar": "Restaurou uma versão", "texto.editar": "Editou o texto", "texto.restaurar": "Restaurou uma versão", "usuario.papel": "Mudou o papel", "usuario.banir": "Baniu", "usuario.desbanir": "Desbaniu", "usuario.moderacao_bloquear": "Pausou a moderação", "usuario.moderacao_liberar": "Devolveu a moderação" };
 let autoriaFila = [], autoriaT = 0;
 function autoria(alvo, nome) {
   const el = h("p", { class: "mini autoria", hidden: true });
@@ -525,7 +528,7 @@ async function verHistorico(alvo, nome) {
 // ---------- navegação por abas (sidebar agrupada) ----------
 const ABAS = [
   { id: "visao", nome: "Visão geral", grupo: null, papeis: ["admin"], montar: abaVisao, sempre: true },
-  { id: "moderacao", nome: "Moderação", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaMod, sempre: true },
+  { id: "moderacao", nome: "Moderação", grupo: "Moderação", papeis: ["patente", "moderador", "admin"], montar: abaMod, sempre: true },
   { id: "memepedia", nome: "Memepédia", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaMemepedia },
   { id: "personalidades", nome: "Pessoas e programas", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaPersonalidades },
   { id: "memes", nome: "Memes", grupo: "Acervo", papeis: ["admin"], montar: abaMemes },
@@ -576,7 +579,7 @@ function icone(nome) {
 }
 
 function painel() {
-  const visiveis = ABAS.filter((a) => a.papeis.includes(eu.papel));
+  const visiveis = ABAS.filter((a) => a.papeis.includes(papelPainel()));
   const tabs = h("div", { class: "tabs", role: "tablist", "aria-orientation": "vertical", "aria-label": "Seções do painel" });
   const paineis = h("div");
   const mapa = {};
@@ -799,8 +802,47 @@ function abaMod(p) {
   const fila = h("div"), meus = h("div"), rem = h("div"), artes = h("div"), recs = h("div");
   const sec = (tit, box, cls) => h("div", { class: "sec mod-sec " + cls }, h("h2", null, tit, h("span", { class: "chip info mod-cont", hidden: true })), box);
   p.classList.add("mod");
+  if (ehPatente()) {
+    const mp = h("div"), nome = (eu.patente && eu.patente.nome) || "Moderador";
+    trocar(p, h("div", { class: "mod-pat" }, h("b", null, "Você modera pela patente " + nome), h("p", null, "Aqui chegam os memes enviados e as edições da Memepédia de quem tem patente menor que a sua. Cada decisão certa em um meme vale 15 XP." + (eu.moderacao.desempata ? " A sua patente também desempata votos divididos." : ""))),
+      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Recusados", recs, "mod-recs-s"), sec("Seus envios", meus, "mod-meus-s"));
+    carregarFila(fila); carregarEdicoesMp(mp); carregarRecusados(recs); carregarMeusEnvios(meus);
+    return;
+  }
   trocar(p, sec("Fila de envios", fila, "mod-fila"), sec("Recusados", recs, "mod-recs-s"), sec("Artes de cartas", artes, "mod-artes"), sec("Seus envios", meus, "mod-meus-s"), sec("Pedidos de remoção", rem, "mod-rem-s"));
   carregarFila(fila); carregarRecusados(recs); carregarArtes(artes); carregarMeusEnvios(meus); carregarRemocoes(rem);
+}
+
+// ---------- edições da Memepédia, para quem modera pela patente (a equipe usa a aba Memepédia) ----------
+async function carregarEdicoesMp(box) {
+  trocar(box, carregando("Carregando as edições…")); contaMod(box, 0);
+  const r = await api("GET", "/api/mod/memepedia/pendentes");
+  if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarEdicoesMp(box)));
+  const itens = r.data.itens || [], nada = () => vazio("Nenhuma edição esperando decisão.");
+  let faltam = itens.length;
+  const lista = h("ul", { class: "lista mod-grade" }), pintar = () => { contaMod(box, faltam, "pendente", "pendentes"); if (!faltam) trocar(box, nada()); };
+  itens.forEach((e) => lista.append(cartaoEdicaoMp(e, (li) => { const prox = li.nextElementSibling || li.previousElementSibling; li.remove(); faltam--; pintar(); if (prox) { const t = $("h3", prox); t.tabIndex = -1; t.focus({ preventScroll: true }); } })));
+  if (itens.length) trocar(box, h("p", { class: "mini" }, "Aprovar põe o texto no ar na página do meme. Na dúvida, abra a fonte e confira antes."), lista);
+  pintar();
+}
+function cartaoEdicaoMp(e, saiu) {
+  const fonte = e.fonte && seguro(e.fonte), botoes = [];
+  const decidir = async (status) => {
+    if (status === "recusado") { const c = await confirmar({ titulo: "Recusar esta edição?", texto: "O texto de " + (e.autor || "quem escreveu") + " para “" + e.titulo + "” não vai para o ar.", ok: "Recusar", perigo: true }); if (!c) return; }
+    botoes.forEach((b) => (b.disabled = true));
+    const r = await api("POST", "/api/mod/memepedia/edicoes/" + e.id + "/decidir", { status });
+    if (!r.ok && r.status !== 409) { aviso(msgErro(r), "erro"); botoes.forEach((b) => (b.disabled = false)); return; }
+    aviso(!r.ok ? "Outra pessoa já decidiu esta edição." : status === "aprovado" ? "Texto aprovado: já está na página do meme." : "Edição recusada.", r.ok ? "ok" : "erro"); saiu(li);
+  };
+  botoes.push(h("button", { class: "b ok", type: "button", on: { click: () => decidir("aprovado") } }, "Aprovar"), h("button", { class: "b bad", type: "button", on: { click: () => decidir("recusado") } }, "Recusar"));
+  const li = h("li", { class: "item mod-item mod-edicao" },
+    h("div", { class: "item-h" }, h("h3", null, e.titulo), chip(CAMPOS_MP[e.campo] || e.campo, "info")),
+    h("p", { class: "mini" }, "Por " + (e.autor || "—") + " · " + quando(e.criado_em) + " · ", h("a", { href: "/meme/" + encodeURIComponent(e.meme_id), target: "_blank", rel: "noopener" }, "ver a página do meme")),
+    h("p", { class: "txt" }, e.texto),
+    h("p", { class: "mini" }, "Fonte: ", fonte ? h("a", { href: fonte, target: "_blank", rel: "noopener noreferrer" }, e.fonte) : e.fonte || "não informada"),
+    e.texto_atual ? h("details", null, h("summary", null, "Ver o texto que está no ar"), h("p", { class: "txt" }, e.texto_atual)) : h("p", { class: "mini" }, "Este campo ainda está vazio na página."),
+    h("div", { class: "acts" }, botoes));
+  return li;
 }
 
 // ---------- artes de cartas enviadas pela página enviar-arte.html (temporária) ----------
@@ -856,7 +898,7 @@ async function carregarMeusEnvios(box) {
   const itens = r.data.itens || [];
   if (!itens.length) return trocar(box, vazio("Você ainda não enviou nada por esta conta."));
   contaMod(box, itens.length, "registro", "registros");
-  trocar(box, h("p", { class: "mini" }, "Quem envia não vota no próprio envio: outra pessoa com papel de moderador precisa votar. Por isso estes envios não aparecem na fila acima."),
+  trocar(box, h("p", { class: "mini" }, "Quem envia não vota no próprio envio: outra pessoa da moderação precisa votar. Por isso estes envios não aparecem na fila acima."),
     h("ul", { class: "lista mod-meus" }, itens.map((i) => h("li", { class: "item mod-meu" },
       h("b", { class: "mod-meu-t" }, i.titulo), h("span", { class: "mod-meu-m" }, i.ano + " · " + i.categoria), h("strong", { class: "mod-meu-s mod-st-" + i.status }, SITUACAO_ENVIO[i.status] || i.status),
       h("div", { class: "mini mod-meu-d" }, "Enviado em ", quando(i.criado_em), i.decidido_em ? " · decidido em " + quando(i.decidido_em) : "", i.motivo ? " · " + i.motivo : "")))));
@@ -898,7 +940,7 @@ async function carregarFila(box) {
     pintar(); if (!faltam) lista.replaceWith(nada()); else if (prox) { const t = $("h3", prox); t.tabIndex = -1; t.focus({ preventScroll: true }); }
   };
   itens.forEach((i) => lista.append(cartaoEnvio(i, box, saiu)));
-  trocar(box, h("p", { class: "mini" }, "Voto cego: você vê quantos votos o envio já tem e as mensagens de recusa da equipe. Dois votos iguais fecham o envio; se dividir, um admin desempata."),
+  trocar(box, h("p", { class: "mini" }, "Voto cego: você vê quantos votos o envio já tem e as mensagens de recusa da equipe. Dois votos iguais fecham o envio; se dividir, quem é Dono de comunidade (ou patente maior) ou um admin desempata."),
     resumo, faltam ? lista : nada());
   pintar();
 }
@@ -1149,12 +1191,14 @@ function linhaUsuario(u) {
   const eleMesmo = eu.usuario && String(eu.usuario.id) === String(u.id);
   const idS = uid("papel");
   const sel = h("select", { id: idS, value: u.papel, disabled: eleMesmo, "aria-label": "Papel de " + u.apelido }, Object.entries(PAPEL).map(([v, r]) => h("option", { value: v }, r)));
+  const porPatente = u.papel === "usuario" && (u.patente_modera || u.moderacao_bloqueada); // chegou a Moderador pelo XP
   const li = h("li", { class: "item" },
-    h("div", { class: "item-h" }, h("h3", null, u.apelido || "(sem apelido)"), eleMesmo ? chip("você", "info") : null, chip(PAPEL[u.papel] || u.papel, u.papel === "admin" ? "warn" : u.papel === "moderador" ? "info" : ""), u.banido ? chip("Banido", "bad") : null),
+    h("div", { class: "item-h" }, h("h3", null, u.apelido || "(sem apelido)"), eleMesmo ? chip("você", "info") : null, chip(PAPEL[u.papel] || u.papel, u.papel === "admin" ? "warn" : u.papel === "moderador" ? "info" : ""), u.banido ? chip("Banido", "bad") : null, porPatente ? (u.moderacao_bloqueada ? chip("Moderação pausada", "bad") : chip("Modera pela patente", "info")) : null),
     h("div", { class: "meta" }, h("span", null, "ID " + u.id), h("span", null, u.xp + " XP"), h("span", null, u.moedas + " moedas"), h("span", null, "Criado em " + quando(u.criado_em)), h("span", null, "Último acesso: " + (u.ultimo_acesso ? quando(u.ultimo_acesso) : "nunca"))), autoria("usuarios:" + u.id, u.apelido),
     eleMesmo ? h("p", { class: "mini" }, "Esta é a sua conta: não dá para alterá-la aqui.")
       : h("div", { class: "acts" }, h("label", { for: idS }, "Papel"), sel,
-        h("button", { class: "b " + (u.banido ? "" : "bad"), type: "button", on: { click: banir } }, u.banido ? "Desbanir" : "Banir")));
+        h("button", { class: "b " + (u.banido ? "" : "bad"), type: "button", on: { click: banir } }, u.banido ? "Desbanir" : "Banir"),
+        porPatente ? h("button", { class: "b", type: "button", on: { click: frear } }, u.moderacao_bloqueada ? "Devolver a moderação" : "Pausar a moderação") : null));
   const troca = (novo) => { const n = linhaUsuario(novo); li.replaceWith(n); const f = $("select,button", n.querySelector(".acts") || n); if (f) f.focus(); };
   sel.addEventListener("change", async () => {
     const novo = sel.value;
@@ -1164,6 +1208,18 @@ function linhaUsuario(u) {
     if (!r.ok) { sel.value = u.papel; aviso(msgErro(r), "erro"); return; }
     aviso("Papel de " + u.apelido + " agora é " + PAPEL[novo] + ".", "ok"); troca(r.data.usuario || { ...u, papel: novo });
   });
+  // tira (ou devolve) a moderação que veio da patente, sem mexer no XP
+  async function frear() {
+    const pausar = !u.moderacao_bloqueada;
+    const c = await confirmar(pausar
+      ? { titulo: "Pausar a moderação de " + u.apelido + "?", texto: "A pessoa continua com o XP e a patente, mas deixa de votar na fila e nas edições da Memepédia.", ok: "Pausar", perigo: true, motivo: { rotulo: "Motivo (opcional, até 200 caracteres; só a equipe vê)", max: 200 } }
+      : { titulo: "Devolver a moderação para " + u.apelido + "?", texto: "A pessoa volta a moderar quem tem patente menor.", ok: "Devolver" });
+    if (!c) return;
+    const corpo = { bloqueada: pausar }; if (pausar && c.motivo) corpo.motivo = c.motivo;
+    const r = await api("POST", "/api/admin/usuarios/" + encodeURIComponent(u.id) + "/moderacao", corpo);
+    if (!r.ok) { aviso(msgErro(r), "erro"); return; }
+    aviso(pausar ? "Moderação de " + u.apelido + " pausada." : u.apelido + " voltou a moderar.", "ok"); troca(r.data.usuario || { ...u, moderacao_bloqueada: pausar });
+  }
   async function banir() {
     const banindo = !u.banido;
     const c = await confirmar(banindo
@@ -1179,7 +1235,7 @@ function linhaUsuario(u) {
 }
 
 // ---------- Log ----------
-const ACOES = ["meme.criar", "meme.editar", "carta.criar", "carta.editar", "colecao.editar", "era.editar", "usuario.papel", "usuario.banir", "usuario.desbanir", "envio.decidir", "link.aprovar", "link.recusar", "feedback.excluir", "feedback.status", "comentario.excluir", "contribuidor.excluir"];
+const ACOES = ["meme.criar", "meme.editar", "carta.criar", "carta.editar", "colecao.editar", "era.editar", "usuario.papel", "usuario.banir", "usuario.desbanir", "usuario.moderacao_bloquear", "usuario.moderacao_liberar", "envio.decidir", "link.aprovar", "link.recusar", "feedback.excluir", "feedback.status", "comentario.excluir", "contribuidor.excluir"];
 const fmt = (v) => (v == null ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
 function detalheLinhas(d) {
   if (d == null || d === "") return null;
@@ -1584,7 +1640,7 @@ async function abrirMeme(m, aoSalvar) {
 function abaMemes(p) {
   const idB = uid("mb"), idA = uid("ma"), idC = uid("mc"), idS = uid("ms"), idK = uid("mk");
   const idL = uid("ml"), idO = uid("mo");
-  const link = h("select", { id: idL }, h("option", { value: "" }, "Todos"), h("option", { value: "sem" }, "Só vídeos sem link"));
+  const link = h("select", { id: idL }, h("option", { value: "" }, "Todos"), [["youtube", "YouTube"], ["x", "X (Twitter)"], ["instagram", "Instagram"], ["tiktok", "TikTok"]].map(([v, t]) => h("option", { value: v }, t)), h("option", { value: "sem" }, "Só vídeos sem link"));
   const ordem = h("select", { id: idO }, h("option", { value: "" }, "Por ano"), h("option", { value: "recentes" }, "Últimos adicionados"));
   const selo = h("select", { id: idK }, h("option", { value: "" }, "Todos"), h("option", { value: "1" }, "Só com selo"));
   const busca = h("input", { id: idB, type: "search", maxLength: 60, autocomplete: "off" });
@@ -1604,10 +1660,17 @@ function abaMemes(p) {
       desenhar: linhaMeme, resumo: (r, n) => n + " de " + (r.total != null ? r.total : n) + " memes."
     });
   }
+  // de onde vem o vídeo, com atalho para abrir o original (o link aprovado vale mais que o do cadastro, como no site)
+  function linkDoMeme(m) {
+    const yt = m.yt_aprovado || m.youtube_id, url = yt ? "https://www.youtube.com/watch?v=" + encodeURIComponent(yt) : seguro(m.video_url);
+    if (!url) return null;
+    const rede = yt ? "YouTube" : /(^|\.)(x|twitter)\.com$/i.test(new URL(url).hostname) ? "X (Twitter)" : /(^|\.)instagram\.com$/i.test(new URL(url).hostname) ? "Instagram" : /(^|\.)tiktok\.com$/i.test(new URL(url).hostname) ? "TikTok" : /(^|\.)(facebook\.com|fb\.watch)$/i.test(new URL(url).hostname) ? "Facebook" : "Link";
+    return h("a", { class: "chip info mem-link", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": "Abrir no " + rede + ": " + m.titulo }, rede + " ↗");
+  }
   function linhaMeme(m) {
     const li = h("li", { class: "item meme-lin st-" + m.status + (m.status !== "publicado" ? " feito" : "") },
       h("div", { class: "item-h" }, h("h3", null, m.titulo), chip(STATUS_MEME[m.status] || m.status, m.status === "publicado" ? "ok" : m.status === "oculto" ? "warn" : "bad")),
-      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, ordem.value && m.publicado_em ? h("span", { class: "mini" }, "Adicionado em " + quando(m.publicado_em)) : null, h("span", { class: "chip cod" }, m.id)),
+      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), linkDoMeme(m), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, ordem.value && m.publicado_em ? h("span", { class: "mini" }, "Adicionado em " + quando(m.publicado_em)) : null, h("span", { class: "chip cod" }, m.id)),
       autoria("memes:" + m.id, m.titulo),
       h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme(m, (novo) => troca(novo)) } }, "Editar"),
         m.status !== "publicado" ? h("button", { class: "b ok", type: "button", on: { click: () => mudar("publicado") } }, "Publicar") : null,
@@ -2467,7 +2530,7 @@ function telaEntrar(msg) {
 }
 function mostraQuem() {
   const q = $("#quem");
-  trocar(q, eu && eu.usuario ? [h("span", null, eu.usuario.apelido || "Você"), chip(PAPEL[eu.papel] || eu.papel, eu.papel === "admin" ? "warn" : "info")] : null);
+  trocar(q, eu && eu.usuario ? [h("span", null, eu.usuario.apelido || "Você"), chip(ehPatente() ? (eu.patente && eu.patente.nome) || "Moderador" : PAPEL[eu.papel] || eu.papel, eu.papel === "admin" ? "warn" : "info")] : null);
 }
 async function boot() {
   trocar(app, carregando("Verificando seu acesso…"));
@@ -2475,7 +2538,7 @@ async function boot() {
   if (r.status === 401) return telaEntrar();
   if (!r.ok) return trocar(app, erroEstado(msgErro(r), boot));
   eu = r.data; mostraQuem();
-  if (eu.papel !== "admin" && eu.papel !== "moderador") {
+  if (eu.papel !== "admin" && eu.papel !== "moderador" && !eu.moderacao) {
     trocar(app, h("div", { class: "estado erro", role: "alert" }, h("h2", null, "Acesso negado"), h("p", null, "Sua conta não tem permissão para usar o painel."), h("p", null, h("a", { class: "b", href: "/" }, "Voltar ao site"))));
     return;
   }

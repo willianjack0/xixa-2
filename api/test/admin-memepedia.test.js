@@ -214,6 +214,7 @@ test('a rota antiga /api/admin/memepedia (token) continua igual e usa a mesma l�
 
 test('CSRF: as rotas que alteram dados exigem papel e passam pelo roteador (cookie exige X-CSRF)', { skip }, async () => {
   const rotas = s.router.rotas.filter((x) => /mod.{1,2}memepedia/.test(String(x.caminho)));
-  assert.equal(rotas.length, 5);
-  for (const rt of rotas) assert.equal(rt.papel, 'moderador', String(rt.caminho));
+  assert.equal(rotas.length, 6);
+  // ver pendentes e decidir também abrem pela patente Moderador; editar e restaurar são só da equipe
+  for (const rt of rotas) { if (/pendentes|decidir/.test(String(rt.caminho))) assert.equal(rt.moderacao, true, String(rt.caminho)); else assert.equal(rt.papel, 'moderador', String(rt.caminho)); }
 });

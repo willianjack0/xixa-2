@@ -53,11 +53,11 @@ test('Que ano foi isso?: régua por arrastar e teclado, 3 vidas, e o fim mostra 
 });
 test('Zapeando: começa desligada, só vídeos, botões e controle funcionam, emenda no próximo e para ao trocar de slide',async()=>{
   const p=await jogo({},2);assert.equal(await p.locator('.jg-tela iframe').count(),0,'nada toca antes de ligar');await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
-  const yt=()=>p.frames().find(f=>f.url().includes('youtube-nocookie')),cmd=()=>yt().evaluate(()=>C),id=()=>p.evaluate(()=>Jogos.TV.a.id);assert.ok(await p.evaluate(()=>!!Jogos.TV.a.yt));let a=await id();
+  const yt=async()=>(await p.locator('.jg-tela iframe:not(.res)').elementHandle()).contentFrame(),cmd=async()=>(await yt()).evaluate(()=>C),id=()=>p.evaluate(()=>Jogos.TV.a.id);assert.ok(await p.evaluate(()=>!!Jogos.TV.a.yt));let a=await id();
   const kn=async(k,lado)=>{const c=await p.locator(`[data-kn=${k}]`).boundingBox();await p.mouse.click(c.x+c.width*(lado>0?.8:.2),c.y+c.height/2)};
-  await kn('canal',1);assert.notEqual(await id(),a);for(let i=0;i<20&&!/loadVideoById/.test((await cmd()).join());i++)await p.waitForTimeout(50);assert.match((await cmd()).join(),/loadVideoById/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
+  await kn('canal',1);assert.notEqual(await id(),a);for(let i=0;i<20&&!/loadVideoById|playVideo/.test((await cmd()).join());i++)await p.waitForTimeout(50);assert.match((await cmd()).join(),/loadVideoById|playVideo/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
   await kn('vol',1);assert.equal(await p.evaluate(()=>Jogos.TV.vol),70);await p.locator('[data-r="v-"]').click();await p.waitForFunction(()=>/VOL \|{6}·{4}$/.test(document.querySelector('.jg-osd.vol').textContent));assert.match((await cmd()).join(),/setVolume:\[70\]/);await p.locator('[data-r=mudo]').click();assert.equal(await p.locator('.jg-osd.vol').textContent(),'MUDO');
-  await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>Jogos.TV.a.yt&&temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.toca);a=await id();await yt().evaluate(()=>fim());await p.waitForFunction(x=>Jogos.TV.a.id!==x,a);
+  await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>Jogos.TV.a.yt&&temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.toca);a=await id();await (await yt()).evaluate(()=>fim());await p.waitForFunction(x=>Jogos.TV.a.id!==x,a);
   await p.evaluate(()=>Jogos.ir(3,true));await p.waitForTimeout(200);assert.match((await cmd()).at(-1),/pauseVideo/);await p.evaluate(()=>Jogos.ir(2,true));await p.waitForTimeout(200);assert.match((await cmd()).at(-1),/playVideo/);
   await p.locator('.jg-pw').click();assert.equal(await p.locator('.jg-tela iframe').count(),0);assert.deepEqual(p.er,[]);await p.context().close();
   // celular: sem os botões da TV, e o controle menor que a TV
@@ -106,4 +106,74 @@ test('um jogo por vez: nada carrega antes de a rolagem chegar; cada aba carrega 
     await p.locator('.jg-abas button').nth(1).click();await p.locator('.jg-abas button').nth(2).click();assert.equal(await p.locator('.jg-abre').count(),1);await p.waitForSelector('.jg-abre',{state:'detached'});
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert)),[true,true,false,true]);await p.locator('.jg-liga').click();await p.waitForSelector('.jg-tela iframe');
     assert.deepEqual(p.er,[]);await p.context().close()}
+});
+test('efeitos sonoros: cada jogada tem som, nada toca antes de um toque e o botão desliga (e fica desligado ao voltar)',async()=>{
+  const p=await jogo({},0);const espiar=q=>q.evaluate(()=>{window.TS=0;for(const k of ['tom','sopro']){const f=SOM.kit[k];SOM.kit[k]=o=>{TS++;f(o)}}});await espiar(p);
+  const soou=async(f,q=p)=>{await q.evaluate(()=>{TS=0});await f();await q.waitForTimeout(150);return q.evaluate(()=>TS)};
+  assert.equal(await soou(()=>p.waitForTimeout(300)),0,'calado até alguém tocar');
+  assert.ok(await soou(()=>p.locator('[data-v="1"]').click())>0,'salvo');await p.waitForTimeout(500);assert.ok(await soou(()=>p.locator('[data-v="0"]').click())>0,'não salvo');
+  assert.ok(await soou(()=>p.locator('.jg-abas button').nth(1).click())>0,'trocar de jogo');await p.waitForSelector('.jg-regua');
+  assert.ok(await soou(()=>p.locator('.jg-regua').press('ArrowRight'))>0,'régua');assert.ok(await soou(()=>p.locator('.jg-ouro').click())>0,'resposta');
+  await p.locator('.jg-abas button').nth(2).click();await p.waitForSelector('.jg-liga');assert.ok(await soou(()=>p.locator('.jg-liga').click())>0,'ligar a TV');assert.ok(await soou(()=>p.locator('[data-r="c+"]').click())>0,'canal');
+  await p.locator('.jg-abas button').nth(3).click();await p.waitForSelector('[data-voto]:not([disabled])');assert.ok(await soou(()=>p.locator('[data-voto]:not([disabled])').first().click())>0,'voto da Copa');
+  const b=p.locator('[data-som]');assert.equal(await b.getAttribute('aria-label'),'Desligar os efeitos sonoros');await b.click();assert.equal(await b.getAttribute('aria-label'),'Ligar os efeitos sonoros');
+  assert.equal(await soou(async()=>{await p.locator('.jg-abas button').nth(1).click();await p.locator('.jg-abas button').nth(0).click()}),0,'desligado: silêncio');
+  await p.reload();await p.locator('#jogos').scrollIntoViewIfNeeded();await p.waitForSelector('[data-som]');assert.equal(await p.locator('[data-som]').getAttribute('aria-label'),'Ligar os efeitos sonoros');
+  assert.deepEqual(p.er,[]);await p.context().close()
+});
+test('Que ano foi isso?: dá para ver o vídeo dentro da foto sem entregar o ano; responder e trocar de jogo param o vídeo',async()=>{
+  for(const w of [1280,390]){const p=await jogo({w},1);
+    await p.evaluate(()=>{const A=Jogos.Ano;A.a=A.lista().find(a=>a.yt&&+a.y<2009);A.fase='joga';A.pintar()});
+    await p.locator('.jg-pol .jg-play').click();await p.waitForSelector('.jg-pol .jg-video iframe');
+    assert.ok(await p.locator('.jg-pol .vp.vp-e5').count()===1,'player de hoje, não o da época');assert.equal(await p.locator('.jg-seg').count(),1);
+    assert.ok(!(await p.locator('.jg-ano').innerText()).includes(await p.evaluate(()=>'Era '+Jogos.Ano.a.y)));
+    await p.locator('.jg-regua').press('ArrowRight');assert.equal(await p.locator('.jg-pol .jg-video').count(),1,'mexer na régua não para o vídeo');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.locator('.jg-ouro').click();assert.equal(await p.locator('.jg-video').count(),0);assert.equal(await p.locator('.jg-carimbo').count(),1);
+    await p.locator('.jg-pol .jg-play').click();await p.waitForSelector('.jg-pol .jg-video iframe');assert.equal(await p.locator('.jg-seg').count(),0,'já respondeu: sem faixa');assert.equal(await p.locator('.jg-pol .vp.vp-e5').count(),0,'player da época');
+    await p.locator('.jg-abas button').nth(0).click();await p.waitForTimeout(200);assert.equal(await p.locator('.jg-video').count(),0,'trocou de jogo');
+    // post de rede social mostra a data: só depois da resposta; foto não tem botão
+    await p.locator('.jg-abas button').nth(1).click();const t=await p.evaluate(()=>{const A=Jogos.Ano,b={...A.a,yt:null,fb:null,mp4:null};return [A.podeVer({...b,rede:{tipo:'x',url:'x'}},false),A.podeVer({...b,rede:{tipo:'x',url:'x'}},true),A.podeVer({...b,rede:null},true)]});assert.deepEqual(t,[false,true,false]);
+    assert.deepEqual(p.er,[]);await p.context().close()}
+});
+test('início: "Ver memes de todos os anos" é botão com ícone e segue a década quando a Imersão está ligada',async()=>{
+  const lum=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),rgb=s=>s.match(/\d+/g).slice(0,3).map(Number);
+  for(const w of [1280,390]){const p=await abrir('/',{w,logado:false});await p.waitForSelector('#tl .y.on');await p.evaluate(()=>{if(!imersiva())alternarImersiva()});const bt=p.locator(w>760?'#tl .sec-title>.tl-todos':'#tl .vt-bottom'),vistos=new Set();
+    assert.equal((await bt.innerText()).trim(),'Ver memes de todos os anos');assert.equal(await p.locator('#tl .tl-todos:visible').count(),1,'só um por tela');
+    for(const y of ['19','2005','2014','2022',null]){await p.evaluate(y=>{if(y)go(KEYS.find(k=>String(k).startsWith(y)));else alternarImersiva()},y);await p.waitForTimeout(500);
+      const e=await bt.evaluate(b=>{const c=getComputedStyle(b),r=b.getBoundingClientRect(),i=getComputedStyle(b.querySelector('svg'));return {f:c.fontFamily,bg:c.backgroundColor,im:c.backgroundImage,cor:c.color,ic:i.color,h:r.height}});
+      vistos.add(e.f+e.bg+e.im+e.cor);assert.ok(e.h>=44);const fundo=e.im==='none'?rgb(e.bg):rgb(e.im);for(const x of [e.cor,e.ic]){const a=lum(rgb(x)),b=lum(fundo);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,`${w} ${y}: ${x} em ${fundo}`)}
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
+    assert.equal(vistos.size,5,'um visual por década e o normal');assert.deepEqual(p.er,[]);await p.context().close()}
+});
+test('Zapeando: no computador a TV é mais alta e tem Bombril na antena; no celular não muda, e nada encosta no título',async()=>{
+  for(const [w,alt,bom] of [[1280,436,true],[900,300,true],[390,null,false]]){const p=await jogo({w},2);
+    const r=await p.evaluate(()=>{const c=s=>{const x=document.querySelector(s).getBoundingClientRect();return {l:x.left,t:x.top,r:x.right,b:x.bottom,h:x.height}};return {tela:c('.jg-tela'),la:c('.jg-la'),ant:c('.jg-ant'),tit:c('.jg-tit'),cx:c('.jg-cx'),caixa:c('.jg-caixa'),lado:document.documentElement.scrollWidth<=innerWidth}});
+    if(alt)assert.equal(Math.round(r.tela.h),alt);assert.equal(r.la.h>0,bom,'Bombril '+w);assert.ok(r.lado);
+    if(bom){assert.ok(r.la.t>=r.caixa.t&&r.la.b<=r.cx.t+10,'inteiro entre o topo e a TV');assert.ok(r.cx.t>r.tit.b,'TV abaixo do título');assert.ok(r.ant.l>r.tit.r||r.ant.t>r.tit.b,'antena longe do título')}
+    assert.deepEqual(p.er,[]);await p.context().close()}
+});
+test('Zapeando: o chiado toca só enquanto a tela chia e respeita volume, mudo, botão de efeitos, sair da tela e desligar',async()=>{
+  const p=await jogo({},2);await p.evaluate(()=>{window.CH={vivos:0,max:0,v:0};SOM.kit.chiado=v=>{CH.vivos++;CH.max=Math.max(CH.max,CH.vivos);CH.v=v;return {vol(x){CH.v=x},fim(){CH.vivos--}}}});
+  const n=()=>p.evaluate(()=>CH.vivos),chia=on=>p.evaluate(on=>{const T=Jogos.TV;T.$('.jg-chuva').classList.toggle('on',on);T.chiar()},on);
+  assert.equal(await n(),0);await p.evaluate(()=>document.querySelector('.jg-liga').click());assert.equal(await n(),1,'ligou: chia até o vídeo chegar');
+  await p.waitForFunction(()=>Jogos.TV.toca);await p.waitForFunction(()=>CH.vivos===0,null,{timeout:3000});
+  await chia(true);assert.equal(await n(),1);const v=await p.evaluate(()=>CH.v);await p.locator('[data-r="v-"]').click();assert.ok(await p.evaluate(()=>CH.v)<v,'segue o volume da TV');
+  await p.locator('[data-r="mudo"]').click();assert.equal(await n(),0,'mudo');await p.locator('[data-r="mudo"]').click();assert.equal(await n(),1);
+  await p.locator('[data-som]').click();assert.equal(await n(),0,'efeitos desligados');await p.locator('[data-som]').click();assert.equal(await n(),1);
+  await p.locator('.jg-abas button').nth(0).click();assert.equal(await n(),0,'trocou de jogo');await p.locator('.jg-abas button').nth(2).click();await p.waitForTimeout(300);await chia(true);assert.equal(await n(),1);
+  await p.locator('[data-r="liga"]').click();assert.equal(await n(),0,'desligou');assert.equal(await p.evaluate(()=>CH.max),1,'nunca dois juntos');assert.deepEqual(p.er,[]);await p.context().close()
+});
+test('Zapeando: o próximo canal já fica carregado e entra na hora; troca de categoria descarta a reserva',async()=>{
+  const p=await jogo({},2);
+  // YouTube com demora de verdade: 900 ms para carregar um vídeo, 40 ms para voltar de uma pausa
+  await p.route(/youtube-nocookie/,rt=>rt.fulfill({contentType:'text/html',body:`<script>window.C=[];let t;const P=s=>parent.postMessage(JSON.stringify(s),"*"),S=(n,ms)=>{clearTimeout(t);t=setTimeout(()=>P({event:"onStateChange",info:n}),ms)};let ok=0;addEventListener("message",e=>{const d=JSON.parse(e.data);if(d.event==="listening"){if(ok++)return;P({event:"initialDelivery",info:{playerState:-1}});S(1,900)}else{C.push(d.func);if(d.func==="loadVideoById")S(1,900);if(d.func==="playVideo")S(1,40);if(d.func==="pauseVideo")S(2,5)}})</script>`}));
+  const troca=()=>p.evaluate(async()=>{const T=Jogos.TV,a=T.a,t=performance.now();document.querySelector('[data-r="c+"]').click();while(!T.toca)await new Promise(r=>setTimeout(r,5));return {ms:performance.now()-t,mudou:T.a!==a}});
+  await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
+  for(let i=0;i<4;i++){await p.waitForFunction(()=>Jogos.TV.r&&Jogos.TV.r.pronto);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.jg-tela iframe.res')).opacity),'0');const x=await troca();assert.ok(x.mudou);assert.ok(x.ms<350,`troca ${i}: ${Math.round(x.ms)} ms`);assert.equal(await p.locator('.jg-tela iframe').count(),2,'sempre os mesmos dois quadros')}
+  const cmd=async s=>(await (await p.locator('.jg-tela iframe'+s).elementHandle()).contentFrame()).evaluate(()=>C.join());
+  await p.waitForFunction(()=>Jogos.TV.r.pronto);assert.match(await cmd('.res'),/mute.*pauseVideo$/,'a reserva fica muda e pausada');
+  await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.r.pronto&&temCat(Jogos.TV.r.a,Jogos.TV.cat));
+  assert.equal(await p.evaluate(()=>new Set(Jogos.TV.hist).size===Jogos.TV.hist.length),true,'não repete');
+  await p.locator('[data-r="liga"]').click();assert.equal(await p.locator('.jg-tela iframe').count(),0);assert.deepEqual(p.er,[]);await p.context().close()
 });

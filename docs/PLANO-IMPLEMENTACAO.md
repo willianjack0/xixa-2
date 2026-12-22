@@ -102,7 +102,7 @@ erDiagram
 | `usuarios` | `id`, `apelido` (único), `avatar_gato` (JSON do criador de gato), `xp`, `moedas`, `criado_em`, `ultimo_acesso`, `banido` | `xp` e `moedas` são **cache** do razão, recalculáveis |
 | `contas_oauth` | `usuario_id`, `provedor` (`discord`), `provedor_id`, `nome_exibicao` | Único por `(provedor, provedor_id)` |
 | `sessoes` | `id` (hash), `usuario_id`, `expira_em`, `ip`, `user_agent` | Apaga as expiradas num job |
-| `patentes` | `id`, `nome`, `xp_minimo`, `permissoes` (lista) | Os 6 níveis atuais de `common.js` |
+| `patentes` | `id`, `nome`, `xp_minimo`, `permissoes` (lista) | Os 14 níveis de `common.js` |
 
 **Acervo**
 
@@ -326,7 +326,7 @@ flowchart LR
 | 3 | Migrar a conta local (XP, cartas) de quem já testou? | Importar uma vez no primeiro login / começar do zero | Equipe — **decidido**: começar do zero (`docs/decisoes-fase4.md`) |
 | 4 | Haverá login com Google e e-mail, ou só Discord? | Só Discord / Discord + Google | Equipe — **decidido por ora**: só Discord; Google aparece como "em breve" |
 | 5 | Quanto tempo guardar dados pessoais e logs? | Prazos de retenção | Dono do projeto — **proposta implementada, aguarda ok**: ver `docs/lgpd-retencao.md` |
-| 6 | Quem pode virar Moderador e como? | Só por XP / convite do Dono / ambos | Equipe |
+| 6 | Quem pode virar Moderador e como? | **Decidido (22/12/2026): automático por XP** (2.500), só memes e Memepédia de patentes menores; um admin pode pausar. O papel da equipe continua separado | Equipe |
 | 7 | O que fazer com as fotos hospedadas de terceiros? | Manter com crédito / só link / pedir autorização | Dono do projeto |
 | 8 | Valores finais de XP e moedas | Revisar a tabela da economia com os dados reais | Equipe — **em aberto**: preço do pacote Clássico (150), diário acumulando até 7 e tiragem dos Míticos (`docs/API.md`) |
 | 9 | A tabela `votos` atual (agregada, anônima) migra ou recomeça? | Migrar como voto "sem dono" / zerar | Equipe — **parcial**: os dados antigos foram preservados em `votos_legado`; o voto por usuário ainda não está ligado |

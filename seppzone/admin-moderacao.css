@@ -95,3 +95,11 @@
 .mod .mod-conf.alerta{border-color:var(--warn)}
 .mod .mod-conf p{margin:0}
 .mod .mod-conf-n{margin-top:4px;font-style:italic;overflow-wrap:anywhere}
+/* quem modera pela patente (Moderador por XP): recado no topo e edições da Memepédia */
+.mod .mod-pat{margin-bottom:24px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:12px;background:var(--panel)}
+.mod .mod-pat b{font-size:15px;color:var(--txt)}
+.mod .mod-pat p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mut-strong)}
+.mod .mod-edicao{gap:8px}
+.mod .mod-edicao .txt{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.mod .mod-edicao .mini{overflow-wrap:anywhere}
+.mod .mod-edicao details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 13px/1.35 Inter,sans-serif;color:var(--brand-ink)}

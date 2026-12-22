@@ -53,7 +53,7 @@ export default function registrar(r) {
       throw e;
     }
     return send(res, ins.rowCount ? 201 : 200, { ok: true, repetido: !ins.rowCount });
-  }, { autenticada: true });
+  }, { patente: 'colaborador' });
 
   // equipe (edita_direto) ou admin: adiciona ou troca o link do vídeo, publicado na hora (vale o aprovado mais recente). Não dá XP.
   r.post('/api/links/direto', async (ctx) => {

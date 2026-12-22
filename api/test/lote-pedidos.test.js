@@ -113,3 +113,24 @@ test('selo de conteúdo sensível não recebe nota; o +18 recebe', { skip }, asy
     assert.deepEqual([(await POST('/api/votos', { id, v: 1 }, 'qaa')).status, (await POST('/api/votos', { id, s: 5 }, 'qaa')).status, (await POST('/api/votos', { id, v: 0 }, 'qaa')).status], [st, st, 200], t);
   }
 });
+
+test('conquistas da equipe: memes e links postos direto contam (também os de antes), sem contar o mesmo link duas vezes', { skip }, async () => {
+  const id = await pessoa('dona', 'admin');
+  const meu = async () => { const r = (await GET('/api/conquistas', 'dona')).json; const p = (x) => r.itens.find((i) => i.id === x); return { env: p('envios-5').progresso.atual, lnk: p('links-5').progresso.atual, tem: r.itens.filter((i) => i.ganha_em).map((i) => i.id) }; };
+  for (let i = 1; i <= 4; i++) assert.equal((await POST('/api/admin/memes', { id: 'cq-' + i, titulo: 'Conquista ' + i, ano: 2011, categoria: 'TV', youtube_id: 'AAAAAAAAAA' + i }, 'dona')).status, 201);
+  // um de antes, posto pela chave MCP dela (só existe no log)
+  await POST('/api/admin/memes', { id: 'cq-5', titulo: 'Conquista 5', ano: 2011, categoria: 'TV' }, 'chefe');
+  assert.deepEqual([(await meu()).env, (await meu()).lnk], [4, 0], 'pôr meme novo não conta como sugerir link');
+  await q("INSERT INTO log_auditoria (usuario_id, acao, alvo, detalhe) VALUES ($1,'meme.criar','memes:cq-5','{\"via\":\"mcp\"}')", [id]);
+  let m = await meu(); assert.equal(m.env, 5); assert.ok(m.tem.includes('envios-5') && m.tem.includes('envio-aprovado'));
+  assert.ok(!m.tem.includes('link-aprovado'));
+  // links: dois direto no player (um repetido), três trocando no painel (um repetido e um apagado)
+  for (const [meme, yt] of [['cq-1', 'BBBBBBBBBB1'], ['cq-2', 'BBBBBBBBBB2'], ['cq-2', 'BBBBBBBBBB2']]) assert.equal((await POST('/api/links/direto', { id: meme, yt }, 'dona')).status, 201);
+  assert.equal((await meu()).lnk, 2);
+  for (const [meme, yt] of [['cq-3', 'BBBBBBBBBB3'], ['cq-4', 'BBBBBBBBBB4'], ['cq-4', null], ['cq-4', 'BBBBBBBBBB4'], ['cq-1', 'BBBBBBBBBB1']]) assert.equal((await s.patch('/api/admin/memes/' + meme, { youtube_id: yt }, como('dona'))).status, 200);
+  m = await meu(); assert.equal(m.lnk, 4); assert.ok(m.tem.includes('link-aprovado') && !m.tem.includes('links-5'));
+  // e um sugerido pelo caminho normal, aprovado
+  await q("INSERT INTO links_sugeridos (meme_id, yt, autor, usuario_id, status, revisado_em) VALUES ('cq-5','BBBBBBBBBB5','dona',$1,'aprovado',now())", [id]);
+  assert.ok((await meu()).tem.includes('links-5'));
+  assert.equal((await GET('/api/conquistas', 'chefe')).json.itens.find((i) => i.id === 'links-5').progresso.atual, 0, 'não conta para outra pessoa');
+});

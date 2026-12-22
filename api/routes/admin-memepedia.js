@@ -1,4 +1,6 @@
 // Memepédia no painel (seppzone): cobertura por meme, editor por campo, histórico, restaurar versão e fila de pendentes.
+//  - GET  /api/mod/memepedia/pendentes                       edições esperando decisão (equipe e quem modera por patente)
+// Quem modera por patente (lib/moderacao.js) só alcança /pendentes e /decidir; o resto exige o papel da equipe.
 // Prefixo /api/mod/ (papel moderador ou admin, lido do banco): /api/admin/* exige papel admin antes de casar a rota.
 //  - GET  /api/mod/memepedia/memes?busca=&filtro=todos|sem|incompletos|completos|pendentes&limite=&pagina=
 //         lista de memes (publicado/oculto) com os campos que têm texto aprovado + resumo de cobertura
@@ -12,6 +14,8 @@ import { send, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { VOTE_ID } from './votos.js';
 import { CAMPOS_MEMEPEDIA, decidirEdicao } from './memepedia.js';
+import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
+import { ErroNegocio } from '../economia/servico.js';
 
 export const TEXTO_MIN = 10;
 export const TEXTO_MAX = 2000;
@@ -125,8 +129,8 @@ export default function registrar(r) {
     if (atual && atual.texto === v.texto && (atual.fonte || null) === v.fonte) return send(res, 200, { ok: true, sem_mudanca: true });
     const { rows: [u] } = await pool.query('SELECT apelido FROM usuarios WHERE id = $1', [usuario.id]);
     const { rows: [nova] } = await pool.query(
-      "INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, status, revisado_em) VALUES ($1,$2,$3,$4,$5,'aprovado',now()) RETURNING id",
-      [id, campo, v.texto, v.fonte, u.apelido]);
+      "INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, status, revisado_em, usuario_id) VALUES ($1,$2,$3,$4,$5,'aprovado',now(),$6) RETURNING id",
+      [id, campo, v.texto, v.fonte, u.apelido, usuario.id]);
     await auditar(ctx, 'memepedia.direto', 'memes:' + id, { campo, fonte: v.fonte, edicao_id: Number(nova.id), origem: 'painel' });
     return send(res, 201, { ok: true, publicado: true, edicao_id: Number(nova.id) });
   }, { papel: 'moderador' });
@@ -137,15 +141,33 @@ export default function registrar(r) {
     const b = await lerJson(req);
     const st = b && ['aprovado', 'recusado'].includes(b.status) ? b.status : null;
     if (!st) return send(res, 400, { erro: 'status inválido (aprovado ou recusado)' });
-    const out = await decidirEdicao(ctx, params[0], st, { somentePendente: true });
-    return send(res, out.status, out.corpo);
-  }, { papel: 'moderador' });
+    try {
+      const out = await decidirEdicao(ctx, params[0], st, { somentePendente: true, conferir: async (ed) => {
+        if (ctx.mod.tipo !== 'patente') return;
+        if (ed.usuario_id == null) throw new ErroNegocio(403, 'edição enviada sem conta: só a equipe decide'); // pode ser da própria pessoa, deslogada
+        if (Number(ed.usuario_id) === Number(ctx.usuario.id)) throw new ErroNegocio(403, 'você não decide a própria edição');
+        await conferirAutor(ctx.pool, ctx.mod, ed.usuario_id);
+      } });
+      return send(res, out.status, out.corpo);
+    } catch (e) { if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message }); throw e; }
+  }, { moderacao: true });
+
+  // fila de edições esperando decisão, com o texto que está no ar para comparar. Por patente: só de quem tem conta e patente menor, nunca as próprias (edição sem conta fica para a equipe).
+  r.get('/api/mod/memepedia/pendentes', async ({ res, pool, usuario, mod }) => {
+    const { rows } = await pool.query(
+      `SELECT ed.id, ed.meme_id, m.titulo, m.ano, ed.campo, ed.texto, ed.fonte, ed.autor, ed.criado_em,
+              (SELECT a.texto FROM memepedia_edicoes a WHERE a.meme_id = ed.meme_id AND a.campo = ed.campo AND a.status = 'aprovado' ORDER BY a.revisado_em DESC, a.id DESC LIMIT 1) AS texto_atual
+         FROM memepedia_edicoes ed JOIN memes m ON m.id = ed.meme_id AND m.status = 'publicado' LEFT JOIN usuarios u ON u.id = ed.usuario_id
+        WHERE ed.status = 'pendente' AND ed.campo IN (${CAMPOS_SQL}) AND ($2::int IS NULL OR ed.usuario_id <> $1)
+          AND ${abaixoDoTeto('u', 2)} ORDER BY ed.criado_em, ed.id LIMIT 200`, [usuario.id, mod.teto]);
+    return send(res, 200, { itens: rows.map((x) => ({ ...x, id: Number(x.id) })) });
+  }, { moderacao: true });
 
   // ---------- restaurar uma versão anterior ----------
   r.post(/^\/api\/mod\/memepedia\/edicoes\/(\d{1,18})\/restaurar$/, async (ctx) => {
     const { res, pool, params, usuario } = ctx;
     if (limited('mpa:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitas ações seguidas. Aguarde um pouco.' });
-    const { rows: [orig] } = await pool.query('SELECT id, meme_id, campo, texto, fonte, autor, status FROM memepedia_edicoes WHERE id = $1', [params[0]]);
+    const { rows: [orig] } = await pool.query('SELECT id, meme_id, campo, texto, fonte, autor, usuario_id, status FROM memepedia_edicoes WHERE id = $1', [params[0]]);
     if (!orig) return send(res, 404, { erro: 'edição não encontrada' });
     if (orig.status === 'pendente') return send(res, 409, { erro: 'essa edição está pendente: aprove ou recuse em vez de restaurar' });
     const { rows: [meme] } = await pool.query("SELECT id FROM memes WHERE id = $1 AND status <> 'removido'", [orig.meme_id]);
@@ -157,8 +179,8 @@ export default function registrar(r) {
     }
     // o crédito do texto fica com quem escreveu; quem restaurou fica no log de auditoria
     const { rows: [nova] } = await pool.query(
-      "INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, status, revisado_em) VALUES ($1,$2,$3,$4,$5,'aprovado',now()) RETURNING id",
-      [orig.meme_id, orig.campo, orig.texto, orig.fonte, orig.autor]);
+      "INSERT INTO memepedia_edicoes (meme_id, campo, texto, fonte, autor, status, revisado_em, usuario_id) VALUES ($1,$2,$3,$4,$5,'aprovado',now(),$6) RETURNING id",
+      [orig.meme_id, orig.campo, orig.texto, orig.fonte, orig.autor, orig.usuario_id]);
     await auditar(ctx, 'memepedia.restaurar', 'memes:' + orig.meme_id, { campo: orig.campo, restaurado_de: Number(orig.id), edicao_id: Number(nova.id), substituiu: atual ? Number(atual.id) : null });
     return send(res, 201, { ok: true, edicao_id: Number(nova.id), restaurado_de: Number(orig.id) });
   }, { papel: 'moderador' });

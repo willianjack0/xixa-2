@@ -51,3 +51,4 @@
 .donos .ps-campo .dica:empty,.donos .ps-campo .erro:empty{display:none}
 /* celular: o código do meme quebra a linha em vez de alargar a tela */
 #p-memes .meme-lin .meta .cod{white-space:normal;overflow-wrap:anywhere;min-width:0}
+#p-memes .mem-link{text-decoration:none}#p-memes .mem-link:hover{text-decoration:underline}#p-memes .mem-link:focus-visible{outline:3px solid var(--brand);outline-offset:2px}

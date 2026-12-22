@@ -66,6 +66,7 @@ body.vw-open{overflow:hidden}
 /* ---- janelas estilo XP (antes de 2005) ---- */
 .xtb{display:flex;justify-content:space-between;align-items:center;padding:5px 6px 5px 8px;background:linear-gradient(#0a5fd8,#0842b0 60%,#0a3d9c);color:#fff;font:bold 12px Tahoma,Arial,sans-serif;border-radius:7px 7px 0 0;text-shadow:1px 1px #0004}
 .xtb span{display:flex;align-items:center;gap:6px}
+.xtb>span:first-child{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xtb>span:first-child .xi{display:inline-block;vertical-align:-3px;margin-right:6px}.xtb .xc{flex:none}
 .xi{width:16px;height:16px}
 .xc{gap:2px!important}.xc i,.xc b{display:grid;place-items:center;width:21px;height:21px;border:1px solid #fff;border-radius:3px;background:linear-gradient(#3c8cf6,#1d5fd8);font-style:normal;font-size:12px;cursor:default}
 .xc b{background:linear-gradient(#e8796a,#c23a24);cursor:pointer}
@@ -633,8 +634,7 @@ body.vw-open{overflow:hidden}
 .tk-reels .tkf{background:none;border:1px solid #ffffff66;color:#fff}
 .tk-shorts{--tk:#fff;--tk-on:#0f0f0f;background:#0f0f0f}
 .tk-shorts .tkt-logo{align-items:center;gap:8px}
-.tk-shorts .tk-yt{display:inline-block;width:22px;height:26px;border-radius:7px;background:#ff0033;position:relative}
-.tk-shorts .tk-yt::after{content:"";position:absolute;left:8px;top:8px;border:5px solid transparent;border-left:8px solid #fff;border-right:0}
+.tk-shorts .tk-sem{width:23px;height:23px;flex:none;fill:none;stroke:#ff3b30;stroke-width:3.4}.tk-sem .pl{fill:#fff;stroke:none}
 .tk-shorts .tkf{border-radius:99px}
 .tk-shorts .tkl.on .ico{color:#ff0033;fill:#ff0033}.tk-shorts .tka i{background:#ff0033}
 .tk-kwai{--tk:#c94a00}
@@ -776,6 +776,7 @@ body.vw-open{overflow:hidden}
 .tk-musically .tkt-logo b{background:linear-gradient(90deg,#25f4ee,#fe2c55);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:20px}
 .tk-stories{--tk:#c13584;background:#000}
 .tk-stories .tkt-logo b{font-family:"Grand Hotel","Brush Script MT",cursive;font-weight:400;font-size:24px}
+@media(max-width:700px){.tk-stories .tkt-logo{flex-direction:column;align-items:center;gap:0;line-height:1.1}.tk-stories .tkz{font-size:12px}.tk-zap .tkt-logo{gap:10px}}
 /* celular: o aviso desce do topo, como notificação de celular, e não cobre os botões do player */
 @media(max-width:600px){.vw .etoast{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:10px!important;right:10px!important;max-width:none!important;min-width:0!important;animation:tdown .35s ease}}
 /* players com o selo da lan house (tem-lan, vídeos até 2004) sobem o aviso com "bottom": no celular o aviso fica preso no topo,
@@ -818,7 +819,7 @@ body.vw-open{overflow:hidden}
 .flickr{min-height:100%;background:#f3f5f6;color:#212124;font:14px "Helvetica Neue",Arial,sans-serif}
 .flickr header{display:flex;align-items:center;gap:18px;padding:10px 20px;background:#212124;color:#fff}
 .fkl{display:flex;align-items:center;gap:3px;font:700 22px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.5px;color:#fff}
-.fkl i{width:11px;height:11px;border-radius:50%;background:#2f86ff}.fkl i+i{background:#ff2d84;margin-right:6px}
+.fkl svg{width:36px;height:22px;flex:none;margin-right:4px}
 .flickr nav{display:flex;gap:14px}.flickr nav a{color:#ddd}.flickr .sr input{width:220px;padding:6px 10px;border:0;border-radius:3px}.flickr .vx{margin-left:auto;color:#fff}
 .fks{display:grid;place-items:center;padding:24px;background:#111}.fks .pimg{max-height:62vh;width:auto;max-width:100%}
 .fkw{max-width:1000px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
@@ -837,7 +838,7 @@ body.vw-open{overflow:hidden}
 .weheartit{min-height:100%;background:#fdf1f4;color:#3a2a30;font:14px "Helvetica Neue",Arial,sans-serif}
 .weheartit header{display:flex;align-items:center;gap:18px;padding:10px 20px;background:#fff;border-bottom:1px solid #f3d3dc}
 .whl{display:flex;align-items:center;gap:5px;font:700 22px/1 "Helvetica Neue",Arial,sans-serif;color:#3a2a30;letter-spacing:-.5px}
-.whl i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ff4f7b;color:#fff}.whl i .ico{width:15px;height:15px;fill:#fff;color:#fff}
+.whl svg{width:25px;height:21px;flex:none;fill:#ff4f7b}
 .weheartit .sr input{width:240px;padding:7px 12px;border:1px solid #f3d3dc;border-radius:99px;background:#fdf1f4}.weheartit nav{display:flex;gap:14px}.weheartit nav a{color:#9b5a6d;font-weight:600}.weheartit .vx{margin-left:auto}
 .whw{max-width:1040px;margin:0 auto;padding:22px 20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
 .weheartit main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start;background:#fff;border-radius:6px;padding:16px;box-shadow:0 2px 10px #c2557614}
