@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzztudob"></script>
-<script src="gate.js?v=20261231zzzzztudob"></script>
-<script src="cliente-economia.js?v=20261231zzzzztudob"></script>
+<script src="erros-site.js?v=20261231zzzzztudofogo"></script>
+<script src="gate.js?v=20261231zzzzztudofogo"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudofogo"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -32,11 +32,67 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzztudob">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudob">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudofogo">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
+<script>
+// abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
+// Navegador controlado por robô (testes) abre direto, sem esperar a animação.
+try{if(!navigator.webdriver&&!sessionStorage.getItem("ns_abertura")&&!sessionStorage.getItem("ns_ala")&&!/[?&](envio|ala|categoria|busca|pessoa|ver)=/.test(location.search))document.documentElement.classList.add("abrindo")}catch(e){}
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("calmo")
+</script>
 <style>
+/* abertura do site: a auréola passa, revela o logo e pousa no "ã" enquanto o acervo chega do servidor (o script fica no começo do body) */
+#abre{position:fixed;inset:0;z-index:99999;overflow:hidden;display:none;touch-action:none;place-items:center;container-type:size;cursor:pointer;visibility:visible;--ceu:linear-gradient(180deg,#6cc3e8 0,#7bcef0 16%,#8dd5f1 36%,#a6def4 55%,#c4e9f8 75%,#e6f5fc 100%);--clarao:radial-gradient(closest-side,#ffffffd9 0,#ffffff8f 28%,#ffffff33 60%,#fff0 100%);--raio:#ffffff7a;--aura:#ffd34a;background:var(--ceu)}
+:root[data-theme="dark"] #abre{--ceu:linear-gradient(180deg,#0a1126 0,#0a142c 17%,#0b1934 36%,#102447 58%,#14305a 78%,#0c1421 100%);--clarao:radial-gradient(closest-side,#2f86a8c9 0,#1e5f8396 32%,#17456a4d 62%,#0000 100%);--raio:#3f8fc04d;--aura:#ffc62e}
+#abre .raios{position:absolute;left:50%;top:50%;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;color:var(--raio);animation:abGira 60s linear infinite}
+#abre .clarao{position:absolute;left:50%;top:50%;width:1100px;height:900px;margin:-450px 0 0 -550px;background:var(--clarao)}
+/* u = 1% da largura do logo */
+#abre .cena{--u:min(.76cqw,3.8px);position:relative;width:calc(var(--u)*100);height:calc(var(--u)*19.2)}
+#abre .cena>*{position:absolute}
+/* a janela anda junto com a auréola e termina na mesma curva da borda da frente do anel: meia elipse de 5.1 x 17.1, com a mesma inclinação.
+   Inclinada com skewX (e não rotate) para o resto do logo não subir nem descer; dentro dela o logo desfaz a inclinação e o movimento. */
+#abre .jan,#abre .jan .logo{animation:abVai 1.05s var(--cur) both .12s}
+#abre .jan{left:0;top:50%;width:0;height:0;transform:translateX(calc(var(--u)*108))}
+#abre .jan .logo{animation-name:abFica;transform:translateX(calc(var(--u)*-108))}
+#abre .corte,#abre .reto{position:absolute;transform-origin:calc(var(--u)*130) 50%}
+#abre .corte{left:calc(var(--u)*-130);top:calc(var(--u)*-17.1);width:calc(var(--u)*135.1);height:calc(var(--u)*34.2);overflow:hidden;border-radius:0 calc(var(--u)*5.1) calc(var(--u)*5.1) 0/0 50% 50% 0;transform:skewX(-9deg)}
+/* com o logo já revelado a inclinação sai: sem ela o navegador desenha as letras sem serrilha */
+#abre .corte,#abre .reto{animation:abReto .01s linear forwards 1.17s}
+#abre .reto{inset:0;transform:skewX(9deg)}
+#abre .logo{position:absolute;left:calc(var(--u)*130);top:calc(var(--u)*7.5);width:calc(var(--u)*100);height:auto;display:block;max-width:none;overflow:visible}
+/* no escuro, contorno branco em volta das letras: o verde do logo some no céu da noite */
+#abre .borda{display:none}:root[data-theme="dark"] #abre .borda{display:inline}
+#abre{--cur:cubic-bezier(.45,.05,.35,1)}
+.abrindo #abre{display:grid}
+#abre .ax,#abre .ay,#abre .ar{position:absolute;left:0;top:0;width:0;height:0}
+#abre .ax{top:50%;animation:abVai 1.05s var(--cur) both .12s,abVolta .75s cubic-bezier(.5,0,.2,1) forwards 1.17s}
+#abre .ay{animation:abSobe .75s cubic-bezier(.3,1.35,.5,1) both 1.17s}
+#abre .ar{animation:abDeita .75s cubic-bezier(.5,0,.2,1) both 1.17s}
+#abre .ab{position:absolute;left:0;top:0;animation:abBoia 2.4s ease-in-out infinite alternate 1.95s}
+#abre .anel{position:absolute;width:calc(var(--u)*60);height:calc(var(--u)*60);left:calc(var(--u)*-30);top:calc(var(--u)*-30);overflow:visible;animation:abEntra .3s ease-out both}
+#abre .clar2{position:absolute;width:calc(var(--u)*64);height:calc(var(--u)*64);left:calc(var(--u)*-32);top:calc(var(--u)*-32);background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 62%,transparent),color-mix(in srgb,var(--aura) 20%,transparent) 45%,transparent);animation:abEntra .3s ease-out both}
+/* pulso de luz quando pousa */
+#abre .pulso{left:31.6%;top:calc(var(--u)*-5.6);width:calc(var(--u)*46);height:calc(var(--u)*22);margin:calc(var(--u)*-11) 0 0 calc(var(--u)*-23);background:radial-gradient(closest-side,#fff6cfe6,color-mix(in srgb,var(--aura) 55%,transparent) 40%,transparent);animation:abPulso .7s ease-out both 1.8s}
+#abre .fag{left:0;top:50%;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)/-2);fill:#ffd34a;stroke:#b06a00;stroke-width:1.2;animation:abFag .8s ease-out both var(--d)}
+@keyframes abGira{to{transform:rotate(360deg)}}
+@keyframes abReto{to{transform:none}}
+@keyframes abFica{from{transform:translateX(calc(var(--u)*16))}to{transform:translateX(calc(var(--u)*-108))}}
+@keyframes abVai{from{transform:translateX(calc(var(--u)*-16))}to{transform:translateX(calc(var(--u)*108))}}
+@keyframes abVolta{from{transform:translateX(calc(var(--u)*108))}to{transform:translateX(calc(var(--u)*31.6))}}
+@keyframes abSobe{from{transform:none}to{transform:translateY(calc(var(--u)*-16))}}
+@keyframes abDeita{from{transform:rotate(9deg) scale(1)}to{transform:rotate(-276deg) scale(.64)}}
+@keyframes abBoia{to{transform:translateX(calc(var(--u)*1.6))}}
+@keyframes abEntra{from{opacity:0}to{opacity:1}}
+@keyframes abPulso{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes abFag{0%{opacity:0;transform:translate(calc(var(--u)*var(--x)),calc(var(--u)*var(--y))) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(calc(var(--u)*(var(--x) - 5)),calc(var(--u)*(var(--y) + var(--q)))) scale(1) rotate(60deg)}}
+#abre.sai{pointer-events:none;opacity:0;transition:opacity .35s ease-out}
+#abre.sai .cena{transform:scale(1.06);transition:transform .35s ease-out}
+/* menos movimento: logo e auréola já no lugar, parados */
+.calmo #abre *{animation:none!important}
+.calmo #abre :is(.fag,.pulso){display:none}
+.calmo #abre :is(.corte,.reto){transform:none}.calmo #abre .ax{transform:translateX(calc(var(--u)*31.6))}.calmo #abre .ay{transform:translateY(calc(var(--u)*-16))}.calmo #abre .ar{transform:rotate(84deg) scale(.64)}
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
 .top{display:grid;grid-template-columns:1.05fr 1.4fr;gap:32px;align-items:center;margin-bottom:28px}
 .hero{position:relative;text-align:center}
@@ -192,11 +248,37 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzztudob">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzztudob">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzztudob">
+<link rel="stylesheet" href="home.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzztudofogo">
 </head>
 <body class="home">
+<div id="abre" aria-hidden="true">
+<svg class="raios" viewBox="-1300 -1300 2600 2600" aria-hidden="true" focusable="false"><defs><radialGradient id="abFade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="abMask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#abFade)"/></mask></defs><path mask="url(#abMask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg>
+<div class="clarao"></div>
+<div class="cena">
+<div class="ax"><div class="ay"><div class="ar"><div class="ab"><div class="clar2"></div><svg class="anel" viewBox="-30 -30 60 60"><defs><linearGradient id="abOuro" gradientUnits="userSpaceOnUse" x1="-6.6" x2="6.6" y1="0" y2="0"><stop stop-color="#d48a0c"/><stop offset=".5" stop-color="#f2b022"/><stop offset="1" stop-color="#ffd047"/></linearGradient><linearGradient id="abBri" gradientUnits="userSpaceOnUse" x1="-6" x2="6" y1="0" y2="0"><stop stop-color="#fff6c9" stop-opacity=".25"/><stop offset="1" stop-color="#fffbe0"/></linearGradient><clipPath id="abFrente"><rect x="0" y="-30" width="30" height="60"/></clipPath><g id="abAnel"><path fill-rule="evenodd" fill="url(#abOuro)" stroke="#8f5200" stroke-width=".55" d="M0-18.3A6.6 18.3 0 0 1 0 18.3A6.6 18.3 0 0 1 0-18.3ZM-.35-15.9A3.9 15.9 0 0 1-.35 15.9A3.9 15.9 0 0 1-.35-15.9Z"/><ellipse cx="-.1" rx="5.5" ry="17.3" fill="none" stroke="url(#abBri)" stroke-width=".75"/></g></defs><use href="#abAnel"/></svg></div></div></div></div>
+<div class="jan"><div class="corte"><div class="reto"><svg class="logo" viewBox="0 0 380 73" width="380" height="73"><defs><linearGradient id="nsLogo" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="68"><stop offset="0.11" stop-color="#d2e6f2"/><stop offset="0.18" stop-color="#d2e6f2"/><stop offset="0.31" stop-color="#abd6f0"/><stop offset="0.44" stop-color="#97d2f0"/><stop offset="0.56" stop-color="#73c4eb"/><stop offset="0.69" stop-color="#4fb7e7"/><stop offset="0.82" stop-color="#38b1e7"/><stop offset="0.95" stop-color="#19a7e3"/></linearGradient><g id="nsLetras"><path d="M5.88 6.19L39.56 39.75L39.56 7.4L50.95 7.4L50.95 66.2L16.95 33.31L16.95 66.2L5.88 66.2Z"/><path d="M77.64 17.49C78.36 16.82 79.18 15.95 79.8 15.46C80.42 14.97 80.92 14.65 81.34 14.54C81.77 14.44 81.83 14.55 82.36 14.82C82.88 15.09 83.67 15.7 84.51 16.17C85.35 16.64 86.29 17.38 87.4 17.65C88.51 17.92 90.02 18.11 91.18 17.79C92.34 17.47 93.41 16.57 94.38 15.75C95.35 14.94 96.12 13.84 96.99 12.88L93.01 10.32C92.39 10.99 91.69 11.84 91.15 12.34C90.62 12.84 90.18 13.15 89.81 13.29C89.44 13.44 89.37 13.38 88.91 13.2C88.45 13.02 87.8 12.64 87.05 12.21C86.31 11.78 85.53 10.99 84.45 10.61C83.36 10.23 81.8 9.71 80.53 9.91C79.26 10.11 78 10.98 76.84 11.81C75.68 12.64 74.67 13.88 73.58 14.91Z"/><path d="M62.82 47.88A19.55 19.17 0 0 1 101.92 47.88A19.55 19.17 0 0 1 62.82 47.88ZM72.93 47.95A10.03 10.72 0 0 0 92.98 47.95A10.03 10.72 0 0 0 72.93 47.95Z"/><path d="M94.33 34.26L102.53 30.16L102.53 65.62L85.37 65.62L94.4 57.53L93.9 42.52Z"/><path d="M112.69 47.95A20.72 18.96 0 0 1 154.13 47.95A20.72 18.96 0 0 1 112.69 47.95ZM122.64 47.95A10.78 10.14 0 0 0 144.19 47.95A10.78 10.14 0 0 0 122.64 47.95Z"/><path d="M202.17 12.57C200.58 11.49 199.23 10.27 197.38 9.33C195.54 8.39 193.44 7.37 191.11 6.93C188.78 6.49 186.01 6.26 183.4 6.67C180.8 7.08 177.8 7.93 175.48 9.39C173.16 10.86 170.81 13.06 169.46 15.46C168.12 17.87 167.12 21.13 167.41 23.82C167.7 26.5 169.4 29.46 171.21 31.56C173.01 33.67 175.78 35.12 178.25 36.47C180.71 37.81 183.77 38.59 186 39.63C188.23 40.66 190.25 41.53 191.63 42.69C193 43.85 193.8 45.25 194.25 46.6C194.7 47.94 194.78 49.38 194.32 50.74C193.87 52.1 192.75 53.67 191.5 54.77C190.24 55.87 188.38 56.92 186.79 57.34C185.2 57.76 183.54 57.63 181.95 57.31C180.37 56.99 178.62 56.18 177.28 55.42C175.94 54.66 174.97 53.8 173.89 52.77C172.81 51.75 171.84 50.43 170.82 49.26L163.68 55.62C164.84 56.93 165.7 58.21 167.16 59.55C168.62 60.89 170.3 62.46 172.42 63.64C174.54 64.82 177.09 66.14 179.88 66.63C182.66 67.12 186.13 67.38 189.12 66.6C192.11 65.82 195.43 64.1 197.82 61.93C200.2 59.77 202.5 56.68 203.43 53.64C204.35 50.59 204.28 46.71 203.35 43.68C202.42 40.65 200.13 37.59 197.84 35.44C195.55 33.29 192.18 32.05 189.61 30.78C187.03 29.52 184.32 28.84 182.4 27.87C180.48 26.9 179.02 25.79 178.1 24.96C177.19 24.13 176.99 23.64 176.91 22.87C176.84 22.1 177.08 21.24 177.67 20.35C178.26 19.46 179.3 18.24 180.47 17.54C181.63 16.83 183.21 16.35 184.66 16.14C186.11 15.93 187.83 16.03 189.17 16.28C190.51 16.53 191.54 17.04 192.69 17.65C193.84 18.26 194.94 19.17 196.07 19.93Z"/><path d="M214.84 47.88A19.55 19.17 0 0 1 253.94 47.88A19.55 19.17 0 0 1 214.84 47.88ZM224.94 47.95A10.03 10.72 0 0 0 245 47.95A10.03 10.72 0 0 0 224.94 47.95Z"/><path d="M246.35 34.26L254.55 30.16L254.55 65.62L237.39 65.62L246.41 57.53L245.91 42.52Z"/><path d="M266.2 8.4L275.75 8.4L275.75 65.8L266.2 65.8Z"/><path d="M284.81 30L295.62 30L305.25 47.94L314.88 30L325.69 30L305.25 66.81Z"/><path d="M332.83 47.95A20.72 18.96 0 0 1 374.27 47.95A20.72 18.96 0 0 1 332.83 47.95ZM342.78 47.95A10.78 10.14 0 0 0 364.32 47.95A10.78 10.14 0 0 0 342.78 47.95Z"/></g></defs><use class="borda" href="#nsLetras" fill="#fff" stroke="#fff" stroke-width="13.4" stroke-linejoin="round"/><use href="#nsLetras" fill="#096375" stroke="#096375" stroke-width="9.8" stroke-linejoin="round"/><use href="#nsLetras" fill="url(#nsLogo)"/></svg></div></div></div>
+<div class="pulso"></div>
+<div class="ax"><div class="ay"><div class="ar"><div class="ab"><svg class="anel" viewBox="-30 -30 60 60"><g clip-path="url(#abFrente)"><use href="#abAnel"/></g></svg></div></div></div></div>
+<svg class="fag" viewBox="-10 -10 20 20" style="--x:8;--y:-7;--s:4.6;--d:0.28s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:20;--y:8;--s:2.6;--d:0.42s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:33;--y:-9;--s:4.4;--d:0.55s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:46;--y:7;--s:3.6;--d:0.63s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:58;--y:-6;--s:4;--d:0.72s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:70;--y:9;--s:3.2;--d:0.8s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:84;--y:-8;--s:4.8;--d:0.9s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:97;--y:5;--s:2.8;--d:1.02s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:27;--y:-17;--s:3;--d:1.84s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:37;--y:-19;--s:4.4;--d:1.88s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:24;--y:-12;--s:2.2;--d:1.92s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:40;--y:-12;--s:2.4;--d:1.9s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg>
+</div>
+</div>
+<script>
+// fecha quando a animação terminou E o acervo do servidor já está na tela com as fotos visíveis; nunca passa de 4 s.
+// Toque, clique ou qualquer tecla pula. O logo vetorial tem o mesmo desenho do logo-word.png.
+(()=>{const h=document.documentElement,a=document.getElementById("abre");if(!h.classList.contains("abrindo")){a.remove();return}
+  const espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=h.classList.contains("calmo");
+  const pular=e=>{if(!e||!/^(Shift|Control|Alt|Meta)$/.test(e.key))fechar()};
+  function fechar(){if(a.classList.contains("sai"))return;clearTimeout(limite);removeEventListener("keydown",pular,true);try{sessionStorage.setItem("ns_abertura","1")}catch(e){}
+    a.classList.add("sai");setTimeout(()=>{a.remove();h.classList.remove("abrindo")},360)}
+  const limite=setTimeout(fechar,4000);
+  a.addEventListener("click",()=>fechar());a.addEventListener("wheel",e=>e.preventDefault(),{passive:false});addEventListener("keydown",pular,true);
+  const animou=calmo?espera(500):new Promise(r=>a.addEventListener("animationend",e=>{if(e.animationName==="abVolta")espera(230).then(r)}));
+  const carregou=new Promise(r=>addEventListener("DOMContentLoaded",r)).then(()=>typeof ACERVO_PRONTO!=="undefined"?ACERVO_PRONTO:0).catch(()=>0)
+    .then(()=>Promise.all([...document.images].filter(i=>{const b=i.getBoundingClientRect();return !i.complete&&b.width&&b.top<innerHeight&&b.bottom>0}).map(i=>new Promise(r=>{i.addEventListener("load",r);i.addEventListener("error",r)}))));
+  Promise.all([animou,carregou]).then(fechar)})();
+</script>
 <div class="rays-wrap" aria-hidden="true"><svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg></div>
 
 
@@ -252,13 +334,13 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzztudob"></script>
-<script src="sons-pacote.js?v=20261231zzzzztudob"></script>
-<script src="conquistas.js?v=20261231zzzzztudob"></script>
-<script src="data.js?v=20261231zzzzztudob"></script>
-<script src="player.js?v=20261231zzzzztudob"></script>
-<script src="viewer.js?v=20261231zzzzztudob"></script>
-<script src="alertas.js?v=20261231zzzzztudob"></script>
+<script src="common.js?v=20261231zzzzztudofogo"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudofogo"></script>
+<script src="conquistas.js?v=20261231zzzzztudofogo"></script>
+<script src="data.js?v=20261231zzzzztudofogo"></script>
+<script src="player.js?v=20261231zzzzztudofogo"></script>
+<script src="viewer.js?v=20261231zzzzztudofogo"></script>
+<script src="alertas.js?v=20261231zzzzztudofogo"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -916,9 +998,9 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzztudob"></script>
-<script src="personalidades.js?v=20261231zzzzztudob"></script>
-<script src="busca.js?v=20261231zzzzztudob"></script>
-<script src="/nav.js?v=20261231zzzzztudob"></script>
+<script src="ceu.js?v=20261231zzzzztudofogo"></script>
+<script src="personalidades.js?v=20261231zzzzztudofogo"></script>
+<script src="busca.js?v=20261231zzzzztudofogo"></script>
+<script src="/nav.js?v=20261231zzzzztudofogo"></script>
 </body>
 </html>

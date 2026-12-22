@@ -675,3 +675,19 @@ test("celular e tablet (álbum normal): ao abrir o pacote a carta da vez aparece
     await ctx.close();
   }
 });
+
+test("carta selecionada: no celular e no tablet rola com a página, sem tampar totais e moedas; no PC continua ao lado", opts, async () => {
+  for (const [vp, gruda] of [[{ width: 390, height: 800 }, false], [{ width: 1000, height: 900 }, false], [{ width: 1280, height: 900 }, true]]) {
+    const { ctx, page, erros } = await abrirAlbum({ vp });
+    await page.waitForSelector("#det h2");
+    const r = await page.evaluate(() => {
+      const det = document.getElementById("det"), coluna = document.getElementById("dcol");
+      const tot = document.querySelector(".side>.tot"), y = tot.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: y - 200, behavior: "instant" });
+      const d = det.getBoundingClientRect(), t = tot.getBoundingClientRect();
+      return { gruda: [det, coluna].some((e) => getComputedStyle(e).position === "sticky"), cobre: d.bottom > t.top + 1 && d.top < t.bottom && d.right > t.left && d.left < t.right };
+    });
+    assert.deepStrictEqual(r, { gruda, cobre: false }, vp.width + "px");
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

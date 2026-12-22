@@ -185,3 +185,13 @@ test("o fogo do rodapé só é baixado quando a pessoa chega perto dele", opts, 
   assert.ok(pedidos.includes("/tema/fogo-anim.webp"));
   await fechar();
 });
+
+test("veias de lava: o clarão laranja pulsa e, com menos movimento, fica parado", opts, async () => {
+  assert.ok(fs.existsSync(path.join(__dirname, "..", "tema", "lava-brilho.svg")));
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const ctx = await nav.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion }); await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    await ctx.addInitScript(() => localStorage.setItem("ns_convidado", "1")); const page = await ctx.newPage(); await page.goto(base + "/index.html"); await page.waitForSelector(".limiar .rochas.e", { state: "attached" });
+    const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".limiar .rochas.e"), "::before"); return [c.animationName, /lava-brilho\.svg/.test(c.backgroundImage)]; });
+    assert.deepStrictEqual(r, [reducedMotion === "reduce" ? "none" : "ceuBrasa", true]); await ctx.close();
+  }
+});
