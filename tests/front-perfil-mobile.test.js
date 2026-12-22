@@ -108,7 +108,7 @@ for (const vp of VPS) {
         assert.ok(await page.$eval("#dlg", (d) => d.getBoundingClientRect().height <= innerHeight), "diálogo cabe na tela");
       }
       // carta favorita: radiogroup de mini-cartas, sem <select>
-      assert.strictEqual(await page.$("select#fav"), null);
+      assert.strictEqual(!!(await page.$("select#fav")), false);
       assert.strictEqual(await page.getAttribute("#fav", "role"), "radiogroup");
       assert.strictEqual(await page.$$eval("#fav input[name=fav]", (l) => l.length), CARTAS.length + 1);
       assert.strictEqual(await page.$$eval("#fav label .pf-carta", (l) => l.length), CARTAS.length);

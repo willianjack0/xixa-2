@@ -61,7 +61,7 @@ test("papel novo: abre sozinho, explica o caminho certo e grava que viu ao fecha
 test("admin: textos e botão da Área Admin; sem aviso pendente não abre sozinho", opts, async () => {
   let { ctx, pg } = await pagina({ papel: "admin", aviso: null });
   await pg.waitForSelector(".sg-acct", { timeout: 8000 }); await pg.waitForTimeout(1300);
-  assert.equal(await pg.$("#cargoPop.open"), null);
+  assert.equal(!!(await pg.$("#cargoPop.open")), false);
   await ctx.close();
   ({ ctx, pg } = await pagina({ papel: "admin", aviso: null, hash: "#cargo", tema: "dark" }));
   await pg.waitForSelector("#cargoPop.open .cg-box.cg-admin", { timeout: 8000 });
@@ -75,7 +75,7 @@ test("admin: textos e botão da Área Admin; sem aviso pendente não abre sozinh
 test("usuário comum com #cargo: nada abre; no celular o pop-up cabe na largura", opts, async () => {
   let { ctx, pg } = await pagina({ papel: "usuario", aviso: null, hash: "#cargo" });
   await pg.waitForSelector(".sg-acct", { timeout: 8000 }); await pg.waitForTimeout(800);
-  assert.equal(await pg.$("#cargoPop.open"), null);
+  assert.equal(!!(await pg.$("#cargoPop.open")), false);
   await ctx.close();
   ({ ctx, pg } = await pagina({ papel: "moderador", aviso: "moderador", largura: 360 }));
   await pg.waitForSelector("#cargoPop.open .cg-box", { timeout: 8000 });

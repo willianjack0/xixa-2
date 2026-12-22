@@ -125,7 +125,7 @@ test("linha do tempo da home: endereço antigo #2000–2003 abre 2000", opts, as
 
 test("página inicial: sem Clássicos; Hoje na história ao lado do logo; Ranking de XP com os 5 primeiros e a posição de quem entrou", opts, async () => {
   const { ctx, page } = await abrir({ vp: { width: 1280, height: 900 } });
-  assert.strictEqual(await page.$("#rail, #railOutros"), null, "Clássicos saíram");
+  assert.strictEqual(!!(await page.$("#rail, #railOutros")), false, "Clássicos saíram");
   assert.ok(await page.$eval("#today", (e) => !!e.closest(".top .hoje-top")), "Hoje na história no lugar dos Clássicos");
   const ordem = await page.$$eval(".pulse > .panel", (l) => l.map((p) => p.querySelector("#hot") ? "sobedesce" : p.querySelector("#latest") ? "ultimos" : p.querySelector("#rkHome") ? "ranking" : "?"));
   assert.deepStrictEqual(ordem, ["sobedesce", "ultimos", "ranking"]);

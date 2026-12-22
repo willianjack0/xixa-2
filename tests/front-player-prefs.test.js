@@ -168,7 +168,7 @@ test("vídeo do TikTok e do X: toca pelo player da rede, TikTok abre em pé; o X
   assert.match(await page.getAttribute(".vw iframe.vp-rede", "src"), /^https:\/\/www\.tiktok\.com\/player\/v1\/7234567890123456789\?/);
   await page.evaluate(() => closeViewer());
   await abrirMeme(page, "x-teste");
-  assert.strictEqual(await page.$(".vw.vw-short"), null, "deitado pelo painel");
+  assert.strictEqual(!!(await page.$(".vw.vw-short")), false, "deitado pelo painel");
   await page.click(".vw .vp-big");
   assert.match(await page.getAttribute(".vw iframe.vp-rede", "src"), /^https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1234567890123&/);
   await page.evaluate(() => closeViewer());
@@ -196,7 +196,7 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-slide", relogio: new Date(`2026-${md}T15:00:00`) });
   const dots = await page.$$eval("#today .hj-dot", (l) => l.length);
   assert.strictEqual(dots, ids.length, "uma bolinha por meme deste dia");
-  assert.strictEqual(await page.$("#today .hj-a, #today .hj-nav"), null, "sem botões de ano");
+  assert.strictEqual(!!(await page.$("#today .hj-a, #today .hj-nav")), false, "sem botões de ano");
   const ehDoDia = () => page.evaluate((md) => { const id = HJ.L[HJ.i].id; return MEMES.find((m) => m.id === id).date.slice(5) === md; }, md);
   assert.ok(await page.evaluate((md) => HJ.L.every((a) => a.date.slice(5) === md), md), "todos do mesmo dia e mês");
   assert.match(await page.textContent("#today .ago-b"), /^(há \d+ anos?|Hoje)$/);

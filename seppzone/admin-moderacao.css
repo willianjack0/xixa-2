@@ -27,6 +27,7 @@
 .mod .mod-dados{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mod .mod-quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mod .mod-selos{display:flex;gap:6px;min-height:24px;overflow:hidden}
+.mod .mod-selos:has(.mod-recusas){flex-wrap:wrap} /* a mensagem de recusa vai para a linha de baixo e não corta o selo */
 .mod .mod-selos .chip{min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
 .mod .mod-desc{font-size:14px;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .mod .mod-desc.vazio{color:var(--mut-strong);font-style:italic}

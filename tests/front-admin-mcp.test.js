@@ -111,7 +111,7 @@ test("mcp: criar chave mostra o segredo uma vez em faixa de alerta, manda CSRF e
   assert.match(await page.textContent("#p-mcp .segredo pre.llms"), /claude mcp add --transport http naosalvo/);
   assert.ok(await page.$eval("#p-mcp .segredo", (e) => parseFloat(getComputedStyle(e).borderLeftWidth) >= 6), "faixa de alerta");
   await page.click('#p-mcp .segredo button:has-text("Já guardei")');
-  assert.strictEqual(await page.$("#p-mcp .segredo"), null, "segredo some e não é guardado");
+  assert.strictEqual(!!(await page.$("#p-mcp .segredo")), false, "segredo some e não é guardado");
   await page.click('#p-mcp .lista .item:has-text("Notebook da Ana") button:has-text("Revogar")');
   assert.match(await page.textContent("dialog"), /para de funcionar na hora/);
   await page.click('dialog button:has-text("Cancelar")');

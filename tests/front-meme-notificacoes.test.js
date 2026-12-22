@@ -103,7 +103,7 @@ test("sininho: contador, lista, marcar todas como lidas; some sem login", opts, 
   await ctx.close();
   const fora = await abrir("/sobre.html", { logado: false });
   await fora.page.waitForSelector(".account-login");
-  assert.strictEqual(await fora.page.$("#ntB"), null);
+  assert.strictEqual(!!(await fora.page.$("#ntB")), false);
   await fora.ctx.close();
 });
 

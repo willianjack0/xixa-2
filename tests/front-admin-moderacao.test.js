@@ -188,11 +188,14 @@ test("fila: cartões padronizados (mesma altura, capa 16:9 e votos alinhados), c
 });
 
 test("moderação: mensagem de recusa aparece para a equipe na fila e em Recusados; rejeitar pede a mensagem", opts, async () => {
-  DADOS.fila[0].recusas = [{ quem: "moda", voto: "rejeitado", motivo: "O vídeo é gringo.", em: "2026-11-21T10:00:00Z" }];
+  DADOS.fila[0].cuidado_tipo = "gordofobia"; DADOS.fila[0].recusas = [{ quem: "moda", voto: "rejeitado", motivo: "O vídeo é gringo.", em: "2026-11-21T10:00:00Z" }];
   const { ctx, page, erros } = await abrir({ largura: 360 }); let voto = null;
   await page.route("**/api/mod/fila/2/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
   assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(1) .mod-recusas"), /moda.*Rejeitado.*O vídeo é gringo/);
-  assert.strictEqual(await page.$("#p-moderacao .mod-fila .item:nth-child(2) .mod-recusas"), null);
+  assert.strictEqual(!!(await page.$("#p-moderacao .mod-fila .item:nth-child(2) .mod-recusas")), false);
+  // com selo e mensagem de recusa juntos, o selo aparece inteiro e a mensagem fica embaixo dele
+  const selo = await page.$eval("#p-moderacao .mod-fila .item:nth-child(1) .mod-selos", (e) => { const c = e.querySelector(".chip"), m = e.querySelector(".mod-recusas"); return { cortado: c.scrollWidth > c.clientWidth, embaixo: m.getBoundingClientRect().top >= c.getBoundingClientRect().bottom }; });
+  assert.deepStrictEqual(selo, { cortado: false, embaixo: true });
   await page.route("**/api/mod/recusados", (r) => json(r, 200, { itens: [{ id: 5, titulo: "Recusado", ano: 2010, status: "rejeitado", autor: "bia", decidido_em: "2026-11-21T10:00:00Z", recusas: [{ quem: "moda", voto: "rejeitado", motivo: "Já existe", em: "2026-11-21T10:00:00Z" }] }] }));
   await page.evaluate(() => carregarRecusados(document.querySelector(".mod-recs-s>div"))).catch(() => {});
   await page.click("#p-moderacao .mod-fila .item:nth-child(2) .acts .bad");
@@ -200,5 +203,5 @@ test("moderação: mensagem de recusa aparece para a equipe na fila e em Recusad
   for (let i = 0; i < 40 && !voto; i++) await page.waitForTimeout(50);
   assert.deepStrictEqual(voto, { voto: "rejeitado", motivo: "Não é brasileiro" });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []);
-  delete DADOS.fila[0].recusas; await ctx.close();
+  delete DADOS.fila[0].cuidado_tipo; delete DADOS.fila[0].recusas; await ctx.close();
 });

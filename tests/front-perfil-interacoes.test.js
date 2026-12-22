@@ -105,7 +105,7 @@ test("MSN: chamar a atenção treme a tela e avisa; Facebook: cutucar; o dono s�
   assert.deepStrictEqual(posts[0], ["/api/perfil/ana/toque", { tipo: "cutucar" }]);
   await ctx.close();
   ({ ctx, page } = await abrir("facebook", { dono: true }));
-  assert.strictEqual(await page.$("#pf .pf-int button"), null, "o dono não cutuca a si mesmo");
+  assert.strictEqual(!!(await page.$("#pf .pf-int button")), false, "o dono não cutuca a si mesmo");
   assert.match(await page.textContent("#pf .pf-int"), /12 amigos/); assert.match(await page.textContent("#pf .pf-int"), /3 cutucadas recebidas/);
   await ctx.close();
 });

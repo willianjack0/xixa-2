@@ -84,7 +84,7 @@ test("mudanças: cada item tem tipo, título, quem fez, data, no ar, PR e commit
   // título com markup vira texto; sem PR aparece "direto, sem PR"
   assert.match(await page.textContent("#p-mudancas .mud >> nth=3"), /<img src=x/);
   assert.match(await page.textContent("#p-mudancas .mud >> nth=3"), /direto, sem PR/);
-  assert.strictEqual(await page.$("#p-mudancas img"), null);
+  assert.strictEqual(!!(await page.$("#p-mudancas img")), false);
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
   assert.match(await page.textContent('#p-mudancas [role="status"]'), /45 mudanças no total · mostrando 40/);
   await page.click('#p-mudancas button:has-text("Mostrar mais")');

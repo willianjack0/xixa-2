@@ -108,7 +108,7 @@ for (const vp of VPS) {
         assert.strictEqual(await page.$eval(".pf-lapis[data-ed=gato]", (e) => getComputedStyle(e).visibility), "hidden", layout + ": lápis do gatinho escondido de início");
         await page.click(".pf-edw-av");
         await page.waitForFunction(() => getComputedStyle(document.querySelector(".pf-lapis[data-ed=gato]")).visibility === "visible" && getComputedStyle(document.querySelector(".pf-lapis[data-ed=gato]")).transform === "none");
-        assert.strictEqual(await page.$(".pf-barra"), null, layout + ": sem tarja");
+        assert.strictEqual(!!(await page.$(".pf-barra")), false, layout + ": sem tarja");
         assert.strictEqual(await page.$$eval(".pf-lapis[data-ed=gato]", (l) => l.length), 1, layout + ": 1 lápis no gatinho");
         assert.strictEqual(await page.$$eval("[data-ed=fav]", (l) => l.length), 1, layout + ": 1 lápis/quadro da favorita");
         assert.strictEqual(await page.$$eval("[data-ed=visual]", (l) => l.length), 1, layout + ": Trocar visual");

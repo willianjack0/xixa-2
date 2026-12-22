@@ -106,12 +106,12 @@ test("perfil próprio: gato como foto, lápis de edição (sem tarja), sem formu
   const { ctx, page, api, erros } = await abrir("/perfil.html");
   await page.waitForSelector(".pf-orkut .pf-gato svg");
   assert.match(page.url(), /perfil\.html\?u=Ana$/);
-  assert.strictEqual(await page.$(".pf-barra"), null, "sem tarja de dono");
+  assert.strictEqual(!!(await page.$(".pf-barra")), false, "sem tarja de dono");
   assert.ok(await page.$('.pf-lapis[data-ed="gato"]'), "lápis no gatinho");
   assert.ok(await page.$('[data-ed="fav"]'), "lápis (ou quadro) da carta favorita");
   assert.ok(await page.$('[data-ed="visual"]'), "botão Trocar visual");
   assert.ok(await page.$("#btCopiar"), "copiar link");
-  assert.strictEqual(await page.$("#rcF"), null, "dono não deixa recado para si");
+  assert.strictEqual(!!(await page.$("#rcF")), false, "dono não deixa recado para si");
   assert.match(await page.textContent("#pf"), /Banda larga/);
   await page.click('[data-ed="visual"]');
   await page.check('input[name=lay][value="msn"]', { force: true });
@@ -128,8 +128,8 @@ test("perfil próprio: gato como foto, lápis de edição (sem tarja), sem formu
 test("visitar outro perfil (Fotolog): recado escapado, enviar recado com CSRF, sem botão de editar", opts, async () => {
   const { ctx, page, api, erros } = await abrir("/perfil.html?u=Beto");
   await page.waitForSelector(".pf-fotolog .pf-carta.grande");
-  assert.strictEqual(await page.$("[data-ed]"), null, "visitante não vê lápis");
-  assert.strictEqual(await page.$(".pf-barra"), null, "sem tarja de visitante");
+  assert.strictEqual(!!(await page.$("[data-ed]")), false, "visitante não vê lápis");
+  assert.strictEqual(!!(await page.$(".pf-barra")), false, "sem tarja de visitante");
   assert.ok(await page.$("#btCopiar"), "visitante também copia o link");
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined, "texto do recado não vira HTML");
   assert.strictEqual(await page.$$eval(".pf-rc img[src=x]", (l) => l.length), 0);

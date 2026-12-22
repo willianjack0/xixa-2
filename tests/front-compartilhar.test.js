@@ -107,7 +107,7 @@ test("perfil de outra pessoa: a conquista ganha abre normal, mas sem \"Imagem pa
   await page.click(".cq-vit-i");
   await page.waitForSelector("dialog.cq-zoom[open]");
   assert.match(await page.textContent("dialog.cq-zoom"), /Desbloqueada em/);
-  assert.strictEqual(await page.$("dialog.cq-zoom [data-shr]"), null);
+  assert.strictEqual(!!(await page.$("dialog.cq-zoom [data-shr]")), false);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -116,7 +116,7 @@ test("conquista bloqueada não oferece a imagem; lista de conquistas sem emoji",
   const { ctx, page } = await abrirPerfil();
   await page.evaluate(() => Conquistas.detalhe({ id: "troca-1", nome: "Quer Pagar Quanto?", desc: "x", raridade: "comum", grupo: "trocas", ganha_em: null, pct: 3, progresso: { atual: 0, meta: 1 } }));
   await page.waitForSelector("dialog.cq-zoom[open]");
-  assert.strictEqual(await page.$("dialog.cq-zoom [data-shr]"), null);
+  assert.strictEqual(!!(await page.$("dialog.cq-zoom [data-shr]")), false);
   assert.ok(!/\p{Extended_Pictographic}/u.test(await page.textContent("dialog.cq-zoom")), "sem emoji no detalhe");
   await page.keyboard.press("Escape");
   await page.click(".cq-vit-topo");

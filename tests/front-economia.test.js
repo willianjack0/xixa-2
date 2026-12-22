@@ -235,14 +235,14 @@ test("repetida mostra “Trocar” no lugar de converter, avisa carta única e r
   const id0 = livres[0], id1 = livres[1];
   const { ctx, page, erros } = await abrirPagina("/album.html", { pacotes: [], qtd: { [id0]: 3, [id1]: 1 } });
   await esperarEconomia(page);
-  assert.strictEqual(await page.$("#convBtn"), null, "o botão de converter não existe mais");
+  assert.strictEqual(!!(await page.$("#convBtn")), false, "o botão de converter não existe mais");
   assert.ok(await page.evaluate(() => typeof convertAll === "undefined" && typeof convertOne === "undefined"), "convertAll/convertOne removidos");
   await page.waitForSelector(".trk .trbtn");
   assert.match(await page.$eval(".trk", (e) => e.textContent), /dá pra trocar: 2/);
   assert.match(await page.$eval(".trk .trbtn", (e) => e.textContent), /Trocar 1 repetida/);
   await page.evaluate((id) => pick(id), id1);
   assert.match(await page.$eval(".trk", (e) => e.textContent), /Carta única/);
-  assert.strictEqual(await page.$(".trk .trbtn"), null, "carta única não tem botão");
+  assert.strictEqual(!!(await page.$(".trk .trbtn")), false, "carta única não tem botão");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -440,7 +440,7 @@ test("jujuba já achada hoje (em outro aparelho ou outro navegador) não aparece
   // a jujuba de hoje é desta página e este navegador nunca a pegou: mesmo assim a carteira diz que já foi achada
   await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ pagina: paginaDaJujuba(), lugar: ".side .tot", canto: ["right", "top"], todos: [".side .tot"] }); esconderJujuba(); });
   await page.waitForTimeout(500);
-  assert.strictEqual(await page.$(".jjb"), null, "jujuba apareceu de novo");
+  assert.strictEqual(!!(await page.$(".jjb")), false, "jujuba apareceu de novo");
   assert.strictEqual(await page.evaluate(() => NS.jujuba === diaJujuba()), true, "o navegador guarda que já foi achada");
   // e se ela já estava na tela quando a carteira chega, some
   await page.evaluate(() => { NS.jujuba = null; ECO.jujuba_hoje = false; esconderJujuba(); });

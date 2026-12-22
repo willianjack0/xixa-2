@@ -234,7 +234,7 @@ test("imersão: 2004 Fotolog, 2005 Flogão, 2008 MySpace, 2010 blog, 2011 Tumblr
   assert.ok(await page.$(".lt-deco svg.poke"), "Cutucar foi para 2012");
   assert.match(await page.textContent(".ii-fb .ii-ac"), /Cutucar/);
   await page.evaluate(() => ir("2011"));
-  assert.strictEqual(await page.$(".lt-deco svg.poke"), null);
+  assert.strictEqual(!!(await page.$(".lt-deco svg.poke")), false);
   // desligada: nenhum ano veste rede social, todos com a identidade do site
   await page.click("#imvBtn");
   for (const k of ["2004", "2005", "2008", "2010", "2011", "2019"]) {

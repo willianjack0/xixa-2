@@ -154,8 +154,9 @@ test("painel (admin): aba Sobre o projeto mostra o texto, edita, publica e lista
   });
   const page = await ctx.newPage();
   await page.goto(base + "/seppzone/index.html#sobre");
-  await page.waitForSelector("#p-sobre .item");
-  assert.match(await page.textContent("#p-sobre"), /texto da página/, "sem versão salva: mostra o texto que está no sobre.html");
+  // o Aviso Legal (primeiro bloco da aba) carrega antes: espera o bloco do Sobre, que vem de outro pedido
+  await page.waitForSelector("#p-sobre .sobre-adm .item");
+  assert.match(await page.textContent("#p-sobre .sobre-adm"), /texto da página/, "sem versão salva: mostra o texto que está no sobre.html");
   await page.click("#p-sobre >> text=Editar texto");
   await page.waitForSelector("dialog[open] form");
   await page.fill("dialog[open] input[maxlength='90']", "Um museu feito *pela comunidade*.");

@@ -79,7 +79,7 @@ test("log: registros mantêm ação, alvo, quem, data e de→para; texto da API 
   assert.match(t, /meme\.editar/); assert.match(t, /memes:nyan-cat/); assert.match(t, /Por Ana \(ID 1\)/); assert.match(t, /titulo: Antigo → Novo/);
   assert.match(await page.textContent("#p-log .item:nth-child(2)"), /token de emergência \/ sistema/);
   assert.match(await page.textContent("#p-log .item:nth-child(2)"), /<img src=x/, "markup mostrado como texto");
-  assert.strictEqual(await page.$("#p-log img"), null);
+  assert.strictEqual(!!(await page.$("#p-log img")), false);
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
   assert.match(await page.textContent('#p-log [role="status"]'), /3 registros carregados/);
   // de/para com cor própria (de riscado, para em destaque): só pelo CSS da aba

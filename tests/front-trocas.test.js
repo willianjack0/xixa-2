@@ -127,7 +127,7 @@ test("trocas: contador do dia, mural com Aceitar e aba Recebidas com número", o
   assert.strictEqual(await page.$$eval(".of", (l) => l.length), 1);
   assert.match(await page.$eval(".of", (e) => e.textContent), /ana_flogueira/);
   assert.strictEqual(await page.$eval("#nRec", (e) => e.textContent), "1");
-  assert.strictEqual(await page.$("#convBtn"), null);
+  assert.strictEqual(!!(await page.$("#convBtn")), false);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -264,11 +264,11 @@ test("perfil: sem o que trocar avisa; no próprio perfil vira Suas trocas", opts
   await a.page.waitForSelector("#btTroca");
   await a.page.click("#btTroca");
   await a.page.waitForFunction(() => /ainda não têm o que trocar/.test(document.getElementById("toast")?.textContent || ""));
-  assert.strictEqual(await a.page.$(".tr-dlg[open]"), null);
+  assert.strictEqual(!!(await a.page.$(".tr-dlg[open]")), false);
   await a.ctx.close();
   const c = await abrir("/perfil.html?u=teste");
   await c.page.waitForSelector(".pf-tools a[href='trocas.html']");
-  assert.strictEqual(await c.page.$("#btTroca"), null);
+  assert.strictEqual(!!(await c.page.$("#btTroca")), false);
   await c.ctx.close();
 });
 

@@ -63,8 +63,8 @@ test("visitante 1.000.000: janela dos anos 90 com o prêmio; sem prêmio, nada a
   const a = await abrir("/linha-do-tempo.html#" + encodeURIComponent("1995–1999"), { w: 360, h: 700, milhao: { visitante: 1000000, milhao: 1000000, novo: true, xp_ganho: 250, moedas_ganhas: 250, carteira: { moedas: 300, xp: 2250 } } });
   await a.page.waitForSelector(".v1m[open]"); const t = await a.page.$eval(".v1m", (e) => e.innerText.replace(/\s+/g, " "));
   assert.match(t, /PARABÉNS/); assert.match(t, /\+250 XP.*\+250 moedas/); assert.strictEqual(await a.page.getAttribute(".v1m-n", "aria-label"), "1.000.000"); assert.ok(await lateral(a.page) <= 0);
-  await a.page.click(".v1m-ok"); assert.strictEqual(await a.page.$(".v1m"), null); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
-  const b = await abrir("/linha-do-tempo.html#" + encodeURIComponent("1995–1999")); await b.page.waitForTimeout(500); assert.strictEqual(await b.page.$(".v1m"), null); await b.ctx.close();
+  await a.page.click(".v1m-ok"); await a.page.waitForSelector(".v1m", { state: "detached" }); assert.strictEqual(!!(await a.page.$(".v1m")), false); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+  const b = await abrir("/linha-do-tempo.html#" + encodeURIComponent("1995–1999")); await b.page.waitForTimeout(500); assert.strictEqual(!!(await b.page.$(".v1m")), false); await b.ctx.close();
 });
 
 test("Instagram: tocar no balão leva para a caixa de comentário", opts, async () => {
@@ -80,7 +80,7 @@ test("+18 curte e compartilha; com selo de conteúdo sensível compartilha, mas 
   await page.evaluate(() => ver("adulto")); await page.click(".vw [data-act=reveal]"); assert.strictEqual(await page.$$eval(".vw .cdo-off", (l) => l.length), 0);
   await page.click(".vw [data-act=share]"); assert.ok(await page.$(".vsh"));
   await page.evaluate(() => { closeViewer(); ver("racista"); }); assert.ok(await page.$$eval(".vw .cdo-off", (l) => l.length) > 0); await page.click(".vw [data-act=reveal]");
-  assert.strictEqual(await page.$(".vw [data-act=share].cdo-off"), null); await page.click(".vw [data-act=share]"); assert.ok(await page.$('.vsh [data-vsh="link"]')); await page.keyboard.press("Escape");
+  assert.strictEqual(!!(await page.$(".vw [data-act=share].cdo-off")), false); await page.click(".vw [data-act=share]"); assert.ok(await page.$('.vsh [data-vsh="link"]')); await page.keyboard.press("Escape");
   await page.click(".vw .cdo-off", { force: true }); assert.match(await page.textContent("#toast"), /não dá para avaliar/); await ctx.close();
 });
 

@@ -147,7 +147,7 @@ test("sem sessão (401): pede para entrar, com link de volta para /seppzone/, se
   assert.strictEqual(await page.getAttribute("#app a.b", "href"), "/entrar.html?voltar=/seppzone/");
   assert.deepStrictEqual(await abas(page), []);
   assert.strictEqual(api.n(/\/api\/admin|\/api\/mod/), 0);
-  assert.strictEqual(await page.$("text=Tela de exemplo"), null, "sem banner de exemplo");
+  assert.strictEqual(!!(await page.$("text=Tela de exemplo")), false, "sem banner de exemplo");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -187,7 +187,7 @@ test("usuários: nome com HTML vira texto (sem XSS), papel e ban mandam X-CSRF, 
   await irPara(page, "Usuários");
   await page.waitForSelector("#p-usuarios .item");
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
-  assert.strictEqual(await page.$("#p-usuarios img"), null, "nada de <img> vindo da API");
+  assert.strictEqual(!!(await page.$("#p-usuarios img")), false, "nada de <img> vindo da API");
   assert.ok((await page.textContent("#p-usuarios")).includes(XSS));
   // a própria conta não tem controles
   assert.match(await page.textContent("#p-usuarios .item:first-child"), /não dá para alterá-la/);
@@ -322,7 +322,7 @@ test("log mostra de/para legível; comunidade exclui feedback com confirmação 
   await page.click('#p-comunidade button:has-text("Memepédia")');
   await page.waitForSelector("#p-comunidade .item");
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined, "XSS não executou");
-  assert.strictEqual(await page.$("#p-comunidade img"), null, "tag <img> não é inserida como elemento");
+  assert.strictEqual(!!(await page.$("#p-comunidade img")), false, "tag <img> não é inserida como elemento");
   assert.match(await page.textContent("#p-comunidade .item h3"), /nyan-cat/);
   assert.strictEqual(await page.getAttribute('#p-comunidade .item h3 a', 'href'), '/memepedia.html#nyan-cat');
   await page.click('#p-comunidade button:has-text("Aprovar")');
@@ -342,7 +342,7 @@ test("cartas, coleções e eras carregam e abrem o formulário de edição", opt
   assert.match(await page.textContent("#p-cartas"), /Carta Um/);
   await page.click('#p-cartas button:has-text("Nova carta")');
   assert.ok(await page.$('dialog select option[value="Mítico"]'));
-  assert.strictEqual(await page.$('dialog select option[value="Clássico"]'), null, "carta não tem Clássico");
+  assert.strictEqual(!!(await page.$('dialog select option[value="Clássico"]')), false, "carta não tem Clássico");
   await page.click('dialog button:has-text("Cancelar")');
   await irPara(page, "Eras");
   await page.waitForSelector("#p-eras .item");
@@ -413,7 +413,7 @@ test("meme: o editor de mídias não oferece vídeo-arquivo novo, o botão envia
   await page.click('dialog .tipo-op:has-text("Vídeo")');
   assert.match(await page.textContent('dialog label[for^="f-youtube_id-"]'), /link ou ID do YouTube/i);
   await page.click('dialog button:has-text("Adicionar mídia")');
-  assert.strictEqual(await page.$('dialog .midia select option[value="video_arquivo"]'), null, "sem vídeo-arquivo");
+  assert.strictEqual(!!(await page.$('dialog .midia select option[value="video_arquivo"]')), false, "sem vídeo-arquivo");
   await page.setInputFiles('dialog .midia input[type="file"]', { name: "m.png", mimeType: "image/png", buffer: PNG1 });
   await page.waitForFunction(() => document.querySelector("dialog .midia input[id$=c]").value !== "");
   assert.strictEqual(await page.inputValue("dialog .midia input[id$=c]"), "midias/meme-aabbccddeeff.webp");
@@ -815,8 +815,8 @@ test("novo meme por IMAGEM: escolhe Imagem, só aparecem os campos de imagem; en
   await page.waitForSelector("#p-memes .item");
   await page.click('#p-memes button:has-text("Novo meme")');
   await page.click('dialog .tipo-op:has-text("Imagem")');
-  assert.strictEqual(await page.$('dialog input[id^="f-youtube_id-"]'), null, "sem campos de vídeo");
-  assert.strictEqual(await page.$('dialog input[id^="f-duracao-"]'), null);
+  assert.strictEqual(!!(await page.$('dialog input[id^="f-youtube_id-"]')), false, "sem campos de vídeo");
+  assert.strictEqual(!!(await page.$('dialog input[id^="f-duracao-"]')), false);
   await page.fill('dialog input[id^="f-id-"]', "meme-de-imagem");
   await page.fill('dialog input[id^="f-titulo-"]', "Meme de imagem");
   await page.fill('dialog input[id^="f-ano-"]', "2011");

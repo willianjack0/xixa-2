@@ -144,7 +144,7 @@ test('"Quero essa" abre a proposta com a figurinha já escolhida; sem vitrine li
   await ctx.close();
   ({ ctx, page } = await abrir("orkut", { width: 1280, height: 900 }, { mostrar: false }));
   await page.waitForSelector(".pf-orkut");
-  assert.strictEqual(await page.$("#pf-vit"), null);
+  assert.strictEqual(!!(await page.$("#pf-vit")), false);
   await ctx.close();
 });
 
@@ -153,7 +153,7 @@ test("dono: prévia só para ele, botão mostra/esconde salva na conta; no diál
   await abrirTrocas(page);
   await page.waitForSelector("#pf-vit");
   assert.match(await page.textContent("#pf-vit .vit-dono"), /Só você vê esta prévia/);
-  assert.strictEqual(await page.$("#pf-vit [data-quero]"), null, "dono não propõe troca pra si");
+  assert.strictEqual(!!(await page.$("#pf-vit [data-quero]")), false, "dono não propõe troca pra si");
   await page.click('[data-vit="on"]');
   await page.waitForSelector('[data-vit="off"]');
   assert.deepStrictEqual(st.patches.at(-1), { mostrar_trocas: true });

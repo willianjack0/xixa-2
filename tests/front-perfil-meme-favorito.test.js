@@ -65,7 +65,7 @@ test("meme favorito: aparece em todas as redes, com título e ano legíveis, e a
 });
 
 test("meme favorito: visitante sem meme não vê caixa; o dono escolhe pela busca e pode tirar", opts, async () => {
-  { const { ctx, page } = await abrir({ layout: "instagram" }); assert.strictEqual(await page.$(".pf-mfb"), null); await ctx.close(); }
+  { const { ctx, page } = await abrir({ layout: "instagram" }); assert.strictEqual(!!(await page.$(".pf-mfb")), false); await ctx.close(); }
   for (const w of [1280, 390]) {
     const { ctx, page, st } = await abrir({ eu: true, layout: "tumblr", w });
     await page.click(".pf-mf-vazio");

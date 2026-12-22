@@ -45,7 +45,7 @@ test("só o dono vê 'Privacidade e conta'; no perfil de outra pessoa não exist
   await a.ctx.close();
   const b = await abrir({ width: 1280, height: 900 }, { u: "Beto" });
   assert.strictEqual(await b.page.isVisible("#conta"), false);
-  assert.strictEqual(await b.page.$("#cAbrir"), null, "o botão nem é criado");
+  assert.strictEqual(!!(await b.page.$("#cAbrir")), false, "o botão nem é criado");
   await b.ctx.close();
 });
 
