@@ -38,11 +38,12 @@ import notificacoes from './routes/notificacoes.js';
 import personalidades from './routes/personalidades.js';
 import textos from './routes/textos.js';
 import discordRotas from './routes/discord.js';
+import jogos from './routes/jogos.js';
 
 // auth = { discord: config | null, fetch, cookieSecure, origemSite }  (ver routes/auth.js e auth/discord.js)
 export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {} } = {}) {
   const cfgAuth = { discord: null, fetch: globalThis.fetch, cookieSecure: true, origemSite: '', ...auth };
   const router = criarRouter({ pool, adminToken, autenticar, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken } });
-  for (const modulo of [saude, personalidades, textos, discordRotas, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp]) modulo(router);
+  for (const modulo of [saude, personalidades, textos, discordRotas, jogos, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp]) modulo(router);
   return { router, server: http.createServer((req, res) => router.tratar(req, res)) };
 }

@@ -350,7 +350,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .imv[aria-checked="true"] .tg::after{left:16px}
 .vt-bottom{display:none}
 @media(max-width:760px){
-  #tl .sec-title>a{display:none}                     /* "Ver todos os anos" desce para o pé do cartão */
+  #tl .sec-title>a{display:none}                     /* "Ver memes de todos os anos" desce para o pé do cartão */
   .imv{min-height:44px;min-width:44px;padding:0 10px;gap:6px}
   .vt-bottom{display:block;text-align:center;margin-top:12px;font:700 14px Inter,sans-serif;color:var(--brand-text);text-decoration:underline;min-height:44px;line-height:44px}
 }
@@ -539,7 +539,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 @media(max-width:760px){:root[data-theme="dark"] #tl[data-dec="2000"]{background:radial-gradient(circle at 90% 26px,#fffbe0 0 12px,#fffbe033 13px 19px,transparent 20px),radial-gradient(circle at 15% 25%,#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(140% 70% at 30% 115%,#1f4a1a 0 45%,transparent 45.5%),linear-gradient(180deg,#050b24 0%,#0e2253 55%,#1d3b7a 75%)}}
 
 @media(prefers-reduced-motion:reduce){#tl[data-dec]{transition:none}}
-/* "Ver todos os anos" no pé (celular) em cima do cenário: pílula sólida para ler bem em qualquer década */
+/* "Ver memes de todos os anos" no pé (celular) em cima do cenário: pílula sólida para ler bem em qualquer década */
 #tl[data-dec] .vt-bottom{position:relative;z-index:3;max-width:max-content;margin:12px auto 0;padding:0 18px;border-radius:99px;background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 :root[data-theme="dark"] #tl[data-dec] .vt-bottom{background:#111;color:#fff;box-shadow:0 0 0 1px #ffffff33}
 /* "Hoje na história" ao lado do logo (no lugar dos Clássicos): vídeo grande à esquerda, texto à direita */
@@ -739,3 +739,26 @@ body:has(main .facts) .nsft2{margin-top:22px}
 /* busca: filtro por década ao lado do formato */
 .dec-seg{margin-left:8px;flex-wrap:wrap}
 @media(max-width:700px){.dec-seg{margin-left:0;display:flex;width:max-content;max-width:100%}}
+
+/* página de lista: categoria, busca, pessoa ou todos os memes (/?categoria=zoeira) */
+.modo-lista .facts,.modo-lista .note{display:none}
+.modo-lista main{padding-top:10px}.modo-lista #browseTitle{display:none}.modo-lista #browse>.sec-title{justify-content:flex-end}
+.lt-volta{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;font:700 14px Inter,sans-serif;color:var(--brand-text);text-decoration:none}.lt-volta:hover{text-decoration:underline}
+.ltp{display:flex;align-items:center;gap:22px;margin:0 0 20px;padding:26px 30px;border-radius:26px;background:radial-gradient(80% 140% at 100% 0,color-mix(in srgb,var(--brand) 26%,transparent),transparent 60%),var(--panel);box-shadow:0 0 0 1px var(--line),0 12px 30px #0a2a4a14}
+.ltp>div{min-width:0}.ltp-ic{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:26px;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand)}.ltp-ic svg{width:42px;height:42px;margin:0}
+.ltp small{font:700 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut-strong)}.ltp h1{margin:3px 0 4px;font:700 clamp(30px,5vw,46px)/1.05 Rajdhani,sans-serif;color:var(--txt);overflow-wrap:anywhere}.ltp p{margin:0;color:var(--mut-strong);font-size:15px}
+@media(max-width:600px){.ltp{gap:14px;padding:18px 16px;border-radius:20px}.ltp-ic{width:60px;height:60px;border-radius:18px}.ltp-ic svg{width:30px;height:30px}}
+
+/* "Hoje na história da internet brasileira": o texto fica direto sobre o céu, então é maior, mais escuro (mais claro à noite) e com um halo da cor do fundo */
+.hoje-top{--hj-t:#062338;--hj-h:#ffffffd9}:root[data-theme="dark"] .hoje-top{--hj-t:#f2f8fd;--hj-h:#061320e6}
+.hoje-top :is(.sec-title,.hj-nota,.hj-corpo>:is(h3,p)){color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h)}
+.hoje-top .sec-title{font-size:19px;letter-spacing:0;line-height:1.25}.hoje-top .sec-title .ico{width:21px;height:21px;flex:none;color:var(--hj-t)}
+.hoje-top .hj-nota{font-size:16px;font-weight:600;line-height:1.45}
+.hoje-top .hj-corpo h3{font-size:22px}.hoje-top .hj-corpo p{font-size:15px;font-weight:500}
+@media(max-width:600px){.hoje-top .sec-title{font-size:18px}.hoje-top .hj-corpo h3{font-size:20px}}
+/* frase abaixo de "E no fim, o plano do Não Salvo era salvar.": mesmo cuidado de leitura */
+body.home .hero p.hero-sub{max-width:460px;color:#062338;font-size:18px;font-weight:600;line-height:1.45;text-shadow:0 0 4px #ffffffd9,0 0 10px #ffffffd9}
+:root[data-theme="dark"] body.home .hero p.hero-sub{color:#f2f8fd;text-shadow:0 0 4px #061320e6,0 0 10px #061320e6}
+@media(max-width:600px){body.home .hero p.hero-sub{font-size:17px}}
+/* espaço dos jogos reservado antes de carregarem, para a página não pular */
+#jogos{min-height:754px}@media(max-width:760px){#jogos{min-height:830px}}

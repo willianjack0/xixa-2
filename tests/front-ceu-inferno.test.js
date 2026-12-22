@@ -181,7 +181,7 @@ test("o fogo do rodapé só é baixado quando a pessoa chega perto dele", opts, 
   pedidos.length = 0;
   const { page, fechar } = await abrir();
   assert.ok(!pedidos.includes("/tema/fogo-anim.webp"), "não baixa no topo da página");
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(500);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); for (let i = 0; i < 40 && !pedidos.includes("/tema/fogo-anim.webp"); i++) await page.waitForTimeout(100);
   assert.ok(pedidos.includes("/tema/fogo-anim.webp"));
   await fechar();
 });

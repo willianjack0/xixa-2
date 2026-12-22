@@ -104,3 +104,8 @@ test("player: o recorte vertical mostra só a caixa escolhida; o antigo, sem x e
   const r = await page.evaluate(() => [corteX({ y: 14, h: 499, H: 640, x: 127, w: 281 }, 650), corteX({ y: 158, h: 281, H: 568 }, 568), corteX(null, 640)]);
   assert.deepStrictEqual(r, [{ y: 24, vh: 499, x: 127, vw: 281 }, { y: 158, vh: 281, x: 18, vw: 499 }, { y: 232, vh: 281, x: 18, vw: 499 }]); await ctx.close();
 });
+
+test("post do X nunca fica com visibility/display escondido enquanto carrega (o navegador não desenha, e o X não monta o post)", opts, async () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "recorte-x.css"), "utf8");
+  for (const r of css.match(/[^{}]*\.rx-post[^{}]*\{[^}]*\}/g)) assert.doesNotMatch(r.replace(/\/\*[^]*?\*\//g, ""), /visibility:\s*hidden|display:\s*none/);
+});

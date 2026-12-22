@@ -168,13 +168,13 @@ function ativar(i,rolar=true){
 function escolher(i){const fn=BZ_OPC[i];if(!fn)return;fecharBuscaToda();fn()}
 // fecha as sugestões e o campo de busca do topo (no celular ele cobre a página)
 function fecharBuscaToda(){fecharSugestoes();const t=document.querySelector(".search-toggle");const s=document.querySelector(".hd .srch");if(s&&t&&!s.hidden){s.hidden=true;t.setAttribute("aria-expanded","false")}}
-function verTodosBusca(q){PESSOA=null;DEC_F="";query=q.trim();cat="Todas";formato="todos";view="todos";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+function verTodosBusca(q){q=q.trim();abrirLista({busca:q},()=>{PESSOA=null;DEC_F="";query=q;cat="Todas";formato="todos";view="todos"})}
 let PESSOA=null;
-function mostrarPessoa(p){PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="Todas";formato="todos";view="pessoa";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+function mostrarPessoa(p){abrirLista({pessoa:p.n},()=>{PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="Todas";formato="todos";view="pessoa"})}
 // cabeçalho da pessoa em cima da lista (chamado pelo renderGrid)
 function cabecalhoPessoa(L){
   const anos=L.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos);
-  return `<div class="bz-pcard">${avPessoa(PESSOA)}<div><b>${escapeHtml(PESSOA.n)}</b><small>${TIPO_PESSOA[PESSOA.t]} · ${L.length} meme${L.length===1?"":"s"} no acervo${anos.length?` · ${de===ate?de:de+" a "+ate}`:""}</small></div><span class="bz-acts">${PESSOA.cad?`<a class="bz-x bz-memep" href="memepedia.html#${encodeURIComponent(PESSOA.cad.id)}">${icon("book")}Ver na Memepédia</a>`:""}<button type="button" class="bz-x" onclick="PESSOA=null;setView('todos')">${icon("xmark")}Ver todos os memes</button></span></div>`;
+  return `<div class="bz-pcard">${avPessoa(PESSOA)}<div><b>${escapeHtml(PESSOA.n)}</b><small>${TIPO_PESSOA[PESSOA.t]} · ${L.length} meme${L.length===1?"":"s"} no acervo${anos.length?` · ${de===ate?de:de+" a "+ate}`:""}</small></div><span class="bz-acts">${PESSOA.cad?`<a class="bz-x bz-memep" href="memepedia.html#${encodeURIComponent(PESSOA.cad.id)}">${icon("book")}Ver na Memepédia</a>`:""}<button type="button" class="bz-x" onclick="setView('todos')">${icon("xmark")}Ver todos os memes</button></span></div>`;
 }
 
 if(typeof Pers!=="undefined")Pers.carregar();

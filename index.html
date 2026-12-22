@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")</script>
+<script>if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")
+// página de lista (categoria, busca, pessoa ou todos): o mesmo index.html, só com a lista. Ex.: /?categoria=zoeira · /?busca=luiza · /?ver=todos
+else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{return sessionStorage.getItem("ns_ala")==="lgbt"&&!/[?&]ala=0/.test(location.search)}catch(e){}})())document.documentElement.classList.add("modo-lista")</script>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzztudofogo"></script>
-<script src="gate.js?v=20261231zzzzztudofogo"></script>
-<script src="cliente-economia.js?v=20261231zzzzztudofogo"></script>
+<script src="erros-site.js?v=20261231zzzzztudojogos"></script>
+<script src="gate.js?v=20261231zzzzztudojogos"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudojogos"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -32,9 +34,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudojogos">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -44,38 +46,40 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 </script>
 <style>
 /* abertura do site: a auréola passa, revela o logo e pousa no "ã" enquanto o acervo chega do servidor (o script fica no começo do body) */
-#abre{position:fixed;inset:0;z-index:99999;overflow:hidden;display:none;touch-action:none;place-items:center;container-type:size;cursor:pointer;visibility:visible;--ceu:linear-gradient(180deg,#6cc3e8 0,#7bcef0 16%,#8dd5f1 36%,#a6def4 55%,#c4e9f8 75%,#e6f5fc 100%);--clarao:radial-gradient(closest-side,#ffffffd9 0,#ffffff8f 28%,#ffffff33 60%,#fff0 100%);--raio:#ffffff7a;--aura:#ffd34a;background:var(--ceu)}
-:root[data-theme="dark"] #abre{--ceu:linear-gradient(180deg,#0a1126 0,#0a142c 17%,#0b1934 36%,#102447 58%,#14305a 78%,#0c1421 100%);--clarao:radial-gradient(closest-side,#2f86a8c9 0,#1e5f8396 32%,#17456a4d 62%,#0000 100%);--raio:#3f8fc04d;--aura:#ffc62e}
-#abre .raios{position:absolute;left:50%;top:50%;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;color:var(--raio);animation:abGira 60s linear infinite}
-#abre .clarao{position:absolute;left:50%;top:50%;width:1100px;height:900px;margin:-450px 0 0 -550px;background:var(--clarao)}
+#abre{position:fixed;inset:0;z-index:99999;overflow:hidden;display:none;touch-action:none;place-items:center;container-type:size;cursor:pointer;visibility:visible;}
+/* o desenho (céu, raios, auréola e logo) serve também para o "Carregando…" dos jogos: .jg-abre, em jogos.js e jogos.css */
+:is(#abre,.jg-abre){--ceu:linear-gradient(180deg,#6cc3e8 0,#7bcef0 16%,#8dd5f1 36%,#a6def4 55%,#c4e9f8 75%,#e6f5fc 100%);--clarao:radial-gradient(closest-side,#ffffffd9 0,#ffffff8f 28%,#ffffff33 60%,#fff0 100%);--raio:#ffffff7a;--aura:#ffd34a;background:var(--ceu)}
+:root[data-theme="dark"] :is(#abre,.jg-abre){--ceu:linear-gradient(180deg,#0a1126 0,#0a142c 17%,#0b1934 36%,#102447 58%,#14305a 78%,#0c1421 100%);--clarao:radial-gradient(closest-side,#2f86a8c9 0,#1e5f8396 32%,#17456a4d 62%,#0000 100%);--raio:#3f8fc04d;--aura:#ffc62e}
+:is(#abre,.jg-abre) .raios{position:absolute;left:50%;top:50%;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;color:var(--raio);animation:abGira 60s linear infinite}
+:is(#abre,.jg-abre) .clarao{position:absolute;left:50%;top:50%;width:1100px;height:900px;margin:-450px 0 0 -550px;background:var(--clarao)}
 /* u = 1% da largura do logo */
-#abre .cena{--u:min(.76cqw,3.8px);position:relative;width:calc(var(--u)*100);height:calc(var(--u)*19.2)}
-#abre .cena>*{position:absolute}
+:is(#abre,.jg-abre) .cena{--u:min(.76cqw,3.8px);position:relative;width:calc(var(--u)*100);height:calc(var(--u)*19.2)}
+:is(#abre,.jg-abre) .cena>*{position:absolute}
 /* a janela anda junto com a auréola e termina na mesma curva da borda da frente do anel: meia elipse de 5.1 x 17.1, com a mesma inclinação.
    Inclinada com skewX (e não rotate) para o resto do logo não subir nem descer; dentro dela o logo desfaz a inclinação e o movimento. */
-#abre .jan,#abre .jan .logo{animation:abVai 1.05s var(--cur) both .12s}
-#abre .jan{left:0;top:50%;width:0;height:0;transform:translateX(calc(var(--u)*108))}
-#abre .jan .logo{animation-name:abFica;transform:translateX(calc(var(--u)*-108))}
-#abre .corte,#abre .reto{position:absolute;transform-origin:calc(var(--u)*130) 50%}
-#abre .corte{left:calc(var(--u)*-130);top:calc(var(--u)*-17.1);width:calc(var(--u)*135.1);height:calc(var(--u)*34.2);overflow:hidden;border-radius:0 calc(var(--u)*5.1) calc(var(--u)*5.1) 0/0 50% 50% 0;transform:skewX(-9deg)}
+:is(#abre,.jg-abre) .jan,:is(#abre,.jg-abre) .jan .logo{animation:abVai 1.05s var(--cur) both .12s}
+:is(#abre,.jg-abre) .jan{left:0;top:50%;width:0;height:0;transform:translateX(calc(var(--u)*108))}
+:is(#abre,.jg-abre) .jan .logo{animation-name:abFica;transform:translateX(calc(var(--u)*-108))}
+:is(#abre,.jg-abre) .corte,:is(#abre,.jg-abre) .reto{position:absolute;transform-origin:calc(var(--u)*130) 50%}
+:is(#abre,.jg-abre) .corte{left:calc(var(--u)*-130);top:calc(var(--u)*-17.1);width:calc(var(--u)*135.1);height:calc(var(--u)*34.2);overflow:hidden;border-radius:0 calc(var(--u)*5.1) calc(var(--u)*5.1) 0/0 50% 50% 0;transform:skewX(-9deg)}
 /* com o logo já revelado a inclinação sai: sem ela o navegador desenha as letras sem serrilha */
-#abre .corte,#abre .reto{animation:abReto .01s linear forwards 1.17s}
-#abre .reto{inset:0;transform:skewX(9deg)}
-#abre .logo{position:absolute;left:calc(var(--u)*130);top:calc(var(--u)*7.5);width:calc(var(--u)*100);height:auto;display:block;max-width:none;overflow:visible}
+:is(#abre,.jg-abre) .corte,:is(#abre,.jg-abre) .reto{animation:abReto .01s linear forwards 1.17s}
+:is(#abre,.jg-abre) .reto{inset:0;transform:skewX(9deg)}
+:is(#abre,.jg-abre) .logo{position:absolute;left:calc(var(--u)*130);top:calc(var(--u)*7.5);width:calc(var(--u)*100);height:auto;display:block;max-width:none;overflow:visible}
 /* no escuro, contorno branco em volta das letras: o verde do logo some no céu da noite */
-#abre .borda{display:none}:root[data-theme="dark"] #abre .borda{display:inline}
-#abre{--cur:cubic-bezier(.45,.05,.35,1)}
+:is(#abre,.jg-abre) .borda{display:none}:root[data-theme="dark"] :is(#abre,.jg-abre) .borda{display:inline}
+:is(#abre,.jg-abre){--cur:cubic-bezier(.45,.05,.35,1)}
 .abrindo #abre{display:grid}
-#abre .ax,#abre .ay,#abre .ar{position:absolute;left:0;top:0;width:0;height:0}
-#abre .ax{top:50%;animation:abVai 1.05s var(--cur) both .12s,abVolta .75s cubic-bezier(.5,0,.2,1) forwards 1.17s}
-#abre .ay{animation:abSobe .75s cubic-bezier(.3,1.35,.5,1) both 1.17s}
-#abre .ar{animation:abDeita .75s cubic-bezier(.5,0,.2,1) both 1.17s}
-#abre .ab{position:absolute;left:0;top:0;animation:abBoia 2.4s ease-in-out infinite alternate 1.95s}
-#abre .anel{position:absolute;width:calc(var(--u)*60);height:calc(var(--u)*60);left:calc(var(--u)*-30);top:calc(var(--u)*-30);overflow:visible;animation:abEntra .3s ease-out both}
-#abre .clar2{position:absolute;width:calc(var(--u)*64);height:calc(var(--u)*64);left:calc(var(--u)*-32);top:calc(var(--u)*-32);background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 62%,transparent),color-mix(in srgb,var(--aura) 20%,transparent) 45%,transparent);animation:abEntra .3s ease-out both}
+:is(#abre,.jg-abre) .ax,:is(#abre,.jg-abre) .ay,:is(#abre,.jg-abre) .ar{position:absolute;left:0;top:0;width:0;height:0}
+:is(#abre,.jg-abre) .ax{top:50%;animation:abVai 1.05s var(--cur) both .12s,abVolta .75s cubic-bezier(.5,0,.2,1) forwards 1.17s}
+:is(#abre,.jg-abre) .ay{animation:abSobe .75s cubic-bezier(.3,1.35,.5,1) both 1.17s}
+:is(#abre,.jg-abre) .ar{animation:abDeita .75s cubic-bezier(.5,0,.2,1) both 1.17s}
+:is(#abre,.jg-abre) .ab{position:absolute;left:0;top:0;animation:abBoia 2.4s ease-in-out infinite alternate 1.95s}
+:is(#abre,.jg-abre) .anel{position:absolute;width:calc(var(--u)*60);height:calc(var(--u)*60);left:calc(var(--u)*-30);top:calc(var(--u)*-30);overflow:visible;animation:abEntra .3s ease-out both}
+:is(#abre,.jg-abre) .clar2{position:absolute;width:calc(var(--u)*64);height:calc(var(--u)*64);left:calc(var(--u)*-32);top:calc(var(--u)*-32);background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 62%,transparent),color-mix(in srgb,var(--aura) 20%,transparent) 45%,transparent);animation:abEntra .3s ease-out both}
 /* pulso de luz quando pousa */
-#abre .pulso{left:31.6%;top:calc(var(--u)*-5.6);width:calc(var(--u)*46);height:calc(var(--u)*22);margin:calc(var(--u)*-11) 0 0 calc(var(--u)*-23);background:radial-gradient(closest-side,#fff6cfe6,color-mix(in srgb,var(--aura) 55%,transparent) 40%,transparent);animation:abPulso .7s ease-out both 1.8s}
-#abre .fag{left:0;top:50%;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)/-2);fill:#ffd34a;stroke:#b06a00;stroke-width:1.2;animation:abFag .8s ease-out both var(--d)}
+:is(#abre,.jg-abre) .pulso{left:31.6%;top:calc(var(--u)*-5.6);width:calc(var(--u)*46);height:calc(var(--u)*22);margin:calc(var(--u)*-11) 0 0 calc(var(--u)*-23);background:radial-gradient(closest-side,#fff6cfe6,color-mix(in srgb,var(--aura) 55%,transparent) 40%,transparent);animation:abPulso .7s ease-out both 1.8s}
+:is(#abre,.jg-abre) .fag{left:0;top:50%;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)/-2);fill:#ffd34a;stroke:#b06a00;stroke-width:1.2;animation:abFag .8s ease-out both var(--d)}
 @keyframes abGira{to{transform:rotate(360deg)}}
 @keyframes abReto{to{transform:none}}
 @keyframes abFica{from{transform:translateX(calc(var(--u)*16))}to{transform:translateX(calc(var(--u)*-108))}}
@@ -87,12 +91,12 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 @keyframes abEntra{from{opacity:0}to{opacity:1}}
 @keyframes abPulso{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
 @keyframes abFag{0%{opacity:0;transform:translate(calc(var(--u)*var(--x)),calc(var(--u)*var(--y))) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(calc(var(--u)*(var(--x) - 5)),calc(var(--u)*(var(--y) + var(--q)))) scale(1) rotate(60deg)}}
-#abre.sai{pointer-events:none;opacity:0;transition:opacity .35s ease-out}
-#abre.sai .cena{transform:scale(1.06);transition:transform .35s ease-out}
+:is(#abre,.jg-abre).sai{pointer-events:none;opacity:0;transition:opacity .35s ease-out}
+:is(#abre,.jg-abre).sai .cena{transform:scale(1.06);transition:transform .35s ease-out}
 /* menos movimento: logo e auréola já no lugar, parados */
-.calmo #abre *{animation:none!important}
-.calmo #abre :is(.fag,.pulso){display:none}
-.calmo #abre :is(.corte,.reto){transform:none}.calmo #abre .ax{transform:translateX(calc(var(--u)*31.6))}.calmo #abre .ay{transform:translateY(calc(var(--u)*-16))}.calmo #abre .ar{transform:rotate(84deg) scale(.64)}
+.calmo :is(#abre,.jg-abre) *{animation:none!important}
+.calmo :is(#abre,.jg-abre) :is(.fag,.pulso){display:none}
+.calmo :is(#abre,.jg-abre) :is(.corte,.reto){transform:none}.calmo :is(#abre,.jg-abre) .ax{transform:translateX(calc(var(--u)*31.6))}.calmo :is(#abre,.jg-abre) .ay{transform:translateY(calc(var(--u)*-16))}.calmo :is(#abre,.jg-abre) .ar{transform:rotate(84deg) scale(.64)}
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
 .top{display:grid;grid-template-columns:1.05fr 1.4fr;gap:32px;align-items:center;margin-bottom:28px}
 .hero{position:relative;text-align:center}
@@ -158,6 +162,7 @@ main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
 .chip.on,.chip:hover{border-color:var(--brand);color:var(--brand-ink);background:var(--brand-soft)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 #browse{scroll-margin-top:calc(var(--hdh,64px) + 12px)}
+html:not(.modo-lista) body:not(.ala) #browse,.modo-lista :is(.top,.pulse,#tl,#jogos),body.ala #jogos{display:none!important}
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;z-index:65;padding:20px}.modal.sobre{z-index:90}
 html.so-envio,html.so-envio body{background:none!important}html.so-envio body>*:not(#modal):not(#toast):not(.toast):not(dialog){display:none!important}html.so-envio body::before,html.so-envio body::after{display:none!important}
 .modal.open{display:grid}
@@ -242,15 +247,15 @@ html.so-envio,html.so-envio body{background:none!important}html.so-envio body>*:
 @media(max-width:860px){
 main{display:flex;flex-direction:column}
 .top{display:contents}
-.top>.hero{order:1;margin-bottom:18px}.top>div:not(.hero){order:2;margin-bottom:24px}.timeline{order:3;margin-bottom:24px}.pulse{order:4}#browse{order:5}.facts{order:6}.note{order:7}
+.top>.hero{order:1;margin-bottom:18px}.top>div:not(.hero){order:2;margin-bottom:24px}.timeline{order:3;margin-bottom:24px}.pulse{order:4}#browse,#jogos{order:5}.facts{order:6}.note{order:7}
 .hero .sun{max-width:250px}.hero h1{font-size:26px}.hero p{margin:6px auto 12px}
 .timeline{padding:14px 12px 16px}.cur{padding:12px;gap:12px}.cur h2{font-size:40px}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="home.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzztudojogos">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -267,7 +272,7 @@ main{display:flex;flex-direction:column}
 <script>
 // fecha quando a animação terminou E o acervo do servidor já está na tela com as fotos visíveis; nunca passa de 4 s.
 // Toque, clique ou qualquer tecla pula. O logo vetorial tem o mesmo desenho do logo-word.png.
-(()=>{const h=document.documentElement,a=document.getElementById("abre");if(!h.classList.contains("abrindo")){a.remove();return}
+(()=>{const h=document.documentElement,a=document.getElementById("abre");window.AUREOLA=a.innerHTML;if(!h.classList.contains("abrindo")){a.remove();return}
   const espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=h.classList.contains("calmo");
   const pular=e=>{if(!e||!/^(Shift|Control|Alt|Meta)$/.test(e.key))fechar()};
   function fechar(){if(a.classList.contains("sai"))return;clearTimeout(limite);removeEventListener("keydown",pular,true);try{sessionStorage.setItem("ns_abertura","1")}catch(e){}
@@ -275,8 +280,10 @@ main{display:flex;flex-direction:column}
   const limite=setTimeout(fechar,4000);
   a.addEventListener("click",()=>fechar());a.addEventListener("wheel",e=>e.preventDefault(),{passive:false});addEventListener("keydown",pular,true);
   const animou=calmo?espera(500):new Promise(r=>a.addEventListener("animationend",e=>{if(e.animationName==="abVolta")espera(230).then(r)}));
-  const carregou=new Promise(r=>addEventListener("DOMContentLoaded",r)).then(()=>typeof ACERVO_PRONTO!=="undefined"?ACERVO_PRONTO:0).catch(()=>0)
-    .then(()=>Promise.all([...document.images].filter(i=>{const b=i.getBoundingClientRect();return !i.complete&&b.width&&b.top<innerHeight&&b.bottom>0}).map(i=>new Promise(r=>{i.addEventListener("load",r);i.addEventListener("error",r)}))));
+  // o viewer.js pode rodar bem depois desta página montar (a Cloudflare adia os scripts): espera ele aparecer. As fotos são conferidas
+  // de novo a cada volta, porque o acervo novo troca as que estavam na tela
+  const faltaFoto=()=>[...document.images].some(i=>{const b=i.getBoundingClientRect();return !i.complete&&b.width&&b.top<innerHeight&&b.bottom>0&&b.left<innerWidth&&b.right>0}),aberta=()=>!a.classList.contains("sai");
+  const carregou=(async()=>{while(typeof ACERVO_PRONTO==="undefined"&&aberta())await espera(50);if(aberta())await ACERVO_PRONTO;await espera(50);while(faltaFoto()&&aberta())await espera(80)})().catch(()=>0);
   Promise.all([animou,carregou]).then(fechar)})();
 </script>
 <div class="rays-wrap" aria-hidden="true"><svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg></div>
@@ -287,11 +294,11 @@ main{display:flex;flex-direction:column}
     <div class="hero">
       <div class="sun"><picture><source srcset="logo-hero.webp?v=4" type="image/webp"><img src="logo-hero.png?v=4" alt="Não Salvo" width="640" height="528" fetchpriority="high"></picture></div>
       <h1>E no fim, o plano do <em>Não&nbsp;Salvo</em> era salvar.</h1>
-      <p>Um museu colaborativo de vídeos virais, memes e momentos inesquecíveis da nossa internet.</p>
+      <p class="hero-sub">Um museu colaborativo de vídeos virais, memes e momentos inesquecíveis da nossa internet.</p>
       <div class="btns"><a class="btn" href="linha-do-tempo.html"><i data-ic="timeline"></i>Explorar por ano</a><button class="btn ghost" data-gate="logado" onclick="openSubmit()"><i data-ic="send"></i>Enviar meme</button></div>
     </div>
     <div class="hoje-top">
-      <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Hoje na história da web</span></div><div id="today"></div>
+      <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Hoje na história da internet brasileira</span></div><div id="today"></div>
       <button type="button" class="dado-btn" onclick="randomPick()"><span class="dado" aria-hidden="true"><i data-ic="random"></i></span><span class="dado-tx"><b>Meme aleatório</b><small>Joga o dado e vê o que sai</small></span></button>
     </div>
   </section>
@@ -303,7 +310,7 @@ main{display:flex;flex-direction:column}
   </section>
 
   <section class="timeline" id="tl">
-    <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Linha do tempo da internet brasileira</span><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Linha do tempo imersiva: o visual muda com a década" onclick="alternarImersiva()"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><a href="linha-do-tempo.html">Ver todos os anos →</a></div>
+    <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Linha do tempo da internet brasileira</span><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Linha do tempo imersiva: o visual muda com a década" onclick="alternarImersiva()"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><a href="/?ver=todos" onclick="if(ALA){event.preventDefault();setView('todos')}">Ver memes de todos os anos →</a></div>
     <div class="decs" id="decs" role="group" aria-label="Décadas"></div>
     <div class="years" id="years"></div>
     <div class="stage">
@@ -311,10 +318,13 @@ main{display:flex;flex-direction:column}
       <div class="cur fade" id="cur"></div>
       <div class="side" id="next"></div>
     </div>
-    <a class="vt-bottom" href="linha-do-tempo.html">Ver todos os anos →</a>
+    <a class="vt-bottom" href="/?ver=todos" onclick="if(ALA){event.preventDefault();setView('todos')}">Ver memes de todos os anos →</a>
   </section>
 
+  <section id="jogos" aria-label="Jogos do Não Salvo"></section>
+
   <section id="browse">
+    <div id="listaTopo" hidden></div>
     <div class="sec-title"><span role="heading" aria-level="2" id="browseTitle">Todos os registros</span><a href="#" data-gate="logado" onclick="openSubmit();return false"><i data-ic="send"></i>Enviar meme</a></div>
     <div id="pessoaCard" hidden></div>
     <div class="chips" id="chips"></div>
@@ -334,13 +344,13 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzztudofogo"></script>
-<script src="sons-pacote.js?v=20261231zzzzztudofogo"></script>
-<script src="conquistas.js?v=20261231zzzzztudofogo"></script>
-<script src="data.js?v=20261231zzzzztudofogo"></script>
-<script src="player.js?v=20261231zzzzztudofogo"></script>
-<script src="viewer.js?v=20261231zzzzztudofogo"></script>
-<script src="alertas.js?v=20261231zzzzztudofogo"></script>
+<script src="common.js?v=20261231zzzzztudojogos"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudojogos"></script>
+<script src="conquistas.js?v=20261231zzzzztudojogos"></script>
+<script src="data.js?v=20261231zzzzztudojogos"></script>
+<script src="player.js?v=20261231zzzzztudojogos"></script>
+<script src="viewer.js?v=20261231zzzzztudojogos"></script>
+<script src="alertas.js?v=20261231zzzzztudojogos"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -373,7 +383,9 @@ function anosVistos(){try{const v=JSON.parse(localStorage.getItem("ns_anos_visto
 function marcarAnoVisto(k){try{const v=anosVistos();if(!v.includes(k)){v.push(k);localStorage.setItem("ns_anos_vistos",JSON.stringify(v.slice(-60)))}}catch(e){}}
 function anoInicial(){const ks=ALA?KEYS:Object.keys(YEAR_INFO),vis=anosVistos(),novos=ks.filter(k=>!vis.includes(k));const L=novos.length?novos:ks;return L[Math.floor(Math.random()*L.length)]||"2012"}
 anosDaAla(KEYS,yKey);
-let cur=anoInicial(),cat="Todas",query="",view=ALA?"todos":"ano",formato="todos",DEC_F=""; // formato: todos | video | imagem. Na ala a lista começa com todos os memes dela
+// onde a lista de memes aparece: na ala (na própria página) e na página de lista. No início o lugar dela é dos jogos
+const LISTA=!ALA&&document.documentElement.classList.contains("modo-lista"),TEM_LISTA=ALA||LISTA;
+let cur=anoInicial(),cat="Todas",query="",view=TEM_LISTA?"todos":"ano",formato="todos",DEC_F=""; // formato: todos | video | imagem. Na ala a lista começa com todos os memes dela
 // na ala o data.js só tem alguns memes: o ano sorteado sai de poucos anos. Quando o acervo do banco chega, sorteia de novo (se a pessoa ainda não escolheu um ano)
 let CUR_SORTEADO=true;
 const $=id=>document.getElementById(id);
@@ -405,10 +417,41 @@ function menuCategorias(){
   if(!ALA&&nAla)itens.push({cls:"pop-ala",pre:ALA_BANDEIRA,label:ALA_CAT,note:nAla+"",fn:entrarNaAla});
   return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+"",fn:()=>pickCat(c)})));
 }
-function pickCat(c,f){if(c!=="Todas"&&window.Conquistas)Conquistas.evento("categoria",String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")); // conquista: categorias abertas
-  if(typeof PESSOA!=="undefined")PESSOA=null;query="";DEC_F="";$("q").value="";cat=c;formato=f||"todos";view=c==="Todas"?"todos":"cat";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
-function setView(v){view=v;DEC_F="";if(typeof PESSOA!=="undefined"&&v!=="pessoa")PESSOA=null;if(v!=="ano"){query="";$("q").value="";cat="Todas";formato="todos"}renderNav();renderGrid();if(v!=="ano")$("browse").scrollIntoView({behavior:"smooth"})}
-function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);go(yKey(a.y));openM(a.id)}
+const slugCat=c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+// endereço da lista com o que está na tela agora (serve para mandar o link e para o "voltar" do navegador)
+function urlLista(o){const q=new URLSearchParams();if(o.pessoa)q.set("pessoa",slugCat(o.pessoa));else if(o.busca)q.set("busca",o.busca);
+  if(o.categoria&&o.categoria!=="Todas")q.set("categoria",slugCat(o.categoria));if(o.formato&&o.formato!=="todos")q.set("formato",o.formato);if(o.decada)q.set("decada",o.decada);
+  if(!q.has("pessoa")&&!q.has("busca")&&!q.has("categoria"))q.set("ver","todos");return "/?"+q}
+const urlAtual=()=>urlLista({pessoa:view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA?PESSOA.n:"",busca:query,categoria:cat,formato,decada:DEC_F});
+// abre uma lista: na página de lista troca ali mesmo (e entra no histórico); no início vai para ela; na ala rola até a lista
+function abrirLista(o,aplicar){
+  if(!TEM_LISTA){location.href=urlLista(o);return}
+  aplicar();renderNav();if(LISTA)history.pushState(null,"",urlAtual());renderGrid();
+  if(LISTA)scrollTo(0,0);else $("browse").scrollIntoView({behavior:"smooth"})}
+const conquistaCat=c=>{if(c!=="Todas"&&window.Conquistas)Conquistas.evento("categoria",slugCat(c))}; // conquista: categorias abertas
+function pickCat(c,f){
+  if(TEM_LISTA)conquistaCat(c);
+  abrirLista({categoria:c,formato:f},()=>{if(typeof PESSOA!=="undefined")PESSOA=null;query="";DEC_F="";$("q").value="";cat=c;formato=f||"todos";view=c==="Todas"?"todos":"cat"})}
+// chip da lista: dentro de uma busca ou de uma pessoa filtra o que está na tela; senão abre a categoria
+function chipCat(c){if(!ALA&&c===ALA_CAT&&!query&&view!=="pessoa")return entrarNaAla();if(query||view==="pessoa"||ALA){cat=c;renderGrid()}else pickCat(c)}
+function setView(v){if(v==="ano")return;abrirLista({},()=>{view=v;DEC_F="";if(typeof PESSOA!=="undefined"&&v!=="pessoa")PESSOA=null;query="";$("q").value="";cat="Todas";formato="todos"})}
+// lê o endereço da página de lista (ao abrir, no "voltar" e quando o acervo ou as pessoas chegam do servidor)
+let LISTA_CQ="",LISTA_OK=false;
+function lerLista(){
+  if(!LISTA)return;LISTA_OK=true;const q=new URLSearchParams(location.search),sl=q.get("categoria"),ps=q.get("pessoa"),f=q.get("formato"),d=q.get("decada");
+  query=ps?"":(q.get("busca")||"").trim().slice(0,80);$("q").value=query;formato=f==="video"||f==="imagem"?f:"todos";DEC_F=DECADAS.some(x=>x[0]===d)?d:"";
+  cat=sl&&[...new Set(ALL.flatMap(catsDo))].find(c=>ehCategoria(c)&&slugCat(c)===sl)||"Todas";
+  if(typeof PESSOA!=="undefined")PESSOA=ps&&pessoasDaBusca().find(p=>slugCat(p.n)===ps)||null;
+  view=typeof PESSOA!=="undefined"&&PESSOA?"pessoa":cat!=="Todas"?"cat":"todos";
+  if(view==="cat"&&LISTA_CQ!==cat){LISTA_CQ=cat;conquistaCat(cat)}
+  renderNav();renderGrid(true)}
+// o topo da página de lista: ícone, nome e quantos memes
+function pintarListaTopo(tit,base){
+  const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
+  const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
+  const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p></div></div>`}
+function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
 const PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>';
@@ -445,7 +488,7 @@ function pintarHoje(foco){
   if(!L.length){box.innerHTML="";return}
   const a=L[HJ.i];
   const dd=new Date(hojeLocal()+"T12:00:00"),diaTxt=`${dd.getDate()} de ${MESES_HJ[dd.getMonth()]}`;
-  box.innerHTML=`${HJ.livre?`<p class="hj-nota">Nenhum meme do acervo caiu em ${diaTxt} ainda. Enquanto isso, relembre estes:</p>`:""}<div class="today2 hj" role="group" aria-roledescription="carrossel" aria-label="${HJ.livre?"Memes aleatórios do acervo":"Memes deste dia na história da web"}">
+  box.innerHTML=`${HJ.livre?`<p class="hj-nota">Nenhum meme do acervo caiu em ${diaTxt} ainda. Enquanto isso, relembre estes:</p>`:""}<div class="today2 hj" role="group" aria-roledescription="carrossel" aria-label="${HJ.livre?"Memes aleatórios do acervo":"Memes deste dia na história da internet brasileira"}">
     <div class="hj-slide" aria-live="${HJ.manual?"polite":"off"}" aria-atomic="true">${slideHoje(a)}</div>
     ${L.length>1?`<div class="hj-dots" role="group" aria-label="Escolha o meme">${L.map((m,i)=>`<button type="button" class="hj-dot${i===HJ.i?" on":""}" data-hj="${i}" aria-label="${m.date?m.date.slice(0,4):m.y}: ${escapeHtml(m.t)}" aria-current="${i===HJ.i}"><i></i></button>`).join("")}</div>`:""}</div>`;
   box.querySelectorAll("[data-hj]").forEach(b=>b.onclick=()=>irHoje(+b.dataset.hj,true));
@@ -552,7 +595,8 @@ function renderCur(){
     <div class="mini">${fill.join("")}</div>
     <div class="mfoot"><span class="mdots">${anosDaDecada(decada(cur)).map(k=>`<i class="${k===cur?"on":""}"></i>`).join("")}</span><button class="btn mexp" onclick="${exp}">Todos memes ${/^Anos/.test(yLab(cur))?"dos":"de"} ${yLab(cur)} →</button></div>`;
 }
-function renderGrid(){
+function renderGrid(doEndereco){
+  if(!TEM_LISTA||(LISTA&&!LISTA_OK))return; // no início, o lugar da lista é dos jogos
   let list=ALL,title="Todos os registros";
   if(view==="ano"&&!query){list=ALL.filter(a=>yKey(a.y)===cur);title="Registros de "+yLab(cur)}
   if(view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA){list=memesDaPessoa(PESSOA);title="Memes com "+PESSOA.n}
@@ -560,6 +604,7 @@ function renderGrid(){
   if(query){if(typeof buscarMemes==="function"){const R=buscarMemes(query);RELEV=new Map(R.map((x,i)=>[x.a,i]));list=R.map(x=>x.a);title=`Busca: “${query}”`+(R.length&&R.every(x=>x.parecido)?" · resultados parecidos":"")}
     else{const fold=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=fold(query);list=ALL.filter(a=>fold(a.t+" "+a.d+" "+a.c+" "+a.y).includes(q));title=`Busca: “${query}”`}}
   if(cat!=="Todas"){list=list.filter(a=>temCat(a,cat));if(!query&&view!=="ano"&&view!=="pessoa")title=cat}
+  const base=list;
   // formato: só vídeos / só imagens (conta sobre a lista antes de filtrar o formato)
   const nImg=list.filter(ehImagem).length,nVid=list.length-nImg;
   list=list.filter(a=>doFormato(a,formato));
@@ -570,8 +615,9 @@ function renderGrid(){
   if(DEC_F&&view!=="ano")title+=" · "+(DECADAS.find(x=>x[0]===DEC_F)||["",""])[1].toLowerCase();
   if(formato!=="todos"&&view!=="pessoa")title+=formato==="video"?" · só vídeos":" · só imagens";
   $("browseTitle").textContent=title;
+  if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
   const cats=["Todas",...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT)); // na ala o filtro dela é redundante
-  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';renderGrid()">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
+  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
   // escolheu uma categoria (ou já filtrou o formato): aparece o seletor de formato, se a lista tiver os dois
   const fs=$("fmtSeg"),mostra=(cat!=="Todas"||formato!=="todos"||query)&&view!=="pessoa"&&nImg+nVid>0;
   if(fs){fs.hidden=!mostra;fs.innerHTML=mostra?[["todos","Os dois","all",nImg+nVid],["video","Só vídeos","video",nVid],["imagem","Só imagens","photo",nImg]].map(([f,l,ic,n])=>`<button type="button" class="${formato===f?"on":""}" aria-pressed="${formato===f}"${n?"":" disabled"} onclick="formato='${f}';renderGrid()">${icon(ic,"in")}${l}<small>${n}</small></button>`).join(""):""}
@@ -976,6 +1022,7 @@ document.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==="Escape")closeM();
   if($("modal").classList.contains("open"))return;
+  if(LISTA||e.target.closest&&e.target.closest("#jogos"))return;
   const i=KEYS.indexOf(cur);
   if(e.key==="ArrowRight"&&KEYS[i+1])go(KEYS[i+1]);
   if(e.key==="ArrowLeft"&&KEYS[i-1])go(KEYS[i-1]);
@@ -991,6 +1038,7 @@ const timerTick=setInterval(()=>{
 let h=decodeURIComponent(location.hash.slice(1)).replace("mais","+");h=ANO_LEGADO[h]||h;if(Object.hasOwn(YEAR_INFO,h))cur=h;else if(/^\d{4}$/.test(h))cur=yKey(h);
 if(ALA&&KEYS.length&&!KEYS.includes(cur))cur=KEYS[0]; // ano sem meme da ala no link
 renderWallet();renderAll();scheduleApprovals();
+if(LISTA){addEventListener("popstate",lerLista);document.addEventListener("ns:acervo",lerLista)}
 if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h);history.replaceState(null,"",location.pathname)},300);
 // "Enviar meme" na página de uma personalidade ou programa da Memepédia: o formulário já abre com ela escolhida
 {const de=/^#send\/([a-z0-9-]{1,80})$/.exec(location.hash);if(de)setTimeout(()=>{openSubmit(null,de[1]);history.replaceState(null,"",location.pathname)},300)}
@@ -998,9 +1046,18 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzztudofogo"></script>
-<script src="personalidades.js?v=20261231zzzzztudofogo"></script>
-<script src="busca.js?v=20261231zzzzztudofogo"></script>
-<script src="/nav.js?v=20261231zzzzztudofogo"></script>
+<script src="ceu.js?v=20261231zzzzztudojogos"></script>
+<script src="personalidades.js?v=20261231zzzzztudojogos"></script>
+<script src="busca.js?v=20261231zzzzztudojogos"></script>
+<script>
+// na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
+if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
+if(LISTA){lerLista();if(typeof Pers!=="undefined"&&!Pers.chegou)Pers.carregar().then(lerLista).catch(()=>{})}
+// jogos da página inicial (Juízo Final, Que ano foi isso?, Zapeando e Copa dos Memes): só carregam quando estão chegando na tela
+else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[src^="common.js"]').src.match(/v=([^&]+)/)||[])[1]||"1";let foi=0;
+  const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
+  if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
+</script>
+<script src="/nav.js?v=20261231zzzzztudojogos"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ const RAIZ = path.join(__dirname, "..");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 const servidor = () => new Promise((ok) => {
   const s = http.createServer((req, res) => {
-    const arq = path.join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    const arq = path.join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname.replace(/\/$/, "/index.html")));
     if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": MIME[path.extname(arq)] || "application/octet-stream" });
     fs.createReadStream(arq).pipe(res);
@@ -78,6 +78,7 @@ test("pessoa: clicar mostra a pessoa com todos os memes dela; 'Ver todos os meme
   const { ctx, page } = await abrirHome();
   await digitar(page, "silvio");
   await page.click("#qSug .bz-pes >> nth=0");
+  await page.waitForURL(/\?pessoa=silvio-santos$/); // no início, a lista abre na página dela
   await page.waitForSelector("#pessoaCard:not([hidden]) .bz-pcard");
   assert.match(await page.textContent("#pessoaCard"), /Silvio SantosPessoa · \d+ memes? no acervo/);
   assert.match(await page.textContent("#browseTitle"), /^Memes com Silvio Santos$/);
@@ -100,6 +101,7 @@ test("teclado: setas escolhem, Enter abre; Enter sem escolher mostra todos os re
   assert.strictEqual(await page.isVisible("#qSug"), false);
   await digitar(page, "copa");
   await page.keyboard.press("Enter");
+  await page.waitForURL(/\?busca=copa$/); await page.waitForFunction(() => /^Busca/.test(document.getElementById("browseTitle").textContent));
   assert.match(await page.textContent("#browseTitle"), /^Busca: “copa”$/);
   await page.click(".search-toggle");
   await digitar(page, "zzzzz");
@@ -136,6 +138,7 @@ test("formato: Vídeos e Imagens viram subopções de Todas; categoria ganha o s
   assert.ok(!itens.slice(3).some(([l]) => /^(Vídeos|Imagens|Fotos)$/.test(l)), "não aparecem como categoria");
   // Todas › Imagens: só memes de imagem
   await page.evaluate(() => menuCategorias()[2].fn());
+  await page.waitForURL(/\?formato=imagem&ver=todos$/); await page.waitForFunction(() => /só imagens$/.test(document.getElementById("browseTitle").textContent));
   assert.match(await page.textContent("#browseTitle"), /só imagens$/);
   assert.ok(await page.evaluate(() => [...document.querySelectorAll("#grid .card")].length > 0 && ALL.filter((a) => ehImagem(a)).length === document.querySelectorAll("#grid > *").length));
   // categoria real: aparece o seletor de formato
@@ -165,7 +168,7 @@ test("teclado: ArrowUp sem item ativo vai para o ÚLTIMO; Enter dentro do deboun
   await page.fill("#q", "");
   await page.evaluate(() => { const q = document.getElementById("q"); q.value = "copa"; q.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.keyboard.press("Enter");
-  assert.match(await page.textContent("#browseTitle"), /^Busca: “copa”$/);
+  await page.waitForURL(/\?busca=copa$/); await page.waitForFunction(() => /^Busca: “copa”$/.test(document.getElementById("browseTitle").textContent));
   await ctx.close();
 });
 
@@ -174,6 +177,7 @@ test("busca nova não herda o formato 'só imagens' da navegação anterior", op
   await page.evaluate(() => { formato = "imagem"; });
   await digitar(page, "copa");
   await page.keyboard.press("Enter");
+  await page.waitForURL(/\?busca=copa$/); await page.waitForFunction(() => /^Busca/.test(document.getElementById("browseTitle").textContent));
   assert.strictEqual(await page.evaluate(() => formato), "todos");
   await ctx.close();
 });

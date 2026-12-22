@@ -44,14 +44,15 @@ const CARTA_ID = /^[a-z0-9_-]{1,60}$/i;
 const MEME_ID = /^[a-z0-9-]{1,80}$/; // mesmo formato do CHECK de memes.id
 export const MAX_DESTAQUE = 5;
 
-const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'meme_favorito', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas', 'figurinhas_destaque', 'trocas_destaque'];
+const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'meme_favorito', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas', 'figurinhas_destaque', 'trocas_destaque', 'novidades_vistas'];
+const NOVIDADE_ID = /^[a-z0-9-]{1,40}$/;
 // preferências do player: true/false = escolha da pessoa; null = volta ao padrão do site
 const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
 
 /** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). */
 export async function lerPerfil(db, usuarioId) {
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas, u.figurinhas_destaque, u.trocas_destaque
+    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas, u.figurinhas_destaque, u.trocas_destaque, u.novidades_vistas
        FROM usuarios u WHERE u.id = $1`, [usuarioId]);
   if (!rows.length) throw new ErroNegocio(401, 'usuário não encontrado');
   const u = rows[0];
@@ -61,7 +62,8 @@ export async function lerPerfil(db, usuarioId) {
     perfil_layout: u.perfil_layout || 'orkut', carta_favorita: u.carta_favorita ?? null, meme_favorito: u.meme_favorito ?? null,
     sons_epoca: u.sons_epoca ?? null, alertas_epoca: u.alertas_epoca ?? null, linha_imersiva: u.linha_imersiva ?? null,
     mostrar_trocas: !!u.mostrar_trocas,
-    figurinhas_destaque: u.figurinhas_destaque || [], trocas_destaque: u.trocas_destaque || []
+    figurinhas_destaque: u.figurinhas_destaque || [], trocas_destaque: u.trocas_destaque || [],
+    novidades_vistas: u.novidades_vistas || []
   };
 }
 
@@ -74,7 +76,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
   if (corpo === null || typeof corpo !== 'object' || Array.isArray(corpo)) throw new ErroPerfil(400, 'corpo deve ser um objeto JSON');
   const desconhecida = Object.keys(corpo).find((k) => !CAMPOS.includes(k));
   if (desconhecida !== undefined) throw new ErroPerfil(400, `campo não permitido: ${desconhecida.slice(0, 40)}`);
-  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, perfil_layout, carta_favorita, meme_favorito, sons_epoca, alertas_epoca, linha_imersiva, mostrar_trocas, figurinhas_destaque ou trocas_destaque');
+  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, perfil_layout, carta_favorita, meme_favorito, sons_epoca, alertas_epoca, linha_imersiva, mostrar_trocas, figurinhas_destaque, trocas_destaque ou novidades_vistas');
 
   // validação de formato antes de abrir transação
   const novo = {};
@@ -109,6 +111,12 @@ export async function atualizarPerfil(pool, usuario, corpo) {
       throw new ErroPerfil(422, `${k} deve ser uma lista de até ${MAX_DESTAQUE} figurinhas`, k);
     novo[k] = [...new Set(l)];
   }
+  // pop-up de novidades: as que a pessoa acabou de ver (somam às que já estavam na conta)
+  if ('novidades_vistas' in corpo) {
+    const l = corpo.novidades_vistas;
+    if (!Array.isArray(l) || l.length > 50 || l.some((x) => typeof x !== 'string' || !NOVIDADE_ID.test(x))) throw new ErroPerfil(422, 'novidades_vistas inválida', 'novidades_vistas');
+    novo.novidades_vistas = l;
+  }
   for (const k of PREFS_PLAYER) {
     if (!(k in corpo)) continue;
     if (corpo[k] !== null && typeof corpo[k] !== 'boolean') throw new ErroPerfil(422, `${k} deve ser true, false ou null`, k);
@@ -137,6 +145,8 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     if (novo.sons_epoca !== undefined) await cli.query('UPDATE usuarios SET sons_epoca = $2 WHERE id = $1', [u.id, novo.sons_epoca]);
     if (novo.alertas_epoca !== undefined) await cli.query('UPDATE usuarios SET alertas_epoca = $2 WHERE id = $1', [u.id, novo.alertas_epoca]);
     if (novo.linha_imersiva !== undefined) await cli.query('UPDATE usuarios SET linha_imersiva = $2 WHERE id = $1', [u.id, novo.linha_imersiva]);
+    if (novo.novidades_vistas !== undefined) await cli.query( // guarda só as 200 mais recentes
+      `UPDATE usuarios SET novidades_vistas = ARRAY(SELECT x FROM unnest(novidades_vistas || ARRAY(SELECT DISTINCT n FROM unnest($2::text[]) n WHERE n <> ALL(novidades_vistas))) WITH ORDINALITY t(x, i) ORDER BY i DESC LIMIT 200) WHERE id = $1`, [u.id, novo.novidades_vistas]);
     if (novo.perfil_layout !== undefined) await cli.query('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [u.id, novo.perfil_layout]);
     if (novo.mostrar_trocas !== undefined) await cli.query('UPDATE usuarios SET mostrar_trocas = $2 WHERE id = $1', [u.id, novo.mostrar_trocas]);
     for (const k of ['figurinhas_destaque', 'trocas_destaque']) {

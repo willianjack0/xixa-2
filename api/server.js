@@ -6,6 +6,7 @@ import { criarAutenticadorStub } from './auth-stub.js';
 import { criarAutenticador } from './auth/autenticador.js';
 import { lerConfigDiscord } from './auth/discord.js';
 import { lerConfigBot } from './lib/discord-bot.js';
+import { virarDia } from './jogos/servico.js';
 import { limparExpiradas } from './auth/sessao.js';
 import { agendarLimpezaEventosIp } from './lib/limpeza.js';
 import { agendarLimpezaArtes } from './lib/limpeza-arte.js';
@@ -34,6 +35,11 @@ console.log(discord ? `login Discord: configurado (callback ${discord.redirectUr
 const limpar = () => limparExpiradas(pool).then((n) => n && console.log(`sessões expiradas removidas: ${n}`)).catch((e) => console.error('limpeza de sessões falhou:', e.message));
 await limpar();
 setInterval(limpar, 3_600_000).unref();
+
+// jogos da página inicial: fecha o dia e paga o XP mesmo sem ninguém abrir o site
+const virar = () => virarDia(pool).catch((e) => console.error('virada dos jogos falhou:', e.message));
+await virar();
+setInterval(virar, 600_000).unref();
 
 const { server } = criarApp({
   pool,

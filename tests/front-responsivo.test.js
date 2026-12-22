@@ -125,7 +125,7 @@ test("PC: a busca fica logo depois do menu e antes das moedas e do gatinho; no c
   await ctx.close();
 });
 
-test("celular: na página inicial o Hoje na história da web vem antes da linha do tempo", opts, async () => {
+test("celular: na página inicial o Hoje na história da internet brasileira vem antes da linha do tempo", opts, async () => {
   for (const width of [360, 390, 768]) {
     const { ctx, page } = await nova({ width, height: 800 }, { toque: true });
     await page.goto(base + "/index.html");

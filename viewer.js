@@ -423,6 +423,7 @@ function memeDoServidor(m,s){
   // selo de cuidado: o banco manda (painel/MCP); resposta antiga, sem o campo, mantém o do data.js
   if("cuidado_tipo" in s){if(s.cuidado_tipo&&CUIDADO[s.cuidado_tipo])m.cuidado={tipo:s.cuidado_tipo,nota:s.cuidado_nota||""};else delete m.cuidado}
   if(Array.isArray(s.categorias)&&s.categorias.length)m.cs=s.categorias.filter(c=>typeof c==="string"&&c!==s.categoria).map(c=>c==="Fotos"?"Imagens":c);else delete m.cs;
+  const eq=Array.isArray(s.etiquetas)?s.etiquetas.filter(e=>/^(copa|juizo):\d{4}$/.test(e)):[];if(eq.length)m.etq=eq;else delete m.etq;
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;

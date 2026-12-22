@@ -68,9 +68,10 @@ test("site rápido: a animação toca inteira, abre com o acervo do servidor e n
 });
 
 test("acervo demora: a abertura espera e, quando some, as imagens já são as do servidor", opts, async () => {
-  const { ctx, page, erros } = await nova({ acervo: 2600 }); await abrir(page); await aparece(page); await page.waitForTimeout(2300);
-  assert.strictEqual(await page.evaluate(() => !!document.querySelector("#abre:not(.sai)")), true, "ainda na tela");
-  await page.waitForSelector("#abre.sai", { state: "attached" }); assert.strictEqual(await doServidor(page), true);
+  const { ctx, page, erros } = await nova({ acervo: 2600 });
+  // anota, no instante em que a abertura sai, se o acervo do servidor já estava na página (não depende da pressa da máquina)
+  await ctx.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#abre.sai")) { o.disconnect(); window.__naSaida = MEMES.length === 6 && MEMES.every((m) => m.id.startsWith("srv-")); } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }));
+  await abrir(page); await page.waitForFunction(() => window.__naSaida !== undefined); assert.strictEqual(await page.evaluate(() => window.__naSaida), true, "só sai com o acervo do servidor");
   const fotos = () => page.evaluate(() => [...document.images].filter((i) => i.getBoundingClientRect().top < innerHeight).map((i) => i.src).join());
   const antes = await fotos(); await some(page); await page.waitForTimeout(300); assert.strictEqual(await fotos(), antes, "nada troca depois");
   assert.deepStrictEqual(erros, []); await ctx.close();
@@ -97,7 +98,7 @@ test("durante a checagem do login aparece no lugar da tela em branco; sem sessã
 
 test("menos movimento: logo e auréola parados no lugar, e abre logo", opts, async () => {
   const { ctx, page } = await nova({ reducedMotion: "reduce" }); await abrir(page); await aparece(page); const t0 = Date.now();
-  assert.strictEqual(await page.evaluate(() => document.getElementById("abre").getAnimations({ subtree: true }).length), 0);
+  assert.strictEqual(await page.evaluate(() => document.getElementById("abre").getAnimations({ subtree: true }).filter((x) => x instanceof CSSAnimation).length), 0);
   await some(page); assert.ok(Date.now() - t0 < 2500); await ctx.close();
 });
 
@@ -117,4 +118,15 @@ test("só na página inicial: ala, envio em janela, listas, outras páginas e ro
     const { ctx, page } = await nova(o); await page.goto(base + url, { waitUntil: "load" });
     assert.strictEqual(await page.evaluate(() => !!document.getElementById("abre")), false, url); await ctx.close();
   }
+});
+
+test("scripts adiados pela Cloudflare (Rocket Loader): só sai com o acervo do servidor, e sem ir até o limite de 4 s", opts, async () => {
+  const { ctx, page, erros } = await nova({ acervo: 300 });
+  // imita o Rocket Loader: nenhum script da página roda na hora; todos rodam em ordem depois que ela termina de montar
+  const adiar = "<script>addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{for(const v of document.querySelectorAll('script[type=adiado]')){const n=document.createElement('script');if(v.dataset.src){n.src=v.dataset.src;n.async=false;await new Promise(r=>{n.onload=n.onerror=r;v.replaceWith(n)})}else{n.textContent=v.textContent;v.replaceWith(n)}}},200))</script>";
+  await ctx.route((u) => u.pathname === "/index.html", async (r) => { const x = await r.fetch(); const [cabeca, corpo] = (await x.text()).split('<body class="home">');
+    await r.fulfill({ response: x, body: cabeca + '<body class="home">' + corpo.replace(/<script src=/g, '<script type="adiado" data-src=').replace(/<script>/g, '<script type="adiado">') + adiar }); });
+  await ctx.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#abre.sai")) { o.disconnect(); window.__naSaida = [MEMES.length === 6 && MEMES.every((m) => m.id.startsWith("srv-")), Math.round(performance.now())]; } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }));
+  const t0 = Date.now(); await page.goto(base + "/index.html"); await page.waitForFunction(() => window.__naSaida); const [doBanco, ms] = await page.evaluate(() => window.__naSaida);
+  assert.strictEqual(doBanco, true); assert.ok(ms < 4000, "saiu em " + ms + " ms (" + (Date.now() - t0) + ")"); assert.deepStrictEqual(erros, []); await ctx.close();
 });

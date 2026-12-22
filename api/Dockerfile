@@ -9,6 +9,7 @@ COPY economia ./economia
 COPY auth ./auth
 COPY perfil ./perfil
 COPY conquistas ./conquistas
+COPY jogos ./jogos
 COPY mcp ./mcp
 COPY migrations ./migrations
 # histórico de mudanças do site (aba Mudanças do admin): gerado por scripts/gerar-mudancas.mjs

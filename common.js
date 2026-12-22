@@ -334,8 +334,37 @@ async function iniciarEconomia(){
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
-  }finally{economiaEmCurso=false}
+  }finally{economiaEmCurso=false;novidadesAuto()}
 }
+
+// ---- "Boas novas!": pop-up que mostra o que mudou e onde fica (boas-novas.js + .css, carregados só na hora) ----
+// Para anunciar algo novo: ponha a chave nova aqui e a tela dela em boas-novas.js. Cada pessoa vê só as que ainda não viu.
+const NOVIDADES=[["envios",1],["progresso",1],["sininho",1],["jogos",0]]; // [chave, só para quem tem conta]
+const NOV_CHAVE="ns_novidades";
+const novidadesVistas=()=>{let l=[];try{l=JSON.parse(localStorage.getItem(NOV_CHAVE))||[]}catch(e){}return new Set([...(Array.isArray(l)?l:[]),...((SESSAO&&SESSAO.usuario&&SESSAO.usuario.novidades_vistas)||[])])};
+const novidadesDaPessoa=()=>NOVIDADES.filter(([,conta])=>!conta||SESSAO&&SESSAO.usuario).map(([k])=>k);
+function marcarNovidades(ks){const t=novidadesVistas(),u=SESSAO&&SESSAO.usuario,novas=ks.filter(k=>!((u&&u.novidades_vistas)||[]).includes(k));ks.forEach(k=>t.add(k));
+  try{localStorage.setItem(NOV_CHAVE,JSON.stringify([...t]))}catch(e){}
+  if(u&&novas.length){u.novidades_vistas=[...t];Api.perfil({novidades_vistas:novas},{silencioso:true}).catch(()=>{})}}
+let NOV_PRONTO=null;
+function carregarBoasNovas(){if(window.BoasNovas)return Promise.resolve(window.BoasNovas);if(NOV_PRONTO)return NOV_PRONTO;
+  const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+  return NOV_PRONTO=new Promise((ok,erro)=>{const falhou=()=>{NOV_PRONTO=null;erro(new Error("falhou"))},l=document.createElement("link");l.rel="stylesheet";l.href="/boas-novas.css?v="+v;l.onerror=falhou;
+    l.onload=()=>{const s=document.createElement("script");s.src="/boas-novas.js?v="+v;s.onload=()=>ok(window.BoasNovas);s.onerror=falhou;document.head.appendChild(s)};document.head.appendChild(l)})}
+// link "Novidades" do rodapé: mostra todas de novo
+function abrirNovidades(){carregarBoasNovas().then(b=>b.abrir(novidadesDaPessoa())).catch(()=>toast("Não deu para abrir as novidades agora. Tente de novo."))}
+// sozinho: só na página inicial, uma vez por pessoa, e nunca por cima de outra janela, de um vídeo ou de quem está digitando
+let novEspera=0;
+function novidadesAuto(){
+  if(novEspera||navigator.webdriver||!document.body.classList.contains("home")||ALA||/modo-lista|so-envio/.test(document.documentElement.className))return;
+  if(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)return;
+  const ocupado=()=>document.hidden||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
+    [...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
+  let livre=0,vezes=0;
+  novEspera=setInterval(()=>{const vistas=novidadesVistas(),L=novidadesDaPessoa().filter(k=>!vistas.has(k));
+    if(!L.length||++vezes>240)return clearInterval(novEspera);
+    livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
+    clearInterval(novEspera);carregarBoasNovas().then(b=>{if(!ocupado())b.abrir(L)}).catch(()=>{})},750)}
 
 
 // ---- UI compartilhada ----
@@ -943,6 +972,9 @@ function meusEnviosPeloLink(){const h=/^#envios(?:\/(\d{1,18}))?$/.exec(location
 window.addEventListener("hashchange",meusEnviosPeloLink);
 
 // ícone de cada categoria (chips, busca, envio de meme, linha do tempo). Categoria nova: ponha o ícone aqui e em seppzone/admin.js
+// etiquetas que o meme ganha nos jogos (campeão da Copa dos Memes e sobrevivente do Juízo Final): aparecem na página dele (/meme/...)
+const HALO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><ellipse cx="12" cy="6" rx="8.5" ry="3"/><path d="M6 17l4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("ranking"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
 const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica"};
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
@@ -1126,7 +1158,7 @@ let SUB=[],subOn=null;
 function menuSite(extra){return[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
+  {k:"cat",ic:"categories",label:"Categorias",href:"/?ver=todos"},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
   {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
@@ -1282,7 +1314,7 @@ function renderFooter(){
     <div class="ft-legal">${socialHTML(`<a class="ft-arte" href="enviar-arte.html">${icon("photo")}Enviar arte de carta</a>`)}<b>Aviso legal</b>
       <p class="ft-aviso">O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
       <p>É dono de algum conteúdo e quer que ele saia daqui? <button onclick="openFeedback('remocao')">Peça a remoção</button> e a gente tira.</p>
-      <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
+      <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="sobre.html">Sobre</a> · <button type="button" class="ft-nov" onclick="abrirNovidades()">Novidades</button> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
     <div class="fq fq-in">
       <span class="fq-art" onclick="openFeedback()" aria-hidden="true">${PHONE_SVG}</span>
       <span class="fq-txt"><span class="fq-logo">fala<i>.</i>que<i>.</i>eu<i>.</i>te<i>.</i>escut<span class="fq-o">o</span></span>

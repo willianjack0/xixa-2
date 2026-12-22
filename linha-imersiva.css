@@ -702,6 +702,7 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 .lt-acoes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lt-bus{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 14px Inter,sans-serif;cursor:pointer}
 .lt-bus:hover{border-color:var(--brand)}.lt-bus svg{width:18px;height:18px}.lt-bus:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+a.lt-bus.lt-todos{text-decoration:none}@media(max-width:600px){a.lt-bus.lt-todos{order:3}}
 .lb-dlg{margin:8vh auto auto;width:min(620px,calc(100% - 24px));max-height:84vh;max-height:84dvh;padding:0;border:0;border-radius:20px;background:var(--panel);color:var(--txt);box-shadow:0 30px 80px #000a;overflow:hidden}
 .lb-dlg[open]{display:flex;flex-direction:column}.lb-dlg::backdrop{background:#0009}
 .lb-cab{display:flex;gap:8px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}

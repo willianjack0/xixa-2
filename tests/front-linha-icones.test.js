@@ -145,7 +145,7 @@ test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de
     await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
     await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
     const page = await ctx.newPage();
-    await page.goto(base + "/index.html");
+    await page.goto(base + "/index.html?ver=todos");
     await page.waitForSelector("#grid .card");
     await page.evaluate(() => setView("todos"));
     const ruins = await page.$$eval("#grid .card", (l) => l.filter((c) => Math.abs(c.querySelector(".thumb").getBoundingClientRect().top - c.getBoundingClientRect().top) > 1).length);

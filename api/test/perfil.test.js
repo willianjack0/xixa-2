@@ -365,6 +365,15 @@ test('sons_epoca e alertas_epoca: começam null (padrão do site), salvam true/f
   assert.equal(r.status, 200); assert.equal(r.json.usuario.sons_epoca, null); assert.equal(r.json.usuario.alertas_epoca, null);
 });
 
+test('novidades_vistas: começa vazia, soma sem repetir e recusa lista inválida', { skip }, async () => {
+  const { u } = await novoUsuario();
+  assert.deepEqual((await GET('/api/eu', u)).json.usuario.novidades_vistas, []);
+  await PATCH('/api/eu', { novidades_vistas: ['jogos'] }, u);
+  const r = await PATCH('/api/eu', { novidades_vistas: ['envios', 'jogos', 'envios'] }, u);
+  assert.equal(r.status, 200); assert.deepEqual([...r.json.usuario.novidades_vistas].sort(), ['envios', 'jogos']);
+  for (const v of ['jogos', ['com espaço'], [1], Array(51).fill('a')]) assert.equal((await PATCH('/api/eu', { novidades_vistas: v }, u)).status, 422);
+});
+
 test('linha_imersiva: começa null (versão limpa), salva true/false e volta a null', { skip }, async () => {
   const { u } = await novoUsuario();
   assert.equal((await GET('/api/eu', u)).json.usuario.linha_imersiva, null);

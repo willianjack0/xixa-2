@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzztudofogo"></script>
-<script src="gate.js?v=20261231zzzzztudofogo"></script>
-<script src="cliente-economia.js?v=20261231zzzzztudofogo"></script>
+<script src="erros-site.js?v=20261231zzzzztudojogos"></script>
+<script src="gate.js?v=20261231zzzzztudojogos"></script>
+<script src="cliente-economia.js?v=20261231zzzzztudojogos"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -30,10 +30,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudofogo">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzztudofogo">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzztudojogos">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzztudojogos">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -579,7 +579,7 @@ body.ep-ns .lt-marcas{display:none}
 </head>
 <body>
 <main class="lt-wrap">
-  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><span class="lt-acoes"><button type="button" class="lt-bus" id="ltBusca" aria-haspopup="dialog"><i data-ic="search"></i>Buscar meme</button><span class="imv-g"><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><button type="button" class="imv-i" id="imvI" aria-label="O que é o modo Imersão?" aria-expanded="false" aria-controls="imvInfo">i</button>
+  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><span class="lt-acoes"><button type="button" class="lt-bus" id="ltBusca" aria-haspopup="dialog"><i data-ic="search"></i>Buscar meme</button><a class="lt-bus lt-todos" href="/?ver=todos"><i data-ic="categories"></i>Ver memes de todos os anos</a><span class="imv-g"><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><button type="button" class="imv-i" id="imvI" aria-label="O que é o modo Imersão?" aria-expanded="false" aria-controls="imvInfo">i</button>
     <span class="imv-tip" id="imvInfo" role="tooltip"><b>Modo Imersão</b>
       <span>Cada ano vira a rede social que era famosa na época (Orkut, MSN, Fotolog, Twitter…), para você ver os memes como eles apareciam naquele tempo.</span>
       <span>Por isso a imersão <b>não muda com o modo claro ou noturno</b>: a rede aparece sempre com a cara dela, como era de verdade.</span>
@@ -593,14 +593,14 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzzzztudofogo"></script>
-<script src="sons-pacote.js?v=20261231zzzzztudofogo"></script>
-<script src="conquistas.js?v=20261231zzzzztudofogo"></script>
+<script src="common.js?v=20261231zzzzztudojogos"></script>
+<script src="sons-pacote.js?v=20261231zzzzztudojogos"></script>
+<script src="conquistas.js?v=20261231zzzzztudojogos"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzzzztudofogo"></script>
-<script src="viewer.js?v=20261231zzzzztudofogo"></script>
-<script src="alertas.js?v=20261231zzzzztudofogo"></script>
-<script src="linha-imersiva.js?v=20261231zzzzztudofogo"></script>
+<script src="player.js?v=20261231zzzzztudojogos"></script>
+<script src="viewer.js?v=20261231zzzzztudojogos"></script>
+<script src="alertas.js?v=20261231zzzzztudojogos"></script>
+<script src="linha-imersiva.js?v=20261231zzzzztudojogos"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -767,7 +767,7 @@ function marcarAchado(foco){if(!ACHADO||Date.now()>ACHADO.ate){ACHADO=null;retur
   const it=b.closest(".lt-it")||b;$("stage").querySelectorAll(".lt-it").forEach(x=>{x.style.transitionDelay="0ms"});it.classList.add("in","achado");it.scrollIntoView({block:"center",behavior:"auto"});if(foco)b.focus({preventScroll:true});
   setTimeout(()=>it.classList.remove("achado"),Math.max(0,ACHADO.ate-Date.now()));return true}
 // buscar um meme em todos os anos: escolher leva ao ano dele e marca o meme na tela
-(function(){const bt=$("ltBusca");bt.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));let d=null;
+(function(){const bt=$("ltBusca");bt.parentNode.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));let d=null;
   const limpa=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const achar=q=>{const t=limpa(q).trim(),ps=t.split(/\s+/).filter(Boolean);if(!t)return[];
     return ALL.map(m=>{const ti=limpa(m.t),tudo=ti+" "+limpa(m.d)+" "+limpa(catsDo(m).join(" "))+" "+m.y;if(!ps.every(p=>tudo.includes(p)))return null;return{m,s:ti.startsWith(t)?4:ti.includes(t)?3:ps.every(p=>ti.includes(p))?2:1}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.m.y-b.m.y).map(x=>x.m)};

@@ -45,7 +45,9 @@ function montar(caixa,op){
     if(primeiro){esp.remove();cx.hidden=pega.hidden=false;z.disabled=auto.disabled=false;clearTimeout(tempo);raiz.classList.add("ok");msg.textContent=""}
     z.value=Math.round(FORMATOS[f].w/w*100);desenhar()};
   addEventListener("message",chegou);
-  const tempo=setTimeout(()=>{if(!H){esp.textContent="Não deu para carregar o post agora.";msg.textContent="Pode salvar assim mesmo: o site recorta sozinho e a equipe ajusta depois."}},12000);
+  // o prazo só conta com a caixa na tela: fora dela (no meio de um formulário comprido) o navegador segura o post
+  let tempo=0;const olho=new IntersectionObserver(l=>{if(H)return olho.disconnect();if(!l[l.length-1].isIntersecting){clearTimeout(tempo);tempo=0;return}if(tempo)return;
+    tempo=setTimeout(()=>{if(!H){esp.textContent="Não deu para carregar o post agora.";msg.textContent="Pode salvar assim mesmo: o site recorta sozinho e a equipe ajusta depois."}},12000)});olho.observe(palco);
   fs.addEventListener("change",e=>{f=e.target.value;if(!H)return op.aoMudar&&op.aoMudar(valor,f);padrao();z.value=100;mudou(true)});
   let a=null;
   pega.addEventListener("pointerdown",e=>{if(e.button)return;a={px:e.clientX,py:e.clientY,x,y};pega.setPointerCapture(e.pointerId);pega.classList.add("pegou")});
@@ -56,7 +58,7 @@ function montar(caixa,op){
   z.addEventListener("input",()=>{const mx=x+w/2,my=y+alt()/2;w=FORMATOS[f].w*100/z.value;prender();x=mx-w/2;y=my-alt()/2;mudou()});
   auto.addEventListener("click",()=>{padrao();z.value=100;mudou()});
   const ro=new ResizeObserver(desenhar);ro.observe(palco);
-  return{id,ler:()=>valor,destruir(){removeEventListener("message",chegou);clearTimeout(tempo);ro.disconnect();caixa.textContent=""}};
+  return{id,ler:()=>valor,destruir(){removeEventListener("message",chegou);clearTimeout(tempo);olho.disconnect();ro.disconnect();caixa.textContent=""}};
 }
 window.RecorteX={montar,idDoPost,formatoDe};
 })();

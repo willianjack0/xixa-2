@@ -13,6 +13,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const servidor = () => new Promise((ok) => {
   const s = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (p === "/") p = "/index.html";
     if (/^\/meme\/[A-Za-z0-9_-]{1,100}\/?$/.test(p)) p = "/meme.html";
     const arq = path.join(RAIZ, p);
     if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -109,7 +110,7 @@ test("busca: foto da pessoa, grupo Programa separado e botão para a Memepédia"
   await page.evaluate(() => pintarSugestoes("tevele"));
   assert.match(await page.textContent('#qSug [aria-label="Programa"]'), /Tevelê.*Programa · 1 meme/s);
   assert.strictEqual(await page.locator('#qSug [aria-label="Pessoas"]').count(), 0);
-  await page.evaluate(() => escolher(0));
+  await Promise.all([page.waitForURL(/\?pessoa=/), page.evaluate(() => escolher(0))]); // abre a página da lista
   assert.strictEqual(await page.getAttribute("#pessoaCard .bz-memep", "href"), "memepedia.html#tevele");
   assert.match(await page.textContent("#pessoaCard .bz-acts"), /Ver na Memepédia.*Ver todos os memes/s);
   assert.deepStrictEqual(erros, []);

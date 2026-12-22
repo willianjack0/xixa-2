@@ -36,7 +36,7 @@ async function abrir(url) {
 }
 
 test("site: ícone próprio e diferente em cada categoria; início e linha do tempo", opts, async () => {
-  const { ctx, page } = await abrir("/index.html");
+  const { ctx, page } = await abrir("/index.html?ver=todos");
   const r = await page.evaluate((cs) => cs.map((c) => [c, CAT_IC[c], !!ICONS[CAT_IC[c]]]), CATS);
   assert.ok(r.every(([, k, ok]) => k && ok), JSON.stringify(r));
   assert.strictEqual(new Set(r.map((x) => x[1])).size, CATS.length);

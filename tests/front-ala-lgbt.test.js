@@ -66,7 +66,7 @@ async function abrir(caminho, { espera = "body", vp = { width: 1280, height: 900
 const idsNaPagina = (page) => page.evaluate(() => MEMES.map((m) => m.id));
 
 test("menu Categorias: LGBTQIAPN+ logo depois de Todas (e das subopções de formato), com a bandeira, e leva para a ala", opts, async () => {
-  const { ctx, page, erros } = await abrir("/index.html", { espera: "#chips .chip" });
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#tl .decs button" });
   assert.strictEqual(await page.evaluate(() => document.body.classList.contains("ala")), false);
   await page.click(".sub button:has-text('Categorias'), .sub a:has-text('Categorias')");
   const itens = await page.$$eval("#pop button", (l) => l.map((b) => ({ t: b.textContent.trim(), ala: b.classList.contains("pop-ala"), flag: !!b.querySelector("svg.flag") })));
@@ -154,7 +154,7 @@ test("botão Voltar sai da ala e o site volta a ter todos os memes", opts, async
   assert.strictEqual(await page.evaluate(() => document.body.classList.contains("ala")), false);
   assert.ok((await idsNaPagina(page)).length > naAla * 5);
   await page.goto(base + "/index.html");
-  await page.waitForSelector("#chips .chip", { state: "attached" });
+  await page.waitForSelector("#tl .decs button", { state: "attached" });
   assert.strictEqual(await page.$$eval(".ala-faixa", (l) => l.length), 0, "fora da ala continua fora nas outras páginas");
   await ctx.close();
 });

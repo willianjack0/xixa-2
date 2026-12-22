@@ -17,8 +17,8 @@
 .rx-i1x1{width:28px;height:28px;margin-block:2px 6px}
 .rx-i9x16{width:19px;height:34px}
 .rx-palco{position:relative;height:clamp(300px,58vw,400px);overflow:hidden;border-radius:14px;background:#0b0f14;isolation:isolate}
-.rx-post{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;max-width:none;width:550px;height:1600px;visibility:hidden}
-.rx.ok .rx-post{visibility:visible}
+.rx-post{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;max-width:none;width:550px;height:1600px;opacity:0} /* opacity, nunca visibility/display: o navegador não desenha quadro escondido e o X não termina de montar o post */
+.rx.ok .rx-post{opacity:1}
 .rx-cx{position:absolute;box-sizing:border-box;border-radius:4px;box-shadow:0 0 0 3px #25aae3,0 0 0 9999px #05080cc7;pointer-events:none}
 .rx-cx::before,.rx-cx::after{content:"";position:absolute;background:#ffffff80}
 .rx-cx::before{left:50%;top:calc(50% - 11px);width:1px;height:22px}

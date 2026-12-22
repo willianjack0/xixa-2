@@ -216,6 +216,20 @@ O texto do recado é guardado como texto puro: **o front sempre escapa** antes d
   Bate-papo (sorrir), Twitter/Vine/Instagram/Tumblr/Pinterest/Blog (seguir), MySpace/ICQ/MSN/Facebook (amigo), Ask/Winamp (curtir),
   Home page/Fotolog/Flogão/Kazaa (favoritos). Exclusão de conta apaga as visitas, notas, marcas e toques dados e recebidos.
 
+## Jogos da página inicial
+
+O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga o XP) roda na primeira visita depois da virada e, sem visita, a cada 10 minutos (`jogos/servico.js`, com trava no banco). Parciais nunca saem antes de fechar, e o primeiro voto é o que vale.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/jogos/juizo` | Juízo Final, campanhas de 7 dias: os 10 memes da vez (sem selo de cuidado), o voto de quem pede, o resultado da última campanha em que a pessoa votou e os últimos julgados com a porcentagem. |
+| `POST /api/jogos/juizo/voto` | `{ meme_id, salvo }`. Vale sem conta (guarda só um hash do endereço que muda a cada campanha e é apagado no fechamento). Com conta exige `X-CSRF` e paga 5 XP por voto igual ao da maioria; empate vale para os dois lados. |
+| `GET /api/jogos/copa` | Copa dos Memes: 8 memes em 14 dias (quartas 5 dias, semifinal 4, final 5). Fases fechadas trazem `vencedor`, `pct_a` e `acertou`. |
+| `POST /api/jogos/copa/voto` 🔒 (`X-CSRF`) | `{ fase, ordem, meme_id }`. Acertar quem passa vale 10 XP; o campeão, 25 XP. Empate: passa o mais visitado. |
+| `GET /api/memes` (campo `etiquetas`) | `copa:2026` = campeão da Copa dos Memes 2026; `juizo:2026` = sobreviveu ao Juízo Final 2026 (mais votos SALVO). |
+| `GET /api/jogos/ano` 🔒 | Que ano foi isso?: só o recorde e o melhor de cada dia da própria pessoa. |
+| `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Não paga XP. |
+
 ## Página de cada meme e mapa do site
 
 - `/meme/<id>` (nginx → `meme.html`): página própria do meme. Robôs de prévia de link (Discord, WhatsApp, Telegram...) recebem
