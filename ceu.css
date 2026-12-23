@@ -5,7 +5,7 @@ body.home::before{display:none}
 /* o menu fica como sempre foi: sem deixar o azul do céu passar por trás dele */
 body.home .hd{background:var(--bg)}
 .ceu,.meio,.limiar{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:-1}
-.ceu{top:0;z-index:-2;background:linear-gradient(180deg,#6cc3e8 0,#7bcef0 110px,#8dd5f1 250px,#a6def4 380px,#c4e9f8 520px,#e6f5fc 700px)}
+.ceu{top:0;z-index:-2;background:linear-gradient(180deg,#3fa3e0 0,#56b3e8 110px,#7cc8f0 250px,#a4dbf6 380px,#c4e9f8 520px,#e6f5fc 700px)}
 :root[data-theme="dark"] .ceu{background:linear-gradient(180deg,#0a1126 0,#0a142c 120px,#0b1934 250px,#102447 400px,#14305a 520px,#0c1421 720px)}
 /* clarão atrás do logo e o fim do céu, que se junta à cor da página */
 .ceu::before{content:"";position:absolute;left:var(--gx,50%);top:var(--gy,300px);width:1100px;height:900px;margin:-450px 0 0 -550px;background:radial-gradient(closest-side,#ffffffd9 0,#ffffff8f 28%,#ffffff33 60%,#fff0 100%)}
@@ -15,8 +15,27 @@ body.home .hd{background:var(--bg)}
 .ceu .rays-wrap{bottom:auto;z-index:auto}
 .ceu .rays{z-index:0;animation-duration:420s;--ray-c:#ffffff7a}
 :root[data-theme="dark"] .ceu .rays{--ray-c:#3f8fc02b}
-.ceu .cm{position:absolute;left:0;bottom:238px;display:flex;width:max-content;animation:ceuAnda var(--t) linear infinite;will-change:transform}
-.ceu .cm svg{flex:none;width:calc(var(--p) + .5px);margin-right:-.5px;height:100%;display:block}
+/* nuvens: cada camada é uma imagem que se repete a cada --p e anda exatamente isso. Embaixo elas viram névoa da cor da página, para os textos ficarem fáceis de ler */
+.ceu{--p:clamp(1640px,100vw,1900px);--x:0px;--t:273s}
+.ceu .cm{--n:url(/tema/nuvem-meio-claro.webp);position:absolute;left:0;bottom:238px;width:calc(100% + var(--p));height:calc(var(--p)*var(--h)/1640);background:var(--n) var(--x) 0/var(--p) 100% repeat-x;animation:ceuAnda var(--t) linear infinite;will-change:transform}
+.ceu .soltas{--n:url(/tema/nuvem-soltas-claro.webp);--h:194;--t:410s;bottom:auto;top:calc(62px + var(--p)*140/1640)}
+.ceu .longe{--n:url(/tema/nuvem-longe-claro.webp);--h:339;--t:547s}
+.ceu .cm.perto{--h:356}
+.ceu .frente{--n:url(/tema/nuvem-frente-claro.webp);--h:223;--t:164s}
+:root[data-theme="dark"] .ceu .soltas{--n:url(/tema/nuvem-soltas-escuro.webp)}
+:root[data-theme="dark"] .ceu .longe{--n:url(/tema/nuvem-longe-escuro.webp)}
+:root[data-theme="dark"] .ceu .cm.perto{--n:url(/tema/nuvem-meio-escuro.webp)}
+:root[data-theme="dark"] .ceu .frente{--n:url(/tema/nuvem-frente-escuro.webp)}
+/* ala LGBTQIAPN+: as mesmas nuvens tingidas de arco-íris (o ciclo fecha igual nas duas pontas), sumindo na névoa */
+.ala .ceu .cm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffd3e4,#ffe0c4,#fff3bf,#d0f3da,#cbe6ff,#e2d4ff,#ffd3e4) var(--x) 0/var(--p) 100% repeat-x;mix-blend-mode:multiply;opacity:.78;-webkit-mask:var(--n) var(--x) 0/var(--p) 100% repeat-x,linear-gradient(#000 30%,#0000 88%);-webkit-mask-composite:source-in;mask:var(--n) var(--x) 0/var(--p) 100% repeat-x,linear-gradient(#000 30%,#0000 88%);mask-composite:intersect}
+/* à noite o verde e o amarelo clareavam a nuvem atrás dos textos: escurece antes de tingir */
+:root[data-theme="dark"] .ala .ceu .cm::before{content:"";position:absolute;inset:0;background:#070f1e;opacity:.5;-webkit-mask:var(--n) var(--x) 0/var(--p) 100% repeat-x;mask:var(--n) var(--x) 0/var(--p) 100% repeat-x}
+:root[data-theme="dark"] .ala .ceu .cm::after{background-image:linear-gradient(90deg,#ff3d9a,#ff8a3d,#e8cf2a,#22c98a,#2f8cff,#9a4dff,#ff3d9a);mix-blend-mode:color;opacity:.62}
+.ala .ceu .soltas::after{-webkit-mask:var(--n) var(--x) 0/var(--p) 100% repeat-x;mask:var(--n) var(--x) 0/var(--p) 100% repeat-x}
+@media(max-width:760px){.ceu{--x:-420px}.ceu .soltas{--x:290px}}
+/* o "Não Salvo" da frase e o link do meme do dia ficam sobre as nuvens: um pouco mais de contraste */
+body.home .hero h1 em{color:#0c71a3}:root[data-theme="dark"] body.home .hero h1 em{color:#4cc0f4}
+body.home #today .lnk{color:#085a84}body.ala.home #today .lnk{color:#074b6f}:root[data-theme="dark"] body.home #today .lnk{color:#93dcfb}
 @keyframes ceuAnda{to{transform:translate3d(calc(-1*var(--p)),0,0)}}
 .ceu.fora .cm,.ceu.fora .pisca,.ceu.fora .rays,.limiar.fora .brasa,.limiar.fora .rochas::before,.limiar.fora .rochas::after{animation-play-state:paused}
 .ceu .est{position:absolute;left:0;top:68px;width:100%;height:620px}

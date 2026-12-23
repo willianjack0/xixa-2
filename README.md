@@ -151,7 +151,7 @@ O cabeçalho mostra o gato, o nome e *Gato nível N* (nível = posição da pate
 | Quem | O que vê no painel (`/seppzone/`) |
 |---|---|
 | Patente Moderador ou maior (por XP) | Só a aba **Moderação**: fila de memes, edições da Memepédia e recusados, sempre de quem tem patente **menor**, e os próprios envios. Nunca decide o que é dela mesma nem o que é da equipe |
-| Papel `moderador` (dado por um admin) | Moderação completa (envios de todos, artes de cartas e pedidos de remoção), Memepédia e Pessoas e programas |
+| Papel `moderador` (dado por um admin) | Moderação completa (envios de todos, artes de cartas e pedidos de remoção), Memepédia e Personalidades e programas |
 | Papel `admin` | Tudo |
 
 - **Freio:** em *Usuários*, um admin pode **pausar a moderação** de alguém que chegou lá por XP. A pessoa continua com o XP e a patente; fica tudo no log.

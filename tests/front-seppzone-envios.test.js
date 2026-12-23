@@ -96,22 +96,11 @@ test("ranking: insígnia 'Moderador' só em quem é moderador e 'Admin' só em a
   const { ctx, page, erros } = await abrir("/index.html");
   await page.evaluate(() => openRank());
   await page.waitForSelector(".rkx");
-  const linhas = await page.$$eval(".rkx", (n) => n.map((x) => ({ nome: x.querySelector(".n").textContent.trim(), mb: !!x.querySelector(".mb:not(.adm)"), adm: !!x.querySelector(".mb.adm"), txt: (x.querySelector(".mb") || {}).textContent || "" })));
-  assert.deepStrictEqual(linhas.map((l) => [l.nome, l.mb, l.adm]), [["ModeradoraMaria", true, false], ["ChefeAdmin", false, true], ["Zeca", false, false]]);
-  assert.match(linhas[0].txt, /Moderador/);
-  // legível: >= 12px e contraste >= 4,5:1 nos dois temas
-  for (const tema of ["light", "dark"]) {
-    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
-    for (const sel of [".rkx .mb:not(.adm)", ".rkx .mb.adm"]) {
-    const r = await page.$eval(sel, (e) => {
-      const cs = getComputedStyle(e), p = (s) => { const v = /rgba?\(([^)]+)\)/.exec(s)[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2] }; };
-      const L = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-      const a = L(p(cs.color)), b = L(p(cs.backgroundColor));
-      return { px: parseFloat(cs.fontSize), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
-    });
-    assert.ok(r.px >= 12, "fonte " + r.px); assert.ok(r.ratio >= 4.5, `${tema} ${sel}: contraste ${r.ratio.toFixed(2)}`);
-    }
-  }
+  const linhas = await page.$$eval(".rkx", (n) => n.map((x) => ({ nome: x.querySelector(".n").textContent.trim(), cargo: (x.querySelector(".cargo") || { getAttribute: () => null }).getAttribute("aria-label"), adm: !!x.querySelector(".cargo.adm") })));
+  assert.deepStrictEqual(linhas.map((l) => [l.nome, l.cargo, l.adm]), [["ModeradoraMaria", "Moderador", false], ["ChefeAdmin", "Admin", true], ["Zeca", null, false]]);
+  // passar o mouse mostra o cargo, inteiro na tela, também na primeira linha
+  for (const [i, t] of [[0, "Moderador"], [1, "Admin"]]) { await page.locator(".rkx .cargo").nth(i).hover(); const b = await page.$eval(".cargo-dica", (e) => { const r = e.getBoundingClientRect(); return { t: e.textContent, ok: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && document.querySelectorAll(".cargo-dica").length === 1 }; }); assert.deepStrictEqual(b, { t, ok: true }); }
+  await page.mouse.move(5, 5); assert.strictEqual(await page.$(".cargo-dica"), null, "some ao sair");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

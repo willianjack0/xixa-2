@@ -274,21 +274,22 @@ test('envio completo: só links que tocam no site, data do mesmo ano, começar e
   assert.equal(bad.status, 422);
   assert.deepEqual(Object.keys(bad.json.campos).sort(), ['categorias', 'cuidado_tipo', 'data', 'inicio', 'url', 'vertical']);
   assert.equal((await POST('/api/envios', { url: 'https://www.tiktok.com/@a/video/123456789012', titulo: 'TikTok', ano: 2021, inicio: '1:30' }, 'completo')).json.campos.inicio, 'só para vídeo do YouTube');
+  assert.match((await POST('/api/envios', { url: 'https://youtu.be/COMPLETO009?t=40', titulo: 'Fim antes', ano: 2021, fim: '0:30' }, 'completo')).json.campos.fim, /depois do começo/);
   assert.equal((await POST('/api/envios', { url: 'https://www.youtube.com/watch?v=COMPLETO001', titulo: 'Data', ano: 2015, data: '2015-02-30' }, 'completo')).status, 422, '30 de fevereiro');
   // sem categoria: vai para "Vídeos"
   const semCat = await POST('/api/envios', { url: 'https://www.instagram.com/reel/ABCDE12345/', titulo: 'Reel sem categoria', ano: 2021 }, 'completo');
   assert.equal(semCat.status, 201, JSON.stringify(semCat.json)); assert.equal(semCat.json.envio.categoria, 'Vídeos');
-  const r = await POST('/api/envios', { url: 'https://www.youtube.com/watch?v=COMPLETO002', titulo: 'Meme Completo', ano: 2015, data: '2015-06-01', inicio: '1:30', vertical: true,
+  const r = await POST('/api/envios', { url: 'https://www.youtube.com/watch?v=COMPLETO002', titulo: 'Meme Completo', ano: 2015, data: '2015-06-01', inicio: '1:30', fim: '1:45', vertical: true,
     categorias: ['TV', 'Música'], descricao: 'contexto', cuidado_tipo: 'machismo' }, 'completo');
   assert.equal(r.status, 201, JSON.stringify(r.json));
   assert.deepEqual([r.json.envio.categoria, r.json.envio.categorias, r.json.envio.data, r.json.envio.inicio, r.json.envio.vertical, r.json.envio.cuidado_tipo], ['TV', ['Música'], '2015-06-01', 90, true, 'machismo']);
   const fila = (await GET('/api/mod/fila', 'modA')).json.itens.find((i) => i.id === r.json.envio.id);
-  assert.deepEqual([fila.data, fila.inicio, fila.vertical, fila.categorias, fila.cuidado_tipo], ['2015-06-01', 90, true, ['Música'], 'machismo'], 'a moderação vê tudo');
+  assert.deepEqual([fila.data, fila.inicio, fila.fim, fila.vertical, fila.categorias, fila.cuidado_tipo], ['2015-06-01', 90, 105, true, ['Música'], 'machismo'], 'a moderação vê tudo');
   await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'modA');
   const v = await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'modB');
   assert.equal(v.json.decidido, 'aprovado');
-  const [m] = await q("SELECT to_char(data,'YYYY-MM-DD') AS data, categoria, inicio, vertical, cuidado_tipo, youtube_id FROM memes WHERE id = $1", [v.json.meme_id]);
-  assert.deepEqual(m, { data: '2015-06-01', categoria: 'TV', inicio: 90, vertical: true, cuidado_tipo: 'machismo', youtube_id: 'COMPLETO002' });
+  const [m] = await q("SELECT to_char(data,'YYYY-MM-DD') AS data, categoria, inicio, fim, vertical, cuidado_tipo, youtube_id FROM memes WHERE id = $1", [v.json.meme_id]);
+  assert.deepEqual(m, { data: '2015-06-01', categoria: 'TV', inicio: 90, fim: 105, vertical: true, cuidado_tipo: 'machismo', youtube_id: 'COMPLETO002' });
   assert.deepEqual((await q('SELECT categoria FROM meme_categorias WHERE meme_id = $1', [v.json.meme_id])).map((x) => x.categoria), ['Música']);
   // post de rede vira video_url
   await POST(`/api/mod/fila/${semCat.json.envio.id}/voto`, { voto: 'aprovado' }, 'modA');

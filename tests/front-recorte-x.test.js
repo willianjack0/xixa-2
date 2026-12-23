@@ -17,10 +17,13 @@ test.before(async () => { if (!chromium) return;
 test.after(async () => { await nav?.close(); srv?.close(); });
 const H = 640, LINK = "https://x.com/fulano/status/1234567890";
 const POST = `<meta charset="utf-8"><body style="margin:0"><script>setTimeout(()=>parent.postMessage(JSON.stringify({"twttr.embed":{method:"twttr.private.resize",params:[{height:${H}}]}}),"*"),80)</script>`;
-async function abrir(url, { w = 1280, tema = "light", fila = [], meme = null } = {}) {
-  const ctx = await nav.newContext({ viewport: { width: w, height: 900 } }), st = { envio: null, patch: null };
+// post parecido com o do X, com o vídeo em pé no lugar certo; cresce depois se `depois` vier
+const VERT = { x: 127, w: 281, h: 499 };
+const postX = (h, depois) => `<meta charset="utf-8"><body style="margin:0;background:#15202b;color:#fff;font:16px sans-serif"><p style="margin:0;padding:20px">Fulano @fulano<br>Olha esse vídeo</p><div style="position:absolute;left:${VERT.x}px;bottom:127px;width:${VERT.w}px;height:${VERT.h}px;background:linear-gradient(#e94,#94e);border-radius:12px;display:grid;place-items:center;font-size:60px">▶</div><script>const t=(h)=>{document.body.style.height=h+"px";document.body.style.position="relative";parent.postMessage(JSON.stringify({"twttr.embed":{method:"twttr.private.resize",params:[{height:h}]}}),"*")};setTimeout(()=>t(${h}),80);${depois ? `window.addEventListener("message",e=>{if(e.data==="cresce")t(${depois})})` : ""}</script>`;
+async function abrir(url, { w = 1280, tema = "light", fila = [], meme = null, toque = false, alto = 900, post = null } = {}) {
+  const ctx = await nav.newContext({ viewport: { width: w, height: alto }, hasTouch: toque, isMobile: toque }), st = { envio: null, patch: null };
   await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch { /* */ } }, tema);
-  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => (r.request().url().includes("platform.twitter.com/embed") ? r.fulfill({ contentType: "text/html", body: POST }) : r.abort()));
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => (r.request().url().includes("platform.twitter.com/embed") ? r.fulfill({ contentType: "text/html", body: post || POST }) : r.abort()));
   const PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" };
   await ctx.route("**/api/**", (r) => { const q = r.request(), p = new URL(q.url()).pathname, j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) }), corpo = () => JSON.parse(q.postData() || "{}");
     if (p === "/api/eu") return j({ usuario: { id: 1, apelido: "Ana", cadastro_completo: true }, papel: "admin", csrf: "t", patente: PAT, moedas: 1, xp: 200 });
@@ -52,7 +55,7 @@ for (const [w, tema] of [[1280, "light"], [360, "dark"]]) test(`enviar meme ${w}
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 20, cy + 6, { steps: 4 }); await page.mouse.up();
   await page.focus(".rx-pega"); await page.keyboard.press("ArrowRight");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem rolagem lateral");
-  const alvos = await page.$$eval(".rx-f, .rx-b, .rx-z input", (l) => l.map((x) => x.getBoundingClientRect().height)); assert.ok(Math.min(...alvos) >= 44, "alvos de 44px " + alvos);
+  const alvos = await page.$$eval(".rx-f, .rx-b, .rx-k, .rx-z input", (l) => l.filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect().height)); assert.ok(Math.min(...alvos) >= 44, "alvos de 44px " + alvos);
   await page.fill("#sN", "Meme do X"); await page.selectOption("#sY", "2015"); await page.click("#sGo");
   await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
   const c = st.envio.video_corte; assert.strictEqual(st.envio.vertical, true);
@@ -108,4 +111,74 @@ test("player: o recorte vertical mostra só a caixa escolhida; o antigo, sem x e
 test("post do X nunca fica com visibility/display escondido enquanto carrega (o navegador não desenha, e o X não monta o post)", opts, async () => {
   const css = fs.readFileSync(path.join(__dirname, "..", "recorte-x.css"), "utf8");
   for (const r of css.match(/[^{}]*\.rx-post[^{}]*\{[^}]*\}/g)) assert.doesNotMatch(r.replace(/\/\*[^]*?\*\//g, ""), /visibility:\s*hidden|display:\s*none/);
+});
+
+// ---- celular: o ajuste é em tela cheia, com um dedo para mover e dois para o zoom ----
+const H2 = 760, CERTO = { y: H2 - 127 - 500, x: 127, w: 281 };
+async function dedos(page) { const c = await page.context().newCDPSession(page); const m = (type, l) => c.send("Input.dispatchTouchEvent", { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) });
+  return async (de, para, n = 8) => { await m("touchStart", de); for (let i = 1; i <= n; i++) await m("touchMove", de.map(([x, y], k) => [x + (para[k][0] - x) * i / n, y + (para[k][1] - y) * i / n])); await m("touchEnd", []); await page.waitForTimeout(60); }; }
+const meio = async (page) => { const b = await (await page.$(".rx-pega")).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b]; };
+
+test("celular: na página a caixa não prende a rolagem; o ajuste abre em tela cheia, move com um dedo, dá zoom com dois e volta com Pronto", opts, async () => {
+  for (const [w, alto, tema] of [[390, 780, "dark"], [320, 568, "light"], [780, 390, "dark"]]) {
+    const { ctx, page, st, erros } = await enviar({ w, alto, tema, toque: true, post: postX(H2) }), g = await dedos(page);
+    await page.fill("#sU", LINK); await page.waitForSelector(".rx.ok"); await page.check('.rx-f input[value="9:16"]', { force: true }); await page.$eval(".rx-palco", (e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(150);
+    const pos = () => page.$eval(".rx-palco", (e) => e.getBoundingClientRect().top), tr = () => page.$eval(".rx-post", (e) => e.style.transform), t0 = await tr(), p0 = await pos(); let [cx, cy] = await meio(page);
+    await g([[cx, cy + 40]], [[cx, cy - 60]]); await page.waitForTimeout(300); assert.ok(await pos() < p0 - 30, `${w}: a página rola com o dedo em cima da caixa`); assert.strictEqual(await tr(), t0, "sem mexer no vídeo");
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-pag-${w}.png` });
+    await page.click(".rx-abre"); const ed = await page.$eval(".rx-ed", (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height, e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1]; }); assert.deepStrictEqual(ed, [0, 0, w, alto, true], "tela cheia, sem sobra");
+    const alvos = await page.$$eval(".rx-ed button, .rx-f, .rx-z input", (l) => l.filter((e) => e.offsetParent !== null || e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return [e.className || e.type, Math.round(b.width), Math.round(b.height), b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight && b.top >= 0]; })); assert.ok(alvos.length >= 13 && alvos.every((x) => x[1] >= 44 && x[2] >= 44 && x[3]), JSON.stringify(alvos));
+    const ler = () => page.evaluate(() => ENV_RX.ctl.ler());
+    // sai do lugar com um dedo e volta: encaixa no centro sozinho mesmo errando por alguns pixels
+    [cx, cy] = await meio(page); await g([[cx, cy]], [[cx + 60, cy + 25]]); const fora = await ler(); assert.ok(fora.x < CERTO.x - 20 && fora.y < CERTO.y - 5, JSON.stringify(fora));
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-fora-${w}.png` });
+    await g([[cx + 60, cy + 25]], [[cx + 2, cy + 2]]); const c = await ler(); assert.deepStrictEqual({ y: c.y, x: c.x, w: c.w }, CERTO, "encaixou");
+    // dois dedos: afasta aumenta o vídeo (recorte menor), sem pular quando um dedo sai
+    const d = Math.min(60, alto / 8); await g([[cx - d, cy], [cx + d, cy]], [[cx - d * 1.6, cy], [cx + d * 1.6, cy]]); const zz = await ler(); assert.ok(zz.w > 150 && zz.w < 200, "zoom " + zz.w); assert.ok(Math.abs(zz.x + zz.w / 2 - 267) < 10, "em volta do meio dos dedos");
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-zoom-${w}.png` });
+    const antes = await ler(); await page.click('.rx-st button[aria-label="Mover para a direita"]'); assert.strictEqual((await ler()).x, antes.x - 2, "seta: ajuste fino");
+    await page.click('.rx-b:has-text("Centralizar sozinho")'); assert.strictEqual((await ler()).w, 281);
+    await page.click(".rx-ok"); assert.strictEqual(await page.$eval(".rx-ed", (e) => e.classList.contains("cheio") || e.hasAttribute("popover")), false);
+    // Cancelar volta ao que estava, inclusive o formato
+    await page.click(".rx-abre"); await page.check('.rx-f input[value="1:1"]', { force: true }); [cx, cy] = await meio(page); await g([[cx, cy]], [[cx, cy + 50]]); await page.click('.rx-b:has-text("Cancelar")');
+    assert.deepStrictEqual(await ler(), c); assert.ok(await page.isChecked('.rx-f input[value="9:16"]')); assert.ok(await page.isChecked('input[name=sV][value="true"]'));
+    // Esc / voltar do aparelho fecha só o ajuste, nunca o formulário
+    await page.click(".rx-abre"); await page.keyboard.press("Escape"); await page.waitForTimeout(80); assert.strictEqual(await page.$eval(".rx-ed", (e) => e.classList.contains("cheio")), false); assert.ok(await page.isVisible("#sU"));
+    await page.fill("#sN", "Meme do X"); await page.selectOption("#sY", "2015"); await page.click("#sGo"); await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || "")); assert.deepStrictEqual(st.envio.video_corte, c);
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
+test("o post que termina de carregar no meio do ajuste não tira o vídeo do lugar", opts, async () => {
+  const { ctx, page } = await enviar({ post: postX(H2, H2 + 90) }); await page.fill("#sU", LINK); await page.waitForSelector(".rx.ok"); await page.check('.rx-f input[value="9:16"]', { force: true });
+  await page.focus(".rx-pega"); for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight"); const a = await page.evaluate(() => ENV_RX.ctl.ler());
+  await page.evaluate(() => document.querySelector(".rx-post").contentWindow.postMessage("cresce", "*")); await page.waitForTimeout(250); const b = await page.evaluate(() => ENV_RX.ctl.ler());
+  assert.deepStrictEqual(b, { ...a, H: a.H + 90, y: a.y + 90 }); await ctx.close();
+});
+
+test("celular, painel e player: o ajuste abre por cima da janela e fecha voltando para ela", opts, async () => {
+  const corte = { y: 14, h: 499, H: H2, x: 127, w: 281 };
+  const { ctx, page, st } = await abrir("/seppzone/#moderacao", { w: 390, alto: 780, toque: true, post: postX(H2), fila: [{ id: 5, titulo: "Envio do X", ano: 2015, categoria: "Vídeos", categorias: [], url: LINK, tipo: "video", vertical: true, video_corte: corte, criado_em: "2026-12-20T10:00:00Z", autor: "Bia", meu_voto: null, votos: 0 }] });
+  await page.click('.mod-item button:has-text("Ajustar envio")'); await page.waitForSelector("dialog .rx.ok"); await page.click("dialog .rx-abre");
+  assert.strictEqual(await page.evaluate(() => { const e = document.elementFromPoint(195, 400); return !!e && !!e.closest(".rx-ed.cheio"); }), true, "por cima da janela");
+  await page.click('.rx-b:has-text("Centralizar sozinho")'); await page.keyboard.press("Escape"); await page.waitForTimeout(100); assert.ok(await page.isVisible("dialog[open]"), "a janela continua aberta");
+  await page.click('dialog button:has-text("Salvar ajuste")'); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.deepStrictEqual(st.patch, { video_corte: { y: CERTO.y, h: 500, H: H2, x: 127, w: 281 } }); await ctx.close();
+});
+
+test("miniatura: o post do X sem o arquivo do vídeo usa a capa guardada", opts, async () => {
+  const { ctx, page } = await abrir("/index.html"); await page.waitForFunction(() => typeof corteX === "function");
+  const r = await page.evaluate((link) => { const um = (x) => { const m = { id: "z" }; memeDoServidor(m, { id: "z", titulo: "Z", ano: 2021, categoria: "TV", tipo: "video", video_url: link, midias: [], ...x }); return m.img; };
+    return [um({ video_capa: "https://pbs.twimg.com/capa.jpg" }), um({}), um({ video_capa: "https://pbs.twimg.com/capa.jpg", midias: [{ tipo: "imagem", caminho: "midias/print.webp" }] })]; }, LINK);
+  assert.strictEqual(r[0], "https://pbs.twimg.com/capa.jpg"); assert.match(r[1], /^\/api\/capa\?u=/); assert.strictEqual(r[2], "midias/print.webp", "a imagem do painel manda"); await ctx.close();
+});
+
+test("painel: meme do X sem miniatura avisa e leva direto ao lugar de pôr a imagem; com miniatura, não", opts, async () => {
+  const meme = { id: "m1", titulo: "Do X", ano: 2015, categoria: "Vídeos", tipo: "video", status: "publicado", video_url: LINK, vertical: null, video_corte: null, midias: [], categorias: [] };
+  for (const [w, x, ve] of [[390, {}, true], [1280, { tem_capa: true }, false], [1280, { midias: [{ tipo: "imagem", caminho: "midias/a.webp" }] }, false]]) {
+    const { ctx, page, erros } = await abrir("/seppzone/#memes", { w, meme: { ...meme, ...x } }); await page.click('.meme-lin button:has-text("Editar")'); await page.waitForSelector("dialog .rx.ok");
+    assert.strictEqual(await page.isVisible(".rx-capa"), ve, JSON.stringify(x));
+    if (ve) { if (process.env.SHOT) { await page.$eval(".rx-capa", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: `${process.env.SHOT}-capa.png` }); }
+      await page.click(".rx-capa button"); const f = await page.$$('dialog input[type="file"]'); assert.ok(f.length >= 1); const b = await f[f.length - 1].evaluate((e) => (e.closest("label") || e.parentElement).getBoundingClientRect().top); assert.ok(b > 0 && b < 900, "à vista " + b); }
+    else { await page.fill('dialog input[id*="video_url"]', "https://x.com/fulano/status/999999999"); if (x.tem_capa) assert.ok(await page.isVisible(".rx-capa"), "link novo: a capa guardada não vale mais"); }
+    assert.deepStrictEqual(erros, []); await ctx.close(); }
 });

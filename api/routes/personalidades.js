@@ -1,9 +1,10 @@
 // Personalidades e programas: leitura pública (página da Memepédia, busca e formulário de envio), textos com moderação e
 // o cadastro do painel (criar, editar, excluir, foto e quais memes entram na página). Regras em lib/personalidades.js.
 import { send, sendCacheavel, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
-import { auditar } from '../lib/auditoria.js';
+import { auditar, atorDe } from '../lib/auditoria.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { Erro422, urlOuNula, imagemDoSite } from '../lib/acervo-validacao.js';
+import { lerRedes } from '../lib/redes-sociais.js';
 import { CAMPOS_MEMEPEDIA } from './memepedia.js';
 import {
   TIPOS_PERSONALIDADE, COLUNAS_PERSONALIDADE, ID_PERSONALIDADE, dobrar, posicaoDoNome,
@@ -27,7 +28,14 @@ function lerCadastro(b, criando) {
   if (criando || b.tipo !== undefined) { if (!TIPOS_PERSONALIDADE.includes(b.tipo)) erros.tipo = 'pessoa, personagem ou programa'; else dados.tipo = b.tipo; }
   for (const k of ['termos', 'excluir']) if (b[k] !== undefined) { const l = listaDeTermos(b[k]); if (!l) erros[k] = 'até 12 nomes, de 2 a 60 letras cada'; else dados[k] = l; }
   tenta('descricao', txt(600)); tenta('foto_credito_por', txt(120)); tenta('foto_credito_url', urlOuNula); tenta('foto', imagemDoSite);
-  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_credito_por', 'foto_credito_url'];
+  if (b.foto_ajuste !== undefined) {
+    const a = b.foto_ajuste, n = (v, de, ate) => typeof v === 'number' && v >= de && v <= ate;
+    if (a === null) dados.foto_ajuste = null;
+    else if (typeof a !== 'object' || !n(a.x, -1000, 1000) || !n(a.y, -1000, 1000) || !n(a.z, 0.2, 40)) erros.foto_ajuste = 'ajuste inválido: x, y e z (tamanho)';
+    else dados.foto_ajuste = JSON.stringify({ x: a.x, y: a.y, z: a.z }); // coluna jsonb
+  } else if (!criando && dados.foto !== undefined) dados.foto_ajuste = null; // foto trocada: o ajuste da antiga não serve
+  if (b.redes !== undefined) { const r = lerRedes(b.redes); if (r.erro) erros.redes = r.erro; else dados.redes = JSON.stringify(r.redes); } // coluna jsonb
+  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_ajuste', 'foto_credito_por', 'foto_credito_url', 'redes'];
   return { dados, erros, desconhecidos: Object.keys(b).filter((k) => !conhecidos.includes(k)) };
 }
 async function corpo(req, res) {
@@ -118,7 +126,40 @@ export default function registrar(r) {
       else if (x || peloTitulo) memes.push({ ...m, como: peloTitulo ? 'titulo' : 'mao' });
       else if (posicaoDoNome(p, descricao) >= 0) sugestoes.push(m);
     }
-    return send(res, 200, { ...p, memes, fora, sugestoes });
+    // o verbete: o texto que está no ar em cada seção
+    const { rows: tx } = await pool.query(
+      `SELECT DISTINCT ON (t.campo) t.campo, t.texto, t.fonte, u.apelido AS autor FROM personalidade_textos t LEFT JOIN usuarios u ON u.id = t.usuario_id
+        WHERE t.personalidade_id = $1 AND t.status = 'aprovado' ORDER BY t.campo, t.revisado_em DESC, t.id DESC`, [p.id]);
+    const textos = Object.fromEntries(tx.map(({ campo, ...x }) => [campo, x]));
+    return send(res, 200, { ...p, memes, fora, sugestoes, textos });
+  });
+  // edita o verbete pelo painel, já publicado: { campos: { origem: { texto, fonte }, ... } }. Texto vazio tira a seção do ar (as versões ficam guardadas)
+  r.post(new RegExp(`^/api/admin/personalidades/${ID}/textos$`), async (ctx) => {
+    const { req, res, pool, params } = ctx, autor = atorDe(ctx).usuario_id;
+    const b = await corpo(req, res); if (!b) return;
+    const c = b.campos, erros = {}, novos = [];
+    if (!c || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length) return send(res, 422, { erro: 'envie os campos do verbete' });
+    for (const [campo, v] of Object.entries(c)) {
+      if (!CAMPOS_MEMEPEDIA.includes(campo) || !v || typeof v !== 'object') { erros[campo] = 'seção inválida'; continue; }
+      const bruto = String(v.texto ?? ''), texto = cleanTexto(bruto, 2000), fonte = clean(v.fonte, 300);
+      if (bruto.trim().length > 2000) erros[campo] = 'até 2.000 letras';
+      else if (texto && texto.length < 10) erros[campo] = 'escreva pelo menos 10 letras, ou deixe vazio para tirar a seção';
+      else if (fonte && !/^https?:\/\/\S+$/i.test(fonte)) erros[campo + '_fonte'] = 'o link precisa começar com http';
+      else novos.push([campo, texto, fonte || null]);
+    }
+    if (Object.keys(erros).length) return send(res, 422, { erro: 'confira os campos marcados', campos: erros });
+    const cli = await pool.connect();
+    try {
+      await cli.query('BEGIN');
+      if (!(await cli.query('SELECT 1 FROM personalidades WHERE id = $1 FOR UPDATE', [params[0]])).rowCount) { await cli.query('ROLLBACK'); return send(res, 404, { erro: 'não encontrado' }); }
+      for (const [campo, texto, fonte] of novos) {
+        if (texto) await cli.query("INSERT INTO personalidade_textos (personalidade_id, campo, texto, fonte, usuario_id, status, revisado_em) VALUES ($1,$2,$3,$4,$5,'aprovado',clock_timestamp())", [params[0], campo, texto, fonte, autor]);
+        else await cli.query("UPDATE personalidade_textos SET status = 'recusado' WHERE personalidade_id = $1 AND campo = $2 AND status = 'aprovado'", [params[0], campo]);
+      }
+      await cli.query('COMMIT');
+    } catch (e) { await cli.query('ROLLBACK').catch(() => {}); throw e; } finally { cli.release(); }
+    await auditar(ctx, 'personalidade.texto', 'personalidades:' + params[0], { campos: novos.map(([campo, texto]) => (texto ? campo : campo + ' (tirado)')) });
+    return send(res, 200, { ok: true });
   });
   r.post('/api/admin/personalidades', async (ctx) => {
     const { req, res, pool } = ctx;

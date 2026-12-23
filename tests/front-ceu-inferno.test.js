@@ -85,7 +85,7 @@ test("home: céu, descida e rochas atrás do conteúdo, no lugar certo e sem rec
     return { nuvens: document.querySelectorAll(".ceu .cm").length, raios: !!document.querySelector(".ceu .rays"), limiar: y(".limiar"), facts: y(".facts"), rod: y(".ft-band"), meio: y(".meio"),
       clique: [".ceu", ".meio", ".limiar", ".ft-inferno"].map((s) => getComputedStyle(document.querySelector(s)).pointerEvents), oculto: [".ceu", ".meio", ".limiar", ".ft-inferno"].every((s) => document.querySelector(s).getAttribute("aria-hidden") === "true"), sobra: document.documentElement.scrollWidth - innerWidth };
   });
-  assert.strictEqual(r.nuvens, 2); assert.ok(r.raios, "os raios do logo continuam");
+  assert.strictEqual(r.nuvens, 4); assert.ok(r.raios, "os raios do logo continuam");
   assert.ok(r.limiar[0] < r.facts[0] && Math.abs(r.limiar[1] - r.rod[0]) <= 1, "rochas encostam no rodapé");
   assert.ok(Math.abs(r.meio[1] - r.rod[0]) <= 1, "sem vão antes do rodapé");
   assert.deepStrictEqual(r.clique, ["none", "none", "none", "none"]); assert.ok(r.oculto); assert.ok(r.sobra <= 0, "sem rolagem para o lado");
@@ -101,7 +101,7 @@ test("a fumaça se mexe; com movimento reduzido tudo fica parado (e continua des
     const a = await foto(page); await page.waitForTimeout(500); const b = await foto(page);
     assert.ok(a.n > 100, "fumaça desenhada");
     assert.strictEqual(a.h !== b.h, mov === "no-preference");
-    if (mov === "reduce") assert.deepStrictEqual(await page.evaluate(() => [".ceu .cm", ".rays", ".fogo"].map((s) => getComputedStyle(document.querySelector(s))[s === ".fogo" ? "backgroundImage" : "animationName"].replace(/.*tema\//, "").replace(/".*/, ""))), ["none", "none", "fogo.webp"]);
+    if (mov === "reduce") assert.deepStrictEqual(await page.evaluate(() => [".ceu .cm", ".rays", ".fogo"].map((s) => getComputedStyle(document.querySelector(s))[s === ".fogo" ? "backgroundImage" : "animationName"].replace(/.*tema\//, "").replace(/".*/, ""))), ["none", "none", "fogo-hd-parado.webp"]);
     await fechar();
   }
 });
@@ -185,8 +185,51 @@ test("ala LGBTQIAPN+: nuvens com arco-íris e fogo nas cores da bandeira; fora d
   for (const [url, sim] of [["index.html?ala=lgbt", true], ["index.html", false]]) {
     const { page, fechar } = await abrir({ url });
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(300);
-    const r = await page.evaluate(() => ({ nuvem: !!document.querySelector('.ceu [style*="mix-blend-mode"]'), fogo: getComputedStyle(document.querySelector(".ft-inferno .fogo"), "::after").mixBlendMode === "hue" }));
+    const r = await page.evaluate(() => ({ nuvem: getComputedStyle(document.querySelector(".ceu .perto"), "::after").mixBlendMode === "multiply", fogo: getComputedStyle(document.querySelector(".ft-inferno .fogo"), "::after").mixBlendMode === "hue" }));
     assert.deepStrictEqual(r, { nuvem: sim, fogo: sim });
+    await fechar();
+  }
+});
+
+// as nuvens andam por trás dos textos do topo: mede em várias posições delas. Letra grande precisa de 3:1; o resto, 4,5:1
+for (const w of [390, 1280, 1900]) test(`textos sobre as nuvens ${w}px: contraste bom com as nuvens em qualquer posição`, opts, async () => {
+  for (const [tema, url] of [["light", "index.html"], ["dark", "index.html"], ["light", "index.html?ala=lgbt"], ["dark", "index.html?ala=lgbt"]]) {
+    const { page, fechar } = await abrir({ w, tema, url, mov: "reduce", dia: "2026-12-22" }); // dia sem meme: aparece também o aviso
+    await page.setViewportSize({ width: w, height: 1000 }); await page.waitForTimeout(200);
+    await page.evaluate(() => document.querySelectorAll("body *").forEach((e) => { if (getComputedStyle(e).position === "fixed") e.style.display = "none"; })); // avisos flutuantes (sem servidor no teste)
+    await page.addStyleTag({ content: ".ceu .cm{--x:var(--teste,0px)!important}" });
+    const L = await page.evaluate(() => [...document.querySelectorAll(".hero h1,.hero h1 em,.hero-sub,#today .hj-nota,#today h3,#today .hj-corpo p,#today .lnk")].flatMap((e) => { const g = document.createRange(), s = getComputedStyle(e), px = parseFloat(s.fontSize), min = px >= 24 || (px >= 18.6 && +s.fontWeight >= 700) ? 3 : 4.5; return [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => { g.selectNodeContents(n); return [...g.getClientRects()].filter((r) => r.width > 4).map((r) => ({ t: e.textContent.slice(0, 20), x: r.x, y: r.y, w: r.width, h: r.height, min, cor: s.color })); }); }));
+    await page.addStyleTag({ content: ".top *{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}" });
+    for (const pos of [0, -273, -547, -820, -1093, -1367]) {
+      await page.evaluate((v) => { document.documentElement.style.setProperty("--teste", v + "px"); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }, pos);
+      const img = (await page.screenshot()).toString("base64");
+      const ruins = await page.evaluate(async ([img, L]) => {
+        const i = new Image(); i.src = "data:image/png;base64," + img; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
+        const lum = (v) => { v = v.map((n) => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, cr = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05), out = [];
+        for (const r of L) { if (r.y + r.h > innerHeight) continue; const d = x.getImageData(r.x, r.y, r.w, r.h).data, l = []; for (let k = 0; k < d.length; k += 4) l.push(lum([d[k], d[k + 1], d[k + 2]])); l.sort((a, b) => a - b);
+          const cor = lum(r.cor.match(/[\d.]+/g).slice(0, 3).map(Number)), pior = Math.min(cr(cor, l[Math.floor(l.length * .02)]), cr(cor, l[Math.floor(l.length * .98)])); if (pior < r.min) out.push(`${r.t} ${pior.toFixed(2)} (mínimo ${r.min})`); }
+        return out;
+      }, [img, L]);
+      assert.ok(L.length >= 4); assert.deepStrictEqual(ruins, [], `${tema} ${url}, nuvens em ${pos}px`);
+    }
+    await fechar();
+  }
+});
+
+test("textos de apoio do topo: mesma cor, peso normal e menores que os títulos", opts, async () => {
+  for (const w of [390, 1280]) for (const tema of ["light", "dark"]) {
+    const { page, fechar } = await abrir({ w, tema, dia: "2026-12-22" });
+    const [a, b, t] = await page.evaluate(() => [".hero-sub", ".hj-nota", ".hoje-top .sec-title"].map((s) => { const c = getComputedStyle(document.querySelector(s)); return { cor: c.color, peso: c.fontWeight, px: parseFloat(c.fontSize) }; }));
+    assert.strictEqual(a.cor, b.cor); assert.notStrictEqual(a.cor, t.cor); assert.deepStrictEqual([a.peso, b.peso], ["500", "500"]); assert.ok(a.px < t.px && b.px < t.px && b.px >= 14);
+    await fechar();
+  }
+});
+
+test("nuvens: só as imagens do tema em uso são baixadas, e as do Juízo Final esperam ele aparecer", opts, async () => {
+  for (const [tema, sim, nao] of [["light", "claro", "escuro"], ["dark", "escuro", "claro"]]) {
+    pedidos.length = 0; const { page, fechar } = await abrir({ tema }); await page.waitForTimeout(400);
+    const n = pedidos.filter((u) => u.startsWith("/tema/nuvem-")).sort();
+    assert.deepStrictEqual(n, ["frente", "longe", "meio", "soltas"].map((c) => `/tema/nuvem-${c}-${sim}.webp`)); assert.ok(!n.some((u) => u.includes(nao)));
     await fechar();
   }
 });
@@ -194,9 +237,9 @@ test("ala LGBTQIAPN+: nuvens com arco-íris e fogo nas cores da bandeira; fora d
 test("o fogo do rodapé só é baixado quando a pessoa chega perto dele", opts, async () => {
   pedidos.length = 0;
   const { page, fechar } = await abrir();
-  assert.ok(!pedidos.includes("/tema/fogo-anim.webp"), "não baixa no topo da página");
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); for (let i = 0; i < 40 && !pedidos.includes("/tema/fogo-anim.webp"); i++) await page.waitForTimeout(100);
-  assert.ok(pedidos.includes("/tema/fogo-anim.webp"));
+  assert.ok(!pedidos.includes("/tema/fogo-hd-cel.webp"), "não baixa no topo da página");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); for (let i = 0; i < 40 && !pedidos.includes("/tema/fogo-hd-cel.webp"); i++) await page.waitForTimeout(100);
+  assert.ok(pedidos.includes("/tema/fogo-hd-cel.webp"));
   await fechar();
 });
 

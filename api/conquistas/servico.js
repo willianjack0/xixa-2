@@ -80,7 +80,7 @@ export async function metricas(pool, usuario) {
             FROM juizo_votos v JOIN juizo_memes j USING (dia, meme_id) WHERE v.usuario_id = $1 GROUP BY v.dia) k`),
     um('SELECT count(*)::int AS partidas, coalesce(max(acertos), 0)::int AS acertos FROM ano_partidas WHERE usuario_id = $1'),
     um(`SELECT coalesce(sum(n), 0)::int AS votos, coalesce(max(fases), 0)::int AS fases, coalesce(bool_or(campeao), false) AS campeao FROM (
-          SELECT v.copa_id, count(*) AS n, count(DISTINCT v.fase) AS fases, bool_or(v.fase = 3 AND v.meme_id = c.campeao) AS campeao
+          SELECT v.copa_id, count(*) AS n, count(DISTINCT v.fase) AS fases, bool_or(v.fase = c.fases AND v.meme_id = c.campeao) AS campeao
             FROM copa_votos v JOIN copas c ON c.id = v.copa_id WHERE v.usuario_id = $1 GROUP BY v.copa_id) k`),
     // memes aprovados (enviados ou postos direto no acervo): maior número num mês só, meses diferentes e décadas diferentes
     um(`WITH a AS (SELECT decidido_em AS em, ano FROM envios WHERE usuario_id = $1 AND status = 'aprovado'

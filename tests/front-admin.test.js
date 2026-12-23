@@ -163,7 +163,7 @@ test("papel usuário: acesso negado e nenhuma chamada além de /api/eu", opts, a
 test("moderador: só a aba Moderação; fila ausente (404) vira aviso, sem quebrar e sem chamar /api/admin", opts, async () => {
   const { ctx, page, api, erros } = await abrir({ papel: "moderador", modAusente: true });
   await page.waitForSelector("text=ainda não está disponível");
-  assert.deepStrictEqual(await abas(page), ["Moderação", "Memepédia", "Pessoas e programas"]);
+  assert.deepStrictEqual(await abas(page), ["Moderação", "Memepédia", "Personalidades e programas"]);
   assert.strictEqual(api.n(/\/api\/admin/), 0);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
@@ -172,7 +172,7 @@ test("moderador: só a aba Moderação; fila ausente (404) vira aviso, sem quebr
 test("admin: todas as abas, visão geral só com números das rotas, sem Ver como/Reiniciar/banner", opts, async () => {
   const { ctx, page, erros } = await abrir();
   await page.waitForSelector("#p-visao .num");
-  assert.deepStrictEqual(await abas(page), ["Visão geral", "Moderação", "Memepédia", "Pessoas e programas", "Memes", "Cartas e coleções", "Eras", "Sobre e Aviso legal", "Usuários", "Comunidade", "Erros do site", "Mudanças do site", "Log", "MCP"]);
+  assert.deepStrictEqual(await abas(page), ["Visão geral", "Moderação", "Memepédia", "Personalidades e programas", "Memes", "Cartas e coleções", "Eras", "Sobre e Aviso legal", "Usuários", "Comunidade", "Erros do site", "Mudanças do site", "Log", "MCP"]);
   await page.waitForFunction(() => [...document.querySelectorAll("#p-visao .num")].every((n) => n.textContent !== "…"));
   const nums = await page.$$eval("#p-visao .card:has(h2)", (c) => c.map((x) => x.querySelector("h2").textContent + "=" + x.querySelector(".num").textContent));
   assert.deepStrictEqual(nums, ["Memes=1", "Moderação=1", "Remoções=2", "Links sugeridos=1", "Feedback=1"]);
@@ -456,7 +456,7 @@ test("sessão que expira no meio (401) leva à tela de entrar", opts, async () =
 
 test("celular 390px: sem rolagem horizontal, fonte >= 12px e alvos >= 44px em todas as abas", opts, async () => {
   const { ctx, page, erros } = await abrir({}, { largura: 390 });
-  for (const nome of ["Visão geral", "Moderação", "Memepédia", "Pessoas e programas", "Memes", "Cartas e coleções", "Eras", "Sobre e Aviso legal", "Usuários", "Comunidade", "Erros do site", "Mudanças do site", "Log", "MCP"]) {
+  for (const nome of ["Visão geral", "Moderação", "Memepédia", "Personalidades e programas", "Memes", "Cartas e coleções", "Eras", "Sobre e Aviso legal", "Usuários", "Comunidade", "Erros do site", "Mudanças do site", "Log", "MCP"]) {
     await irPara(page, nome);
     await page.waitForTimeout(300);
     await page.waitForFunction(() => !document.querySelector(".spin"));
@@ -601,7 +601,7 @@ test("shell: abas agrupadas (Moderação, Acervo, Pessoas, Sistema), role=tablis
   assert.strictEqual(await page.getAttribute('[role="tablist"]', "aria-orientation"), "vertical");
   const grupos = await page.$$eval(".nav-grupo", (g) => g.map((x) => [(x.querySelector(".nav-rot") || {}).textContent || null, [...x.querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim())]));
   assert.deepStrictEqual(grupos, [
-    [null, ["Visão geral"]], ["Moderação", ["Moderação", "Memepédia", "Pessoas e programas"]], ["Acervo", ["Memes", "Cartas e coleções", "Eras", "Sobre e Aviso legal"]],
+    [null, ["Visão geral"]], ["Moderação", ["Moderação", "Memepédia", "Personalidades e programas"]], ["Acervo", ["Memes", "Cartas e coleções", "Eras", "Sobre e Aviso legal"]],
     ["Pessoas", ["Usuários", "Comunidade"]], ["Sistema", ["Erros do site", "Mudanças do site", "Log", "MCP"]]]);
   assert.strictEqual(await page.textContent("#titulo"), "Memes");
   assert.strictEqual(await page.getAttribute("#t-memes", "aria-selected"), "true");

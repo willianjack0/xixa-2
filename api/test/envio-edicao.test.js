@@ -50,10 +50,10 @@ test('moderador edita o envio: valida, grava, derruba votos de ajuste, avisa o a
   assert.equal(ruim.status, 422); assert.deepEqual(Object.keys(ruim.json.campos).sort(), ['ano', 'titulo', 'url']);
   assert.equal((await s.patch(`/api/mod/fila/${id}`, { status: 'aprovado' }, como('modedit'))).status, 422, 'campo que não se edita');
   // edição válida: ano novo derruba a data do ano antigo; título em caps é corrigido; categoria e descrição mudam
-  const ok = await s.patch(`/api/mod/fila/${id}`, { titulo: 'PARA NOSSA ALEGRIA', ano: 2013, categoria: 'Música', descricao: 'Os irmãos cantando', inicio: '0:30' }, como('modedit'));
+  const ok = await s.patch(`/api/mod/fila/${id}`, { titulo: 'PARA NOSSA ALEGRIA', ano: 2013, categoria: 'Música', descricao: 'Os irmãos cantando', inicio: '0:30', fim: '0:50' }, como('modedit'));
   assert.equal(ok.status, 200, JSON.stringify(ok.json));
   assert.equal(ok.json.envio.titulo, 'Para Nossa Alegria');
-  assert.equal(ok.json.envio.ano, 2013); assert.equal(ok.json.envio.data, null); assert.equal(ok.json.envio.categoria, 'Música'); assert.equal(ok.json.envio.inicio, 30);
+  assert.equal(ok.json.envio.ano, 2013); assert.equal(ok.json.envio.data, null); assert.equal(ok.json.envio.categoria, 'Música'); assert.equal(ok.json.envio.inicio, 30); assert.equal(ok.json.envio.fim, 50);
   assert.equal(ok.json.votos_ajuste_removidos, 1);
   const [e] = await q('SELECT status, editado_em, editado_por FROM envios WHERE id = $1', [id]);
   assert.equal(e.status, 'aberto'); assert.ok(e.editado_em); assert.ok(e.editado_por);
@@ -63,7 +63,7 @@ test('moderador edita o envio: valida, grava, derruba votos de ajuste, avisa o a
   const [n] = await q("SELECT texto FROM notificacoes WHERE usuario_id = $1 AND tipo = 'envio_editado'", [autor]);
   assert.match(n.texto, /ajustou o seu envio “Para Nossa Alegria”/);
   const [lg] = await q("SELECT detalhe FROM log_auditoria WHERE acao = 'envio.editar'");
-  assert.deepEqual(lg.detalhe.campos.sort(), ['ano', 'categoria', 'descricao', 'inicio', 'titulo']);
+  assert.deepEqual(lg.detalhe.campos.sort(), ['ano', 'categoria', 'descricao', 'fim', 'inicio', 'titulo']);
   // depois de decidido não edita mais
   await s.post(`/api/mod/fila/${id}/voto`, { voto: 'rejeitado' }, como('modedit'));
   await s.post(`/api/mod/fila/${id}/voto`, { voto: 'rejeitado' }, como('modedit2'));

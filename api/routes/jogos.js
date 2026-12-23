@@ -27,7 +27,7 @@ export default function registrar(r) {
   r.post('/api/jogos/copa/voto', ({ req, res, pool, usuario }) => ouErro(res, async () => {
     if (limited('copa:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     const b = await corpo(req, res); if (!b) return;
-    if (!inteiro(b.fase, 1, 3) || !inteiro(b.ordem, 1, 4) || !ID.test(String(b.meme_id || ''))) return send(res, 422, { erro: 'envie fase, ordem e meme_id' });
+    if (!inteiro(b.fase, 1, 4) || !inteiro(b.ordem, 1, 8) || !ID.test(String(b.meme_id || ''))) return send(res, 422, { erro: 'envie fase, ordem e meme_id' });
     return send(res, 200, await votarCopa(pool, { usuarioId: usuario.id, fase: b.fase, ordem: b.ordem, memeId: b.meme_id }));
   }), A);
   r.get('/api/jogos/ano', async ({ res, pool, usuario }) => send(res, 200, await verAno(pool, usuario.id)), A);

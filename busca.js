@@ -55,9 +55,9 @@ let BZ_BASE=null,BZ_PES=new Map(),BZ_TXT=new Map();
 // · o título pesa mais que a descrição; ano e categoria também contam ("gretchen 2009", "tv 2012")
 const normB=x=>foldB(x).replace(/[^a-z0-9]+/g," ").trim();
 const BZ_IDX=new Map();
-function bzIdx(a){let x=BZ_IDX.get(a);if(x&&x.t0===a.t)return x;
-  const t=normB(a.t),o=normB([a.d,a.by,a.canal].filter(Boolean).join(" "));
-  x={t0:a.t,t,tw:t.split(" ").filter(Boolean),ow:[...new Set(o.split(" ").filter(w=>w.length>1))],c:normB((typeof catsDo==="function"?catsDo(a):[a.c]).join(" ")),y:String(a.y||"")};BZ_IDX.set(a,x);return x}
+function bzIdx(a){let x=BZ_IDX.get(a);const k0=a.t+"|"+(a.vs?a.vs.map(v=>v.nome).join():"");if(x&&x.t0===k0)return x;
+  const t=normB(a.t),o=normB([a.d,a.by,a.canal,...(a.vs||[]).map(v=>v.nome)].filter(Boolean).join(" "));
+  x={t0:k0,t,tw:t.split(" ").filter(Boolean),ow:[...new Set(o.split(" ").filter(w=>w.length>1))],c:normB((typeof catsDo==="function"?catsDo(a):[a.c]).join(" ")),y:String(a.y||"")};BZ_IDX.set(a,x);return x}
 // distância de edição (troca de duas letras vizinhas conta 1); desiste cedo acima de "max"
 function distB(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let p2=null,p=Array.from({length:n+1},(_,j)=>j);
   for(let i=1;i<=m;i++){const c=[i];let lo=i;for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
@@ -76,7 +76,8 @@ function buscarMemes(q,lista){
     if(x.t.startsWith(qn))s+=120;else if((" "+x.t).includes(" "+qn))s+=90;else if(x.t.includes(qn))s+=60;
     for(const tk of toks){
       if(/^\d{4}$/.test(tk)&&x.y===tk){s+=25;continue}
-      const ct=casaB(tk,x.tw);if(ct){s+=ct*12;if(ct===1)parecido=true;continue}
+      const ct=casaB(tk,x.tw),cv=ct===1?casaB(tk,x.ow):0; // título só parecido, mas o nome de uma versão (ou a descrição) tem a palavra certa: vale a certa
+      if(ct&&cv<2){s+=ct*12;if(ct===1)parecido=true;continue}
       if(x.c&&casaB(tk,x.c.split(" "))>=2){s+=30;continue}
       const co=casaB(tk,x.ow);if(co){s+=co*4;if(co===1)parecido=true;continue}
       ok=false;break}

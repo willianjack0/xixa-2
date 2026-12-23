@@ -97,13 +97,13 @@ test('meme inexistente ou removido recusa sem gravar; S3 fora do ar não deixa l
   assert.equal((await q("SELECT count(*)::int AS n FROM midias WHERE meme_id = 'meme-img'"))[0].n, antes, 'sem linha órfã no banco');
 });
 
-test('limite de 20 mídias por meme; ao estourar, o arquivo recém-enviado ao S3 é apagado (sem órfão)', { skip }, async () => {
+test('limite de 100 mídias por meme; ao estourar, o arquivo recém-enviado ao S3 é apagado (sem órfão)', { skip }, async () => {
   await q("INSERT INTO memes (id, titulo, ano, categoria, raridade, status) VALUES ('meme-cheio', 'Cheio', 2015, 'Zoeira', 'Raro', 'oculto')");
-  for (let i = 0; i < 20; i++) await q("INSERT INTO midias (meme_id, tipo, caminho, ordem) VALUES ('meme-cheio', 'imagem', $1, $2)", ['midias/cheio-' + i + '.png', i]);
+  for (let i = 0; i < 100; i++) await q("INSERT INTO midias (meme_id, tipo, caminho, ordem) VALUES ('meme-cheio', 'imagem', $1, $2)", ['midias/cheio-' + i + '.png', i]);
   const f = s3Falso(); const anexar = fazerAnexarMidia({ s3: f });
-  await assert.rejects(anexar(db.pool, { id: 'meme-cheio', base64: PNG.toString('base64') }, ctxMcp()), /já tem 20 mídias/);
+  await assert.rejects(anexar(db.pool, { id: 'meme-cheio', base64: PNG.toString('base64') }, ctxMcp()), /já tem 100 mídias/);
   assert.equal(f.puts.length, 1); assert.deepEqual(f.removes, [f.puts[0].chave], 'o arquivo enviado foi removido');
-  assert.equal((await q("SELECT count(*)::int AS n FROM midias WHERE meme_id = 'meme-cheio'"))[0].n, 20);
+  assert.equal((await q("SELECT count(*)::int AS n FROM midias WHERE meme_id = 'meme-cheio'"))[0].n, 100);
 });
 
 test('sem configuração de S3 a ferramenta responde que o armazenamento não está configurado', { skip }, async () => {

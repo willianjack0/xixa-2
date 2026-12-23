@@ -3,25 +3,25 @@
 // até 5 MB de entrada, nome gerado pelo servidor. O arquivo fica em midias/<meme>-<aleatório>.webp e o site serve em /midias/<arquivo>.
 import { randomBytes } from 'node:crypto';
 import { auditar } from '../lib/auditoria.js';
-import { ID_MEME, textoOuNulo, urlOuNula, Erro422 } from '../lib/acervo-validacao.js';
+import { ID_MEME, textoOuNulo, urlOuNula, Erro422, MAX_MIDIAS, NOME_VERSAO_MAX } from '../lib/acervo-validacao.js';
 import { ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 import { configDoAmbiente, criarS3 } from './s3.js';
 import { baixarImagem, MAX_BYTES } from './imagem.js';
 import { otimizarImagem, ErroImagem } from '../lib/imagens.js';
 
-const MAX_MIDIAS = 20;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 /** Fábrica com dependências injetáveis (nos testes entram um S3 e um downloader falsos). */
 export function fazerAnexarMidia({ s3 = null, baixar = baixarImagem, otimizar = otimizarImagem } = {}) {
   return async function anexar_midia(pool, args = {}, ctx = {}) {
-    validarChavesConhecidas(args, ['id', 'url', 'base64', 'credito_por', 'credito_url']);
+    validarChavesConhecidas(args, ['id', 'url', 'base64', 'credito_por', 'credito_url', 'nome']);
     if (typeof args.id !== 'string' || !ID_MEME.test(args.id)) throw new ErroArgumento('campo "id" obrigatório: slug a-z, 0-9 e hífen, até 80 caracteres');
     const temUrl = args.url !== undefined && args.url !== null && args.url !== '';
     const temB64 = args.base64 !== undefined && args.base64 !== null && args.base64 !== '';
     if (temUrl === temB64) throw new ErroArgumento('informe exatamente um entre "url" e "base64"');
 
-    let creditoPor = null, creditoUrl = null;
+    let creditoPor = null, creditoUrl = null, nomeVersao = null;
+    try { if ('nome' in args) nomeVersao = textoOuNulo(NOME_VERSAO_MAX)(args.nome); } catch { throw new ErroArgumento(`nome da versão: até ${NOME_VERSAO_MAX} letras`); }
     try {
       if ('credito_por' in args) creditoPor = textoOuNulo(120)(args.credito_por);
       if ('credito_url' in args) creditoUrl = urlOuNula(args.credito_url);
@@ -67,8 +67,8 @@ export function fazerAnexarMidia({ s3 = null, baixar = baixarImagem, otimizar = 
       if (n >= MAX_MIDIAS) throw new ErroArgumento(`o meme já tem ${MAX_MIDIAS} mídias`);
       ordem = Number(prox);
       await cli.query(
-        `INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,$8)`,
-        [args.id, chave, temUrl ? args.url.trim().slice(0, 500) : null, creditoPor, creditoUrl, img.largura ?? null, img.altura ?? null, ordem]);
+        `INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem, nome) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [args.id, chave, temUrl ? args.url.trim().slice(0, 500) : null, creditoPor, creditoUrl, img.largura ?? null, img.altura ?? null, ordem, nomeVersao]);
       await cli.query('COMMIT');
     } catch (e) {
       await cli.query('ROLLBACK').catch(() => {});

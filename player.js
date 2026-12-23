@@ -118,7 +118,9 @@ function initPlayer(root,m,related,onPick,hooks){
   // volume (0–100) lembrado entre vídeos; 0 = mudo
   let vol=100;try{const v=parseInt(localStorage.getItem("ns_vol"),10);if(v>=0&&v<=100)vol=v}catch(x){}
   muted=vol===0;
-  const draw=()=>{const p=dur?t/dur*100:0;prog.style.width=p+"%";knob.style.left=p+"%";time.textContent=mmss(t)+" / "+(dur?mmss(dur):"--:--")};
+  // meme com fim marcado (m.fim): só o trecho dele existe no player. A barra e o tempo contam do começo ao fim do trecho, e ali ele para
+  const clip=!!m.yt&&m.fim>(m.ini||0),de=clip?m.ini||0:0,ate=()=>clip?(dur>de?Math.min(dur,m.fim):m.fim):dur;let indo=false,fechou=false,tFim=0;
+  const draw=()=>{const D=ate()-de,x=clip?Math.max(0,Math.min(D,t-de)):t,p=D?x/D*100:0;prog.style.width=p+"%";knob.style.left=p+"%";time.textContent=mmss(x)+" / "+(D?mmss(D):"--:--")};
   const setPlaying=v=>{playing=v;scr.classList.toggle("playing",v);const k=v?"pause":(scr.classList.contains("ended")?"replay":"play");pp.innerHTML=VPI[k];pp.setAttribute("aria-label",v?"Pausar":k==="replay"?"Assistir de novo":"Assistir")};
   function endScreen(){setPlaying(false);scr.classList.add("ended");if(hooks.onEnd&&!scr.classList.contains("ytfail"))try{hooks.onEnd()}catch(e){}pp.innerHTML=VPI.replay;pp.setAttribute("aria-label","Assistir de novo");
     const rel=(related||[]).slice(0,4);
@@ -143,15 +145,21 @@ function initPlayer(root,m,related,onPick,hooks){
         return fail(motivoYT(d.info))}
       const info=d.info||{};
       if(typeof info.duration==="number"&&info.duration>0)dur=info.duration;
-      if(typeof info.currentTime==="number")t=info.currentTime;
-      if(typeof info.videoLoadedFraction==="number")load.style.width=(info.videoLoadedFraction*100)+"%";
+      if(typeof info.currentTime==="number"&&!arrastando)t=info.currentTime;
+      if(typeof info.videoLoadedFraction==="number")load.style.width=(clip&&dur?Math.max(0,Math.min(1,(info.videoLoadedFraction*dur-de)/(ate()-de))):info.videoLoadedFraction)*100+"%";
+      if(indo&&t<ate()-.3)indo=false; // voltou para o trecho: os tempos antigos, de antes do pulo, já passaram
+      const acabou=clip&&!indo&&!arrastando&&t>=ate()-.05;
       const st=typeof info.playerState==="number"?info.playerState:(d.event==="onStateChange"?d.info:undefined);
-      if(st===1){scr.classList.remove("ended","buffering");setPlaying(true);if(!capOff){capOff=1;send("unloadModule",["captions"]);send("setOption",["captions","track",{}])}hooks.onPlay&&hooks.onPlay()}
+      if(st===1&&!acabou&&!fechou){scr.classList.remove("ended","buffering");setPlaying(true);if(!capOff){capOff=1;send("unloadModule",["captions"]);send("setOption",["captions","track",{}])}hooks.onPlay&&hooks.onPlay()}
       else if(st===2)setPlaying(false);
       else if(st===3)scr.classList.add("buffering");
-      else if(st===0)endScreen();
+      else if(st===0){if(!scr.classList.contains("ended"))endScreen()}
+      // o YouTube avisa o tempo de pouco em pouco: perto do fim, um relógio para no segundo certo
+      clearTimeout(tFim);
+      if(clip&&acabou)parar();else if(clip&&playing&&!indo&&!arrastando&&ate()-t<1.5)tFim=setTimeout(parar,Math.max(0,(ate()-t)*1000));
       draw();
     };
+    const parar=()=>{clearTimeout(tFim);if(!playing)return;fechou=true;send("pauseVideo");t=ate();endScreen();draw()};
     addEventListener("message",onMsg);
     const start=()=>{started=true;scr.classList.add("buffering","yt");
       ifr=document.createElement("iframe");
@@ -162,10 +170,10 @@ function initPlayer(root,m,related,onPick,hooks){
       ifr.addEventListener("load",()=>{let n=0;poke=setInterval(()=>{if(ready||++n>20)return clearInterval(poke);try{ifr.contentWindow.postMessage(JSON.stringify({event:"listening",id:m.yt,channel:"widget"}),"*")}catch(x){}},250)});
       timer=setTimeout(()=>{if(!ready)fail("Não deu para carregar o vídeo aqui.")},(e.id<=1?9000:7000));
     };
-    api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}send("playVideo")},pause:()=>send("pauseVideo"),seek:s=>{t=s;draw();send("seekTo",[s,true])},
+    api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}send("playVideo")},pause:()=>send("pauseVideo"),seek:s=>{t=s;indo=clip;fechou=false;clearTimeout(tFim);draw();send("seekTo",[s,true])},
       mute:v=>send(v?"mute":"unMute"),
       volume:v=>send("setVolume",[v]),
-      stop:()=>{removeEventListener("message",onMsg);clearTimeout(timer);clearInterval(poke);send("pauseVideo");if(ifr){ifr.remove();ifr=null}}};
+      stop:()=>{clearTimeout(tFim);removeEventListener("message",onMsg);clearTimeout(timer);clearInterval(poke);send("pauseVideo");if(ifr){ifr.remove();ifr=null}}};
   }
   else if(m.mp4){
     // ---- vídeo de post do X tocando direto no player da época: só o vídeo, com os controles da época ----
@@ -320,8 +328,8 @@ function initPlayer(root,m,related,onPick,hooks){
   root.querySelectorAll(".vp-big,.vp-pp").forEach(b=>b.onclick=ev=>{ev.stopPropagation();toggle()});
   scr.onclick=()=>{if(scr.classList.contains("ended"))return;toggle()};
   // barra do tempo: clicar ou arrastar (mouse e dedo); setas do teclado andam 5 segundos
-  const trk=$q(".vp-track"),irPara=(s,toca)=>{scr.classList.remove("ended");api.seek(Math.max(0,Math.min(dur,s)));if(toca&&!playing)api.play()};
-  const noPonto=ev=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(dur,(ev.clientX-r.left)/r.width*dur))};
+  const trk=$q(".vp-track"),irPara=(s,toca)=>{scr.classList.remove("ended");api.seek(Math.max(de,Math.min(ate()-(clip?.5:0),s)));if(toca&&!playing)api.play()};
+  const noPonto=ev=>{const r=trk.getBoundingClientRect();return de+Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*(ate()-de)};
   trk.onclick=ev=>{ev.stopPropagation();if(dur&&!trk._arr)irPara(noPonto(ev),true);trk._arr=false};
   trk.onpointerdown=ev=>{if(!dur)return;trk._arr=false;const x0=ev.clientX;try{trk.setPointerCapture(ev.pointerId)}catch(x){}
     trk.onpointermove=e2=>{if(!arrastando&&Math.abs(e2.clientX-x0)<4)return;arrastando=true;t=noPonto(e2);draw()};

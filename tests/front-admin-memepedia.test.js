@@ -146,7 +146,7 @@ const abrirEditor = async (page) => { await page.click('#p-memepedia .item:has-t
 
 test("moderador vê a aba Memepédia (não vê as de admin); lista com resumo de cobertura e indicador por campo", opts, async () => {
   const { ctx, page, erros } = await abrir();
-  assert.deepStrictEqual(await page.$$eval('[role="tab"]', (n) => n.map((x) => x.textContent.trim())), ["Moderação", "Memepédia", "Pessoas e programas"]);
+  assert.deepStrictEqual(await page.$$eval('[role="tab"]', (n) => n.map((x) => x.textContent.trim())), ["Moderação", "Memepédia", "Personalidades e programas"]);
   const resumo = await page.textContent("#p-memepedia .mp-resumo");
   assert.match(resumo, /6 de 12 campos com texto aprovado \(50%\) em 3 memes/); assert.match(resumo, /1 sem nenhum texto/); assert.match(resumo, /1 com texto incompleto/); assert.match(resumo, /1 completos/); assert.match(resumo, /1 edições esperando moderação/);
   assert.match(await page.getAttribute("#p-memepedia .mp-resumo .mp-barra", "aria-label"), /Cobertura da Memepédia: 6 de 12 \(50%\)/);

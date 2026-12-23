@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { montar, posicaoDoNome } from '../lib/personalidades.js';
+import { lerRedes, SITES_DAS_REDES } from '../lib/redes-sociais.js';
+import { readFileSync } from 'node:fs';
 import { buscarCaminhosReferenciados } from '../scripts/limpar-orfaos-s3.js';
 
 const P = (id, tipo, termos, excluir = []) => ({ id, nome: id, tipo, termos, excluir });
@@ -18,6 +20,17 @@ test('junção: só o título conta, palavra inteira, sem acento; pessoa vem ant
   const r = montar(ps, memes, [{ personalidade_id: 'gugu', meme_id: 'c', incluir: true }, { personalidade_id: 'bbb', meme_id: 'd', incluir: false }]);
   assert.deepEqual(Object.fromEntries(r.itens.map((p) => [p.id, p.memes])), { bbb: ['a'], bambam: ['a'], gugu: ['b', 'c'], faro: ['b'] });
   assert.deepEqual(r.verbetes, { a: 'bambam', b: 'faro', c: 'gugu' });
+});
+
+test('redes sociais: só o site da rede escolhida, com perfil, em https e sem repetir; a lista do site é a mesma', () => {
+  assert.deepEqual(lerRedes([{ rede: 'twitch', url: ' http://www.twitch.tv/fulana ' }, { rede: 'x', url: 'https://twitter.com/fulana' }, { rede: 'site', url: 'https://fulana.com.br/' }]).redes,
+    [{ rede: 'twitch', url: 'https://www.twitch.tv/fulana' }, { rede: 'x', url: 'https://twitter.com/fulana' }, { rede: 'site', url: 'https://fulana.com.br/' }]);
+  for (const [r, erro] of [[{ rede: 'twitch', url: 'https://instagram.com/fulana' }, /linha 1 \(Twitch\): esse link não é de twitch\.tv/], [{ rede: 'kick', url: 'https://notkick.com/a' }, /não é de kick/], [{ rede: 'kick', url: 'https://kick.com' }, /falta o perfil/],
+    [{ rede: 'orkut', url: 'https://orkut.com/a' }, /desconhecida/], [{ rede: 'site', url: 'javascript:alert(1)' }, /link completo/], [{ rede: 'constructor', url: 'https://a.com/b' }, /desconhecida/], [null, /desconhecida/], [{ rede: 'site' }, /link completo/]]) assert.match(lerRedes([r]).erro, erro);
+  assert.match(lerRedes([{ rede: 'kick', url: 'https://kick.com/a' }, { rede: 'kick', url: 'https://kick.com/a' }]).erro, /linha 2.*repetido/);
+  assert.ok(lerRedes('x').erro); assert.deepEqual(lerRedes([]).redes, []);
+  const { LISTA } = new Function(readFileSync(new URL('../../redes-sociais.js', import.meta.url), 'utf8') + ';return Redes')();
+  assert.deepEqual(Object.fromEntries(Object.entries(LISTA).map(([k, x]) => [k, { nome: x.nome, hosts: x.hosts }])), SITES_DAS_REDES);
 });
 
 const skip = semBanco();
@@ -69,6 +82,15 @@ test('painel: só admin; cria, edita, recusa nome repetido, põe e tira meme e e
   const ed = await admin('patch', '/api/admin/personalidades/' + id, { foto: 'midias/meme-abcdef012345.webp', descricao: 'Bio', tipo: 'programa' });
   assert.equal(ed.status, 200); assert.equal((await achar(id)).foto, 'midias/meme-abcdef012345.webp');
   assert.ok((await buscarCaminhosReferenciados(db.pool)).has('midias/meme-abcdef012345.webp'), 'a limpeza do armazenamento não apaga a foto');
+  assert.deepEqual((await achar(id)).redes, []);
+  const aj = { x: -12.5, y: 8, z: 2.4 }, foto = async () => (await achar(id)).foto_ajuste;
+  assert.equal(await foto(), null); assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { foto_ajuste: aj })).status, 200); assert.deepEqual(await foto(), aj, 'encaixe da foto');
+  for (const x of [{ x: 0, y: 0 }, { x: 0, y: 0, z: 0 }, { x: '1', y: 0, z: 1 }, 'x']) assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { foto_ajuste: x })).status, 422);
+  await admin('patch', '/api/admin/personalidades/' + id, { foto: 'midias/meme-abcdef012346.webp' }); assert.equal(await foto(), null, 'trocou a foto: volta ao automático');
+  const redes = [{ rede: 'kick', url: 'https://kick.com/fulano' }, { rede: 'instagram', url: 'https://www.instagram.com/fulano/' }];
+  assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { redes })).status, 200); assert.deepEqual((await achar(id)).redes, redes, 'na ordem do painel');
+  const errado = await admin('patch', '/api/admin/personalidades/' + id, { redes: [{ rede: 'kick', url: 'https://x.com/fulano' }] });
+  assert.equal(errado.status, 422); assert.match(errado.json.campos.redes, /Kick/); assert.deepEqual((await achar(id)).redes, redes);
   assert.equal((await admin('del', '/api/admin/personalidades/' + id)).status, 200);
   assert.equal(await achar(id), undefined);
   assert.equal((await q("SELECT 1 FROM memes WHERE id IN ('ft-1','ft-2')")).length, 2);
@@ -106,6 +128,8 @@ test('textos iniciais (migração 078): páginas já vêm preenchidas, com fonte
   assert.ok(Object.keys(t).length > 130);
   for (const c of ['origem', 'porque', 'hoje', 'curiosidades']) assert.ok(t.gretchen[c].texto.length > 20, c);
   for (const [id, x] of Object.entries(t)) for (const [c, v] of Object.entries(x)) assert.ok(v.fonte === null || /^https:\/\/\S+$/.test(v.fonte), id + ' ' + c);
+  // migração 082: nenhum texto termina com a linha "Obs.: ..."
+  for (const [id, x] of Object.entries(t)) for (const [c, v] of Object.entries(x)) assert.ok(!/Obs\.:/.test(v.texto) && v.texto === v.texto.trim() && v.texto.length >= 10, id + ' ' + c);
 });
 
 test('textos: visitante com conta vai para a moderação; aprovado aparece com o autor', { skip }, async () => {
@@ -127,4 +151,19 @@ test('prévia do link e painel da Memepédia: o verbete do meme leva para a pág
   for (const id of ['dilma', m]) { const r = await s.get('/api/og/memepedia/' + id); assert.equal(r.status, 200); assert.match(r.json, /memepedia\.html#dilma"/); assert.match(r.json, /Dilma — Memepédia/); }
   const l = (await s.get('/api/mod/memepedia/memes?limite=100&busca=dilma', como('moda'))).json.itens;
   assert.ok(!l.some((x) => x.id === m), 'sem verbete próprio, fora da cobertura');
+});
+
+test('painel: edita o verbete inteiro (publica na hora, tira seção vazia, mexe só no que veio) e só admin', { skip }, async () => {
+  const c = '/api/admin/personalidades/dilma/textos', no = async () => (await s.get('/api/personalidades/textos')).json.dilma || {};
+  const antes = await no();
+  assert.ok([401, 403].includes((await s.post(c, { campos: { origem: { texto: 'Texto de quem não pode.' } } }, como('moda'))).status));
+  const r = await admin('post', c, { campos: { origem: { texto: 'Presidenta do **Brasil** de 2011 a 2016.', fonte: 'https://exemplo.com/a' }, curiosidades: { texto: 'Saudou a mandioca em 2015.' } } });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  let t = await no(); assert.deepEqual(t.origem, { texto: 'Presidenta do **Brasil** de 2011 a 2016.', fonte: 'https://exemplo.com/a', autor: 'chefe' }); assert.equal(t.curiosidades.texto, 'Saudou a mandioca em 2015.'); assert.deepEqual(t.hoje, antes.hoje, 'o que não veio fica igual');
+  assert.deepEqual((await admin('get', '/api/admin/personalidades/dilma')).json.textos.origem, t.origem);
+  assert.equal((await admin('post', c, { campos: { curiosidades: { texto: '  ' } } })).status, 200); t = await no(); assert.equal(t.curiosidades, undefined, 'seção vazia sai do ar'); assert.ok(t.origem);
+  const ruim = await admin('post', c, { campos: { origem: { texto: 'curto' }, hoje: { texto: 'Um texto bom o bastante.', fonte: 'exemplo' }, nada: { texto: 'x' } } });
+  assert.equal(ruim.status, 422); assert.deepEqual(Object.keys(ruim.json.campos).sort(), ['hoje_fonte', 'nada', 'origem']); assert.deepEqual(await no(), t, 'erro não grava nada');
+  assert.equal((await admin('post', '/api/admin/personalidades/ninguem/textos', { campos: { origem: { texto: 'Texto grande o bastante.' } } })).status, 404);
+  assert.equal((await admin('post', c, { campos: {} })).status, 422);
 });

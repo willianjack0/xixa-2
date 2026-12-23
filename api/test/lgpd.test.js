@@ -230,7 +230,8 @@ test('banimento sobrevive à exclusão: só o HMAC do id do Discord é guardado 
 
 test('falha no meio: a transação volta atrás e nada é anonimizado pela metade', { skip }, async () => {
   const c = await conta('Rollback Total');
-  const pool = { connect: async () => { const cli = await db.pool.connect(); const q0 = cli.query.bind(cli); cli.query = (sql, ...a) => (/INSERT INTO log_auditoria/.test(sql) ? Promise.reject(new Error('log fora')) : q0(sql, ...a)); return cli; } };
+  // conexão "embrulhada": a de verdade volta intacta ao pool (trocar o query dela travava, às vezes, o teste seguinte que gravasse no log)
+  const pool = { connect: async () => { const cli = await db.pool.connect(); return { query: (sql, ...a) => (/INSERT INTO log_auditoria/.test(sql) ? Promise.reject(new Error('log fora')) : cli.query(sql, ...a)), release: (...a) => cli.release(...a) }; } };
   const ctx = { pool, usuario: { id: c.id }, adminToken: '' };
   const orig = console.error; console.error = () => {};
   try { await assert.rejects(() => excluirConta(ctx, c.apelido)); } finally { console.error = orig; }

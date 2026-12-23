@@ -11,8 +11,9 @@ import {
   ID_MEME, ID_CARTA, RARIDADES_CARTA, RARIDADES_MEME, STATUS, TIPOS_MEME, TIPOS_MIDIA,
   Erro422, falha, texto, textoOuNulo, inteiro, inteiroOuNulo, um, dataOuNula, youtubeOuNulo,
   urlOuNula, caminhoDeMidia, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA, ESQUEMA_COLECAO,
-  ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras
+  ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras, conferirCorte
 } from '../lib/acervo-validacao.js';
+import { conferirVersao } from '../lib/versoes.js';
 import { lerIds, gravarDoMeme, doMeme, esquecerPersonalidades } from '../lib/personalidades.js';
 import { COLUNAS_MEME, CATEGORIAS_EXTRAS, inserirMeme, gravarCategorias } from '../lib/memes-db.js';
 
@@ -31,6 +32,7 @@ function lerExtras(b) {
 
 /** Erros de banco que são do usuário (referência, duplicidade, regra): viram 409/422 em vez de 500. */
 function erroDeBanco(res, e) {
+  if (e instanceof Erro422) return send(res, 422, { erro: 'campos inválidos', campos: { [e.campo || 'versao_de']: e.message }, desconhecidos: [] }); // só conferirVersao e conferirCorte lançam dentro da transação
   if (e.code === '23503') return send(res, 422, { erro: 'referência inexistente (categoria, meme ou coleção)', detalhe: e.constraint || null });
   if (e.code === '23505') return send(res, 409, { erro: 'já existe (id ou posição repetidos)', detalhe: e.constraint || null });
   if (e.code === '23514' || e.code === '22007' || e.code === '22008') return send(res, 422, { erro: 'valor fora da regra do banco', detalhe: e.constraint || null });
@@ -47,7 +49,7 @@ const rejeitar = (res, { erros, desconhecidos }) => {
   return false;
 };
 
-const MIDIAS_DO_MEME = `COALESCE((SELECT json_agg(json_build_object('id', d.id, 'tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
+const MIDIAS_DO_MEME = `COALESCE((SELECT json_agg(json_build_object('id', d.id, 'tipo', d.tipo, 'caminho', d.caminho, 'nome', d.nome, 'origem_url', d.origem_url,
     'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)
   FROM midias d WHERE d.meme_id = m.id), '[]'::json) AS midias`;
 
@@ -55,8 +57,8 @@ async function gravarMidias(cli, memeId, midias) {
   await cli.query('DELETE FROM midias WHERE meme_id = $1', [memeId]);
   for (const [i, m] of midias.entries()) {
     await cli.query(
-      'INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-      [memeId, m.tipo, m.caminho, m.origem_url, m.credito_por, m.credito_url, m.largura, m.altura, i]);
+      'INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem, nome) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+      [memeId, m.tipo, m.caminho, m.origem_url, m.credito_por, m.credito_url, m.largura, m.altura, i, m.nome]);
   }
 }
 
@@ -96,7 +98,7 @@ export default function registrar(r) {
   });
 
   r.get(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async ({ res, pool, params }) => {
-    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, (m.video_arquivo IS NOT NULL) AS video_direto, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
+    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, (m.video_arquivo IS NOT NULL) AS video_direto, (m.video_capa IS NOT NULL) AS tem_capa, (SELECT o.titulo FROM memes o WHERE o.id = m.versao_de) AS versao_titulo, (SELECT count(*)::int FROM memes v WHERE v.versao_de = m.id AND v.status <> 'removido') AS versoes_ligadas, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
     if (!m) return send(res, 404, { erro: 'meme não encontrado' });
     m.personalidades = await doMeme(pool, m.id); // páginas da Memepédia em que ele está (personalidades e programas)
     return send(res, 200, m);
@@ -117,6 +119,7 @@ export default function registrar(r) {
     const d = { tipo: 'video', status: 'publicado', ...lido.dados };
     try {
       const novo = await emTransacao(pool, async (cli) => {
+        await conferirVersao(cli, id, d); conferirCorte(d);
         const m = await inserirMeme(cli, id, d);
         await gravarMidias(cli, id, midias);
         m.categorias = ex.extras ? await gravarCategorias(cli, id, ex.extras) : [];
@@ -152,6 +155,7 @@ export default function registrar(r) {
         antes.data = ehoDia(antes.data);
         // trocou o link do post: o recorte do post antigo não vale para o novo (o player volta a calcular sozinho)
         if ('video_url' in lido.dados && lido.dados.video_url !== antes.video_url && !('video_corte' in lido.dados) && antes.video_corte) lido.dados.video_corte = null;
+        await conferirVersao(cli, params[0], lido.dados); conferirCorte(lido.dados, antes);
         const campos = Object.keys(lido.dados);
         let novo = antes;
         if (campos.length) {

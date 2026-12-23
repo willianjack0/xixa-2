@@ -64,3 +64,19 @@ test('painel: link do X guarda o vídeo; trocar de rede limpa; o site recebe os 
   // o banco recusa endereço fora do X
   await assert.rejects(db.pool.query("UPDATE memes SET video_arquivo = 'https://malicioso.example/v.mp4' WHERE id = 'meme-do-x'"));
 });
+
+test('miniatura do X: a migração 081 preenche só quem está sem capa e no mesmo post; trocar o link limpa a capa velha', { skip }, async () => {
+  usarBuscaX(async () => { throw new Error('o X fechou'); });
+  const novo = (id, url) => s.post('/api/admin/memes', { id, titulo: id, ano: 2021, categoria: 'Zoeira', video_url: url }, T);
+  assert.equal((await novo('x-sem-capa', 'https://x.com/acervonovelas/status/1461779716113850371')).status, 201);
+  assert.equal((await novo('x-parecido', 'https://x.com/acervonovelas/status/14617797161138503719')).status, 201);
+  assert.equal((await novo('x-com-capa', 'https://x.com/a/status/835331727543369728')).status, 201);
+  await db.pool.query("UPDATE memes SET video_capa = 'https://pbs.twimg.com/minha.jpg' WHERE id = 'x-com-capa'");
+  const sql = (await import('node:fs')).readFileSync(new URL('../migrations/081_miniaturas_do_x.sql', import.meta.url), 'utf8');
+  await db.pool.query(sql); await db.pool.query(sql);
+  assert.equal((await campos('x-sem-capa')).video_capa, 'https://pbs.twimg.com/ext_tw_video_thumb/1461779612795645953/pu/img/CLPfbq3eHQGX-8DS.jpg');
+  assert.equal((await campos('x-parecido')).video_capa, null); assert.equal((await campos('x-com-capa')).video_capa, 'https://pbs.twimg.com/minha.jpg');
+  assert.equal((await s.get('/api/admin/memes/x-sem-capa', T)).json.tem_capa, true);
+  assert.equal((await s.patch('/api/admin/memes/x-sem-capa', { titulo: 'Outro nome' }, T)).status, 200); assert.ok((await campos('x-sem-capa')).video_capa, 'editar outra coisa mantém');
+  assert.equal((await s.patch('/api/admin/memes/x-sem-capa', { video_url: 'https://x.com/a/status/2222222222' }, T)).status, 200); assert.equal((await campos('x-sem-capa')).video_capa, null);
+});

@@ -562,7 +562,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .cal b.a4{font-size:21px;padding:9px 0 10px}
 /* Ranking de XP na página inicial: top 5 */
 .rkh{display:flex;flex-direction:column;gap:2px;margin-top:6px}
-.rkh-i{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:6px;border-radius:12px;color:inherit;text-decoration:none}
+.rkh-i{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;padding:6px;border-radius:12px;color:inherit;text-decoration:none}
 .rkh-i:hover{background:var(--sunk)}
 .rkh-i:focus-visible{outline:3px solid #ffbf00;outline-offset:1px}
 .rkh-i.me{background:var(--brand-soft)}
@@ -572,7 +572,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .rkh-i:nth-child(3) .rkh-n1{background:linear-gradient(145deg,#f3c49a,#b86b2f);color:#3d1f05}
 .rkh-av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink);font-weight:800}.rkh-av svg{display:block;width:100%;height:100%}
 .rkh-nm{min-width:0}.rkh-nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rkh-nm small{display:inline-block;margin-top:2px;font:700 12px Inter,sans-serif;padding:2px 8px;border-radius:99px}
 .rkh-xp{text-align:right;font:800 15px Rajdhani,Inter,sans-serif;color:var(--txt)}.rkh-xp small{display:block;font:600 12px Inter,sans-serif;color:var(--mut-strong)}
 .rkh-eu{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--brand-soft);font-size:13px;line-height:1.35;color:var(--txt)}
 .rkh-eu>b{font:800 14.5px/1.2 Inter,sans-serif;grid-column:2/-1}
@@ -639,6 +638,8 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .box.form:has(.env){max-width:640px}
 .env .env-intro{margin:4px 0 6px;color:var(--mut);font-size:13.5px}
 .env .env-br{display:block;width:fit-content;margin-top:8px;padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 18%,var(--panel));border:1px solid var(--gold);color:var(--txt);font-size:14px}
+/* numa linha só: no celular a fonte é a estreita, e o tamanho acompanha a largura da tela. Sem a fonte (ainda carregando ou bloqueada), quebra em vez de passar da tela */
+@media(max-width:620px){.env .env-br{box-sizing:border-box;width:auto;margin-left:-8px;margin-right:-8px;padding:8px 0;text-align:center;font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:min(16px,calc((100vw - 48px)/32.9));line-height:1.3}}
 .env-de{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--txt);font-size:14px}
 .bz-acts{display:flex;flex-wrap:wrap;gap:8px}.bz-memep{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand);text-decoration:none}
 .env .env-req{color:#d0353e;margin-left:2px}
@@ -698,9 +699,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .rkh-tabs button.on{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand)}
 .rkh-tabs button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 /* selo da equipe no ranking da home (admin ou moderador) */
-.rkh-eq{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:5px;font:800 12px/1.5 Inter,sans-serif;font-style:normal;letter-spacing:.5px;text-transform:uppercase;color:#5b1d8c;background:#f1e4fb;border:1px solid #c9a3ec;vertical-align:middle}
-.rkh-eq.adm{color:#7a2e00;background:#ffe9c7;border-color:#f0b35a}
-:root[data-theme="dark"] .rkh-eq{color:#ecd9fb;background:#3a1b57;border-color:#6d3f95}:root[data-theme="dark"] .rkh-eq.adm{color:#ffd9a8;background:#4a2400;border-color:#a8641c}
 /* ===== Enviar meme: vídeo ou imagem primeiro; imagem por arquivo (qualquer formato) ou link ===== */
 .env-tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
 .env .env-tp{position:relative;display:block;margin:0;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer}
@@ -741,15 +739,15 @@ body:has(main .facts) .nsft2{margin-top:22px}
 
 /* "Hoje na história da internet brasileira": o texto fica direto sobre o céu, então é maior, mais escuro (mais claro à noite) e com um halo da cor do fundo */
 .hoje-top{--hj-t:#062338;--hj-h:#ffffffd9}:root[data-theme="dark"] .hoje-top{--hj-t:#f2f8fd;--hj-h:#061320e6}
-.hoje-top :is(.sec-title,.hj-nota,.hj-corpo>:is(h3,p)){color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h)}
+.hoje-top :is(.sec-title,.hj-corpo>:is(h3,p)){color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h)}
 .hoje-top .sec-title{font-size:19px;letter-spacing:0;line-height:1.25}.hoje-top .sec-title .ico{width:21px;height:21px;flex:none;color:var(--hj-t)}
-.hoje-top .hj-nota{font-size:16px;font-weight:600;line-height:1.45}
 .hoje-top .hj-corpo h3{font-size:22px}.hoje-top .hj-corpo p{font-size:15px;font-weight:500}
 @media(max-width:600px){.hoje-top .sec-title{font-size:18px}.hoje-top .hj-corpo h3{font-size:20px}}
-/* frase abaixo de "E no fim, o plano do Não Salvo era salvar.": mesmo cuidado de leitura */
-body.home .hero p.hero-sub{max-width:460px;color:#062338;font-size:18px;font-weight:600;line-height:1.45;text-shadow:0 0 4px #ffffffd9,0 0 10px #ffffffd9}
-:root[data-theme="dark"] body.home .hero p.hero-sub{color:#f2f8fd;text-shadow:0 0 4px #061320e6,0 0 10px #061320e6}
-@media(max-width:600px){body.home .hero p.hero-sub{font-size:17px}}
+/* os dois textos de apoio do topo (frase abaixo do título e aviso de dia sem meme): cor e peso dos outros textos de apoio do site. Quase o --mut-strong, com um pouco mais de contraste porque as nuvens passam atrás */
+body.home{--apoio:#263f4c;--apoio-h:#ffffffd9}body.home.ala{--apoio:#1f3743}:root[data-theme="dark"] body.home{--apoio:#ecf3f9;--apoio-h:#061320e6}
+body.home .hero p.hero-sub,body.home .hoje-top .hj-nota{color:var(--apoio);font-weight:500;line-height:1.5;text-wrap:balance;text-shadow:0 0 4px var(--apoio-h),0 0 10px var(--apoio-h)}
+body.home .hero p.hero-sub{max-width:420px;font-size:16px}body.home .hoje-top .hj-nota{font-size:15px}
+@media(max-width:600px){body.home .hero p.hero-sub{max-width:400px;font-size:15px}body.home .hoje-top .hj-nota{font-size:14.5px}}
 /* espaço dos jogos reservado antes de carregarem, para a página não pular */
 #jogos{min-height:754px}@media(max-width:760px){#jogos{min-height:830px}}
 /* "Ver memes de todos os anos" na linha do tempo do início: o mesmo botão da linha do tempo completa (.lt-bus).
@@ -773,3 +771,20 @@ body.home .hero p.hero-sub{max-width:460px;color:#062338;font-size:18px;font-wei
 #tl[data-dec="2020"] a.tl-todos{border:0;border-radius:8px;background:#d4153f;color:#fff;font:800 14px Inter,sans-serif;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fff}
 #tl:is([data-dec="2000"],[data-dec="2010"],[data-dec="2020"]) a.tl-todos:hover{filter:brightness(1.12)}
 #tl[data-dec="2000"] .sec-title{position:relative;z-index:3} /* a nuvem passa por trás dos botões */
+/* título dos cartões "Recém-chegados ao céu" e "Ranking dos fiéis": faixa de céu (de dia azul e branco; à noite azul-noite) com ícone redondo e botão */
+.pn-ceu{--fx1:#cdeafb;--fx2:#eaf6fd;--fxt:#0a4c70;--fxi:#fff;--fxc:#0a6a9a;--fxs:0 2px 6px #0a6a9a33;padding-top:0;overflow:hidden;container-type:inline-size}
+:root[data-theme="dark"] .pn-ceu{--fx1:#123a58;--fx2:#0d2740;--fxt:#fff;--fxi:#0a1a2c;--fxc:#7fd4ff;--fxs:inset 0 0 0 1px #2b6d97}
+.pn-ceu>.sec-title{margin:0 -18px 14px;padding:10px 18px;min-height:64px;background:linear-gradient(var(--fx1),var(--fx2));letter-spacing:0}
+.pn-ceu>.sec-title>span{min-width:0;color:var(--fxt);font:800 clamp(15px,4.6cqi,17px)/1.2 Inter,sans-serif;letter-spacing:-.25px}
+.pn-ceu>.sec-title .ico{flex:none;box-sizing:border-box;width:38px;height:38px;margin-right:10px;padding:8px;border-radius:50%;background:var(--fxi);color:var(--fxc);box-shadow:var(--fxs)}
+.pn-ceu>.sec-title a{flex:none;min-height:36px;padding:0 12px;border-radius:99px;background:linear-gradient(180deg,var(--btn-a),var(--btn-b)) var(--btn-b);color:var(--on-brand);font:700 13px/1 Inter,sans-serif;letter-spacing:0;text-decoration:none}
+.pn-ceu>.sec-title a:hover{background:linear-gradient(180deg,var(--btn-a),var(--btn-b)) var(--btn-b);box-shadow:0 6px 18px var(--glow),0 0 0 2px var(--brand-ink)}
+.pn-ceu>.sec-title a:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+@media(max-width:760px){.pn-ceu>.sec-title a{min-height:44px}}
+@container(max-width:330px){.pn-ceu>.sec-title .ico{width:32px;height:32px;padding:6px;margin-right:8px}}
+/* enquanto o acervo do servidor não chega: formas no lugar dos memes, do mesmo tamanho (nada de mostrar lista antiga) */
+.esq{display:block;height:12px;border-radius:6px;background:linear-gradient(100deg,var(--sunk) 30%,var(--line) 50%,var(--sunk) 70%) 0 0/300% 100%;animation:esqPassa 1.5s linear infinite}@keyframes esqPassa{from{background-position:100% 0}to{background-position:0 0}}
+.lt-esq{pointer-events:none}.lt-esq>span:last-child{display:grid;gap:7px}.lt-esq>span:last-child .esq{height:12px;width:78%}.lt-esq>span:last-child .esq+.esq{height:10px;width:46%}#latest .lt-esq .em.esq{display:block;flex:none;width:62px;height:36px;border-radius:8px}
+.hj-esq{padding-bottom:52px}@media(max-width:600px){.hj-esq{padding:44px 0 50px}}.hj-esq .tthumb.esq{height:auto;border-radius:16px}.hj-esq .hj-corpo>.esq:not(.tthumb){height:20px;width:62%;margin-top:14px}.hj-esq .hj-corpo>.esq:last-child{height:13px;width:86%;margin-top:10px}
+.lt-falhou{display:grid;justify-items:center;gap:12px;padding:34px 14px;text-align:center;color:var(--mut-strong);font-size:14px}.lt-falhou p{margin:0}.lt-falhou .btn{min-height:44px}
+@media(prefers-reduced-motion:reduce){.esq{animation:none}}

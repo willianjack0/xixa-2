@@ -78,6 +78,14 @@ export const inicioOuNulo = (v) => {
   if (s === null) falha('segundos (ex.: 90) ou tempo como 1:30 ou 1m30s');
   return s;
 };
+/** Segundo em que o meme acaba. Zero não corta nada: vira nulo. */
+export const fimOuNulo = (v) => inicioOuNulo(v) || null;
+/** O fim precisa vir depois do começo. `antes` = o meme como está no banco (na edição parcial vem só o que mudou). Lança Erro422. */
+export function conferirCorte(dados, antes = {}) {
+  if (dados.fim === undefined && dados.inicio === undefined) return;
+  const de = dados.inicio !== undefined ? dados.inicio : antes.inicio, ate = dados.fim !== undefined ? dados.fim : antes.fim;
+  if (ate != null && ate <= (de || 0)) { const e = new Erro422('precisa ser depois do começo'); e.campo = 'fim'; throw e; }
+}
 export const simNaoOuNulo = (v) => {
   if (v !== null && typeof v !== 'boolean') falha('true, false ou null');
   return v;
@@ -123,6 +131,11 @@ export function prepararMeme(corpo) {
   return c;
 }
 
+/** Tipo de uma versão ligada a outro meme (regras em lib/versoes.js; os nomes da tela ficam no viewer.js e no painel). */
+export const TIPOS_VERSAO = ['funk', 'remix', 'parodia', 'dublagem', 'cover', 'montagem', 'outra'];
+export const tipoVersaoOuNulo = (v) => (v === null || v === '' ? null : TIPOS_VERSAO.includes(v) ? v : falha('um de: ' + TIPOS_VERSAO.join(', ')));
+export const memeOuNulo = (v) => (v === null || v === '' ? null : typeof v === 'string' && ID_MEME.test(v) ? v : falha('id do meme original'));
+
 export const ESQUEMA_MEME = {
   titulo: texto(1, 200),
   ano: inteiro(1990, 2100),
@@ -135,11 +148,14 @@ export const ESQUEMA_MEME = {
   duracao: inteiroOuNulo(0, 86400),
   youtube_id: youtubeOuNulo,
   inicio: inicioOuNulo,
+  fim: fimOuNulo,
   vertical: simNaoOuNulo,
   video_url: videoDeRedeOuNulo,
   video_corte: corteXOuNulo,
   cuidado_tipo: (v) => (v === null || v === '' ? null : um(TEMAS_CUIDADO)(v)),
   cuidado_nota: textoOuNulo(600),
+  versao_de: memeOuNulo,
+  versao_tipo: tipoVersaoOuNulo,
   status: um(STATUS)
 };
 
@@ -195,8 +211,11 @@ export function lerCampos(corpo, esquema, obrigatorios = []) {
  * Vídeo só por link externo (youtube_id): NÃO se cria mídia nova do tipo 'video_arquivo'. As que já existem no meme
  * (legado estático) podem ser mantidas: passe os caminhos atuais em `videosExistentes`.
  */
+/** Imagens por meme (a original e as versões dela). */
+export const MAX_MIDIAS = 100;
+export const NOME_VERSAO_MAX = 40;
 export function lerMidias(lista, videosExistentes = []) {
-  if (!Array.isArray(lista) || lista.length > 20) return { erro: 'midias: lista de até 20 itens' };
+  if (!Array.isArray(lista) || lista.length > MAX_MIDIAS) return { erro: `midias: lista de até ${MAX_MIDIAS} itens` };
   const out = [];
   for (const [i, m] of lista.entries()) {
     if (!m || typeof m !== 'object') return { erro: `midias[${i}] inválida` };
@@ -204,6 +223,7 @@ export function lerMidias(lista, videosExistentes = []) {
       out.push({
         tipo: um(TIPOS_MIDIA)(m.tipo),
         caminho: caminhoDeMidia(m.caminho),
+        nome: textoOuNulo(NOME_VERSAO_MAX)(m.nome ?? null),
         origem_url: urlOuNula(m.origem_url ?? null),
         credito_por: textoOuNulo(120)(m.credito_por ?? null),
         credito_url: urlOuNula(m.credito_url ?? null),

@@ -103,7 +103,7 @@ export const CONQUISTAS = [
   c('jogos-todos', 'Topa Tudo Por Dinheiro', 'Jogou os três jogos da página inicial.', '🕹️', 'rara', 'jogos', 'topa-tudo-por-dinheiro-nao-consegue-ne-moises', 'jogos_jogados', 3),
   c('juizo-completo', 'O Sangue de Jesus Tem Poder', 'Julgou todos os memes de um mesmo Juízo Final.', '😇', 'rara', 'jogos', 'o-sangue-de-jesus-tem-poder', 'juizo_completos', 1),
   c('ano-10', 'Já Acabou, Jéssica?', 'Acertou 10 anos em uma só partida de Que ano foi isso?', '🥊', 'rara', 'jogos', 'ja-acabou-jessica', 'ano_acertos', 10),
-  c('copa-fases', 'Hoje Tem Gol do Gabigol', 'Votou nas quartas, na semifinal e na final da mesma Copa.', '🥅', 'rara', 'jogos', 'hoje-tem-gol-do-gabigol', 'copa_fases', 3),
+  c('copa-fases', 'Hoje Tem Gol do Gabigol', 'Votou nas oitavas, nas quartas, na semifinal e na final da mesma Copa.', '🥅', 'rara', 'jogos', 'hoje-tem-gol-do-gabigol', 'copa_fases', 4),
   c('juizo-30', 'Aceita Que Dói Menos', 'Ficou do lado do veredito final em 30 memes do Juízo Final.', '⚖️', 'epica', 'jogos', 'aceita-que-doi-menos', 'juizo_acertos', 30),
   c('copa-campeao', 'A Cambalhota do Vampeta', 'Votou no meme campeão na final da Copa.', '🤸', 'epica', 'jogos', 'galvao-e-penta', 'copa_campeao', 1),
   c('ano-25', 'Eu Zerei Todos!', 'Acertou 25 anos em uma só partida de Que ano foi isso?', '🏴‍☠️', 'lendaria', 'jogos', 'davy-jones-eu-zerei-todos', 'ano_acertos', 25),
@@ -121,7 +121,7 @@ export const CONQUISTAS = [
   c('pagina-404', 'Cadê o Chinelo?', 'Achou a página que não existe (erro 404).', '🩴', 'rara', 'secretas', 'cade-o-chinelo', 'pagina404', 1, S),
   c('madrugada', 'Que Viagem É Essa, Véi?', 'Começou o dia no museu entre meia-noite e 5 da manhã.', '🌙', 'rara', 'secretas', 'que-viagem-e-essa-vei', 'madrugada', 1, S),
   c('jujubas-10', 'Cadê a Teté? Sumiu!', 'Achou a jujuba escondida 10 vezes.', '🍬', 'epica', 'secretas', 'sumiu-cade-cadeatete-tete', 'jujubas', 10, S),
-  c('konami', 'PlayStation!', 'Digitou o código secreto dos videogames.', '🎮', 'epica', 'secretas', 'yudi-playstation', 'konami', 1, S),
+  c('konami', 'PlayStation!', 'Fez o código secreto dos videogames, no teclado ou no controle do Zapeando.', '🎮', 'epica', 'secretas', 'yudi-playstation', 'konami', 1, S),
   c('todas-raridades', 'Eu Vou Matar o Picomon', 'Tem ao mesmo tempo figurinhas das 6 raridades.', '🐉', 'lendaria', 'secretas', 'eu-vou-matar-o-pokemon', 'raridades', 6, S),
   c('jujuba-1', 'Morango do Amor', 'Achou a jujuba escondida pela primeira vez.', '🍓', 'comum', 'secretas', 'morango-do-amor', 'jujubas', 1, S),
   c('noturno', 'O Lobisomem de Joanópolis', 'Apagou a luz: ligou o modo noturno.', '🐺', 'comum', 'secretas', 'lobisomem-de-joanopolis', 'noturno', 1, S),
@@ -134,7 +134,7 @@ export const CONQUISTAS = [
   c('pixel-perfeita', 'Que Tiro Foi Esse?', 'Acertou as 7 rodadas de uma partida do Pixel Meme.', '🎯', 'lendaria', 'pixelmeme', 'que-tiro-foi-esse', 'pixel_perfeitas', 1, EB),
   c('pixel-top10', 'O Pai Tá On', 'Entrou no top 10 do ranking do Pixel Meme.', '🏅', 'mitica', 'pixelmeme', 'o-pai-ta-on', 'pixel_top10', 1, EB),
   // ---- o topo: todas as outras ----
-  c('platina', 'Ednaldo Pereira', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'ednaldo-pereira', 'outras', 0)
+  c('platina', 'Cid Cidoso', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'mauricio-cid-nao-salvo-jornal-da-globo', 'outras', 0)
 ];
 // a platina pede todas as outras (menos as que ainda estão em breve)
 CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.filter((x) => x.id !== 'platina' && !x.em_breve).length;

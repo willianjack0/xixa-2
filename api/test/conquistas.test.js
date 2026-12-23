@@ -222,7 +222,7 @@ test('jogos: primeiro voto, campanha inteira, acertos, partida e copa viram conq
   assert.deepEqual(item(r, 'juizo-30').progresso, { atual: 4, meta: 30 }, 'só os 4 em que venceu "salvo"');
   await q("INSERT INTO ano_partidas (usuario_id, dia, pontos, acertos) VALUES ($1, '2025-01-01', 100, 9), ($1, '2025-01-01', 900, 12)", [id]);
   const [c] = await q("INSERT INTO copas (inicio, campeao, fechada_em) VALUES ('2025-01-01', $1, now()) RETURNING id", [ms[0].id]);
-  for (const f of [1, 2, 3]) { await q('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1,$2,1,$3,$4)', [c.id, f, ms[0].id, ms[1].id]); await q('INSERT INTO copa_votos (copa_id, fase, ordem, usuario_id, meme_id) VALUES ($1,$2,1,$3,$4)', [c.id, f, id, ms[f === 3 ? 0 : 1].id]); }
+  for (const f of [1, 2, 3, 4]) { await q('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1,$2,1,$3,$4)', [c.id, f, ms[0].id, ms[1].id]); await q('INSERT INTO copa_votos (copa_id, fase, ordem, usuario_id, meme_id) VALUES ($1,$2,1,$3,$4)', [c.id, f, id, ms[f === 4 ? 0 : 1].id]); }
   const g = ganhas(await GET('/api/conquistas', u));
   for (const x of ['ano-1', 'ano-10', 'copa-1', 'copa-fases', 'copa-campeao', 'jogos-todos']) assert.ok(g.includes(x), x);
   assert.ok(!g.includes('ano-25')); assert.ok(!g.includes('juizo-30'));

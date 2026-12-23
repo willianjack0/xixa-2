@@ -20,7 +20,7 @@ Só memes com `status = 'publicado'`. Fonte da verdade: Postgres (carga inicial 
 | `GET /api/categorias` | `{ itens[] }` com `nome`, `icone`, `emoji`, `total` de memes publicados |
 | `GET /api/og/meme/:id` | Pré-visualização de link (HTML, não JSON): `og:*`, `twitter:*`, `canonical` com título, descrição e imagem do meme, e `meta refresh` para `memepedia.html#:id`. `404` (texto) para id inválido, inexistente, `oculto` ou `removido`, sem dizer qual. Texto do banco escapado; `Cache-Control: public, max-age=300`; CSP `default-src 'none'`. Origem do site: `SITE_ORIGIN` (ou a origem do `DISCORD_REDIRECT_URI`); sem nenhum dos dois, `https://naosalvo.fishlab.com.br` |
 
-Cada meme: `id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, adicionado_em, midias[]`; cada mídia: `tipo` (`imagem` ou `video_arquivo`), `caminho`, `origem_url`, `credito_por`, `credito_url`, `largura`, `altura`.
+Cada meme: `id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, inicio, fim, adicionado_em, versao_de, versao_tipo, midias[]` (`inicio` e `fim` são os segundos em que o meme começa e acaba no vídeo do YouTube; `versao_de` é o `id` do meme original quando este é uma versão dele, como um funk ou remix, e `versao_tipo` é `funk`, `remix`, `parodia`, `dublagem`, `cover`, `montagem` ou `outra`); cada mídia: `tipo` (`imagem` ou `video_arquivo`), `nome` (nome da versão, quando o meme de imagem tem mais de uma: a primeira é a original), `caminho`, `origem_url`, `credito_por`, `credito_url`, `largura`, `altura`.
 
 ## Economia (servidor é a autoridade)
 
@@ -238,11 +238,11 @@ O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga 
 |---|---|
 | `GET /api/jogos/juizo` | Juízo Final, campanhas de 7 dias: os 10 memes da vez (sem selo de cuidado), o voto de quem pede, o resultado da última campanha em que a pessoa votou e os últimos julgados com a porcentagem. |
 | `POST /api/jogos/juizo/voto` | `{ meme_id, salvo }`. Vale sem conta (guarda só um hash do endereço que muda a cada campanha e é apagado no fechamento). Com conta exige `X-CSRF` e paga 5 XP por voto igual ao da maioria; empate vale para os dois lados. |
-| `GET /api/jogos/copa` | Copa dos Memes: 8 memes em 14 dias (quartas 5 dias, semifinal 4, final 5). Fases fechadas trazem `vencedor`, `pct_a` e `acertou`. |
+| `GET /api/jogos/copa` | Copa dos Memes: 16 memes em 4 semanas, uma rodada por semana (oitavas, quartas, semifinal e final). `fases` diz quantas rodadas a copa tem e `fase`, qual está aberta (só ela recebe votos). Fases fechadas trazem `vencedor`, `pct_a` e `acertou`. |
 | `POST /api/jogos/copa/voto` 🔒 (`X-CSRF`) | `{ fase, ordem, meme_id }`. Acertar quem passa vale 10 XP; o campeão, 25 XP. Empate: passa o mais visitado. |
 | `GET /api/memes` (campo `etiquetas`) | `copa:2026` = campeão da Copa dos Memes 2026; `juizo:2026` = sobreviveu ao Juízo Final 2026 (mais votos SALVO). |
 | `GET /api/jogos/ano` 🔒 | Que ano foi isso?: só o recorde e o melhor de cada dia da própria pessoa. |
-| `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Não paga XP. |
+| `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Uma por dia: a segunda do mesmo dia não entra e volta com `ja_jogou: true`. Não paga XP. |
 
 ## Página de cada meme e mapa do site
 

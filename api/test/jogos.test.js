@@ -1,9 +1,10 @@
 // Jogos da página inicial: Juízo Final (voto, fechamento e XP), Copa dos Memes (fases, XP, campeão) e o placar do "Que ano foi isso?".
+import fs from 'node:fs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
-import { verJuizo, votarJuizo, verCopa, votarCopa, virarDia, somaDias } from '../jogos/servico.js';
+import { verJuizo, votarJuizo, verCopa, votarCopa, virarDia, somaDias, gravarAno } from '../jogos/servico.js';
 
 const skip = semBanco(); let db, s; const U = {};
 const q = async (sql, v = []) => (await db.pool.query(sql, v)).rows, H = (u) => ({ headers: { 'X-Test-User': u } });
@@ -35,24 +36,42 @@ test('Juízo: 10 memes sem selo por semana, voto único, parcial escondida, visi
   assert.deepEqual(e(a), ['juizo:2027']); assert.deepEqual(e(b), [], 'empate não ganha etiqueta'); assert.deepEqual(e(c), ['juizo:2027']);
 });
 
-test('Copa: quartas, semifinal e final fecham sozinhas; quem acertou ganha 10 e 25 XP; começa outra depois', { skip }, async () => {
+test('Copa: uma rodada por semana (oitavas, quartas, semifinal e final) que fecha sozinha; 10 XP por acerto e 25 no campeão; começa outra depois', { skip }, async () => {
   await q('DELETE FROM copas'); // a do teste anterior já andou
-  const ini = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20) }), dia = (await q("SELECT to_char(inicio, 'YYYY-MM-DD') AS d FROM copas ORDER BY id LIMIT 1"))[0].d; assert.equal(dia, '2027-03-21');
-  assert.deepEqual([ini.fase, ini.fase_nome, ini.jogos.length], [1, 'quartas', 4]); assert.equal(new Set(ini.jogos.flatMap((g) => [g.a.id, g.b.id])).size, 8); assert.ok(!('pct_a' in ini.jogos[0]));
+  const ver = (n, u = 'ana') => verCopa(db.pool, { usuarioId: u && U[u], agora: mais(20 + n) });
+  const ini = await ver(0), dia = (await q("SELECT to_char(inicio, 'YYYY-MM-DD') AS d FROM copas ORDER BY id LIMIT 1"))[0].d; assert.equal(dia, '2027-03-21');
+  assert.deepEqual([ini.fases, ini.fase, ini.fase_nome, ini.jogos.length], [4, 1, 'oitavas', 8]); assert.equal(new Set(ini.jogos.flatMap((g) => [g.a.id, g.b.id])).size, 16); assert.ok(!('pct_a' in ini.jogos[0]));
+  assert.equal(ini.fecha_em.toISOString(), '2027-03-28T03:00:00.000Z', 'a rodada dura uma semana');
   const votar = (u, g, memeId, n) => votarCopa(db.pool, { usuarioId: U[u], fase: g.fase, ordem: g.ordem, memeId, agora: mais(20 + n) });
   const g1 = ini.jogos[0]; await votar('ana', g1, g1.b.id, 1); await votar('bia', g1, g1.b.id, 1); await votar('caio', g1, g1.a.id, 1);
   assert.equal((await votar('ana', g1, g1.a.id, 1)).meu, g1.b.id); await assert.rejects(votar('ana', g1, 'outro', 1), /fechou/);
-  const semi = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20 + 5) }); assert.equal(semi.fase, 2); assert.equal(semi.jogos.length, 6);
-  assert.deepEqual([semi.jogos[0].vencedor, semi.jogos[0].pct_a, semi.jogos[0].acertou], [g1.b.id, 33, true]); assert.equal(semi.jogos[4].a.id, g1.b.id);
+  assert.equal((await ver(6)).fase, 1, 'no sétimo dia ainda são as oitavas');
+  const qua = await ver(7); assert.deepEqual([qua.fase, qua.fase_nome, qua.jogos.length], [2, 'quartas', 12]);
+  assert.deepEqual([qua.jogos[0].vencedor, qua.jogos[0].pct_a, qua.jogos[0].acertou], [g1.b.id, 33, true]); const q1 = qua.jogos[8]; assert.equal(q1.a.id, g1.b.id);
   assert.deepEqual([await xp('ana', 'copa'), await xp('bia', 'copa'), await xp('caio', 'copa')], [10, 10, 0]);
-  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [semi.jogos[4].b.id]); await votar('caio', semi.jogos[4], semi.jogos[4].b.id, 6); // saiu do site: perde mesmo com voto
-  const fin = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20 + 9) }), gf = fin.jogos.find((g) => g.fase === 3); assert.equal(fin.fase, 3); assert.equal(gf.a.id, g1.b.id);
-  await votar('ana', gf, gf.a.id, 10);
-  const nova = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20 + 14) }); assert.equal(nova.fase, 1); assert.notEqual(nova.copa, fin.copa); assert.equal(nova.campeao.id, g1.b.id);
-  assert.equal(await xp('ana', 'copa'), 35); assert.ok(!nova.jogos.some((g) => [g.a.id, g.b.id].includes(g1.b.id)), 'quem jogou descansa'); assert.deepEqual((await s.get('/api/memes?limite=500')).json.itens.find((m) => m.id === g1.b.id).etiquetas.filter((x) => x.startsWith('copa')), ['copa:2027']);
+  await assert.rejects(votar('bia', ini.jogos[1], ini.jogos[1].a.id, 8), /fechou/, 'rodada passada não recebe voto');
+  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [q1.b.id]); await votar('caio', q1, q1.b.id, 8); // saiu do site: perde mesmo com voto
+  const semi = await ver(14), s1 = semi.jogos.find((g) => g.fase === 3); assert.deepEqual([semi.fase_nome, semi.jogos.length, s1.a.id], ['semifinal', 14, g1.b.id]); await votar('ana', s1, s1.a.id, 15);
+  const fin = await ver(21), gf = fin.jogos.find((g) => g.fase === 4); assert.deepEqual([fin.fase, fin.fase_nome, fin.jogos.length, gf.a.id], [4, 'final', 15, g1.b.id]);
+  await votar('ana', gf, gf.a.id, 22);
+  const nova = await ver(28); assert.equal(nova.fase, 1); assert.notEqual(nova.copa, fin.copa); assert.equal(nova.campeao.id, g1.b.id);
+  assert.equal(await xp('ana', 'copa'), 45); assert.ok(!nova.jogos.some((g) => [g.a.id, g.b.id].includes(g1.b.id)), 'quem jogou descansa'); assert.deepEqual((await s.get('/api/memes?limite=500')).json.itens.find((m) => m.id === g1.b.id).etiquetas.filter((x) => x.startsWith('copa')), ['copa:2027']);
   // site parado por semanas: fecha tudo de uma vez, sem repetir prêmio
-  const tarde = await verCopa(db.pool, { usuarioId: null, agora: mais(20 + 90) }); assert.equal(tarde.fase, 1); assert.equal(await xp('ana', 'copa'), 35); assert.equal((await q('SELECT count(*)::int AS n FROM copas WHERE fechada_em IS NULL'))[0].n, 1);
+  const tarde = await ver(140, null); assert.equal(tarde.fase, 1); assert.equal(await xp('ana', 'copa'), 45); assert.equal((await q('SELECT count(*)::int AS n FROM copas WHERE fechada_em IS NULL'))[0].n, 1);
   assert.equal(somaDias('2027-02-28', 1), '2027-03-01');
+});
+
+test('Copa: a de 8 memes que estava no ar vira oitavas sem perder votos (migration 088); se já passou da primeira fase, termina como era', { skip }, async () => {
+  const sql = fs.readFileSync(new URL('../migrations/088_copa_com_oitavas.sql', import.meta.url), 'utf8'), converte = 'DO ' + sql.split(/^DO /m)[1];
+  const ms = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL ORDER BY id LIMIT 8")).map((x) => x.id);
+  const velha = async (inicio) => { await q('DELETE FROM copas'); const [c] = await q('INSERT INTO copas (inicio, fases) VALUES ($1, 3) RETURNING id', [inicio]); for (let i = 0; i < 4; i++) await q('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1, 1, $2, $3, $4)', [c.id, i + 1, ms[i * 2], ms[i * 2 + 1]]); return c.id; };
+  const id = await velha('2026-12-22'); await q('INSERT INTO copa_votos (copa_id, fase, ordem, usuario_id, meme_id) VALUES ($1, 1, 2, $2, $3)', [id, U.ana, ms[2]]);
+  await q(converte); const c = await verCopa(db.pool, { usuarioId: U.ana });
+  assert.deepEqual([c.copa, c.fases, c.fase_nome, c.jogos.length], [Number(id), 4, 'oitavas', 8]); assert.equal(c.jogos[1].meu, ms[2], 'o voto continua'); assert.equal(new Set(c.jogos.flatMap((g) => [g.a.id, g.b.id])).size, 16);
+  assert.ok(c.fecha_em - Date.now() > 5.9 * 864e5, 'a semana começa a contar no dia da mudança');
+  // já estava na semifinal: segue com 3 fases, 14 dias
+  const v2 = await velha('2030-01-01'), em = (n) => new Date(Date.parse('2030-01-01T15:00:00Z') + n * 864e5); let x = await verCopa(db.pool, { agora: em(5) }); assert.equal(x.fase_nome, 'semifinal');
+  await q(converte); x = await verCopa(db.pool, { agora: em(9) }); assert.deepEqual([x.copa, x.fases, x.fase, x.fase_nome], [Number(v2), 3, 3, 'final']); x = await verCopa(db.pool, { agora: em(14) }); assert.deepEqual([x.fases, x.fase_nome], [4, 'oitavas']);
 });
 
 test('rotas: visitante vota só no Juízo; Copa e placar pedem login; recorde é só da própria pessoa', { skip }, async () => {
@@ -63,6 +82,8 @@ test('rotas: visitante vota só no Juízo; Copa e placar pedem login; recorde é
   assert.equal((await s.post('/api/jogos/copa/voto', v)).status, 401); assert.equal((await s.post('/api/jogos/copa/voto', v, H('ana'))).json.meu, g.a.id);
   assert.equal((await s.get('/api/jogos/ano')).status, 401);
   const p1 = (await s.post('/api/jogos/ano', { pontos: 300, acertos: 3 }, H('ana'))).json; assert.deepEqual([p1.recorde, p1.novo_recorde, p1.recorde_anterior], [300, true, 0]);
-  const p2 = (await s.post('/api/jogos/ano', { pontos: 120, acertos: 1 }, H('ana'))).json; assert.deepEqual([p2.recorde, p2.novo_recorde, p2.dias.length, p2.dias[0].pontos, p2.dias[0].partidas], [300, false, 1, 300, 2]);
+  const p2 = (await s.post('/api/jogos/ano', { pontos: 120, acertos: 1 }, H('ana'))).json; assert.deepEqual([p2.ja_jogou, p2.recorde, p2.novo_recorde, p2.dias.length, p2.dias[0].pontos, p2.dias[0].partidas], [true, 300, false, 1, 300, 1], 'uma partida por dia');
+  const amanha = await gravarAno(db.pool, U.ana, { pontos: 500, acertos: 5 }, new Date(Date.now() + 864e5)); assert.deepEqual([amanha.ja_jogou, amanha.recorde, amanha.novo_recorde, amanha.dias.length], [false, 500, true, 2]);
+  const [x, y] = await Promise.all([1, 2].map((n) => gravarAno(db.pool, U.caio, { pontos: n, acertos: 1 }))); assert.deepEqual([x.ja_jogou, y.ja_jogou].sort(), [false, true], 'duas abas ao mesmo tempo: só uma entra');
   assert.equal((await s.get('/api/jogos/ano', H('bia'))).json.recorde, 0); assert.equal((await s.post('/api/jogos/ano', { pontos: -5, acertos: 0 }, H('ana'))).status, 422);
 });

@@ -54,16 +54,16 @@ export const usarBuscaX = (f) => { buscaX = f; };
 export async function completarVideoX(pool, memeId, { forcar = false, buscar = buscaX } = {}) {
   if (!buscar && process.env.VIDEO_X === '0') return null;
   try {
-    const { rows: [m] } = await pool.query('SELECT video_url, video_arquivo FROM memes WHERE id = $1', [memeId]);
+    const { rows: [m] } = await pool.query('SELECT video_url, video_arquivo, video_capa FROM memes WHERE id = $1', [memeId]);
     if (!m) return null;
     if (!idDoPostX(m.video_url)) {
-      if (m.video_arquivo) await pool.query('UPDATE memes SET video_arquivo = NULL, video_capa = NULL, video_largura = NULL, video_altura = NULL WHERE id = $1', [memeId]);
+      if (m.video_arquivo || m.video_capa) await pool.query('UPDATE memes SET video_arquivo = NULL, video_capa = NULL, video_largura = NULL, video_altura = NULL WHERE id = $1', [memeId]);
       return null;
     }
     if (m.video_arquivo && !forcar) return null;
     const v = await videoDoX(m.video_url, buscar ? { buscar } : {});
     if (!v) {
-      if (forcar && m.video_arquivo) await pool.query('UPDATE memes SET video_arquivo = NULL, video_capa = NULL, video_largura = NULL, video_altura = NULL WHERE id = $1', [memeId]);
+      if (forcar && (m.video_arquivo || m.video_capa)) await pool.query('UPDATE memes SET video_arquivo = NULL, video_capa = NULL, video_largura = NULL, video_altura = NULL WHERE id = $1', [memeId]);
       return null;
     }
     await pool.query('UPDATE memes SET video_arquivo = $2, video_capa = $3, video_largura = $4, video_altura = $5 WHERE id = $1',

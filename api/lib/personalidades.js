@@ -6,7 +6,7 @@ import { slugDe } from './envios.js';
 export const TIPOS_PERSONALIDADE = ['pessoa', 'personagem', 'programa'];
 export const MAX_POR_MEME = 6;
 export const ID_PERSONALIDADE = /^[a-z0-9][a-z0-9-]{0,79}$/;
-export const COLUNAS_PERSONALIDADE = 'id, nome, tipo, termos, excluir, descricao, foto, foto_credito_por, foto_credito_url';
+export const COLUNAS_PERSONALIDADE = 'id, nome, tipo, termos, excluir, descricao, foto, foto_ajuste, foto_credito_por, foto_credito_url, redes';
 
 /** sem acento, minúsculo, espaços simples */
 export const dobrar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -100,8 +100,8 @@ export async function criarPersonalidade(db, d) {
   let id = base;
   for (let i = 2; (await db.query('SELECT 1 FROM personalidades WHERE id = $1', [id])).rowCount; i++) id = `${base}-${i}`;
   const { rows: [p] } = await db.query(
-    `INSERT INTO personalidades (id, nome, tipo, termos, excluir, descricao, foto, foto_credito_por, foto_credito_url)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${COLUNAS_PERSONALIDADE}`,
-    [id, d.nome, d.tipo, d.termos?.length ? d.termos : [dobrar(d.nome)], d.excluir || [], d.descricao || null, d.foto || null, d.foto_credito_por || null, d.foto_credito_url || null]);
+    `INSERT INTO personalidades (id, nome, tipo, termos, excluir, descricao, foto, foto_credito_por, foto_credito_url, redes, foto_ajuste)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING ${COLUNAS_PERSONALIDADE}`,
+    [id, d.nome, d.tipo, d.termos?.length ? d.termos : [dobrar(d.nome)], d.excluir || [], d.descricao || null, d.foto || null, d.foto_credito_por || null, d.foto_credito_url || null, d.redes || '[]', d.foto_ajuste || null]);
   return p;
 }

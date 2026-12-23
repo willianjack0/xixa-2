@@ -229,10 +229,11 @@
     try{const r=await Api.conquistaEvento(tipo,ref,{silencioso:true});if(r&&r.nova)agendar(1500)}catch(e){if(!(e&&e.status===429))MARCADAS.delete(ch)}}
   // a sessão chega depois: solta as marcas que estavam esperando
   setInterval(()=>{if(ESPERA.length&&logado())ESPERA.splice(0).forEach(ch=>{const i=ch.indexOf(":");evento(ch.slice(0,i),ch.slice(i+1))})},1500);
-  // código secreto dos videogames: ↑ ↑ ↓ ↓ ← → ← → B A
-  (()=>{const K=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];let i=0;
-    document.addEventListener("keydown",e=>{const t=e.target;if(t&&(t.isContentEditable||/^(input|textarea|select)$/i.test(t.tagName)))return;
-      const k=String(e.key||"").toLowerCase();i=k===K[i]?i+1:(k===K[0]?1:0);if(i===K.length){i=0;evento("konami","konami");som("conquistaPassa")}})})();
+  // código secreto dos videogames: ↑ ↑ ↓ ↓ ← → ← → B A no teclado. O controle do Zapeando (jogos.js) tem o dele, para valer também no celular.
+  // Guarda só os últimos passos: apertar uma vez a mais no começo não estraga o código
+  function codigo(passos,aoAcertar){let u=[];const alvo=passos.join();return k=>{u.push(k);u=u.slice(-passos.length);if(u.join()!==alvo)return false;u=[];evento("konami","konami");som("conquistaPassa");if(aoAcertar)aoAcertar();return true}}
+  const tecla=codigo(["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"]);
+  document.addEventListener("keydown",e=>{const t=e.target;if(t&&(t.isContentEditable||/^(input|textarea|select)$/i.test(t.tagName)))return;tecla(String(e.key||"").toLowerCase())});
 
   // ---------- fila de celebração ----------
   const FILA=[],VISTAS=new Set();let tocando=false,tAg=0,ULTIMO=null;
@@ -491,5 +492,5 @@
   // a visita do dia pode ter saído antes deste arquivo carregar: confere uma vez quando a sessão estiver pronta
   (()=>{let n=0;const t=setInterval(()=>{if(logado()){clearInterval(t);agendar(1800)}else if(++n>40)clearInterval(t)},500)})();
 
-  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,abrirMinha,ultimo:()=>ULTIMO};
+  window.Conquistas={emblema,evento,codigo,verificar,agendar,vitrineHTML,abrirLista,detalhe,abrirMinha,ultimo:()=>ULTIMO};
 })();

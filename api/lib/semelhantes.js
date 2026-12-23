@@ -161,6 +161,6 @@ export function limparCacheSemelhantes() { cache = { em: 0, itens: null, pool: n
 /** Envios abertos preparados (para achar o mesmo meme mandado por duas pessoas). */
 export async function candidatosDaFila(pool) {
   const { rows } = await pool.query(
-    `SELECT id, titulo, ano, categoria, categorias, descricao, url, inicio, imagem, status FROM envios WHERE status = 'aberto' ORDER BY id DESC LIMIT 1000`);
+    `SELECT id, titulo, ano, categoria, categorias, descricao, url, inicio, imagem, status FROM envios WHERE status = 'aberto' AND versao_de IS NULL ORDER BY id DESC LIMIT 1000`);
   return rows.map((r) => ({ ...preparar(r), tipo_alvo: 'envio' }));
 }

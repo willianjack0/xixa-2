@@ -58,6 +58,7 @@ async function abrir(pagina, { w, h, tema }) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: '{"erro":"x"}' }));
+  await ctx.route("**/api/memes?**", (r) => r.fulfill({ status: 404, body: "" })); // sem API: a página usa o data.js
   await ctx.addInitScript((t) => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_theme", t); } catch (e) { /* sem storage */ } }, tema);
   const page = await ctx.newPage();
   const erros = [];

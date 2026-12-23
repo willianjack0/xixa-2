@@ -3,7 +3,10 @@
 import { ErroNegocio, transacao, travarUsuario, criarRazao, diaNoFuso } from '../economia/servico.js';
 
 export const FUSO = 'America/Sao_Paulo', JUIZO_MEMES = 10, JUIZO_DIAS = 7, XP = { juizo: 5, copa: 10, campeao: 25 };
-export const FASES = [null, { nome: 'quartas', ate: 5 }, { nome: 'semifinal', ate: 9 }, { nome: 'final', ate: 14 }];
+// Copa: uma rodada por semana. As de 3 fases (8 memes, 14 dias) são as de antes da migration 088 e terminam como começaram.
+const NOMES = ['oitavas', 'quartas', 'semifinal', 'final'];
+export const COPA_MEMES = 16, FASES = { 4: [7, 14, 21, 28], 3: [5, 9, 14] };
+const nomeFase = (c, f) => NOMES[NOMES.length - c.fases + f - 1], fimFase = (c, f) => somaDias(c.inicio, FASES[c.fases][f - 1]);
 const TRAVA = 760_001;
 export const somaDias = (dia, n) => new Date(Date.parse(dia + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 export const inicioDoDia = (dia) => new Date(dia + 'T00:00:00-03:00'); // Brasília não tem horário de verão desde 2019
@@ -55,15 +58,15 @@ async function abrirCopa(cli, hoje) {
     `SELECT id FROM (
        SELECT m.id, EXISTS (SELECT 1 FROM copa_jogos j WHERE j.fase = 1 AND m.id IN (j.meme_a, j.meme_b) AND j.copa_id > (SELECT coalesce(max(id), 0) - 8 FROM copas)) AS jogou,
               (SELECT coalesce(sum(e.total), 0) FROM eventos_meme_dia e WHERE e.meme_id = m.id) AS visitas
-         FROM memes m WHERE ${BOM} ORDER BY jogou, visitas DESC, random() LIMIT 160) s ORDER BY random() LIMIT 8`);
-  if (rows.length < 8) return;
+         FROM memes m WHERE ${BOM} ORDER BY jogou, visitas DESC, random() LIMIT 160) s ORDER BY random() LIMIT $1`, [COPA_MEMES]);
+  if (rows.length < COPA_MEMES) return;
   const { rows: [c] } = await cli.query('INSERT INTO copas (inicio) VALUES ($1) ON CONFLICT DO NOTHING RETURNING id', [hoje]);
-  if (c) for (let i = 0; i < 4; i++) await cli.query('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1, 1, $2, $3, $4)', [c.id, i + 1, rows[i * 2].id, rows[i * 2 + 1].id]);
+  if (c) for (let i = 0; i < COPA_MEMES / 2; i++) await cli.query('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1, 1, $2, $3, $4)', [c.id, i + 1, rows[i * 2].id, rows[i * 2 + 1].id]);
 }
-const copaAtual = async (db) => (await db.query("SELECT id, to_char(inicio, 'YYYY-MM-DD') AS inicio FROM copas WHERE fechada_em IS NULL ORDER BY id DESC LIMIT 1")).rows[0] || null;
+const copaAtual = async (db) => (await db.query("SELECT id, fases, to_char(inicio, 'YYYY-MM-DD') AS inicio FROM copas WHERE fechada_em IS NULL ORDER BY id DESC LIMIT 1")).rows[0] || null;
 async function andarCopa(cli, hoje) {
   const c = await copaAtual(cli); if (!c) return abrirCopa(cli, hoje);
-  for (let f = 1; f <= 3 && hoje >= somaDias(c.inicio, FASES[f].ate); f++) {
+  for (let f = 1; f <= c.fases && hoje >= fimFase(c, f); f++) {
     const { rows: js } = await cli.query('SELECT ordem, meme_a, meme_b, vencedor FROM copa_jogos WHERE copa_id = $1 AND fase = $2 ORDER BY ordem', [c.id, f]);
     for (const j of js.filter((x) => !x.vencedor)) {
       const { rows: [v] } = await cli.query(
@@ -76,9 +79,9 @@ async function andarCopa(cli, hoje) {
       j.vencedor = a ? j.meme_a : j.meme_b;
       await cli.query('UPDATE copa_jogos SET votos_a = $4, votos_b = $5, vencedor = $6 WHERE copa_id = $1 AND fase = $2 AND ordem = $3', [c.id, f, j.ordem, v.a, v.b, j.vencedor]);
       const { rows: certos } = await cli.query('SELECT usuario_id AS id FROM copa_votos WHERE copa_id = $1 AND fase = $2 AND ordem = $3 AND meme_id = $4 ORDER BY 1', [c.id, f, j.ordem, j.vencedor]);
-      for (const x of certos) await pagar(cli, x.id, f === 3 ? XP.campeao : XP.copa, 'copa', `${c.id}-${f}-${j.ordem}`);
+      for (const x of certos) await pagar(cli, x.id, f === c.fases ? XP.campeao : XP.copa, 'copa', `${c.id}-${f}-${j.ordem}`);
     }
-    if (f < 3) for (let i = 0; i < js.length; i += 2) await cli.query('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [c.id, f + 1, i / 2 + 1, js[i].vencedor, js[i + 1].vencedor]);
+    if (f < c.fases) for (let i = 0; i < js.length; i += 2) await cli.query('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [c.id, f + 1, i / 2 + 1, js[i].vencedor, js[i + 1].vencedor]);
     else { await cli.query('UPDATE copas SET campeao = $2, fechada_em = now() WHERE id = $1', [c.id, js[0].vencedor]); await abrirCopa(cli, hoje); }
   }
 }
@@ -133,7 +136,7 @@ export async function verCopa(pool, { usuarioId = null, agora = new Date() }) {
        LEFT JOIN copa_votos v ON v.copa_id = j.copa_id AND v.fase = j.fase AND v.ordem = j.ordem AND v.usuario_id = $2
       WHERE j.copa_id = $1 ORDER BY j.fase, j.ordem`, [c.id, usuarioId]);
   const fase = Math.max(...rows.map((x) => x.fase));
-  return { copa: Number(c.id), fase, fase_nome: FASES[fase].nome, fecha_em: inicioDoDia(somaDias(c.inicio, FASES[fase].ate)), xp: { fase: XP.copa, campeao: XP.campeao }, campeao: camp || null,
+  return { copa: Number(c.id), fases: c.fases, fase, fase_nome: nomeFase(c, fase), fecha_em: inicioDoDia(fimFase(c, fase)), xp: { fase: XP.copa, campeao: XP.campeao }, campeao: camp || null,
     jogos: rows.map((x) => ({ fase: x.fase, ordem: x.ordem, a: { id: x.meme_a, titulo: x.ta || 'Meme' }, b: { id: x.meme_b, titulo: x.tb || 'Meme' }, meu: x.meu || null,
       ...(x.vencedor ? { vencedor: x.vencedor, pct_a: pct(x.votos_a, x.votos_b), acertou: x.meu ? x.meu === x.vencedor : null } : {}) })) };
 }
@@ -155,8 +158,12 @@ export async function verAno(pool, usuarioId, agora = new Date()) {
   ]);
   return { hoje: hojeEm(agora), recorde: r.recorde, partidas: r.partidas, dias };
 }
+// uma partida por dia: a segunda do mesmo dia não entra (duas abas, voltar a página); devolve o placar que já estava valendo
 export async function gravarAno(pool, usuarioId, { pontos, acertos }, agora = new Date()) {
   const antes = await verAno(pool, usuarioId, agora);
-  await pool.query('INSERT INTO ano_partidas (usuario_id, dia, pontos, acertos) VALUES ($1,$2,$3,$4)', [usuarioId, hojeEm(agora), pontos, acertos]);
-  return { ...(await verAno(pool, usuarioId, agora)), recorde_anterior: antes.recorde, novo_recorde: pontos > antes.recorde };
+  const entrou = await transacao(pool, async (cli) => {
+    await travarUsuario(cli, usuarioId);
+    return (await cli.query('INSERT INTO ano_partidas (usuario_id, dia, pontos, acertos) SELECT $1, $2::date, $3, $4 WHERE NOT EXISTS (SELECT 1 FROM ano_partidas WHERE usuario_id = $1 AND dia = $2::date)', [usuarioId, hojeEm(agora), pontos, acertos])).rowCount > 0;
+  });
+  return { ...(await verAno(pool, usuarioId, agora)), recorde_anterior: antes.recorde, novo_recorde: entrou && pontos > antes.recorde, ja_jogou: !entrou };
 }

@@ -38,8 +38,8 @@ const COM_DADOS = {
   desce: IDS.slice(5, 10).map((id, i) => ({ id, hoje: 0, ontem: 3 + i, total: 4 + i }))
 };
 
-async function abrir({ convidado = false, vp = { width: 390, height: 844 }, dados = COM_DADOS, sdSalvo = null } = {}) {
-  const ctx = await browser.newContext({ viewport: vp });
+async function abrir({ convidado = false, vp = { width: 390, height: 844 }, dados = COM_DADOS, sdSalvo = null, toque = false, rank = RANK } = {}) {
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: toque, isMobile: toque });
   await ctx.addInitScript(([c, sd]) => {
     try { if (c) localStorage.setItem("ns_convidado", "1"); if (sd) localStorage.setItem("ns_sd", sd); } catch (e) { /* sem storage */ }
   }, [convidado, sdSalvo]);
@@ -55,7 +55,7 @@ async function abrir({ convidado = false, vp = { width: 390, height: 844 }, dado
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
     if (p === "/api/eventos") return json(route, 202, { ok: true });
-    if (p === "/api/ranking") return json(route, 200, { metrica: "xp", itens: RANK });
+    if (p === "/api/ranking") return json(route, 200, { metrica: "xp", itens: rank });
     return json(route, 404, { erro: "não mockado" });
   });
   const page = await ctx.newPage();
@@ -156,3 +156,25 @@ test("calendário do 'Do acervo' mostra o ano inteiro, sem apóstrofo", opts, as
   assert.match(cal, /^Do acervo\d{4}(Hoje|há \d+ anos?)$/);
   await ctx.close();
 });
+
+// cargo dado (admin/moderador): escudo ao lado do nome, com o cargo no balão; a patente fica sozinha embaixo
+const EQUIPE = RANK.map((it, i) => ({ ...it, admin: i === 0, moderador: i === 1, apelido: i === 1 ? "um_apelido_bem_comprido_mesmo_30" : it.apelido }));
+for (const tema of ["light", "dark"]) {
+  test(`painel do ranking no celular (${tema}): tocar no escudo mostra o cargo sem abrir o perfil; tocar no nome abre`, opts, async () => {
+    const { ctx, page, erros } = await abrir({ vp: { width: 360, height: 740 }, toque: true, rank: EQUIPE });
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
+    await page.waitForSelector("#rkHome .cargo");
+    const l = await page.$$eval("#rkHome .rkh-i", (n) => n.slice(0, 3).map((x) => { const c = x.querySelector(".cargo"), b = x.querySelector("b").getBoundingClientRect(), p = x.querySelector(".selo-pat").getBoundingClientRect(), r = c && c.getBoundingClientRect(); return { cargo: c && c.getAttribute("aria-label"), aoLado: !c || (r.left >= b.right && r.width === 17 && r.right <= x.querySelector(".rkh-xp").getBoundingClientRect().left), embaixo: p.top >= b.bottom - 1 }; }));
+    assert.deepStrictEqual(l, [{ cargo: "Admin", aoLado: true, embaixo: true }, { cargo: "Moderador", aoLado: true, embaixo: true }, { cargo: null, aoLado: true, embaixo: true }]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem overflow horizontal");
+    const url = page.url();
+    await page.locator("#rkHome .cargo").nth(1).tap();
+    assert.strictEqual(await page.textContent(".cargo-dica"), "Moderador");
+    await page.waitForTimeout(300); assert.strictEqual(page.url(), url, "não abriu o perfil");
+    await page.waitForSelector(".cargo-dica", { state: "detached", timeout: 5000 });
+    await page.locator("#rkHome .rkh-i b").first().tap();
+    await page.waitForURL(/perfil\.html/);
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  });
+}

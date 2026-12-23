@@ -2,6 +2,7 @@
 // (O token fixo é "chave de emergência" e sai quando o login por patente entrar.)
 import { send, lerJson } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
+import { soltarFim } from '../lib/memes-db.js';
 import { transacao, carregarRegras, travarUsuario, criarRazao } from '../economia/servico.js';
 import { notificar, linkInterno } from '../lib/notificacoes.js';
 
@@ -73,12 +74,13 @@ export default function registrar(r) {
     const linkId = params[0];
     const { ok, statusAnterior, usuarioId } = await transacao(pool, async (cli) => {
       const { rows: [link] } = await cli.query(
-        'SELECT id, status, autor, usuario_id, meme_id FROM links_sugeridos WHERE id = $1 FOR UPDATE',
+        'SELECT id, status, autor, usuario_id, meme_id, yt FROM links_sugeridos WHERE id = $1 FOR UPDATE',
         [linkId]
       );
       if (!link) return { ok: false };
 
       const statusAnt = link.status;
+      if (st === 'aprovado') await soltarFim(cli, link.meme_id, link.yt);
       await cli.query('UPDATE links_sugeridos SET status = $1, revisado_em = now() WHERE id = $2', [st, linkId]);
 
       const autorUsuarioId = link.usuario_id || null;

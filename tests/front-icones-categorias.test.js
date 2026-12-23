@@ -25,7 +25,7 @@ let srv, browser, base;
 test.before(async () => { if (!chromium) return; srv = await servidor(); base = `http://127.0.0.1:${srv.address().port}`; browser = await chromium.launch(); });
 test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
 
-const CATS = ["Vídeos", "TV", "Música", "Cultura", "Zoeira", "Imagens", "Esportes", "LGBTQIAPN+", "Política"];
+const CATS = ["Vídeos", "TV", "Música", "Cultura", "Zoeira", "Imagens", "Esportes", "LGBTQIAPN+", "Política", "Games"];
 async function abrir(url) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 }, serviceWorkers: "block" });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());

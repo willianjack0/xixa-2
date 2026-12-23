@@ -136,6 +136,14 @@ test('memes: link do YouTube com minuto vira "inicio"; vertical; vídeo do X/Ins
     assert.equal(x.status, 422, ruim); assert.ok(x.json.campos.video_url);
   }
   for (const ruim of ['abc', -1, 90000, true]) assert.equal((await s.patch('/api/admin/memes/com-minuto', { inicio: ruim }, T)).status, 422, String(ruim));
+  // fim: o player para ali; sempre depois do começo, mesmo quando só um dos dois muda
+  const M = (c) => s.patch('/api/admin/memes/com-minuto', c, T);
+  assert.equal((await M({ inicio: 60, fim: '1:20' })).json.meme.fim, 80); assert.equal((await s.get('/api/memes/com-minuto')).json.fim, 80);
+  for (const c of [{ fim: 60 }, { inicio: 80 }, { inicio: 90, fim: 85 }]) { const r = await M(c); assert.equal(r.status, 422, JSON.stringify(c)); assert.match(r.json.campos.fim, /depois do começo/); }
+  assert.equal((await M({ fim: null, inicio: 90 })).status, 200); assert.equal((await M({ fim: '2:00' })).status, 200);
+  // outro vídeo aprovado para o meme: o fim era do vídeo antigo
+  const { soltarFim } = await import('../lib/memes-db.js'), fim = async () => (await s.get('/api/admin/memes/com-minuto', T)).json.fim;
+  await soltarFim(db.pool, 'com-minuto', 'dQw4w9WgXcQ'); assert.equal(await fim(), 120, 'mesmo vídeo: fica'); await soltarFim(db.pool, 'com-minuto', 'ZZZZZZZZZZZ'); assert.equal(await fim(), null);
   assert.equal((await s.patch('/api/admin/memes/com-minuto', { vertical: 'sim' }, T)).status, 422);
 });
 

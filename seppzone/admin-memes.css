@@ -43,8 +43,13 @@
 .ps-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:12px}
 .ps-item{display:flex;gap:14px;align-items:flex-start;margin:0}
 .ps-dados{flex:1;min-width:0}.ps-dados h3{overflow-wrap:anywhere}.ps-dados .acts{margin-top:8px}.ps-dados a.b{text-decoration:none}
-.ps-foto{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--sunk)}
-.ps-foto.prog{border-radius:12px;object-fit:contain;background:#fff}
+.ps-foto{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--sunk)}.ps-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.ps-foto.prog{border-radius:12px;background:#fff}.ps-foto.prog img{object-fit:contain}
+.ec-ver{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px;padding:18px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.ec-mold,.ec-mini{display:block;overflow:hidden;border-radius:50%;background:var(--line2)}.ec-mold img,.ec-mini img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.ec-mold{width:200px;height:200px;cursor:grab;touch-action:none;box-shadow:0 0 0 4px var(--panel),0 0 0 6px var(--line2)}.ec-mold.pega{cursor:grabbing}.ec-mold:focus-visible{outline:3px solid var(--brand);outline-offset:7px}
+.ec-mini{width:64px;height:64px}.ec-mold.prog{width:220px;height:140px;border-radius:14px;background:#fff}.ec-mini.prog{border-radius:12px;background:#fff}.ec-lado{display:grid;gap:6px;justify-items:center}
+.ec-z{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:20px;font-weight:700}.ec-z input{flex:1;min-width:0;min-height:32px;padding:0;accent-color:var(--brand)}
 .ps-foto.vazia{display:grid;place-items:center;font:700 26px Rajdhani,Inter,sans-serif;color:var(--mut-strong);border:2px dashed var(--line2)}
 .foto-prev{display:flex;align-items:center;gap:12px;margin-bottom:8px}.foto-prev img{width:110px;height:110px;object-fit:contain;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
 .ps-ms{list-style:none;margin:0;padding:0}.ps-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.ps-m a{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}

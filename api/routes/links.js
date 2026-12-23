@@ -5,6 +5,7 @@ import { VOTE_ID } from './votos.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { auditar } from '../lib/auditoria.js';
 import { segundosDoTempo } from '../lib/envios.js';
+import { soltarFim } from '../lib/memes-db.js';
 
 // minuto em que o vídeo começa (o site manda o que estava no ?t= do link colado); inválido ou zero = do começo
 const inicioDe = (v) => { const s = v === undefined || v === null || v === '' ? null : segundosDoTempo(typeof v === 'number' ? v : String(v)); return s ? s : null; };
@@ -67,6 +68,7 @@ export default function registrar(r) {
     if (!/^[\w-]{11}$/.test(yt)) return send(res, 422, { erro: 'Link do YouTube inválido.' });
     const { rows: [u] } = await pool.query('SELECT apelido FROM usuarios WHERE id = $1', [usuario.id]);
     try {
+      await soltarFim(pool, id, yt);
       await pool.query(
         `INSERT INTO links_sugeridos (meme_id, yt, inicio, autor, status, revisado_em) VALUES ($1,$2,$3,$4,'aprovado',now())
          ON CONFLICT (meme_id, yt) DO UPDATE SET status = 'aprovado', revisado_em = now(), inicio = EXCLUDED.inicio`, [id, yt, inicio, u.apelido]);

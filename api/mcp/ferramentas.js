@@ -4,7 +4,7 @@
 // - conferir_duplicado: confere memes e envios por mesmo vídeo, mesmo link, título igual ou parecido
 import { normalizarUrl, youtubeId } from '../lib/envios.js';
 import { maisParecidos, candidatosDoAcervo, candidatosDaFila } from '../lib/semelhantes.js';
-import { ID_MEME } from '../lib/acervo-validacao.js';
+import { ID_MEME, MAX_MIDIAS } from '../lib/acervo-validacao.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 
 export const RARIDADES_CARTA = ['Comum', 'Relevante', 'Raro', 'Relíquia', 'Lendário', 'Mítico'];
@@ -16,7 +16,7 @@ export const LIMITES = {
   youtube_id: '11 caracteres',
   titulo: 200,
   descricao: 2000,
-  midias_por_meme: 20
+  midias_por_meme: MAX_MIDIAS
 };
 
 export class ErroArgumento extends Error {
@@ -199,7 +199,7 @@ export async function obter_meme(pool, args = {}) {
   }
 
   const { rows: midias } = await pool.query(
-    `SELECT id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem
+    `SELECT id, tipo, caminho, nome, origem_url, credito_por, credito_url, largura, altura, ordem
        FROM midias WHERE meme_id = $1 ORDER BY ordem, id`,
     [args.id]
   );
@@ -210,6 +210,7 @@ export async function obter_meme(pool, args = {}) {
       id: Number(m.id),
       tipo: m.tipo,
       caminho: m.caminho,
+      nome: m.nome,
       url_publica: '/' + m.caminho,
       origem_url: m.origem_url,
       credito_por: m.credito_por,
