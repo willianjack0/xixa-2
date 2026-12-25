@@ -35,7 +35,11 @@ function lerCadastro(b, criando) {
     else dados.foto_ajuste = JSON.stringify({ x: a.x, y: a.y, z: a.z }); // coluna jsonb
   } else if (!criando && dados.foto !== undefined) dados.foto_ajuste = null; // foto trocada: o ajuste da antiga não serve
   if (b.redes !== undefined) { const r = lerRedes(b.redes); if (r.erro) erros.redes = r.erro; else dados.redes = JSON.stringify(r.redes); } // coluna jsonb
-  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_ajuste', 'foto_credito_por', 'foto_credito_url', 'redes'];
+  if (b.faleceu_em !== undefined) {
+    const v = b.faleceu_em === '' ? null : b.faleceu_em, d = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null;
+    if (v !== null && (!d || Number.isNaN(+d) || d.toISOString().slice(0, 10) !== v || v < '1500-01-01' || +d > Date.now())) erros.faleceu_em = 'data inválida ou no futuro'; else dados.faleceu_em = v;
+  }
+  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_ajuste', 'foto_credito_por', 'foto_credito_url', 'redes', 'faleceu_em'];
   return { dados, erros, desconhecidos: Object.keys(b).filter((k) => !conhecidos.includes(k)) };
 }
 async function corpo(req, res) {

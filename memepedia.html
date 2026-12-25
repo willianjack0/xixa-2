@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemc"></script>
-<script src="gate.js?v=20261231zzzzzzemc"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemc"></script>
+<script src="erros-site.js?v=20261231zzzzzzemd"></script>
+<script src="gate.js?v=20261231zzzzzzemd"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemd"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,10 +34,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemc">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemc">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemc">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemd">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemd">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemd">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemd">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 .wk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:22px 22px 60px}
@@ -163,6 +163,9 @@
 .wk-foto{display:grid;place-items:center;padding:22px 14px 6px}
 .wk-foto .ps-av{width:170px;height:170px;box-shadow:0 0 0 4px var(--panel),0 0 0 6px var(--line2)}.wk-foto .ps-av.prog{width:100%;max-width:240px;height:auto;aspect-ratio:16/9;border-radius:14px}.wk-foto .ps-av.prog .ps-bl{filter:blur(12px) saturate(1.15) brightness(.82)}
 .wk-pbox h3{font-size:18px}
+/* pessoa falecida */
+.wk-mem{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 14px 10px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--sunk);color:var(--mut-strong);font-size:13px;line-height:1.35;text-align:center}
+.wk-mem b{display:inline-flex;align-items:center;gap:6px;color:var(--txt);font-size:14px}.wk-mem svg{width:18px;height:18px;flex:none}
 /* redes sociais oficiais: na cor do site; com o mouse ou o foco, na cor da rede */
 .wk-redes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 14px 10px;padding:0;list-style:none}
 .wk-redes a{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:var(--sunk);color:var(--txt);transition:background .15s,color .15s,border-color .15s}
@@ -191,16 +194,16 @@
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231zzzzzzemc"></script>
-<script src="patentes.js?v=20261231zzzzzzemc"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemc"></script>
-<script src="conquistas.js?v=20261231zzzzzzemc"></script>
-<script src="personalidades.js?v=20261231zzzzzzemc"></script>
+<script src="common.js?v=20261231zzzzzzemd"></script>
+<script src="patentes.js?v=20261231zzzzzzemd"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemd"></script>
+<script src="conquistas.js?v=20261231zzzzzzemd"></script>
+<script src="personalidades.js?v=20261231zzzzzzemd"></script>
 <script src="redes-sociais.js?v=1"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzzzzzemc"></script>
-<script src="viewer.js?v=20261231zzzzzzemc"></script>
-<script src="alertas.js?v=20261231zzzzzzemc"></script>
+<script src="player.js?v=20261231zzzzzzemd"></script>
+<script src="viewer.js?v=20261231zzzzzzemd"></script>
+<script src="alertas.js?v=20261231zzzzzzemd"></script>
 <script>
 renderHeader("memepedia",{sub:menuSite()});
 setSubOn("wiki");renderWallet();
@@ -268,6 +271,9 @@ function paginaGrupo(g){const l=paginas(g);if(!l.length)return home();document.t
 // seções da página: as mesmas do verbete, com o título certo para gente e para programa
 const CAMPOS_PES=[["origem","Quem é","Quem é a pessoa e de onde ela surgiu."],["porque","Por que virou meme ambulante","O que faz tudo dela virar meme."],["hoje","Onde está hoje","O que ela faz hoje."],["curiosidades","Curiosidades","Bastidores, bordões, homenagens."]];
 const CAMPOS_PROG=[["origem","O que é","Canal, época e quem fazia o programa."],["porque","Por que virou meme","O que fez os quadros viralizarem."],["hoje","Onde está hoje","O que aconteceu com o programa e o elenco."],["curiosidades","Curiosidades","Bastidores, bordões, quadros."]];
+// pessoa falecida (data no cadastro do painel): "Em memória" embaixo do nome
+const emMemoria=p=>{const d=p.tipo==="pessoa"&&/^\d{4}-\d{2}-\d{2}$/.test(p.faleceu_em||"")?new Date(p.faleceu_em+"T12:00:00Z"):null;
+  return d&&!isNaN(d)?`<p class="wk-mem"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2 2.4 3 4 3 5.50a3 3 0 0 1-6 0C9 6 10 4.400 12 2z" fill="#f5a623"/><path d="M8.500 12.500h7V21h-7zM6 22h12M12 10.500v2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Em memória</b><span>Faleceu em <time datetime="${p.faleceu_em}">${d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time></span></p>`:""};
 function pagina(p,veio){
   const prog=Pers.ehPrograma(p),ms=memesDe(p),n=ms.length,g=prog?"programas":"pessoas",anosM=ms.map(m=>+m.y).filter(Boolean),de=Math.min(...anosM),ate=Math.max(...anosM),nome=escapeHtml(p.nome);
   document.title=p.nome+" · Memepédia";
@@ -279,7 +285,7 @@ function pagina(p,veio){
     <div class="wk-art"><div>${secs}
       <section class="wk-sec" id="s-memes"><h2>Memes ${prog?"do programa":"de "+nome}</h2>${n?`<div class="wk-rel">${ms.slice(0,6).map(cartaoMeme).join("")}</div>${n>6?`<button type="button" class="wk-btn wk-mais" data-todos>Ver todos os ${n} memes</button>`:""}`:`<p class="vz">Ainda não tem nenhum meme aqui. Mande o primeiro!</p>`}</section></div>
       <aside class="wk-box wk-pbox"><div class="wk-foto">${Pers.avatar(p)}</div>
-        <h3>${nome}</h3>${p.tipo==="pessoa"?Redes.linha(p.redes,p.nome):""}<dl><dt>Tipo</dt><dd>${Pers.TIPO[p.tipo]}</dd><dt>Memes</dt><dd>${n}</dd>${anosM.length?`<dt>Anos</dt><dd>${de===ate?de:de+" a "+ate}</dd>`:""}${p.foto&&p.foto_credito_por?`<dt>${prog?"Imagem":"Foto"}</dt><dd>${/^https?:/.test(p.foto_credito_url||"")?`<a href="${escapeHtml(p.foto_credito_url)}" target="_blank" rel="noopener">${escapeHtml(p.foto_credito_por)}</a>`:escapeHtml(p.foto_credito_por)}</dd>`:""}</dl>
+        <h3>${nome}</h3>${emMemoria(p)}${p.tipo==="personagem"?"":Redes.linha(p.redes,p.nome)}<dl><dt>Tipo</dt><dd>${Pers.TIPO[p.tipo]}</dd><dt>Memes</dt><dd>${n}</dd>${anosM.length?`<dt>Anos</dt><dd>${de===ate?de:de+" a "+ate}</dd>`:""}${p.foto&&p.foto_credito_por?`<dt>${prog?"Imagem":"Foto"}</dt><dd>${/^https?:/.test(p.foto_credito_url||"")?`<a href="${escapeHtml(p.foto_credito_url)}" target="_blank" rel="noopener">${escapeHtml(p.foto_credito_por)}</a>`:escapeHtml(p.foto_credito_por)}</dd>`:""}</dl>
         ${n?`<button type="button" class="wk-play" data-todos>${icon("album","in")}Ver todos os memes</button>`:""}
         <a class="wk-lnk wk-env" href="index.html#send/${p.id}">${icon("send","in")}<span>Enviar meme ${prog?"do programa":"de "+nome}</span></a>
         <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link da página</span></button></aside></div>`;

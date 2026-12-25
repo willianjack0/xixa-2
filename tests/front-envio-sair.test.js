@@ -62,6 +62,19 @@ test("envio sem nada preenchido fecha direto (o ano que já vem da página não 
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("Esc e X logo depois de \"Continuar preenchendo\" perguntam de novo, mesmo antes de o navegador desenhar o próximo quadro", opts, async () => {
+  const { ctx, page, erros } = await abrir(); await form(page); await page.fill("#sN", "Meme quase pronto");
+  for (const sair of ["esc", "x"]) {
+    await page.click(X); await page.waitForSelector("#envSair[open]");
+    // tudo na mesma tarefa: a pergunta fechou, mas o evento "close" dela ainda não chegou
+    const abertas = await page.evaluate((s) => { document.querySelector("[data-fica]").click(); if (s === "x") document.querySelector("#box .xclose").click(); else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); return document.querySelectorAll("#envSair[open]").length; }, sair);
+    assert.strictEqual(abertas, 1, sair); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.strictEqual(await page.locator("#envSair").count(), 1); assert.strictEqual(await page.evaluate(() => document.activeElement.hasAttribute("data-fica")), true, "o foco fica na pergunta nova");
+    await page.click("[data-fica]"); await page.waitForSelector("#envSair", { state: "detached" }); assert.strictEqual(await page.inputValue("#sN"), "Meme quase pronto");
+  }
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
 test("envio aberto por cima do player em outra página: o X de fora também pergunta", opts, async () => {
   const { ctx, page, erros } = await abrir("/linha-do-tempo.html"); await page.waitForFunction(() => typeof abrirEnvioAqui === "function");
   await page.evaluate(() => abrirEnvioAqui("")); await page.waitForSelector(".env-pop.ok", { timeout: 20000 }); const f = await (await page.$(".env-pop iframe")).contentFrame();

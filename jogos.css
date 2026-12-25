@@ -13,7 +13,7 @@
 /* carregando: o desenho vem da abertura do site (estilo no index.html); aqui só o lugar e o texto */
 .jg-caixa{position:relative}
 .jg-abre{position:absolute;inset:0;z-index:5;display:grid;place-items:center;container-type:size;overflow:hidden;border-radius:26px}
-.jg-abre>p{position:absolute;left:0;right:0;top:calc(50% + min(11cqw,54px));margin:0;text-align:center;font:700 17px/1.2 Inter,sans-serif;color:#0b3f5e}:root[data-theme="dark"] .jg-abre>p{color:#dff1ff}
+.jg-abre>p{position:absolute;left:0;right:0;top:calc(50% + min(19cqw,98px));margin:0;text-align:center;font:700 17px/1.2 Inter,sans-serif;color:#0b3f5e}:root[data-theme="dark"] .jg-abre>p{color:#dff1ff}
 .jg-carga{display:grid;place-content:center;gap:12px;justify-items:center;height:100%;min-height:inherit;text-align:center;font-weight:700}
 .jg-img{position:relative;overflow:hidden;background:#0b1626}.jg-img>img{display:block;width:100%;height:100%;object-fit:cover}.jg-img.solta>img:first-child{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);filter:blur(16px) brightness(.6)}.jg-img.solta>img+img{position:relative;object-fit:contain}
 .jg-play{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;background:#0000!important}.jg-play span{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:#fff;color:#0a6a9a;box-shadow:0 8px 26px #0007;transition:transform .15s}.jg-play:hover span{transform:scale(1.08)}.jg-play svg{width:38px;height:38px}
