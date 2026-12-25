@@ -1,4 +1,5 @@
-// Página 404 ("Onde é que eu tô? Será que tô na Lagoinha?"): nginx usa a página, sem login não redireciona, botões, 44px, fonte, contraste e sem overflow.
+// Página 404 ("Purgatório das páginas": Céu e Inferno com a rachadura no meio): nginx usa a página, sem login não redireciona, botões, 44px, fonte,
+// contraste, sem overflow, a rachadura que segue o mouse e o gatinho de quem navega nos dois lados.
 // Roda com arquivo explícito: node --test tests/front-404.test.js (precisa do Playwright; sem ele os testes são pulados).
 const test = require("node:test");
 const assert = require("node:assert");
@@ -75,7 +76,7 @@ async function abrir(vp, { tema = "light", logado = false, gato = null, ctxPront
   page.on("pageerror", (e) => erros.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|fonts\.g/.test(m.text())) erros.push("console: " + m.text()); });
   await page.goto(base + "/404.html");
-  await page.waitForSelector(".e4 h1");
+  await page.waitForSelector("#p4 h1");
   await page.waitForTimeout(400);
   return { ctx, page, erros };
 }
@@ -92,9 +93,15 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
   for (const tema of ["light", "dark"]) {
     test(`404 ${vp.width}px (${tema}): texto, botões 44px com destino, fonte >= 12px, contraste e sem overflow`, opts, async () => {
       const { ctx, page, erros } = await abrir(vp, { tema });
-      assert.match(await page.$eval(".e4 h1", (e) => e.textContent), /Onde é que eu tô\?\s*Será que tô na Lagoinha\?/);
-      const bts = await page.$$eval(".e4-bt", (l) => l.map((a) => ({ t: a.textContent.trim(), href: a.getAttribute("href"), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width })));
-      assert.deepStrictEqual(bts.map((b) => b.href), ["index.html", "memepedia.html", "linha-do-tempo.html"]);
+      assert.match(await page.$eval("#p4 h1", (e) => e.textContent), /Onde é que eu tô\?\s*Não, você não está na Lagoinha, e sim no Purgatório\./);
+      const bts = await page.$$eval("#p4-ceu .p4-bts a", (l) => l.map((a) => ({ t: a.textContent.trim(), href: a.getAttribute("href"), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width })));
+      assert.deepStrictEqual(bts.map((b) => b.href), ["linha-do-tempo.html", "memepedia.html", "index.html", "linha-do-tempo.html#1995%E2%80%931999", ...["2000", "2010", "2020"].map((a) => "linha-do-tempo.html#" + a)]);
+      assert.strictEqual(await page.$$eval("h1", (l) => l.length), 1);
+      // as três fileiras têm a mesma largura
+      const L = await page.evaluate(() => { const f = (s) => { const r = [...document.querySelectorAll("#p4-ceu " + s)].map((e) => e.getBoundingClientRect()); return [Math.min(...r.map((x) => x.left)), Math.max(...r.map((x) => x.right))].map(Math.round).join(); }; return [f(".p4-b a:not(.p4-sobe)"), f(".p4-sobe"), f(".p4-d a")]; });
+      assert.strictEqual(new Set(L).size, 1, L.join(" | "));
+      // nada desenhado por cima deles (nuvem da frente)
+      assert.ok(await page.$$eval("#p4-ceu .p4-bts a", (l) => l.every((a, i) => { const r = a.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.bottom - 4); return r.bottom > innerHeight || !!e && e.closest("a") && e.closest(".p4-bts") })));
       for (const b of bts) assert.ok(b.h >= 44 && b.w >= 44, JSON.stringify(b));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem overflow horizontal");
       const miudos = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => !e.closest("[aria-hidden=true]") && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.className));
@@ -130,9 +137,11 @@ test("404: o gatinho é o avatar de quem está logado e já aparece atualizado n
   let { ctx, page, erros } = await abrir({ width: 1280, height: 900 }, { logado: true, gato: g1 });
   await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true);
   const norm = (h) => h.replace(/\bg\d+/g, "g"); // ids dos gradientes mudam a cada desenho
-  const svg = async (o) => norm(await page.evaluate((o) => { const d = document.createElement("div"); d.innerHTML = catSVG(o); return d.innerHTML; }, o));
+  const svg = async (o) => norm(await page.evaluate((o) => { const d = document.createElement("div"); d.innerHTML = gatoSemFundo(o); return d.innerHTML; }, o));
   const atual = async () => norm(await page.$eval("#gato", (e) => e.innerHTML));
   assert.strictEqual(await atual(), await svg(g1));
+  assert.strictEqual(norm(await page.$eval("#gatoInf", (e) => e.innerHTML)), await svg(g1), "o do Inferno é o mesmo");
+  assert.strictEqual(await page.$$eval("#gato rect[width='200'][height='200']", (l) => l.length), 0, "sem o fundo do avatar");
   assert.notStrictEqual(await svg(g1), await svg({ fur: 1, pat: 1, eye: 1, acc: 3, clo: 0, bg: 0 }));
   await page.close();
   // trocou o avatar: na próxima 404 já vem o novo (e o guardado aparece antes da sessão carregar)
@@ -146,7 +155,25 @@ test("404: o gatinho é o avatar de quem está logado e já aparece atualizado n
   await page.waitForSelector(".account-login");
   assert.strictEqual(await atual(), await svg({ fur: 1, pat: 1, eye: 1, acc: 3, clo: 0, bg: 0 }));
   assert.strictEqual(await page.evaluate(() => localStorage.getItem("ns_gato404")), null);
-  assert.strictEqual(await page.$$eval(".rays,.rays-wrap", (l) => l.length), 0, "sem os raios próprios da 404: fica o fundo do site");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+const corte = (page) => page.evaluate(() => { const l = document.getElementById("p4-inf").style.clipPath.match(/-?[\d.]+px -?[\d.]+px/g).slice(0, 15).map((p) => p.split(" ").map(parseFloat)); const x = l.map((p) => p[0]); return { x: x.reduce((a, b) => a + b) / 15, y0: l[0][1], y1: l[14][1], meio: parseFloat(getComputedStyle(document.getElementById("p4")).getPropertyValue("--gx")), l: l }; });
+const ate = async (page, ok, msg) => { for (let i = 0; i < 80; i++) { if (ok((await corte(page)).x)) return; await page.waitForTimeout(150); } assert.fail(msg); };
+test("404 no computador: a rachadura gruda no mouse, abre o Inferno ou o Céu, o botão do lado aberto funciona e ela volta ao meio", opts, async () => {
+  const { ctx, page, erros } = await abrir({ width: 1366, height: 768 });
+  const a = await corte(page); assert.ok(Math.abs(a.x - a.meio) < 25, "começa no gatinho"); assert.ok(a.y1 > 600, "de pé");
+  await page.mouse.move(250, 300); await page.waitForTimeout(500); assert.ok(Math.abs((await corte(page)).x - a.x) < 5, "longe dela, não se mexe");
+  await page.mouse.move(a.meio, 300, { steps: 6 }); await page.mouse.move(200, 160, { steps: 10 }); await ate(page, (x) => x < 290, "abriu o Inferno"); assert.ok(await page.evaluate(() => { const r = document.querySelector("#p4-ceu .p4-sobe").getBoundingClientRect(); return document.elementFromPoint(r.right - 20, r.top + 20).closest("#p4-inf a.p4-sobe") && document.querySelector("#p4-inf .p4-sobe").innerText.includes("Fugir"); }));
+  await page.mouse.move(1300, 160, { steps: 10 }); await ate(page, (x) => x > 1230, "abriu o Céu");
+  await page.mouse.move(700, 20); await ate(page, (x) => Math.abs(x - a.meio) < 25, "voltou");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+test("404 no celular: rachadura deitada e parada, sem o aviso do mouse; teclado só passa pelos botões do Céu e o foco aparece", opts, async () => {
+  const { ctx, page, erros } = await abrir({ width: 390, height: 844 });
+  const a = await corte(page); assert.ok(a.l[14][0] - a.l[0][0] > 390 && Math.abs(a.y1 - a.y0) < 90, "deitada"); await page.waitForTimeout(400); assert.deepStrictEqual((await corte(page)).l, a.l);
+  assert.ok(await page.$eval("#p4-dica", (e) => e.hidden)); assert.ok(await page.$$eval("#p4-inf a", (l) => l.length === 7 && l.every((x) => x.tabIndex === -1)));
+  await page.focus("#p4-ceu .p4-bts a"); await page.keyboard.press("Tab"); assert.strictEqual(await page.$$eval("#p4-inf .p4-foco", (l) => l.length), 1);
+  assert.deepStrictEqual(erros, []); await ctx.close();
 });

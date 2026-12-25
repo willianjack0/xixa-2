@@ -243,6 +243,8 @@ O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga 
 | `GET /api/memes` (campo `etiquetas`) | `copa:2026` = campeão da Copa dos Memes 2026; `juizo:2026` = sobreviveu ao Juízo Final 2026 (mais votos SALVO). |
 | `GET /api/jogos/ano` 🔒 | Que ano foi isso?: só o recorde e o melhor de cada dia da própria pessoa. |
 | `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Uma por dia: a segunda do mesmo dia não entra e volta com `ja_jogou: true`. Não paga XP. |
+| `GET /api/novidades` | Números das “Boas novas” e da lista “Novidades”: `dias` (memes por dia desde 01/12/2026, no fuso do Brasil), os 3 mais novos, `tem` (novidades que já existem neste ambiente) e, com login, `conta` (criação, última visita antes de hoje e até 3 avisos não lidos desde então). |
+| `GET /api/novidades/memes?dia=AAAA-MM-DD` | Os memes que entraram naquele dia (até 300). Dia inválido = `400`. |
 
 ## Página de cada meme e mapa do site
 
@@ -335,7 +337,8 @@ Ações no log: `memepedia.direto` (com `origem: "painel"`), `memepedia.moderar`
 **Equipe do site** (migração 019, tabela `equipe` pelo **ID do Discord**, que não muda; o apelido muda e pode ser pego por outro):
 - Papel da equipe (`moderador`) aplicado **uma vez** (na migração para quem já tem conta, ou no 1º login). Só sobe quem está como `usuario`; depois, quem decide é o admin.
 - `patente_fixa`: patente mostrada sem o XP (vale a maior entre a do XP e a fixa) em `/api/eu`, carteira, perfil e ranking; conta para `exigePatente`. Não dá XP nem moedas.
-- `edita_direto` (ou papel moderador/admin): `POST /api/memepedia/direto` `{ id, campo, texto, fonte? }` e `POST /api/links/direto` `{ id, yt }` (🔒, `X-CSRF`) entram **publicados**, sem fila; autor = apelido da conta; `403` para os demais. Não dá XP (por enquanto). `GET /api/eu` devolve `edita_direto`.
+- `edita_direto` (ou papel moderador/admin): `POST /api/memepedia/direto` `{ id, campo, texto, fonte? }` e `POST /api/links/direto` `{ id, yt }` (🔒, `X-CSRF`) entram **publicados**, sem fila; autor = apelido da conta; `403` para os demais. O texto não dá XP; o link dá (abaixo). `GET /api/eu` devolve `edita_direto`.
+- **Prêmio de quem põe direto:** meme no ar criado pelo painel ou pela chave MCP = 25 XP (`xp_ganho.meme_direto`) e as moedas de `envio_aprovado` (25), para quem criou; admin que manda pela fila ganha os mesmos 25 XP em vez de 50 (rascunho só paga ao publicar); link de vídeo posto ou trocado em meme de outra pessoa = o mesmo de `link_antigo`. Uma vez por pessoa e meme (`api/economia/equipe.js`). Os memes postos antes disso foram pagos pela migração 093, pelo log de auditoria, com teto de 1.000 XP por pessoa (os memes seguintes não têm teto). O texto direto na Memepédia não dá XP para ninguém.
 
 ## Testes
 

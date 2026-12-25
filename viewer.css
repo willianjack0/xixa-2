@@ -27,6 +27,9 @@ body.vw-open{overflow:hidden}
 .vw .lbx .in{display:flex;gap:6px;margin-top:6px}.vw .lbx input{flex:1;padding:5px 7px;border:1px solid #aaa;font:inherit;font-size:12px}
 .vw .lbx button{padding:5px 12px;border:1px solid #999;background:#eee;cursor:pointer;font-size:12px}
 .vw .lbx .chk{margin-top:6px;font-size:12px}
+/* vídeo de rede que não abre: a última coisinha da janela, bem discreta. No celular a área de toque é de 44 px, mas a margem negativa não deixa ocupar espaço */
+.vw .vna{margin-top:6px;font-size:11px;line-height:20px;opacity:.72}.vw .vna button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.vw .vna button:hover{text-decoration:underline;text-underline-offset:2px}.vw .vna:hover{opacity:1}.vw .vna button:focus-visible{outline:2px solid #ffbf00;outline-offset:2px;border-radius:3px}
+@media(max-width:760px){.vw .vna{margin-top:13px}.vw .vna button{min-height:44px;margin:-12px 0;padding-right:14px}}
 .vw .stars{display:flex;align-items:center;gap:1px}
 .vw .stars button{width:20px;height:20px;padding:0;color:#ccc;cursor:pointer;background:none;border:0}
 .vw .stars button .ico{width:20px;height:20px;fill:currentColor;stroke:#b8860b;stroke-width:1}
@@ -1115,18 +1118,10 @@ body.vw-open{overflow:hidden}
 :root[data-theme="dark"] :is(.vsh-e1,.vsh-e2,.vsh-e3,.vsh-e4){--b:#232323;--f:#eee;--s:#aaa;--a:#8ab4ff;--h:#333;--l:#444}
 .cdn-ic .cdo-18b{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font:900 24px/1 Inter,sans-serif!important;color:#fff!important;letter-spacing:-.5px}
 
-/* ---- admin: ajustar o recorte do vídeo do X (post oficial recortado no player) ---- */
-.xaj-ov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.6);overflow:auto}
-.xaj{width:min(620px,100%);max-height:calc(100vh - 28px);overflow:auto;background:var(--panel,#fff);color:var(--txt,#111);border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px #0007;font:14px Inter,system-ui,sans-serif}
-.xaj-x{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--panel2,#eee);color:inherit;font-size:20px;line-height:1;cursor:pointer}
-.xaj-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.xaj-h h2{margin:0;font-size:18px}
-.xaj-d{margin:6px 0 12px;color:var(--mut,#666)}
-.xaj-bts{display:flex;flex-wrap:wrap;gap:8px}.xaj-m{min-height:18px;color:var(--mut,#666);font-size:13px}
 /* aviso "por que este vídeo aparece assim" (vídeo do X recortado) */
 .xav{margin:10px 0;padding:8px 12px;border-radius:10px;background:rgba(127,127,127,.12);font:13px/1.45 Arial,sans-serif;color:inherit}
 .xav summary{cursor:pointer;font-weight:bold;display:flex;align-items:center;gap:6px;list-style:none}.xav summary::-webkit-details-marker{display:none}
 .xav a{color:#1d9bf0}.xav summary svg{width:15px;height:15px;flex:none}.xav p{margin:8px 0 0;opacity:.9}
-.xaj-ex{margin:6px 0;font-size:13px;line-height:1.45;opacity:.9}
 
 /* enviar meme por cima do player, na mesma tela */
 .env-pop{position:fixed;inset:0;z-index:95;background:#050b16b8;display:grid;place-items:center}
@@ -1135,7 +1130,13 @@ body.vw-open{overflow:hidden}
 .env-pop p{color:#fff;font:700 16px Inter,sans-serif}
 .env-popx{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1420;border:0;cursor:pointer;box-shadow:0 4px 14px #0006}
 .env-popx .ico{width:20px;height:20px}
-.igb i[data-act=coment],.ti i[data-act=coment]{cursor:pointer}
+.igb i[data-act=coment],.ti i[data-act=coment],i.psh{cursor:pointer}
+/* redes de foto: comentar, compartilhar e salvar do mesmo tamanho do coração, com área de toque de 44px sem empurrar os vizinhos */
+.igb>i,.ti>i,i.psh{position:relative;display:inline-grid;place-items:center}
+.igb i[role=button]::after,.ti i[role=button]::after,i.psh::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;translate:-50% -50%}
+.whb i.psh .ico,.pnt i.psh .ico{width:24px;height:24px}
+i.psh:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.pac{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}.gb .pac{margin-bottom:8px}.gb .pac .plk{margin-bottom:0}
 
 /* ---------- versões de um meme de imagem (viewer.js, montarVersoes) ---------- */
 .vs-cx{position:relative;overflow:hidden;max-width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.vw-win img.vs-base{visibility:hidden}.fks .vs-cx{width:fit-content}.whc .vs-cx{border-radius:4px}
@@ -1193,6 +1194,8 @@ body.vw-open{overflow:hidden}
 :root[data-theme="dark"] :is(.vv-e0,.vv-e1) .vv-h{background:#2a2a2a;color:#eaeaea}:root[data-theme="dark"] :is(.vv-e0,.vv-e1) .vv-i b{color:#8ab4ff}:root[data-theme="dark"] .vv-e0{background:#1f1f1c;color:#eee}
 .vv.vv-e9{width:auto;margin:10px 14px}
 .vv-pe{display:flex;flex-wrap:wrap;gap:8px}.vv-pe .vv-de{margin:0}
+a.vv-i{color:inherit!important;text-decoration:none}.vv-todas .vv-c{display:grid;place-items:center;background:#8883;border:2px dashed currentColor;box-sizing:border-box}.vv-todas strong{font:800 22px/1 Arial,sans-serif}
+.vv-pe>:is(.vv-h,.vv-l){flex:1 1 100%;min-width:0;margin:0}.vv-pe .vv-i{width:92px}.vv-pe .vv-c{height:142px}.vv-pe .vv-i b{font-size:12.5px}
 .tkr.vv-rail{bottom:96px;gap:8px}.vv-abre{border:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}.vv-abre .ico{width:26px;height:26px}
 .vv-folha{position:absolute;inset:auto 0 0;z-index:12;box-sizing:border-box;max-height:72%;display:flex;flex-direction:column;padding:12px 14px 14px;border-radius:16px 16px 0 0;background:#161616;color:#fff;font:14px/1.3 Inter,sans-serif;text-align:left}.vv-folha[hidden]{display:none}.vv-folha header{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;padding:0;background:none;border:0;height:auto;position:static}.vv-folha header button{width:40px;height:40px;border:0;border-radius:50%;background:#fff2;color:#fff;font-size:20px;cursor:pointer}
 .vv-folha .vv-l{flex-direction:column;align-items:stretch;gap:2px;overflow:hidden auto;overscroll-behavior:contain}.vv-folha .vv-i{display:grid;grid-template-columns:54px minmax(0,1fr);gap:1px 11px;width:100%;padding:6px 0}.vv-folha .vv-c{grid-row:1/4;width:54px;height:68px;overflow:visible}.vv-folha .vv-c em{left:65px;top:auto;bottom:0;background:#fff3;white-space:nowrap}.vv-folha .vv-c i{display:none}.vv-folha .vv-i b{margin:0;align-self:end}.vv-folha .vv-i[aria-current] b{color:#ff6b81}.vv-folha .vv-i[aria-current] b::after{content:" · tocando";font-weight:500}

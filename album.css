@@ -403,7 +403,7 @@ body.mesa-on{overflow:hidden}
 .mesa-nav .mbt{font-size:20px}
 .mesa .dica{display:none;margin:0;color:#fff;font:600 13px Inter,sans-serif;text-shadow:0 1px 3px #000a}
 @media (orientation:portrait) and (max-width:760px){.mesa .dica{display:block}}
-.livro{position:relative;width:min(96vw,calc((100vh - 150px)*1.48),1500px);width:min(96vw,calc((100dvh - 150px)*1.48),1500px);aspect-ratio:6/4.05;display:grid;grid-template-columns:1fr 1fr;perspective:4600px;filter:drop-shadow(0 26px 30px #0007);touch-action:pan-y}
+.livro{position:relative;width:min(96vw,calc((100vh - 150px)*1.48),1500px);width:min(96vw,calc((100dvh - 150px)*1.48),1500px);aspect-ratio:6/4.05;display:grid;grid-template-columns:1fr 1fr;perspective:4600px;border-radius:6px;box-shadow:0 24px 34px #0006;touch-action:pan-y}
 .livro .lado{position:relative;min-width:0}
 .livro .pg{height:100%;border-radius:0;padding:5% 6% 4%}
 .livro .lado.e .pg{border-radius:6px 0 0 6px}.livro .lado.d .pg{border-radius:0 6px 6px 0}
@@ -428,18 +428,20 @@ body.mesa-on{overflow:hidden}
 .livro .pg.fim{display:grid;place-items:center;text-align:center;font:400 clamp(14px,5cqi,28px)/1.3 "Lilita One",sans-serif;color:#3d73b5}
 /* em telas pequenas o livro fica miúdo: o que não cabe some (o número da vaga e a figurinha continuam) */
 @container (max-width:300px){.livro .fig .rar,.livro .slot .nm,.livro .pg .ahead .pr{display:none}}
-/* folha molinha: tiras encadeadas que dobram em sequência */
+/* folha molinha: tiras lado a lado que dobram em sequência (só transform e opacity mudam durante a virada) */
 .mola{position:absolute;top:0;bottom:0;width:50%;z-index:8;transform-style:preserve-3d;pointer-events:none}
 .mola.prox{left:50%}.mola.ant{left:0}
-.tira{position:absolute;top:0;bottom:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.tira{position:absolute;top:0;bottom:0;will-change:transform;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
 /* no livro as figurinhas já estão coladas: sem a animação de "distribuir" (ela repetia a cada virada e dentro da folha que vira) */
 .livro .slot{animation:none}
-.mola.prox .tira{transform-origin:left center}.mola.ant .tira{transform-origin:right center}
-.tira>.cara{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mola.prox .tira{left:0;transform-origin:left center}.mola.ant .tira{right:0;transform-origin:right center}
+.tira>.cara{position:absolute;inset:0;overflow:hidden;will-change:opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tira>.cara.v{transform:rotateY(180deg)}
 .tira>.cara>.pgw{position:absolute;top:0;bottom:0}
 .tira>.cara>.pgw>.pg{height:100%;border-radius:0}
-.tira>.cara>i{position:absolute;inset:0;pointer-events:none}
+.tira>.cara>i{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:opacity}
+.tira>.cara>.se{background:linear-gradient(90deg,#000,#0000)}.tira>.cara>.sd{background:linear-gradient(90deg,#0000,#000)}
+.mola .pg *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.fig.foil .art::after{animation:none}.fig{transition:none}}
 @media(max-width:720px){
   .album{padding:0}
@@ -512,16 +514,17 @@ body.mesa-on{overflow:hidden}
 .mola.uma1{left:0;width:100%}
 .mola.uma1 .tira>.cara>.pgw>.pg{border-radius:0}
 .pg.verso{height:100%;background-color:var(--papel)}
-.sombra1{position:absolute;top:0;bottom:0;right:0;width:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,#0000,#0000002e 70%,#00000014)}
+.sombra1{position:absolute;inset:0;opacity:0;transform:scaleX(0);transform-origin:right center;will-change:transform,opacity;pointer-events:none;background:linear-gradient(90deg,#0000,#0000002e 70%,#00000014)}
 /* deitado (altura pequena): sem barras em cima e embaixo, o livro usa a altura toda e as setas ficam dos lados */
 @media (orientation:landscape) and (max-height:500px){
-  .mesa{padding:6px 64px;gap:0}
-  .mesa-top{position:absolute;top:6px;right:8px;z-index:9}
-  .mesa-top .mbt{padding:0 12px;font-size:13px}
-  .mesa-nav{position:absolute;inset:0;justify-content:space-between;padding:0 8px;pointer-events:none}
+  /* --el e --er: espaço da câmera e dos cantos do celular. O fundo passa por baixo; botões e livro não */
+  .mesa{--el:env(safe-area-inset-left,0px);--er:env(safe-area-inset-right,0px);padding:6px calc(64px + var(--er)) 6px calc(64px + var(--el));gap:0}
+  .mesa-top{position:absolute;top:10px;right:calc(8px + var(--er));z-index:9;flex-direction:column-reverse}
+  .mesa-top .mbt{display:grid;place-items:center;width:44px;padding:0;font-size:17px}.mesa-top .mbt b{display:none}.mesa-top .mbt svg{margin:0}
+  .mesa-nav{position:absolute;inset:0;justify-content:space-between;padding:0 calc(8px + var(--er)) 0 calc(8px + var(--el));pointer-events:none}
   .mesa-nav .mbt{pointer-events:auto}
-  .mesa-nav span{position:absolute;left:8px;top:12px;font-size:12px;max-width:52px;line-height:1.25}
-  .livro{width:min(calc(100vw - 136px),calc((100vh - 16px)*1.48));width:min(calc(100vw - 136px),calc((100dvh - 16px)*1.48))}
+  .mesa-nav span{position:absolute;left:calc(8px + var(--el));top:12px;font-size:12px;max-width:52px;line-height:1.25}
+  .livro{width:min(calc(100vw - 136px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100vh - 16px)*1.48));width:min(calc(100vw - 136px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100dvh - 16px)*1.48))}
 }
 
 /* ===== trocas: carta reservada em oferta, bloco "Trocar" do detalhe e contador do dia na carteira ===== */
@@ -841,16 +844,16 @@ body.mesa-on{overflow:hidden}
 /* celular deitado (tela baixa): bolinhos pequenos nos cantos; com a bandeja aberta o livro sobe e encolhe e a bandeja fica deitada embaixo */
 @media (orientation:landscape) and (max-height:500px){
   .mesa-top,.mesa-nav{position:absolute}
-  .mz-jog{width:52px;height:76px;left:calc(32px + var(--x) * 24px);top:calc(100% - 46px + var(--y) * 20px - var(--k) * 1px)}
+  .mz-jog{width:52px;height:76px;left:calc(32px + var(--el) + var(--x) * 24px);top:calc(100% - 46px + var(--y) * 20px - var(--k) * 1px)}
   .mz-jog .pk.mini{transform:scale(.22)}
-  .mz-rep{left:8px;top:8px;transform:none;gap:2px}
+  .mz-rep{left:calc(8px + var(--el));top:8px;transform:none;gap:2px}
   .mz-rp-pilha{width:40px;height:54px}.mz-rp-pilha .fig{width:40px;height:54px}.mz-rp-pilha .fig .tag,.mz-rp-pilha .fig .cp{display:none}
   .mz-rp-tx{display:none}.mz-n{min-width:22px;height:22px;font-size:12px;top:-6px;right:-8px}
-  .mz-monte{right:8px;bottom:6px;gap:2px}
+  .mz-monte{right:calc(8px + var(--er));bottom:6px;gap:2px}
   .mz-mt-pilha{width:48px;height:64px}.mz-mt-pilha .pk.mini{transform:scale(.19) rotate(-6deg)}.mz-mt-pilha .pk.mini+.pk.mini{transform:translate(6px,-3px) scale(.19) rotate(7deg)}
   .mz-mt-tx{padding:3px 7px;font-size:12px}
   .mesa.com-band{justify-content:flex-start}
-  .mesa.com-band .livro{width:min(calc(100vw - 136px),calc((100dvh - 122px)*1.48))}
+  .mesa.com-band .livro{width:min(calc(100vw - 136px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100dvh - 122px)*1.48))}
   .mesa.com-band .mz-rep,.mesa.com-band .mz-monte{display:none}
   .mz-band{left:50%;right:auto;top:auto;bottom:4px;transform:translateX(-50%);width:auto;max-width:calc(100vw - 140px);max-height:none;flex-direction:row;align-items:center;gap:8px;padding:6px 8px}
   .mz-bd-t{display:none}

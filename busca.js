@@ -137,7 +137,7 @@ function sugerir(q){
   return G;
 }
 
-let BZ_OPC=[],BZ_ATIVO=-1;
+let BZ_OPC=[],BZ_ATIVO=-1,BZ_NADA=0;
 const caixaBusca=()=>document.getElementById("qSug");
 function fecharSugestoes(){const c=caixaBusca(),q=document.getElementById("q");if(c){c.hidden=true;c.innerHTML=""}BZ_OPC=[];BZ_ATIVO=-1;if(q){q.setAttribute("aria-expanded","false");q.removeAttribute("aria-activedescendant")}}
 function pintarSugestoes(q){
@@ -154,6 +154,8 @@ function pintarSugestoes(q){
   h+=grupo(G.parecido?"Memes parecidos":"Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
   if(G.total>G.memes.length)h+=op(`<span class="bz-tx"><b>Ver todos os ${G.total} resultados para “${escapeHtml(q.trim())}”</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>verTodosBusca(q),"bz-tudo");
   if(!BZ_OPC.length)h=`<p class="bz-vazio">Nada encontrado para “${escapeHtml(q.trim())}”.<br>Tente um ano (ex.: 2010), o nome de alguém (ex.: Gretchen) ou parte do nome do meme.</p>`;
+  // conquista secreta: parou de digitar numa busca que não acha nada
+  clearTimeout(BZ_NADA);if(!BZ_OPC.length&&qf.length>2)BZ_NADA=setTimeout(()=>{if(inp.value===q&&window.Conquistas)Conquistas.evento("buscavazia")},1500);
   c.innerHTML=h;c.hidden=false;inp.setAttribute("aria-expanded","true");
   c.querySelectorAll("[data-o]").forEach(el=>{
     el.addEventListener("pointerdown",e=>e.preventDefault()); // não tira o foco do campo

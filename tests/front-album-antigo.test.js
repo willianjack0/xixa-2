@@ -229,13 +229,14 @@ test("expandir: a folha vira molinha (tiras) e some no fim; clicar numa figurinh
   await page.waitForSelector(".mola .tira");
   const n = await page.$$eval(".mola .tira", (l) => l.length);
   assert.strictEqual(n, await page.evaluate(() => TIRAS));
-  assert.ok(n >= 16, "folha fina: bastante tiras");
+  assert.ok(n >= 8 && n <= 12, "tiras que bastem para curvar, sem pesar no celular");
+  await passo(0); await passo(0); // folha parada pintada; o relógio começa no segundo quadro
   for (const t of [300, 600]) {
     await passo(t);
     const angulos = await page.$$eval(".mola .tira", (l) => l.map((x) => x.style.transform));
     assert.ok(new Set(angulos).size > 2, "as tiras dobram em ângulos diferentes (papel curvando) em " + t + "ms");
   }
-  await passo(5000);
+  await passo(5000); await passo(5001); // arruma a página de baixo e só depois tira a folha
   assert.strictEqual(await page.evaluate(() => document.querySelector(".mola")), null);
   await page.evaluate(() => { window.requestAnimationFrame = window.__raf; });
   assert.strictEqual(await page.evaluate(() => esq), 2);
@@ -279,20 +280,20 @@ test("expandir: cada tira mostra só a cara virada para a gente (Safari não esp
   await page.evaluate(() => { window.__T = 0; performance.now = () => window.__T; window.__q = []; window.requestAnimationFrame = (f) => { window.__q.push(f); }; });
   await page.evaluate(() => virar(1));
   assert.strictEqual(await page.textContent("#mesaN"), `Páginas 3 e 4 de ${await page.evaluate(() => PAGS.length)}`);
-  const caras = () => page.$$eval(".mola .tira", (l) => l.map((t) => t.children[0].style.visibility[0] + t.children[1].style.visibility[0]));
+  const caras = () => page.$$eval(".mola .tira", (l) => l.map((t) => t.children[0].style.opacity + t.children[1].style.opacity));
   const passo = (t) => page.evaluate((t) => { window.__T = t; const q = window.__q; window.__q = []; q.forEach((f) => f(t)); }, t);
-  await passo(1);
-  assert.ok((await caras()).every((c) => c === "vh"), "no começo só a frente aparece");
+  await passo(0); await passo(0); await passo(1);
+  assert.ok((await caras()).every((c) => c === "10"), "no começo só a frente aparece");
   await passo(550);
   const meio = await caras();
-  assert.ok(meio.every((c) => c === "vh" || c === "hv"), "nunca as duas caras juntas");
-  assert.ok(meio.includes("vh") && meio.includes("hv"), "no meio a ponta já mostra o verso e a lombada ainda a frente");
+  assert.ok(meio.every((c) => c === "10" || c === "01"), "nunca as duas caras juntas");
+  assert.ok(meio.includes("10") && meio.includes("01"), "no meio a ponta já mostra o verso e a lombada ainda a frente");
   await passo(990);
-  assert.ok((await caras()).every((c) => c === "hv"), "no fim só o verso aparece");
+  assert.ok((await caras()).every((c) => c === "01"), "no fim só o verso aparece");
   await passo(1300);
-  assert.ok((await caras()).every((c) => c === "hv"), "na assentada (a ponta levanta um pouco) continua só o verso");
+  assert.ok((await caras()).every((c) => c === "01"), "na assentada (a ponta levanta um pouco) continua só o verso");
   assert.ok(await page.evaluate(() => !!document.querySelector(".mola")), "a folha ainda está assentando");
-  await passo(1600);
+  await passo(1600); await passo(1601);
   assert.strictEqual(await page.evaluate(() => esq), 2);
   assert.strictEqual(await page.evaluate(() => document.querySelector(".mola")), null);
   assert.deepStrictEqual(erros, []);
@@ -439,7 +440,7 @@ test("celular em pé: a página vira como papel mole (tiras pela lombada), nos d
   await page.evaluate(() => virar(1));
   const meio = await page.evaluate(() => { const m = document.querySelector(".mola.uma1"); return m ? { tiras: m.querySelectorAll(".tira").length, verso: !!m.querySelector(".cara.v .pg.verso"), largura: Math.round(m.getBoundingClientRect().width), livro: Math.round(document.getElementById("livro").getBoundingClientRect().width) } : null; });
   assert.ok(meio, "folha mole na tela");
-  assert.strictEqual(meio.tiras, 18);
+  assert.strictEqual(meio.tiras, await page.evaluate(() => TIRAS));
   assert.ok(meio.verso, "verso da folha é papel");
   assert.ok(Math.abs(meio.largura - meio.livro) <= 2, "a folha ocupa a página inteira");
   await page.waitForFunction(() => esq === 1 && !document.querySelector(".mola"), null, { timeout: 3000 });
@@ -447,7 +448,7 @@ test("celular em pé: a página vira como papel mole (tiras pela lombada), nos d
   // durante a virada a folha curva: a ponta gira mais que a lombada
   await page.evaluate(() => virar(-1));
   await page.waitForTimeout(450);
-  const angs = await page.evaluate(() => [...document.querySelectorAll(".mola.uma1 .tira")].map((t) => Math.abs(parseFloat((t.style.transform.match(/-?[\d.]+/) || ["0"])[0]))));
+  const angs = await page.evaluate(() => [...document.querySelectorAll(".mola.uma1 .tira")].map((t) => Math.abs(parseFloat((t.style.transform.match(/-?[\d.]+(?=deg)/) || ["0"])[0]))));
   assert.ok(angs.some((a) => a > 0.5), JSON.stringify(angs));
   await page.waitForFunction(() => esq === 0 && !document.querySelector(".mola"), null, { timeout: 3000 });
   assert.strictEqual(await page.$$eval("#livro .pg", (l) => l.length), 1, "fica só a página nova");

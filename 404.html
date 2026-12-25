@@ -1,22 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="sem-menu">
 <head>
 <meta charset="utf-8">
 <!-- servida pelo nginx em qualquer endereço que não existe (error_page 404): tudo relativo à raiz do site -->
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-title" content="Não Salvo">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzema"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzema"></script>
+<script src="erros-site.js?v=20261231zzzzzzemc"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemc"></script>
 <title>Página não encontrada · NÃO SALVO</title>
-<meta name="description" content="Página não encontrada. Onde é que eu tô? Será que tô na Lagoinha? Volte para o início do Não Salvo.">
+<meta name="description" content="Página não encontrada. Onde é que eu tô? Não, você não está na Lagoinha, e sim no Purgatório. Volte para o início do Não Salvo.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/404.html">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NÃO SALVO">
 <meta property="og:title" content="Página não encontrada · NÃO SALVO">
-<meta property="og:description" content="Página não encontrada. Onde é que eu tô? Será que tô na Lagoinha? Volte para o início do Não Salvo.">
+<meta property="og:description" content="Página não encontrada. Onde é que eu tô? Não, você não está na Lagoinha, e sim no Purgatório. Volte para o início do Não Salvo.">
 <meta property="og:url" content="https://naosalvo.fishlab.com.br/404.html">
 <meta property="og:image" content="https://naosalvo.fishlab.com.br/og/padrao.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,95 +29,112 @@
 <meta property="og:image:alt" content="Não Salvo: o museu da internet brasileira">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Página não encontrada · NÃO SALVO">
-<meta name="twitter:description" content="Página não encontrada. Onde é que eu tô? Será que tô na Lagoinha? Volte para o início do Não Salvo.">
+<meta name="twitter:description" content="Página não encontrada. Onde é que eu tô? Não, você não está na Lagoinha, e sim no Purgatório. Volte para o início do Não Salvo.">
 <meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/padrao.jpg">
 <meta name="theme-color" content="#0a6a9a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemc">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
-/* ===== 404 · "Onde é que eu tô? Será que tô na Lagoinha?" — o gatinho é o avatar de quem está navegando ===== */
-.e4{position:relative;max-width:1120px;margin:0 auto;padding:30px 20px 50px;overflow:hidden}
-.e4-g{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
-.e4-k{font:800 12px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--brand-ink,#0a6a9a)}
-.e4 h1{font:800 clamp(40px,6vw,72px)/.98 "Baloo 2",Inter,sans-serif;margin:8px 0 10px;color:var(--txt);letter-spacing:-1px}
-.e4 h1 em{font-style:normal;color:var(--brand-ink,#0a6a9a)}
-.e4 .lead{font-size:17px;line-height:1.55;color:var(--mut);max-width:48ch;margin:0 0 22px}
-.e4 .lead b{color:var(--txt)}
-.e4-bts{display:flex;flex-wrap:wrap;gap:10px}
-.e4-bt:focus-visible,.e4-anos a:focus-visible,.e4-pol:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
-.e4-bt{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font:700 14.5px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);background:var(--panel);color:var(--txt);box-shadow:0 2px 8px #0001}
-.e4-bt.pri{background:linear-gradient(180deg,#1ba0e0,#0a6a9a);border-color:#0a6a9a;color:#fff;box-shadow:0 8px 20px #0a6a9a44}
-.e4-bt .ico{width:18px;height:18px}
-.e4-anos{margin-top:26px}
-.e4-anos small{display:block;font:700 12px Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
-.e4-anos div{display:flex;flex-wrap:wrap;gap:6px}
-.e4-anos a:hover{color:var(--txt);border-color:var(--line2)}
-.e4-anos a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--mut);font:700 12.5px Inter,sans-serif;text-decoration:none;border:1px solid var(--line)}
-/* cena */
-.e4-cena{position:relative;height:500px}
-.e4-num{position:absolute;left:0;right:0;top:10px;display:flex;align-items:center;justify-content:center;gap:4px;user-select:none}
-.e4-num b{font:800 210px/1 "Baloo 2",Inter,sans-serif;background:linear-gradient(180deg,#2bb3ee,#0a6a9a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #ffffffcc) drop-shadow(0 14px 18px #0a6a9a40)}
-.e4-gato{position:relative;width:210px;height:210px;border-radius:50%;overflow:hidden;border:8px solid #fff;box-shadow:0 20px 50px #0a2a5a33;background:#fff;margin:0 2px;flex:none}
-.e4-gato svg{display:block;width:100%;height:100%}
-.e4-q{position:absolute;left:calc(50% + 70px);top:0;background:#fff;color:#13233a;border-radius:18px;padding:8px 14px;font:800 22px "Baloo 2",Inter,sans-serif;box-shadow:0 10px 24px #0002;transform:rotate(8deg);z-index:3}
-.e4-q:after{content:"";position:absolute;left:16px;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
-.e4-mapa{position:absolute;left:50%;top:205px;width:220px;margin-left:-110px;transform:rotate(-4deg);filter:drop-shadow(0 12px 18px #0003);z-index:2}
-.e4-pol{display:block;text-decoration:none;position:absolute;left:2%;top:320px;width:178px;background:#fff;padding:9px 9px 34px;border-radius:4px;box-shadow:0 16px 30px #0003;transform:rotate(-8deg);z-index:1}
-.e4-pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px}
-.e4-pol span{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:700 13px "Baloo 2",Inter,sans-serif;color:#333}
-.e4-pol em{font-style:normal}
-.e4-pol i{position:absolute;left:-12px;top:-12px;font-style:normal;background:#ffd84a;color:#4a3500;font:800 12px Inter,sans-serif;padding:4px 8px;border-radius:6px;transform:rotate(-6deg);box-shadow:0 4px 8px #0002}
-.e4-placa{position:absolute;right:3%;top:310px;width:206px;z-index:1;transform:rotate(3deg)}
-.e4-placa .tb{position:relative;z-index:1;background:#0b6b3a;color:#fff;border:4px solid #fff;outline:2px solid #0b6b3a;border-radius:10px;padding:9px 12px;font:700 14px/1.35 Inter,Arial,sans-serif;box-shadow:0 14px 26px #0003}
-.e4-placa .tb div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff33}
-.e4-placa .tb div:last-child{border:0}
-.e4-placa .tb b{font-weight:800}
-/* setas desenhadas (o celular trocava ↖ e ↗ por emoji): a mesma seta, girada */
-.e4-placa .tb span{display:inline-flex;align-items:center;gap:5px}.e4-placa .seta{width:1em;height:1em;flex:none;transform:rotate(var(--r))}
-.e4-placa .poste{display:block;width:12px;height:80px;margin:-4px auto 0;background:linear-gradient(90deg,#8c949c,#d5dbe1,#8c949c);border-radius:0 0 3px 3px}
-:root[data-theme="dark"] .e4-gato{border-color:#1a2638}
-
-@media(max-width:860px){
- .e4-g{grid-template-columns:1fr;gap:4px}.e4-cena{order:-1;height:430px;max-width:440px;width:100%;margin:0 auto}
- .e4-num b{font-size:140px}.e4-gato{width:150px;height:150px;border-width:6px}.e4-q{left:calc(50% + 48px);font-size:18px}
- .e4-mapa{top:150px;width:170px;margin-left:-85px}.e4-pol{width:140px;top:240px;left:2%;padding-bottom:40px}.e4-pol span{font-size:12px;line-height:1.15;bottom:5px;padding:0 4px}.e4-pol .sep{display:none}.e4-pol .ano{display:block}
- .e4-placa{width:178px;top:258px;right:0}.e4-placa .tb{font-size:12px;padding:7px 9px}.e4-placa .tb span{white-space:nowrap}.e4-placa .poste{height:60px}
- .e4{text-align:center;padding-top:14px}.e4 .lead{margin-left:auto;margin-right:auto}.e4-bts,.e4-anos div{justify-content:center}.e4-bt{flex:1 1 auto;justify-content:center}
-}
-@media(max-width:420px){.e4-num b{font-size:118px}.e4-gato{width:128px;height:128px}.e4-mapa{top:132px}.e4-pol{top:236px;width:124px}.e4-placa{width:164px;top:244px}.e4-cena{height:400px}}
+/* ===== 404 · "Purgatório das páginas": o Céu da página inicial e o Inferno do rodapé, separados por uma rachadura que segue o mouse (só no computador).
+   No celular a rachadura fica deitada, parada. Desenhos e movimentos são os do site (/tema/, ceu.css e theme.css); o gatinho é o avatar de quem está navegando ===== */
+#p4,#p4 *{box-sizing:border-box}
+#p4{position:relative;height:max(690px,calc(100vh - 66px));overflow:hidden;font-family:Inter,sans-serif}
+.p4-lado{position:absolute;inset:0;overflow:hidden;isolation:isolate}.p4-ceu{z-index:1}.p4-inf{z-index:2}
+#p4{--cp:clamp(1640px,100vw,1900px)}
+.p4-ceu{--f1:linear-gradient(180deg,#3fa3e0 0,#56b3e8 16%,#7cc8f0 38%,#a4dbf6 60%,#c4e9f8 82%,#e6f5fc);--ne:#e6f5fc;--ray:#ffffff7a;--t:#07324a;--h:#085a84;--p:#0b2f45;--so:0 1px 0 #ffffff8c,0 0 16px #ffffff80;--bt:#fff;--btt:#0b2a3d;--bb:#a9cdea}
+:root[data-theme="dark"] .p4-ceu{--f1:linear-gradient(180deg,#0a1126 0,#0a142c 16%,#0b1934 36%,#102447 58%,#14305a 78%,#0c1421);--ne:#0c1421;--ray:#3f8fc02b;--t:#fff;--h:#7fd4fb;--p:#dcecf9;--so:0 2px 12px #050a16;--bt:#0b1728;--btt:#eaf6ff;--bb:#2f5a80}
+.p4-inf{--t:#fff;--h:#ffc36b;--p:#fbe6db;--so:0 2px 3px #1a0607,0 0 16px #1a0607;--bt:#2a0d0c;--btt:#ffe3d2;--bb:#8a3a26}
+.p4-fundo{position:absolute;inset:0;background:var(--f1)}
+/* céu da home (ceu.css): quatro camadas de nuvens que andam, raios, clarão e estrelas */
+.p4-cm{position:absolute;left:0;bottom:var(--b);width:calc(100% + var(--cp));height:calc(var(--cp)*var(--a)/1640);background:var(--n) 0 0/var(--cp) 100% repeat-x;animation:p4-anda var(--d) linear infinite}@keyframes p4-anda{to{transform:translate3d(calc(-1*var(--cp)),0,0)}}
+.p4-soltas{--a:194;--d:410s;bottom:auto;top:7%}.p4-longe{--a:339;--d:547s;--b:60px}.p4-perto{--a:356;--d:273s;--b:-50px}.p4-frente{--a:223;--d:164s;--b:-34px;z-index:4}
+:root[data-theme="light"] .p4-soltas{--n:url(/tema/nuvem-soltas-claro.webp)}:root[data-theme="light"] .p4-longe{--n:url(/tema/nuvem-longe-claro.webp)}:root[data-theme="light"] .p4-perto{--n:url(/tema/nuvem-meio-claro.webp)}:root[data-theme="light"] .p4-frente{--n:url(/tema/nuvem-frente-claro.webp)}:root[data-theme="dark"] .p4-soltas{--n:url(/tema/nuvem-soltas-escuro.webp)}:root[data-theme="dark"] .p4-longe{--n:url(/tema/nuvem-longe-escuro.webp)}:root[data-theme="dark"] .p4-perto{--n:url(/tema/nuvem-meio-escuro.webp)}:root[data-theme="dark"] .p4-frente{--n:url(/tema/nuvem-frente-escuro.webp)}
+.p4-nevoa{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:4;background:linear-gradient(#0000,var(--ne))}
+.p4-halo{position:absolute;left:var(--gx);top:var(--gy);width:1100px;height:900px;margin:-450px 0 0 -550px;background:radial-gradient(closest-side,#ffffffd9 0,#ffffff8f 28%,#ffffff33 60%,#fff0 100%)}:root[data-theme="dark"] .p4-halo{background:radial-gradient(closest-side,#2f86a8c9 0,#1e5f8396 32%,#17456a4d 62%,#0000 100%)}
+.p4-rays{position:absolute;left:var(--gx);top:var(--gy);width:2600px;height:2600px;margin:-1300px 0 0 -1300px;color:var(--ray)}
+.p4-est{position:absolute;inset:0;width:100%;height:80%}.p4-pisca{position:absolute;width:var(--e);height:var(--e);animation:p4-pisca 5s ease-in-out infinite}@keyframes p4-pisca{0%,70%,100%{opacity:.45;transform:scale(.75)}85%{opacity:1;transform:scale(1.15)}}:root[data-theme="light"] :is(.p4-est,.p4-pisca){display:none}
+/* inferno do rodapé (theme.css) e rochas da home (ceu.css): caverna, clarão, rochas com lava, fogo e brasas */
+.p4-inf .p4-fundo{background:#240c0e linear-gradient(90deg,#1f0b0d 0,#240c0e 45%,#2c0e10 100%)}.p4-cav{position:absolute;inset:0;background:url(/tema/caverna.svg) 100% 0/cover no-repeat}
+.p4-clarao{position:absolute;inset:0;background:radial-gradient(70% 75% at 62% 112%,#ff7a2a66 0,#a3301a99 32%,#4a151366 62%,#0000 84%);animation:p4-clarao 2.6s ease-in-out infinite alternate}@keyframes p4-clarao{from{opacity:.6}}
+.p4-sombra{position:absolute;inset:0;background:linear-gradient(90deg,#1a0607b8 0,#1a060780 38%,#0000 56%)}
+.p4-rochas,.p4-rochas:before,.p4-rochas:after{background:url(/tema/rochas.svg) 50% 100%/max(100%,1300px) auto no-repeat}.p4-rochas{position:absolute;left:0;right:0;bottom:-6px;height:360px}.p4-rochas:before,.p4-rochas:after{content:"";position:absolute;inset:0}.p4-rochas:before{background-image:url(/tema/lava-brilho.svg);animation:p4-brasa2 5.2s ease-in-out infinite}.p4-rochas:after{background-image:url(/tema/lava.svg);animation:p4-lava 3.4s ease-in-out infinite alternate}@keyframes p4-brasa2{0%,100%{opacity:.22}38%{opacity:.7}52%{opacity:.58}68%{opacity:.85}}@keyframes p4-lava{0%{opacity:.05}55%{opacity:.55}100%{opacity:.95}}
+.p4-fogo{position:absolute;bottom:-3px;width:min(1180px,96%);aspect-ratio:1760/616;background:url(/tema/fogo-hd-cel.webp) 100% 100%/100% auto no-repeat}.p4-fogo.p4-fd{right:-2%}.p4-fogo.p4-fe{left:-6%;width:min(860px,70%);transform:scaleX(-1);opacity:.96}
+.p4-brasa{position:absolute;width:5px;height:8px;border-radius:60% 40% 60% 40%;background:linear-gradient(#ffe08a,#ff7a1f);box-shadow:0 0 7px 2px #ff6a1a99;opacity:0;animation:p4-sobe var(--t2) linear infinite var(--d2)}@keyframes p4-sobe{0%{transform:scale(var(--s)) rotate(10deg);opacity:0}12%{opacity:1}70%{opacity:.8}100%{transform:translate(var(--x2),-330px) scale(calc(var(--s)*.4)) rotate(80deg);opacity:0}}
+.p4-cm,.p4-nevoa{pointer-events:none}.p4-g>div:first-child{position:relative;z-index:5}
+.p4-g{position:relative;height:100%;max-width:1160px;margin:0 auto;padding:0 30px 70px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:34px;align-items:center}
+.p4-k{font:800 13px Inter,sans-serif;letter-spacing:.3px;color:var(--t);text-shadow:var(--so)}#p4 :is(h1,.p4-h1x){margin:10px 0 14px;font:800 clamp(38px,4vw,54px)/1 "Baloo 2",Inter,sans-serif;letter-spacing:-1px;color:var(--t);text-shadow:var(--so)}#p4 :is(h1,.p4-h1x) em{display:block;margin-top:14px;font-style:normal;font-size:.78em;line-height:1.1;color:var(--h);text-wrap:balance}
+.p4-txt{margin:0 0 24px;max-width:460px;text-wrap:pretty;font:500 17.5px/1.55 Inter,sans-serif;color:var(--p);text-shadow:var(--so)}.p4-bts{display:grid;gap:11px;max-width:460px}.p4-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.p4-d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.p4-bts a{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 10px 3px;border-radius:15px;border:2px solid var(--b1);background:var(--b2);color:var(--b3);box-shadow:inset 0 2px 0 var(--b4),inset 0 -5px 0 var(--b5),0 8px 18px var(--b6);font:700 15.5px Inter,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .14s,filter .14s}.p4-bts a:hover{transform:translateY(-2px);filter:brightness(1.07)}.p4-bts a:active{transform:translateY(2px)}.p4-bts a:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}.p4-bts svg{width:21px;height:21px;flex:none;color:var(--b7)}
+.p4-bts .p4-d a{min-height:46px;padding-bottom:2px;border-radius:12px;font-size:14px;box-shadow:inset 0 2px 0 var(--b4),inset 0 -4px 0 var(--b5),0 5px 12px var(--b6)}
+.p4-bts .p4-sobe{grid-column:1/-1;min-height:62px;border-color:var(--s1);background:var(--s2);color:var(--s3);box-shadow:inset 0 2px 0 var(--s4),inset 0 -6px 0 var(--s5),0 0 26px var(--s6),0 10px 22px var(--b6);font-size:18px;font-weight:800;overflow:hidden}.p4-bts .p4-sobe svg{width:27px;height:27px;color:inherit}.p4-bts .p4-sobe:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 30%,#ffffff8c 50%,#fff0 70%) 50% 0/46% 100% no-repeat;transform:translateX(-80%);animation:p4-brilho 5s ease-in-out infinite}@keyframes p4-brilho{0%,55%{transform:translateX(-80%)}85%,100%{transform:translateX(80%)}}
+.p4-ceu{--b1:#ffffff;--b2:linear-gradient(#fff,#e7f4fd);--b3:#0c4568;--b4:#fff;--b5:#bfdff3;--b6:#0b4f7a3d;--b7:#0b7fc4;--s1:#fff1b8;--s2:linear-gradient(#ffe88a,#ffc62e 55%,#ffb01c);--s3:#4a2600;--s4:#fff9dc;--s5:#e58f0a;--s6:#ffe9a0b0}
+:root[data-theme="dark"] .p4-ceu{--b1:#5c9cd0;--b2:linear-gradient(#24507e,#163659);--b3:#f0f8ff;--b4:#7db8e455;--b5:#0c223c;--b6:#0006;--b7:#8fd4fb;--s6:#ffd86a66}
+.p4-inf{--b1:#b8502c;--b2:linear-gradient(#5c2a20,#38150f);--b3:#ffe6d6;--b4:#ff9a5a55;--b5:#1c0806;--b6:#0008;--b7:#ff9a4a;--s1:#ffc873;--s2:linear-gradient(#ffab3d,#f4571c 60%,#d8380f);--s3:#fff;--s4:#ffe0a0;--s5:#8f1d08;--s6:#ff6a1a99}.p4-inf .p4-sobe{text-shadow:0 1px 3px #6a1503,0 0 1px #6a1503}
+.p4-c{position:relative;height:600px}.p4-num{position:absolute;left:50%;top:26px;width:min(630px,112%);translate:-50% 0;overflow:visible}
+.p4-placa{position:absolute;z-index:3;left:50%;top:372px;width:320px;margin-left:-160px}.p4-placa:before{content:"";position:absolute;z-index:-1;left:50%;top:90px;width:24px;height:270px;margin-left:-12px;border-radius:0 0 6px 6px;background:var(--po)}.p4-placa div{border-radius:12px;padding:6px 14px;background:var(--pl);border:4px solid var(--pb);box-shadow:0 10px 22px #0006}.p4-placa span{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;font:700 17px Inter,sans-serif;color:var(--pt);white-space:nowrap}.p4-placa i{font-style:normal}.p4-placa span+span{border-top:1px solid var(--pr)}
+.p4-ceu .p4-placa{--pl:linear-gradient(#fffdf5,#e9eefb);--pb:#ffd65a;--pt:#24407c;--pr:#c9d6ee;--po:linear-gradient(90deg,#d99a1c,#ffe89a,#d99a1c)}.p4-inf .p4-placa{--pl:linear-gradient(#5b2c1c,#38160f);--pb:#1f0a08;--pt:#ffcfa6;--pr:#7a3b26;--po:linear-gradient(90deg,#1f0a08,#5b2c1c,#1f0a08)}
+.p4-so-inf,.p4-inf .p4-so-ceu{display:none}.p4-inf .p4-so-inf{display:inline}
+.p4-ceu{--n1:#fff;--n2:#8cc8f8;--n3:#ffe39a;--n4:#5f8ccc;--n5:#ffe9a8}.p4-inf{--n1:#4a1c1c;--n2:#ff8a2e;--n3:#ffa65a;--n4:#2c0a0c;--n5:#ff5a1a}
+.p4-num .p4-nf{fill:var(--n4)}.p4-num .p4-nn{stroke:var(--n3);stroke-width:8;stroke-linejoin:round}.p4-num .p4-br4{filter:drop-shadow(0 0 13px var(--n5))}.p4-num .p4-af,.p4-num .p4-ab,.p4-num .p4-aa{fill:none}.p4-num .p4-af{stroke:var(--n4);stroke-width:22}.p4-num .p4-ab{stroke:var(--n3);stroke-width:23;filter:drop-shadow(0 0 7px var(--n5))}.p4-num .p4-aa{stroke-width:16.5}.p4-num .p4-s1{stop-color:var(--n1)}.p4-num .p4-s2{stop-color:var(--n2)}
+.p4-inf .p4-gato{filter:sepia(.35) saturate(1.5) brightness(.88) hue-rotate(-12deg)}.p4-inf .p4-so-inf{display:inline}.p4-chama{transform-box:fill-box;transform-origin:50% 100%;animation:p4-fogueira 1.1s steps(5) infinite alternate}@keyframes p4-fogueira{from{transform:scale(1,.86) skewX(-3deg)}to{transform:scale(.94,1.1) skewX(4deg)}}
+.p4-foco{outline:3px solid #ffbf00;outline-offset:3px}
+#p4-rac{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}#p4-rac .p4-bri{filter:blur(8px);animation:p4-pulsa 2.4s steps(10) infinite alternate}@keyframes p4-pulsa{from{opacity:.3}to{opacity:.7}}
+#p4-dica{position:absolute;z-index:7;left:0;top:0;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:99px;background:#fffbe9;color:#3a1a00;font:800 13px Inter,sans-serif;box-shadow:0 6px 20px #0007,0 0 0 4px #ffb34a66;pointer-events:none;transition:opacity .35s}#p4-dica svg{width:22px;height:22px;animation:p4-di 1.3s ease-in-out infinite alternate}@keyframes p4-di{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}.p4-pegou #p4-dica{opacity:0}.p4-pegou{cursor:ew-resize}
+@media(min-width:901px) and (max-width:1120px){.p4-g{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:46px;padding-right:44px}.p4-placa{top:330px;width:290px;margin-left:-145px}}
+@media(max-width:360px){#p4 :is(h1,.p4-h1x){font-size:31px!important}}
+@media(max-width:900px){#p4{height:auto}.p4-lado{position:relative;inset:auto}.p4-inf{position:absolute;inset:0}.p4-g{display:block;height:auto;padding:360px 20px 330px;text-align:center}.p4-c{position:static;height:auto}
+.p4-num{top:78px;width:min(372px,96vw)}.p4-placa{top:auto;bottom:112px;width:250px;margin-left:-125px;transform:rotate(-2deg)}.p4-placa span{font-size:15px;padding:7px 2px}.p4-placa:before{top:80px;height:150px;width:20px;margin-left:-10px}
+.p4-k{font-size:14px}#p4 :is(h1,.p4-h1x){font-size:clamp(26px,10.2vw,44px);margin:6px 0 12px}#p4 :is(h1,.p4-h1x) em{margin-top:10px;font-size:.72em;line-height:1.14}.p4-txt{margin:0 auto 24px;font-size:16.5px;max-width:36ch;text-wrap:pretty}.p4-bts{margin:0 auto}.p4-bts a{font-size:clamp(13px,3.850vw,15px);gap:7px;padding-left:4px;padding-right:4px}
+#p4-dica{display:none}.p4-rays{width:1700px;height:1700px;margin:-850px 0 0 -850px}.p4-ceu{--cp:900px}.p4-soltas{top:6px}.p4-longe{bottom:auto;top:96px}.p4-perto{bottom:auto;top:128px}.p4-frente,.p4-nevoa{display:none}
+.p4-cav{top:190px;bottom:auto;height:520px;background-size:auto 520px;-webkit-mask:linear-gradient(#000 55%,#0000);mask:linear-gradient(#000 55%,#0000)}.p4-clarao{background:radial-gradient(130% 34% at 50% 101%,#ff7a2a99 0,#a3301aaa 40%,#0000 100%)}.p4-sombra{background:none}.p4-rochas{height:200px;background-size:1000px auto;background-position:50% 100%}.p4-rochas:before,.p4-rochas:after{background-size:1000px auto}.p4-fogo.p4-fd{width:640px;right:-70px}.p4-fogo.p4-fe{width:520px;left:-150px}}
+@media(prefers-reduced-motion:reduce){#p4 *,#p4 :before,#p4 :after{animation:none!important}.p4-fogo{background-image:url(/tema/fogo-hd-parado.webp)}.p4-rochas:before,.p4-rochas:after{opacity:.5}}
+.p4-fora *,.p4-fora :before,.p4-fora :after{animation-play-state:paused!important}#p4-dica[hidden]{display:none}
+html.leve :is(.p4-cm,.p4-clarao,.p4-chama,.p4-bri),html.leve .p4-rochas:before,html.leve .p4-rochas:after{animation-play-state:paused!important} /* aparelho fraco (common.js mede): ficam só as brasas e as estrelas */
+/* o rodapé (que já é o inferno do site) encosta na tela */
+main+.nsft,main+.nsft2,main~footer{margin-top:0!important}
 </style>
 </head>
 <body>
-<main class="e4" id="main">
- <div class="e4-g">
-  <div>
-   <div class="e4-k">Erro 404 · página não encontrada</div>
-   <h1>Onde é que eu tô? <em>Será que tô na Lagoinha?</em></h1>
-   <p class="lead">Não… você caiu numa página que <b>não existe</b> (ou que a internet não salvou). Calma que o gatinho trouxe o mapa: escolha um caminho e volte para o museu.</p>
-   <div class="e4-bts">
-    <a class="e4-bt pri" href="index.html" data-ic="home">Voltar ao início</a>
-    <a class="e4-bt" href="memepedia.html" id="aleatorio" data-ic="random">Meme aleatório</a>
-    <a class="e4-bt" href="linha-do-tempo.html" data-ic="timeline">Linha do tempo</a>
+<main id="main">
+ <!-- Duas telas completas, uma do Céu e outra do Inferno, com a rachadura no meio. O Inferno é copiado do Céu pelo script lá embaixo:
+      p4-so-ceu só aparece no Céu e p4-so-inf, só no Inferno. Quem usa leitor de tela ou teclado navega só pelo Céu. -->
+ <div id="p4">
+  <div class="p4-lado p4-ceu" id="p4-ceu">
+   <div aria-hidden="true"><div class="p4-fundo"></div><div class="p4-halo"></div><svg class="p4-rays" viewBox="-1300 -1300 2600 2600"><defs><radialGradient id="p4c-rf" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#p4c-rf)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg><svg class="p4-est" viewBox="0 0 1868 900" preserveAspectRatio="xMidYMin slice"><g fill="#cfe4ff"><circle cx="1687" cy="85" r="0.9" opacity="0.27"/><circle cx="1695" cy="77" r="1.2" opacity="0.76"/><circle cx="436" cy="26" r="1.6" opacity="0.44"/><circle cx="158" cy="218" r="0.6" opacity="0.52"/><circle cx="697" cy="349" r="1.2" opacity="0.61"/><circle cx="162" cy="40" r="0.8" opacity="0.57"/><circle cx="370" cy="17" r="0.9" opacity="0.49"/><circle cx="1445" cy="167" r="0.8" opacity="0.33"/><circle cx="1396" cy="67" r="0.6" opacity="0.37"/><circle cx="823" cy="163" r="0.9" opacity="0.58"/><circle cx="1122" cy="263" r="1.4" opacity="0.52"/><circle cx="1715" cy="558" r="0.6" opacity="0.43"/><circle cx="1080" cy="167" r="1.3" opacity="0.77"/><circle cx="144" cy="40" r="1.2" opacity="0.28"/><circle cx="1748" cy="171" r="0.9" opacity="0.38"/><circle cx="1830" cy="74" r="1.0" opacity="0.50"/><circle cx="1503" cy="171" r="1.3" opacity="0.67"/><circle cx="497" cy="12" r="1.4" opacity="0.58"/><circle cx="1199" cy="304" r="1.4" opacity="0.71"/><circle cx="1543" cy="106" r="1.4" opacity="0.81"/><circle cx="586" cy="238" r="1.2" opacity="0.85"/><circle cx="845" cy="41" r="0.9" opacity="0.38"/><circle cx="359" cy="174" r="1.5" opacity="0.31"/><circle cx="304" cy="395" r="1.5" opacity="0.71"/><circle cx="746" cy="54" r="1.2" opacity="0.69"/><circle cx="417" cy="407" r="1.3" opacity="0.68"/><circle cx="1164" cy="134" r="0.9" opacity="0.38"/><circle cx="1126" cy="442" r="0.9" opacity="0.47"/><circle cx="1774" cy="173" r="1.0" opacity="0.84"/><circle cx="890" cy="161" r="0.7" opacity="0.65"/><circle cx="467" cy="50" r="1.5" opacity="0.81"/><circle cx="739" cy="209" r="1.3" opacity="0.25"/><circle cx="959" cy="195" r="1.4" opacity="0.42"/><circle cx="1071" cy="158" r="1.0" opacity="0.49"/><circle cx="1466" cy="14" r="1.4" opacity="0.39"/><circle cx="1030" cy="65" r="1.6" opacity="0.42"/><circle cx="1300" cy="105" r="1.1" opacity="0.28"/><circle cx="347" cy="100" r="0.9" opacity="0.62"/><circle cx="33" cy="258" r="1.0" opacity="0.54"/><circle cx="492" cy="320" r="1.4" opacity="0.38"/><circle cx="1595" cy="293" r="1.0" opacity="0.59"/><circle cx="1851" cy="168" r="0.9" opacity="0.55"/><circle cx="1025" cy="62" r="0.7" opacity="0.61"/><circle cx="1679" cy="24" r="0.8" opacity="0.73"/><circle cx="524" cy="85" r="1.2" opacity="0.62"/><circle cx="1136" cy="359" r="0.9" opacity="0.63"/><circle cx="1480" cy="236" r="1.2" opacity="0.34"/><circle cx="865" cy="246" r="1.2" opacity="0.32"/><circle cx="1670" cy="295" r="1.6" opacity="0.58"/><circle cx="1366" cy="220" r="1.3" opacity="0.69"/><circle cx="253" cy="142" r="1.5" opacity="0.68"/><circle cx="993" cy="504" r="1.4" opacity="0.68"/><circle cx="1193" cy="96" r="1.4" opacity="0.45"/><circle cx="1371" cy="70" r="1.2" opacity="0.35"/><circle cx="508" cy="152" r="1.3" opacity="0.54"/><circle cx="1492" cy="380" r="1.4" opacity="0.77"/><circle cx="1406" cy="41" r="0.9" opacity="0.26"/><circle cx="601" cy="115" r="1.1" opacity="0.34"/><circle cx="1027" cy="151" r="1.4" opacity="0.31"/><circle cx="865" cy="493" r="0.9" opacity="0.77"/><circle cx="89" cy="175" r="1.4" opacity="0.69"/><circle cx="305" cy="279" r="0.7" opacity="0.84"/><circle cx="1460" cy="336" r="0.7" opacity="0.54"/><circle cx="115" cy="238" r="0.9" opacity="0.62"/><circle cx="1783" cy="131" r="1.0" opacity="0.39"/><circle cx="1137" cy="72" r="0.6" opacity="0.54"/><circle cx="248" cy="311" r="1.1" opacity="0.80"/><circle cx="496" cy="549" r="1.6" opacity="0.71"/><circle cx="1269" cy="34" r="1.4" opacity="0.46"/><circle cx="1040" cy="17" r="1.7" opacity="0.47"/><circle cx="89" cy="23" r="0.8" opacity="0.56"/><circle cx="1850" cy="65" r="0.9" opacity="0.41"/><circle cx="1469" cy="468" r="1.0" opacity="0.78"/><circle cx="187" cy="46" r="1.5" opacity="0.61"/><circle cx="751" cy="62" r="1.1" opacity="0.43"/><circle cx="1204" cy="172" r="1.0" opacity="0.62"/><circle cx="1382" cy="153" r="1.4" opacity="0.71"/><circle cx="645" cy="50" r="0.8" opacity="0.62"/><circle cx="62" cy="68" r="1.5" opacity="0.40"/><circle cx="1156" cy="12" r="1.2" opacity="0.30"/><circle cx="1467" cy="100" r="1.0" opacity="0.58"/><circle cx="547" cy="21" r="1.3" opacity="0.47"/><circle cx="1202" cy="260" r="1.6" opacity="0.46"/><circle cx="321" cy="126" r="0.7" opacity="0.39"/><circle cx="222" cy="85" r="1.1" opacity="0.30"/><circle cx="423" cy="126" r="0.8" opacity="0.48"/><circle cx="146" cy="138" r="1.5" opacity="0.43"/><circle cx="1313" cy="433" r="0.8" opacity="0.82"/><circle cx="494" cy="28" r="1.0" opacity="0.28"/><circle cx="1302" cy="62" r="1.6" opacity="0.75"/></g></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:40%;top:9%;--e:33px;animation-delay:-0.00s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:46%;top:26%;--e:21px;animation-delay:-0.56s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:57%;top:8%;--e:16px;animation-delay:-1.12s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:70%;top:7%;--e:27px;animation-delay:-1.68s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:83%;top:12%;--e:15px;animation-delay:-2.24s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:92%;top:9%;--e:21px;animation-delay:-2.80s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:97.4%;top:25%;--e:24px;animation-delay:-3.36s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:2.2%;top:14%;--e:18px;animation-delay:-3.92s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><svg class="p4-pisca" viewBox="-16 -16 32 32" style="left:2.6%;top:30%;--e:14px;animation-delay:-4.48s"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg><div class="p4-cm p4-soltas"></div><div class="p4-cm p4-longe"></div><div class="p4-cm p4-perto"></div></div>
+   <div class="p4-g">
+    <div>
+     <div class="p4-k">Erro 404 · Purgatório das páginas</div>
+     <h1>Onde é que eu tô? <em>Não, você não está na Lagoinha, e sim no Purgatório.</em></h1>
+     <p class="p4-txt">Ela <b>não existe</b>, ou se perdeu no caminho. Nem o céu nem o inferno quiseram ficar com ela, mas o museu ainda quer você.</p>
+     <div class="p4-bts">
+      <div class="p4-b"><a href="linha-do-tempo.html" data-ic="timeline">Linha do tempo</a><a href="memepedia.html" id="aleatorio" data-ic="random">Meme aleatório</a>
+       <a href="index.html" class="p4-sobe"><svg class="p4-so-ceu" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="6" rx="8" ry="2.8" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 12l9 9h-5v7h-8v-7H7z" fill="currentColor"/></svg><svg class="p4-so-inf" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l9 10h-5v5h-8v-5H7z" fill="currentColor"/><path d="M11 30c-3-3-2-7 1-9 0 2 1 3 2 3 0-2 1-4 3-5 0 3 4 4 4 7 0 2-1 3-2 4z" fill="#ffe08a"/></svg><span><span class="p4-so-ceu">Subir</span><span class="p4-so-inf">Fugir</span> para o céu<span class="sr-only"> (página inicial)</span></span></a></div>
+      <nav class="p4-d" aria-label="Linha do tempo por década"><a href="linha-do-tempo.html#1995%E2%80%931999">Anos 90</a><a href="linha-do-tempo.html#2000" aria-label="Anos 2000">2000</a><a href="linha-do-tempo.html#2010" aria-label="Anos 2010">2010</a><a href="linha-do-tempo.html#2020" aria-label="Anos 2020">2020</a></nav>
+     </div>
+    </div>
+    <div class="p4-c">
+     <svg class="p4-num" viewBox="0 0 780 400" aria-hidden="true" focusable="false"><defs><linearGradient id="p4c-n" x2="0" y2="1"><stop class="p4-s1"/><stop offset="1" class="p4-s2"/></linearGradient><linearGradient id="p4c-s" x2="0" y2="1"><stop stop-color="#5fb4ec"/><stop offset="1" stop-color="#e2f4ff"/></linearGradient><linearGradient id="p4c-h" x2="0" y2="1"><stop stop-color="#2c0d14"/><stop offset=".6" stop-color="#7a1c14"/><stop offset="1" stop-color="#ff7a2a"/></linearGradient><clipPath id="p4c-k"><circle cx="100" cy="100" r="88"/></clipPath><clipPath id="p4c-z"><path d="M13 100V-60H187V100A87 87 0 0 1 13 100Z"/></clipPath></defs>
+     <g class="p4-br4"><g transform="translate(4 62) scale(.86)" fill-rule="evenodd"><path class="p4-nf" d="M130 0H236V206H274V268H236V330H150V268H0V210ZM150 206V88L70 206Z" transform="translate(0 17)"/><path class="p4-nn" fill="url(#p4c-n)" d="M130 0H236V206H274V268H236V330H150V268H0V210ZM150 206V88L70 206Z"/></g><g transform="translate(540 62) scale(.86)" fill-rule="evenodd"><path class="p4-nf" d="M130 0H236V206H274V268H236V330H150V268H0V210ZM150 206V88L70 206Z" transform="translate(0 17)"/><path class="p4-nn" fill="url(#p4c-n)" d="M130 0H236V206H274V268H236V330H150V268H0V210ZM150 206V88L70 206Z"/></g></g>
+     <g transform="translate(252 66) scale(1.38)"><circle class="p4-af" cx="100" cy="110" r="97"/><g clip-path="url(#p4c-k)"><g class="p4-so-ceu" fill="#fff"><rect width="200" height="200" fill="url(#p4c-s)"/><circle cx="24" cy="20" r="80" fill="#fff6cf" opacity=".6"/><g transform="translate(16 58) scale(0.8)"><circle cx="12" cy="16" r="10"/><circle cx="26" cy="10" r="13"/><circle cx="42" cy="14" r="11"/><rect x="4" y="14" width="48" height="12" rx="6"/></g><g transform="translate(134 40) scale(0.75)"><circle cx="12" cy="16" r="10"/><circle cx="26" cy="10" r="13"/><circle cx="42" cy="14" r="11"/><rect x="4" y="14" width="48" height="12" rx="6"/></g><g transform="translate(120 128) scale(1)"><circle cx="12" cy="16" r="10"/><circle cx="26" cy="10" r="13"/><circle cx="42" cy="14" r="11"/><rect x="4" y="14" width="48" height="12" rx="6"/></g><g transform="translate(12 134) scale(0.9)"><circle cx="12" cy="16" r="10"/><circle cx="26" cy="10" r="13"/><circle cx="42" cy="14" r="11"/><rect x="4" y="14" width="48" height="12" rx="6"/></g></g><g class="p4-so-inf"><rect width="200" height="200" fill="url(#p4c-h)"/><g transform="translate(34 196) scale(1.1)"><g class="p4-chama" style="animation-delay:-0.00s"><path d="M0 0C-16-4-20-22-8-38-6-28 0-28 0-34 0-46 4-54 10-62 10-48 24-36 22-18 20-6 12 0 0 0Z" fill="#ff6a1e"/><path d="M2-2C-6-6-8-16 0-26 2-18 8-22 9-32 16-22 16-6 2-2Z" fill="#ffd04a"/></g></g><g transform="translate(62 192) scale(0.9)"><g class="p4-chama" style="animation-delay:-0.17s"><path d="M0 0C-16-4-20-22-8-38-6-28 0-28 0-34 0-46 4-54 10-62 10-48 24-36 22-18 20-6 12 0 0 0Z" fill="#ff6a1e"/><path d="M2-2C-6-6-8-16 0-26 2-18 8-22 9-32 16-22 16-6 2-2Z" fill="#ffd04a"/></g></g><g transform="translate(88 198) scale(1.2)"><g class="p4-chama" style="animation-delay:-0.34s"><path d="M0 0C-16-4-20-22-8-38-6-28 0-28 0-34 0-46 4-54 10-62 10-48 24-36 22-18 20-6 12 0 0 0Z" fill="#ff6a1e"/><path d="M2-2C-6-6-8-16 0-26 2-18 8-22 9-32 16-22 16-6 2-2Z" fill="#ffd04a"/></g></g><g transform="translate(122 192) scale(0.95)"><g class="p4-chama" style="animation-delay:-0.51s"><path d="M0 0C-16-4-20-22-8-38-6-28 0-28 0-34 0-46 4-54 10-62 10-48 24-36 22-18 20-6 12 0 0 0Z" fill="#ff6a1e"/><path d="M2-2C-6-6-8-16 0-26 2-18 8-22 9-32 16-22 16-6 2-2Z" fill="#ffd04a"/></g></g><g transform="translate(146 198) scale(1.2)"><g class="p4-chama" style="animation-delay:-0.68s"><path d="M0 0C-16-4-20-22-8-38-6-28 0-28 0-34 0-46 4-54 10-62 10-48 24-36 22-18 20-6 12 0 0 0Z" fill="#ff6a1e"/><path d="M2-2C-6-6-8-16 0-26 2-18 8-22 9-32 16-22 16-6 2-2Z" fill="#ffd04a"/></g></g><g transform="translate(172 190) scale(1)"><g class="p4-chama" style="animation-delay:-0.85s"><path d="M0 0C-16-4-20-22-8-38-6-28 0-28 0-34 0-46 4-54 10-62 10-48 24-36 22-18 20-6 12 0 0 0Z" fill="#ff6a1e"/><path d="M2-2C-6-6-8-16 0-26 2-18 8-22 9-32 16-22 16-6 2-2Z" fill="#ffd04a"/></g></g><g fill="#ffb35a"><circle cx="149" cy="22" r="3.2"/><circle cx="124" cy="85" r="3.2"/><circle cx="72" cy="89" r="1.9"/><circle cx="48" cy="33" r="1.6"/><circle cx="170" cy="73" r="2.1"/><circle cx="128" cy="124" r="1.6"/><circle cx="154" cy="118" r="1.8"/><circle cx="157" cy="31" r="2.9"/><circle cx="172" cy="67" r="2.9"/><circle cx="102" cy="84" r="2.3"/><circle cx="101" cy="78" r="2.6"/><circle cx="179" cy="110" r="3.2"/></g></g></g><circle class="p4-ab" cx="100" cy="100" r="97"/><circle class="p4-aa" cx="100" cy="100" r="97" stroke="url(#p4c-n)"/>
+      <g clip-path="url(#p4c-z)"><g class="p4-gato" id="gato" transform="translate(13 20) scale(.87)"></g><g class="p4-so-inf" fill="#8fd0ff" stroke="#3a7fc0" stroke-width="1.5"><path d="M143 84q9 11 0 17-9-6 0-17z"/><path d="M58 112q7 9 0 14-7-5 0-14z"/></g></g></g></svg>
+     <div class="p4-placa" aria-hidden="true"><div><span><i>↖ Céu (início)</i><b><i class="p4-so-ceu">0 km</i><i class="p4-so-inf">bem longe</i></b></span><span><i>→ Lagoinha</i><b>404 km</b></span><span><i>↓ Inferno</i><b><i class="p4-so-ceu">logo ali</i><i class="p4-so-inf">chegou!</i></b></span></div></div>
+    </div>
    </div>
-   <nav class="e4-anos" aria-label="Linha do tempo por década"><small>Ou se ache por uma década</small><div><a href="linha-do-tempo.html#1995%E2%80%931999">Anos 90</a><a href="linha-do-tempo.html#2000">Anos 2000</a><a href="linha-do-tempo.html#2010">Anos 2010</a><a href="linha-do-tempo.html#2020">Anos 2020</a></div></nav>
+   <div aria-hidden="true"><div class="p4-cm p4-frente"></div><div class="p4-nevoa"></div></div>
   </div>
-  <div class="e4-cena">
-   <div class="e4-num" aria-hidden="true"><b>4</b><div class="e4-gato" id="gato"></div><b>4</b></div>
-   <div class="e4-q" aria-hidden="true">?!</div>
-   <a class="e4-pol" href="memepedia.html#aonde-e-que-eu-to-sertaozinho"><img src="memes/aonde-e-q-eu-to-sertaozinho.jpg" alt=""><span>Onde É Que Eu Tô?<em class="sep"> · </em><em class="ano">2020</em></span><i>do acervo</i><span class="sr-only"> (ver na Memepédia)</span></a>
-   <svg class="e4-mapa" aria-hidden="true" viewBox="0 0 240 120"><path d="M6 14l72-10 84 12 72-10v100l-72 10-84-12-72 10z" fill="#f6ead0" stroke="#c9b48a" stroke-width="2"/><path d="M78 4v100M162 16v100" stroke="#d9c9a3" stroke-width="2"/><path d="M24 92C60 60 90 96 120 66s50-40 86-30" fill="none" stroke="#d6453d" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="24" cy="92" r="5" fill="#0a6a9a"/><path d="M206 18c-9 0-15 7-15 15 0 11 15 25 15 25s15-14 15-25c0-8-6-15-15-15z" fill="#d6453d"/><circle cx="206" cy="33" r="5" fill="#fff"/><text x="140" y="110" font-family="Inter,Arial" font-weight="800" font-size="11" fill="#8a6d3a">Lagoinha?</text></svg>
-   <div class="e4-placa" aria-hidden="true"><div class="tb"><div><span><svg class="seta" style="--r:-45deg" viewBox="0 0 16 16"><path d="M8 14V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Início</span><b>0 km</b></div><div><span><svg class="seta" style="--r:0deg" viewBox="0 0 16 16"><path d="M8 14V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Memepédia</span><b>1 km</b></div><div><span><svg class="seta" style="--r:45deg" viewBox="0 0 16 16"><path d="M8 14V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Lagoinha</span><b>404 km</b></div></div><span class="poste"></span></div>
-  </div>
+  <div class="p4-lado p4-inf" id="p4-inf" aria-hidden="true"><div class="p4-fundo"></div><div class="p4-cav"></div><div class="p4-clarao"></div><div class="p4-sombra"></div><div class="p4-fogo p4-fe"></div><div class="p4-fogo p4-fd"></div><div class="p4-rochas"></div><b class="p4-brasa" style="left:78.8%;bottom:2%;--t2:10.4s;--d2:-0.3s;--x2:2px;--s:0.80"></b><b class="p4-brasa" style="left:31.8%;bottom:18%;--t2:6.4s;--d2:-7.5s;--x2:-40px;--s:0.99"></b><b class="p4-brasa" style="left:92.1%;bottom:14%;--t2:7.2s;--d2:-5.9s;--x2:45px;--s:1.09"></b><b class="p4-brasa" style="left:81.9%;bottom:25%;--t2:6.2s;--d2:-5.0s;--x2:-44px;--s:1.07"></b><b class="p4-brasa" style="left:93.2%;bottom:13%;--t2:9.5s;--d2:-2.2s;--x2:-26px;--s:0.98"></b><b class="p4-brasa" style="left:49.8%;bottom:16%;--t2:8.6s;--d2:-5.6s;--x2:-5px;--s:1.42"></b><b class="p4-brasa" style="left:44.5%;bottom:20%;--t2:8.5s;--d2:-2.8s;--x2:0px;--s:1.05"></b><b class="p4-brasa" style="left:5.5%;bottom:13%;--t2:10.6s;--d2:-0.0s;--x2:-8px;--s:1.15"></b><b class="p4-brasa" style="left:96.1%;bottom:22%;--t2:9.8s;--d2:-3.8s;--x2:28px;--s:0.89"></b><b class="p4-brasa" style="left:94.8%;bottom:22%;--t2:8.9s;--d2:-7.8s;--x2:4px;--s:1.37"></b><b class="p4-brasa" style="left:97.6%;bottom:20%;--t2:6.9s;--d2:-5.6s;--x2:1px;--s:1.25"></b><b class="p4-brasa" style="left:66.9%;bottom:6%;--t2:6.2s;--d2:-3.2s;--x2:5px;--s:1.02"></b><b class="p4-brasa" style="left:85.1%;bottom:10%;--t2:7.4s;--d2:-0.3s;--x2:-10px;--s:0.75"></b><b class="p4-brasa" style="left:55.1%;bottom:8%;--t2:6.3s;--d2:-7.2s;--x2:26px;--s:1.33"></b></div>
+  <svg id="p4-rac" aria-hidden="true" focusable="false"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path class="p4-bri" stroke="#ffc46a" stroke-width="22"/><path stroke="#ff8a3a" stroke-width="9"/><path stroke="#fffbe6" stroke-width="4.5"/><path stroke="#fff2c2" stroke-width="2"/></g></svg>
+  <div id="p4-dica" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>Passe o mouse</div>
  </div>
 </main>
-<script src="common.js?v=20261231zzzzzzema"></script>
-<script src="patentes.js?v=20261231zzzzzzema"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzema"></script>
-<script src="conquistas.js?v=20261231zzzzzzema"></script>
+<script src="common.js?v=20261231zzzzzzemc"></script>
+<script src="patentes.js?v=20261231zzzzzzemc"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemc"></script>
+<script src="conquistas.js?v=20261231zzzzzzemc"></script>
 <script src="data.js?v=20261204a"></script>
 <script>
 renderHeader("x",{sub:menuSite()});
@@ -124,11 +145,19 @@ iniciarEconomia=async function(){
   try{const r=await fetch("/api/eu",{credentials:"same-origin",cache:"no-store"});if(r.status===401){ECO.convidado=true;renderWallet();updateAccount();return}}catch(e){}
   return iniciarEconomiaDoSite();
 };
-document.querySelectorAll(".e4-bt[data-ic]").forEach(a=>a.insertAdjacentHTML("afterbegin",icon(a.dataset.ic)));
+document.querySelectorAll("#p4 a[data-ic]").forEach(a=>a.insertAdjacentHTML("afterbegin",icon(a.dataset.ic)));
+// o Inferno é uma cópia do Céu: ids próprios, sem foco do teclado e sem repetir o título para quem usa leitor de tela
+(function(){const g=document.querySelector("#p4-ceu .p4-g").cloneNode(true),d=document.createElement("div");d.innerHTML=g.outerHTML.replace(/p4c-/g,"p4i-").replace(/<(\/?)h1/g,(_,f)=>f?"</div":'<div class="p4-h1x"').replace('id="gato"','id="gatoInf"').replace('id="aleatorio"',"data-aleatorio");
+  d.querySelectorAll("a").forEach(a=>a.tabIndex=-1);document.getElementById("p4-inf").append(d.firstElementChild);
+  // o foco do teclado fica no botão do Céu: marca também o do Inferno, que pode estar por cima
+  const A=[...document.querySelectorAll("#p4-ceu a")],B=[...document.querySelectorAll("#p4-inf a")];A.forEach((a,i)=>{a.addEventListener("focus",()=>B[i].classList.toggle("p4-foco",a.matches(":focus-visible")));a.addEventListener("blur",()=>B[i].classList.remove("p4-foco"))})})();
 // o gatinho da 404 é o avatar de quem está navegando: desenha o último conhecido (guardado) na hora
 // e troca pelo da sessão assim que ela carrega. Mudou o avatar? Na próxima 404 já vem o novo.
 const GATO_PADRAO={fur:1,pat:1,eye:1,acc:3,clo:0,bg:0};
-function desenhaGato(o){document.getElementById("gato").innerHTML=catSVG(gatoValido(o)?o:GATO_PADRAO)}
+// sem o fundo do avatar: atrás dele ficam o céu e o fogo
+function gatoSemFundo(o){const d=document.createElement("div");d.innerHTML=catSVG(gatoValido(o)?o:GATO_PADRAO);const g=d.firstElementChild,corpo=[...g.children].findIndex(e=>/^M34 205Q36 156/.test(e.getAttribute("d")||""));
+  [...g.children].slice(0,Math.max(0,corpo)).forEach(e=>{if(!/^(defs|radialGradient|linearGradient|pattern|clipPath)$/i.test(e.tagName))e.remove()});g.setAttribute("width",200);g.setAttribute("height",200);return d.innerHTML}
+function desenhaGato(o){document.getElementById("gato").innerHTML=gatoSemFundo(o);document.getElementById("gatoInf").innerHTML=gatoSemFundo(o)}
 (function(){let g=null;try{g=JSON.parse(localStorage.getItem("ns_gato404")||"null")}catch(e){}desenhaGato(g)})();
 const _updateAccount404=updateAccount;
 updateAccount=function(){
@@ -139,10 +168,39 @@ updateAccount=function(){
 };
 // meme aleatório: um verbete da Memepédia sorteado do acervo
 (function(){const l=typeof MEMES!=="undefined"?MEMES.filter(m=>m&&m.id&&(!ALA||naAla(m))):[];if(!l.length)return;
-  const a=document.getElementById("aleatorio");a.onclick=()=>{a.href="memepedia.html#"+encodeURIComponent(l[Math.floor(Math.random()*l.length)].id)}})();
+  document.querySelectorAll("#aleatorio,[data-aleatorio]").forEach(a=>a.onclick=()=>{a.href="memepedia.html#"+encodeURIComponent(l[Math.floor(Math.random()*l.length)].id)})})();
+/* A rachadura: 15 pontos que seguem o mouse, cada um no seu tempo (o mais perto dele vai na frente). Tudo do lado de lá mostra o Inferno.
+   Ela só gruda quando o mouse encosta nela e volta para o meio do gatinho quando ele sai. Em toque e com "reduzir movimento", fica parada. */
+(function(){
+  const $=i=>document.getElementById(i),cena=$("p4"),ceu=$("p4-ceu"),inf=$("p4-inf"),dica=$("p4-dica"),risco=$("p4-rac").querySelectorAll("path"),num=ceu.querySelector(".p4-num"),placa=ceu.querySelector(".p4-placa");
+  const N=15,Z=[0,1,-.75,.7,-.5,.12,-.12,.12,.6,-.85,.8,-.7,1,-.6,.3],P=Array.from({length:N},()=>({x:0,v:0}));
+  const largo=matchMedia("(min-width:901px)"),mouse=matchMedia("(hover:hover) and (pointer:fine)"),calmo=matchMedia("(prefers-reduced-motion:reduce)");
+  let W=0,H=0,meio=0,alvo=0,my=0,pego=false,ult=0,z0=0,z1=0,ny=0,nw=0,visivel=true,laco=0,quadro=0;
+  const n1=v=>v.toFixed(1);
+  function medir(){const c=cena.getBoundingClientRect(),n=num.getBoundingClientRect();W=cena.clientWidth;H=cena.clientHeight;meio=n.left-c.left+n.width/2;ny=n.top-c.top;nw=n.width;
+    z0=ny+n.height*.1;z1=placa.getBoundingClientRect().bottom-c.top+6;cena.style.setProperty("--gx",meio+"px");cena.style.setProperty("--gy",ny+n.height*.5+"px");
+    dica.hidden=!(largo.matches&&mouse.matches);if(!pego){alvo=meio;P.forEach(p=>{p.x=meio;p.v=0})}desenhar(0);ligar()}
+  function desenhar(t){const cel=!largo.matches,treme=(i,q)=>calmo.matches||!t?0:Math.sin(t/420+i*1.7)*q,
+      pts=P.map((p,i)=>{if(cel){const x=-20+i/(N-1)*(W+40);return[x,ny+nw*.513*.615+Z[i]*20*(Math.abs(x-W/2)<nw*.17?.25:1)+(W/2-x)*.05]}
+        const y=i/(N-1)*H;return[p.x+Z[i]*30*(!pego&&y>z0-10&&y<z1+10?.12:1)+treme(i,1.6),y]}),l=pts.map(([x,y])=>n1(x)+"px "+n1(y)+"px").join(",");
+    inf.style.clipPath=cel?`polygon(${l},${W+20}px ${H}px,-20px ${H}px)`:`polygon(${l},${W}px ${H}px,${W}px 0px)`;
+    const d="M"+pts.map(p=>n1(p[0])+" "+n1(p[1])).join("L");for(let i=0;i<3;i++)risco[i].setAttribute("d",d);
+    risco[3].setAttribute("d",pts.map(([x,y],i)=>{if(i%3!==1||i>=N-1||cel&&Math.abs(x-W/2)<nw*.17)return"";const s=i%2?1:-1;return cel?`M${n1(x)} ${n1(y)}l-8 ${s*15}l11 ${s*8}l-5 ${s*14}`:`M${n1(x)} ${n1(y)}l${s*22} -10l${s*10} 14l${s*20} -6`}).join(""));
+    if(!cel&&!dica.hidden)dica.style.transform=`translate(${n1(P[12].x-dica.offsetWidth/2)}px,${n1(H*.86-22)}px)`}
+  // parada, ela treme a uns 4 quadros por segundo (cada quadro redesenha o recorte do Inferno inteiro); andando, vai na velocidade da tela. Fora da vista ou em outra aba, nada roda
+  function passo(t){laco=0;if(!visivel||document.hidden||!largo.matches||!mouse.matches)return;const dt=Math.min(40,t-ult||16)/16.7;ult=t;let anda=false;
+    P.forEach((p,i)=>{const k=calmo.matches?0:pego?.2-.13*Math.min(1,Math.abs(i/(N-1)*H-my)/H*1.5):.045;if(calmo.matches){p.x=alvo;return}p.v=(p.v+(alvo-p.x)*k*dt*.55)*Math.pow(.62,dt);p.x+=p.v*dt;if(Math.abs(alvo-p.x)>.4||Math.abs(p.v)>.05)anda=true});
+    if(anda||t-quadro>240){quadro=t;desenhar(t)}if(!calmo.matches)laco=requestAnimationFrame(passo)}
+  function ligar(){if(!laco)laco=requestAnimationFrame(passo)}
+  cena.addEventListener("pointermove",e=>{if(!largo.matches||e.pointerType==="touch")return;const c=cena.getBoundingClientRect(),x=e.clientX-c.left;my=e.clientY-c.top;
+    if(!pego){if(Math.abs(x-P[Math.min(N-1,Math.max(0,Math.round(my/H*(N-1))))].x)>70)return;pego=true;cena.classList.add("p4-pegou")}
+    if(!e.target.closest("a")){alvo=Math.max(-60,Math.min(W+60,x));ligar()}}); // em cima de um botão ela espera, para o clique não fugir
+  cena.addEventListener("pointerleave",()=>{pego=false;cena.classList.remove("p4-pegou");alvo=meio;ligar()});
+  new IntersectionObserver(l=>{visivel=l[l.length-1].isIntersecting;cena.classList.toggle("p4-fora",!visivel);if(visivel)ligar()}).observe(cena);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)ligar()});new ResizeObserver(medir).observe(cena);[largo,mouse,calmo].forEach(m=>m.addEventListener("change",medir));if(document.fonts)document.fonts.ready.then(medir);medir()})();
 </script>
 <script src="/nav.js?v=20261129a"></script>
-<script>// achar esta página conta como conquista secreta ("Cadê o Chinelo?"); a marca espera a sessão chegar
+<script>// achar esta página conta como conquista secreta ("Drake, Cadê a Porta?"); a marca espera a sessão chegar
 if(window.Conquistas)Conquistas.evento("pagina404","404");</script>
 </body>
 </html>

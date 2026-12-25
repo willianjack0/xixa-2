@@ -128,3 +128,23 @@ for (const largura of [360, 768, 1280]) {
     });
   }
 }
+
+test("rolando a página, os filtros (datas e contagem) ficam no lugar e não passam por cima do cabeçalho", opts, async () => {
+  for (const [largura, tema] of [[390, "dark"], [320, "light"], [768, "light"], [1280, "dark"]]) {
+    const { ctx, page, erros } = await abrir({ largura, tema });
+    const r = await page.evaluate(async () => {
+      const f = [...document.querySelectorAll("#p-visao .sub")], y0 = f.map((e) => e.getBoundingClientRect().top + scrollY), fora = [];
+      for (const e of f) for (const b of e.querySelectorAll("button")) if (b.scrollWidth > b.clientWidth + 1) fora.push(b.textContent);
+      const barra = document.querySelector(".bar"), ruins = [];
+      for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 60) {
+        scrollTo({ top: y, behavior: "instant" }); await new Promise((o) => requestAnimationFrame(o));
+        f.forEach((e, i) => { if (Math.abs(e.getBoundingClientRect().top + scrollY - y0[i]) > 1) ruins.push("grudou " + i); });
+        const b = barra.getBoundingClientRect(); for (const x of [0.1, 0.5, 0.9]) { const alvo = document.elementFromPoint(b.left + b.width * x, b.top + b.height / 2); if (alvo && !barra.contains(alvo)) ruins.push("por cima em " + y); }
+      }
+      const h = f[0].querySelector("button"), g = document.createRange(); g.selectNodeContents(h); const t = g.getBoundingClientRect(), c = h.getBoundingClientRect();
+      return { n: f.length, ruins: [...new Set(ruins)], fora, centro: Math.abs((t.left + t.right) / 2 - (c.left + c.right) / 2), largo: document.documentElement.scrollWidth - innerWidth };
+    });
+    assert.strictEqual(r.n, 2); assert.deepStrictEqual(r.ruins, [], largura + "px"); assert.deepStrictEqual(r.fora, []); assert.ok(r.centro < 1.5, "texto no meio do botão: " + r.centro); assert.ok(r.largo <= 0);
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

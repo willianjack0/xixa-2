@@ -1,7 +1,12 @@
 // Gravação de memes compartilhada pelo painel admin e pelo MCP: colunas, INSERT com só os campos que vieram e categorias extras.
-/** Vai entrar outro vídeo no meme por um link aprovado: o fim marcado era do vídeo antigo. Chamar ANTES de gravar o link. */
-export const soltarFim = (db, id, yt) => db.query(`UPDATE memes m SET fim = NULL WHERE m.id = $1 AND m.fim IS NOT NULL
+/** Vai entrar outro vídeo no meme por um link aprovado: o fim marcado e a duração eram do vídeo antigo. Chamar ANTES de gravar o link. */
+export const soltarFim = (db, id, yt) => db.query(`UPDATE memes m SET fim = NULL, duracao = NULL WHERE m.id = $1 AND (m.fim IS NOT NULL OR m.duracao IS NOT NULL)
   AND COALESCE((SELECT s.yt FROM links_sugeridos s WHERE s.meme_id = m.id AND s.status = 'aprovado' ORDER BY s.revisado_em DESC LIMIT 1), m.youtube_id) IS DISTINCT FROM $2`, [id, yt]);
+/** Trocou o link do vídeo sem mandar a duração do novo: a antiga não vale mais (o player mostra a certa quando o vídeo carrega). */
+export function soltarDuracao(dados, antes) {
+  const trocou = ['youtube_id', 'video_url'].some((c) => c in dados && (dados[c] ?? null) !== (antes[c] ?? null));
+  if (trocou && !('duracao' in dados) && antes.duracao != null) dados.duracao = null;
+}
 export const COLUNAS_MEME = 'id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, inicio, fim, vertical, video_url, video_corte, cuidado_tipo, cuidado_nota, versao_de, versao_tipo, adicionado_em, status';
 /** categorias a mais do meme (além da principal), em ordem alfabética: usar com o meme como "m" */
 export const CATEGORIAS_EXTRAS = `COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias`;

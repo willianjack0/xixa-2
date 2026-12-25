@@ -25,7 +25,7 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
 const mk = (id, nome, desc, raridade, grupo, g, extra) => Object.assign({ id, nome, desc, raridade, grupo, meme: null, secreta: false, ganha_em: g ? "2026-12-10T10:00:00Z" : null, pct: 6.3 }, extra || {});
 const IT = [mk("pacotes-25", "Pegando Fogo", "Abriu 25 pacotes.", "rara", "album", 1), mk("mitica", "Unicórnio", "Tirou uma figurinha mítica.", "mitica", "album", 1),
   mk("pacotes-100", "Caçador", "Abriu 100 pacotes.", "epica", "album", 0, { progresso: { atual: 80, meta: 100 } }),
-  { id: "madrugada", nome: "???", desc: "Conquista secreta. Continue explorando o museu.", raridade: "rara", grupo: "secretas", secreta: true, ganha_em: null, pct: 2, meme: null, spoiler: { nome: "Que Viagem É Essa, Véi?" } }];
+  { id: "madrugada", nome: "???", desc: "Conquista secreta. Continue explorando o museu.", raridade: "rara", grupo: "secretas", secreta: true, ganha_em: null, pct: 2, meme: null, spoiler: { nome: "Nunca Mais Eu Vou Dormir" } }];
 const CQ = { total: IT.length, ganhas: 2, destaque: ["mitica"], destaque_escolhido: false, itens: IT, nao_vistas: [] };
 
 async function abrir(hash, pagina, notif, cq) {
@@ -75,11 +75,11 @@ test("lista: quase lá com a legenda, lista/grade guardada, revelar o nome das s
   assert.equal(await page.evaluate(() => localStorage.getItem("ns_cq_modo")), "grade");
   assert.equal(await page.$$eval("[data-revelar]", (l) => l.map((b) => b.dataset.revelar).join()), "madrugada", "botão só na secreta bloqueada, nada no topo");
   await page.click("[data-aba=secretas]");
-  assert.doesNotMatch(await page.textContent(".cq-grs"), /Que Viagem/);
+  assert.doesNotMatch(await page.textContent(".cq-grs"), /Nunca Mais/);
   await page.click("[data-revelar=madrugada]");
   const t = await page.textContent(".cq-grs");
-  assert.match(t, /Que Viagem É Essa, Véi\?/); assert.match(t, /Esconder o nome/);
-  await page.click("[data-revelar=madrugada]"); assert.doesNotMatch(await page.textContent(".cq-grs"), /Que Viagem/, "esconde de novo");
+  assert.match(t, /Nunca Mais Eu Vou Dormir/); assert.match(t, /Esconder o nome/);
+  await page.click("[data-revelar=madrugada]"); assert.doesNotMatch(await page.textContent(".cq-grs"), /Nunca Mais/, "esconde de novo");
   await page.click("[data-revelar=madrugada]"); assert.match(t, /Conquista secreta\. Continue explorando/, "a legenda continua secreta");
   await page.keyboard.press("Escape");
   assert.ok(await page.$("#pf .pcq"), "publicação da conquista no perfil");

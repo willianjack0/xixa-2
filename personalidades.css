@@ -1,15 +1,18 @@
 /* Personalidades e programas: foto/logo (busca, Memepédia e painel) e o campo de escolha. Só tokens do theme.css. */
 .ps-av{width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c);color:#fff}
-.ps-av.prog{border-radius:10px}
+.ps-av.prog{position:relative;width:57px;height:32px;border-radius:8px}  /* logo de programa: 16:9, o formato da maioria */
 .ps-av svg{width:55%;height:55%}
 .ps-av img{width:100%;height:100%;object-fit:cover;display:block}
-.ps-av.prog.tem{background:#fff}.ps-av.prog img{object-fit:contain}
+.ps-av.prog.tem{background:#fff}.ps-av.prog img{position:absolute;inset:0;object-fit:contain}
+/* o que sobra da moldura mostra a própria imagem borrada; em logo 16:9 não sobra nada e ela sai (classe cheia, em personalidades.js) */
+.ps-av.prog .ps-bl{inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(5px) saturate(1.15) brightness(.82)}
+.ps-av.prog.cheia .ps-bl{display:none}.ps-av.prog.cheia img{object-fit:cover}
 .ps-campo{margin-top:12px}
 .ps-cx{position:relative}.ps-cx input{width:100%;box-sizing:border-box}
 .ps-esc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.ps-esc[hidden]{display:none}
 .ps-ch{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 4px 4px 8px;border-radius:99px;background:var(--brand-soft);color:var(--txt);font:700 13.5px Inter,sans-serif}
 .ps-ch>span:not(.ps-av){overflow-wrap:anywhere;min-width:0}
-.ps-ch .ps-av{width:28px;height:28px}
+.ps-ch .ps-av{width:28px;height:28px}.ps-ch .ps-av.prog{width:46px;height:26px;border-radius:6px}
 .ps-ch button{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--txt);font:700 20px/1 Inter,sans-serif;cursor:pointer}
 .ps-ch button:hover{background:var(--panel)}
 .ps-ch button:focus-visible{outline:3px solid #ffbf00;outline-offset:1px}
@@ -17,6 +20,6 @@
 .ps-lista[hidden]{display:none}
 .ps-lista li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:9px;color:var(--txt);font:600 14px Inter,sans-serif;cursor:pointer}
 .ps-lista li[data-i]:hover,.ps-lista li[aria-selected=true]{background:var(--brand-soft)}
-.ps-lista .ps-av{width:32px;height:32px}
+.ps-lista .ps-av{width:32px;height:32px}.ps-lista .ps-av.prog{width:50px;height:28px;border-radius:7px}
 .ps-lista .ps-nada{cursor:default;color:var(--mut-strong);font-weight:500}
 .ps-mais{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--brand-fill);color:var(--on-brand);font-size:18px}

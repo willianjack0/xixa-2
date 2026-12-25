@@ -247,21 +247,11 @@ test("moderação: voto manda CSRF e mostra o resultado; remoção atrasada em d
   await ctx.close();
 });
 
-test("moderação: 'Seus envios' mostra os envios da própria conta (a fila nunca mostra) e trata texto como texto", opts, async () => {
-  const meus = [
-    { id: 7, titulo: "Meu envio <img src=x onerror=window.__xss=1>", ano: 2012, categoria: "Vídeos", status: "aberto", motivo: null, criado_em: "2026-11-20T10:00:00Z", decidido_em: null },
-    { id: 6, titulo: "Outro", ano: 2010, categoria: "TV", status: "rejeitado", motivo: "já existe", criado_em: "2026-11-19T10:00:00Z", decidido_em: "2026-11-19T12:00:00Z" }
-  ];
-  const { ctx, page, erros } = await abrir({ meus, fila: [] }, { hash: "#moderacao" });
-  await page.waitForSelector("text=Seus envios");
-  await page.waitForSelector("text=Aguardando moderação");
-  const txt = await page.textContent("#p-moderacao");
-  assert.match(txt, /Meu envio <img src=x onerror=window.__xss=1>/, "o título aparece como texto");
-  assert.match(txt, /Rejeitado/); assert.match(txt, /já existe/);
-  assert.match(txt, /outra pessoa da moderação precisa votar/);
-  assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
-  assert.deepStrictEqual(erros, []);
-  await ctx.close();
+test("moderação: não lista os envios da própria conta; a fila vazia diz onde acompanhar", opts, async () => {
+  const { ctx, page, erros } = await abrir({ fila: [] }, { hash: "#moderacao" });
+  await page.waitForSelector("text=acompanhe em"); assert.match(await page.textContent("#p-moderacao .mod-fila"), /Meus envios/);
+  assert.doesNotMatch(await page.textContent("#p-moderacao"), /Seus envios/i);
+  assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
 test("memes: meme com HTML no título é texto; criar com slug inválido mostra o erro junto do campo; editar manda só o que mudou", opts, async () => {
@@ -809,7 +799,38 @@ test("memes: data que viralizou presa ao Ano (dia e mês opcionais; sem dia vale
   await ctx.close();
 });
 
-test("novo meme por IMAGEM: escolhe Imagem, só aparecem os campos de imagem; envia do computador ou por link, com a fonte; duração em tempo no vídeo", opts, async () => {
+// YouTube de mentira: responde ao "listening" com a duração do vídeo (197 s; 60 s no BBBBBBBBBBB; o CCCCCCCCCCC não toca)
+const YT_DURACAO = `<script>const id=location.pathname.split("/").pop();addEventListener("message",e=>{if(JSON.parse(e.data).event!=="listening")return;parent.postMessage(JSON.stringify(id==="CCCCCCCCCCC"?{event:"onError",info:150}:{event:"infoDelivery",info:{duration:id==="BBBBBBBBBBB"?60:197.2}}),"*")})</script>`;
+test("duração do vídeo: sem campo para digitar; o painel lê do YouTube, mostra e salva; vídeo que não toca salva sem ela", opts, async () => {
+  const { ctx, page, api, erros } = await abrir();
+  await ctx.route("https://www.youtube-nocookie.com/**", (r) => r.fulfill({ contentType: "text/html", body: YT_DURACAO }));
+  const posts = () => api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes");
+  const novo = async (id, link) => {
+    await page.click('#p-memes button:has-text("Novo meme")'); await page.click('dialog .tipo-op:has-text("Vídeo")');
+    assert.strictEqual(await page.$$eval("dialog input[id^='f-duracao-'],dialog label", (l) => l.filter((e) => e.tagName === "INPUT" || /Duração/.test(e.textContent)).length), 0, "campo saiu");
+    await page.fill('dialog input[id^="f-id-"]', id); await page.fill('dialog input[id^="f-titulo-"]', "Meme " + id); await page.fill('dialog input[id^="f-ano-"]', "2015");
+    if (link) await page.fill('dialog input[id^="f-youtube_id-"]', link);
+  };
+  const criar = async () => { const n = posts().length; await page.click('dialog button:has-text("Criar meme")'); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.strictEqual(posts().length, n + 1); return posts().pop().corpo; };
+  await irPara(page, "Memes"); await page.waitForSelector("#p-memes .item");
+  await novo("com-duracao", "https://www.youtube.com/watch?v=AAAAAAAAAAA&t=5s");
+  await page.waitForFunction(() => /Duração do vídeo: 3:17 \(automática\)/.test(document.querySelector("dialog").textContent));
+  assert.strictEqual(await page.$('iframe[title="Lendo a duração do vídeo"]'), null, "o vídeo fecha depois de ler");
+  assert.strictEqual((await criar()).duracao, 197);
+  // salvar logo depois de colar: espera a leitura
+  await novo("rapido", "https://youtu.be/BBBBBBBBBBB"); assert.strictEqual((await criar()).duracao, 60);
+  await novo("nao-toca", "https://youtu.be/CCCCCCCCCCC"); await page.waitForFunction(() => /Não deu para ler a duração agora/.test(document.querySelector("dialog").textContent)); assert.ok(!("duracao" in (await criar())));
+  await novo("sem-link", ""); assert.ok(!("duracao" in (await criar())));
+  // editar só o título não mexe na duração; trocar o link manda a do vídeo novo
+  const patch = () => api.st.log.filter((l) => l.m === "PATCH" && /^\/api\/admin\/memes\//.test(l.p)).pop();
+  const editar = async (f) => { await page.click('#p-memes .item button:has-text("Editar")'); await page.waitForSelector('dialog input[id^="f-titulo-"]'); await f(); await page.click('dialog button:has-text("Salvar meme")'); await page.waitForFunction(() => !document.querySelector("dialog[open]")); return patch().corpo; };
+  assert.ok(!("duracao" in (await editar(() => page.fill('dialog input[id^="f-titulo-"]', "Outro nome")))));
+  assert.strictEqual((await editar(() => page.fill('dialog input[id^="f-youtube_id-"]', "https://youtu.be/BBBBBBBBBBB"))).duracao, 60);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("novo meme por IMAGEM: escolhe Imagem, só aparecem os campos de imagem; envia do computador ou por link, com a fonte", opts, async () => {
   const { ctx, page, api, erros } = await abrir();
   await irPara(page, "Memes");
   await page.waitForSelector("#p-memes .item");
@@ -831,16 +852,6 @@ test("novo meme por IMAGEM: escolhe Imagem, só aparecem os campos de imagem; en
   assert.strictEqual(post.corpo.tipo, "foto");
   assert.strictEqual(post.corpo.midias[0].caminho, "midias/meme-aabbccddeeff.webp");
   assert.strictEqual(post.corpo.midias[0].credito_por, "Fulano");
-  // vídeo: duração em tempo vira segundos
-  await page.click('#p-memes button:has-text("Novo meme")');
-  await page.click('dialog .tipo-op:has-text("Vídeo")');
-  await page.fill('dialog input[id^="f-id-"]', "meme-com-tempo");
-  await page.fill('dialog input[id^="f-titulo-"]', "Meme com tempo");
-  await page.fill('dialog input[id^="f-ano-"]', "2015");
-  await page.fill('dialog input[id^="f-duracao-"]', "3:17");
-  await page.click('dialog button:has-text("Criar meme")');
-  await page.waitForSelector("#av-ok .aviso");
-  assert.strictEqual(api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").pop().corpo.duracao, 197);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

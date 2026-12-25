@@ -1,13 +1,17 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="sem-menu">
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzema"></script>
-<script src="gate.js?v=20261231zzzzzzema"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzema"></script>
+<script src="erros-site.js?v=20261231zzzzzzemc"></script>
+<script src="gate.js?v=20261231zzzzzzemc"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemc"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-title" content="Não Salvo">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/album.html">
@@ -30,9 +34,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemc">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -119,7 +123,7 @@
 /* compartilhar: item de compartilhamento (ícone no círculo, texto, seta), sem degradê */
 .copies{text-align:center;font-size:12px;color:var(--mut);margin-top:10px}
 /* modais */
-.modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;z-index:65;padding:20px;overflow:auto}
+.modal{position:fixed;inset:0;background:var(--overlay);display:none;place-items:center;align-items:safe center;z-index:65;padding:20px;overflow:auto}
 .modal.open{display:grid}
 .mbox{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:24px;max-width:900px;width:100%;box-shadow:var(--shadow);position:relative}
 .mbox h3{font-size:28px;text-align:center;margin-bottom:4px}
@@ -163,8 +167,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:1fr;padding:12px}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="album.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzzzemc">
 </head>
 <body>
 
@@ -218,7 +222,7 @@
 <!-- álbum expandido: as duas páginas abertas em cima da mesa, com a folha fininha virando -->
 <div class="mesa" id="mesa" role="dialog" aria-modal="true" aria-labelledby="mesaT" hidden>
   <h2 class="sr-only" id="mesaT">Álbum aberto</h2>
-  <div class="mesa-top"><button class="mbt" id="btFechar" type="button" onclick="fecharMesa()">✕ Fechar álbum</button></div>
+  <div class="mesa-top"><button class="mbt" id="btFechar" type="button" aria-label="Fechar álbum" onclick="fecharMesa()"><span aria-hidden="true">✕</span><b> Fechar álbum</b></button></div>
   <div class="livro" id="livro"><div class="lado e" id="ladoE"></div><div class="lado d" id="ladoD"></div><i class="grampo a"></i><i class="grampo b"></i></div>
   <div class="mesa-nav"><button class="mbt" id="btAnt" type="button" aria-label="Página anterior" onclick="virar(-1)">‹</button><span id="mesaN" aria-live="polite"></span><button class="mbt" id="btProx" type="button" aria-label="Próxima página" onclick="virar(1)">›</button></div>
   <p class="dica">Deslize para o lado para virar a página. Deitado, o álbum mostra duas páginas.</p>
@@ -226,15 +230,15 @@
 <button class="pfab" id="pfab" onclick="packFab()"><span class="sr-only">Abrir pacotes</span></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231zzzzzzema"></script>
-<script src="patentes.js?v=20261231zzzzzzema"></script>
-<script src="conquistas.js?v=20261231zzzzzzema"></script>
-<script src="data.js?v=20261231zzzzzzema"></script>
-<script src="player.js?v=20261231zzzzzzema"></script>
-<script src="viewer.js?v=20261231zzzzzzema"></script>
-<script src="alertas.js?v=20261231zzzzzzema"></script>
-<script src="trocas.js?v=20261231zzzzzzema"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzema"></script>
+<script src="common.js?v=20261231zzzzzzemc"></script>
+<script src="patentes.js?v=20261231zzzzzzemc"></script>
+<script src="conquistas.js?v=20261231zzzzzzemc"></script>
+<script src="data.js?v=20261231zzzzzzemc"></script>
+<script src="player.js?v=20261231zzzzzzemc"></script>
+<script src="viewer.js?v=20261231zzzzzzemc"></script>
+<script src="alertas.js?v=20261231zzzzzzemc"></script>
+<script src="trocas.js?v=20261231zzzzzzemc"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemc"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -385,12 +389,22 @@ const reduzMov=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // celular em pé: uma página por vez, ocupando a tela (duas lado a lado ficavam miúdas demais para ler)
 const UMA_MQ=matchMedia("(max-width:760px) and (orientation:portrait)"),uma=()=>UMA_MQ.matches;
 const rotuloPags=n=>uma()?`Página ${n+1} de ${PAGS.length}`:`Páginas ${n+1}${n+1<PAGS.length?" e "+(n+2):""} de ${PAGS.length}`;
-function abertura(){
+// troca a página só quando o conteúdo é outro: no fim da virada a página certa já está lá, e refazer dava um clarão
+const poePagina=(id,html,manter)=>{const l=$(id);if(manter&&l._h===html)return;l.innerHTML=html;l._h=html};
+function abertura(manter){
   const u=uma();$("livro").classList.toggle("uma",u);
-  if(u){$("ladoE").innerHTML="";$("ladoD").innerHTML=paginaHTML(esq,"d")}
-  else{$("ladoE").innerHTML=paginaHTML(esq,"e");$("ladoD").innerHTML=paginaHTML(esq+1,"d")}
+  if(u){poePagina("ladoE","",manter);poePagina("ladoD",paginaHTML(esq,"d"),manter)}
+  else{poePagina("ladoE",paginaHTML(esq,"e"),manter);poePagina("ladoD",paginaHTML(esq+1,"d"),manter)}
   $("mesaN").textContent=rotuloPags(esq);
   $("btAnt").disabled=esq===0;$("btProx").disabled=esq+(u?1:2)>=PAGS.length;
+  adiantaImagens();
+}
+// as imagens das páginas vizinhas já ficam baixadas: a folha não vira com pedaço em branco
+const adiantadas=new Set();
+function adiantaImagens(){
+  const faz=()=>{const n=uma()?1:2;for(let g=esq-n;g<esq+2*n;g++){if(!PAGS[g])continue;
+    for(const x of paginaHTML(g,"d").matchAll(/<img[^>]*?\ssrc="([^"]+)"/g))if(!adiantadas.has(x[1])){adiantadas.add(x[1]);const i=new Image();i.decoding="async";i.referrerPolicy="no-referrer";i.src=x[1].replace(/&amp;/g,"&")}}};
+  window.requestIdleCallback?requestIdleCallback(faz,{timeout:600}):setTimeout(faz,120);
 }
 // girou o celular com o álbum aberto: refaz a abertura no modo certo (no modo duplo a da esquerda é sempre par)
 UMA_MQ.addEventListener("change",()=>{if($("mesa").hidden)return;terminaVirada();if(!uma())esq-=esq%2;abertura()});
@@ -408,107 +422,100 @@ function virarUma(dir){
     viradaAtual=()=>{viradaAtual=null;a.cancel();esq=novo;f.remove();virando=false;if(!$("mesa").hidden)abertura()};
     a.onfinish=()=>viradaAtual&&viradaAtual();return;
   }
-  const N=TIRAS,W=L.getBoundingClientRect().width,w=W/N;
   // a folha que se move: indo, é a página atual (que sai); voltando, é a anterior (que chega por cima da atual)
   const gi=dir>0?esq:novo,P=PAGS[gi],tema=P?" t-"+COLLECTIONS[P.ci].id:"";
-  const frente=paginaHTML(gi,"d"),verso=`<div class="pg verso${tema}"></div>`;
-  if(dir>0)L.innerHTML=paginaHTML(novo,"d");
-  const m=document.createElement("div");m.className="mola prox uma1";m.setAttribute("aria-hidden","true");
-  let pai=m;const tiras=[];
-  for(let k=0;k<N;k++){
-    const t=document.createElement("div");t.className="tira";t.style.width=(w+1.2)+"px";t.style.left=(k?w:0)+"px";
-    t.innerHTML=`<div class="cara f"><div class="pgw" style="width:${W}px;left:${-k*w}px">${frente}</div><i></i></div><div class="cara v" style="visibility:hidden"><div class="pgw" style="width:${W}px;left:${-(W-(k+1)*w)}px">${verso}</div><i></i></div>`;
-    pai.appendChild(t);tiras.push(t);pai=t;
-  }
+  const F=folhaMole(L.getBoundingClientRect().width,TIRAS,1,paginaHTML(gi,"d"),`<div class="pg verso${tema}"></div>`,.26);F.m.classList.add("uma1");
   // sombra que a folha joga na página de baixo
-  const sombra=document.createElement("div");sombra.className="sombra1";m.prepend(sombra);
-  $("livro").appendChild(m);
-  viradaAtual=()=>{viradaAtual=null;esq=novo;m.remove();virando=false;if(!$("mesa").hidden)abertura()};
-  const t0=performance.now(),atraso=.45;
-  const ease=x=>-(Math.cos(Math.PI*x)-1)/2,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),pos=k=>k/(N-1);
+  const sombra=document.createElement("div");sombra.className="sombra1";F.m.prepend(sombra);
+  const atraso=.45;
   // ângulo de cada tira: a ponta vai na frente da lombada e a folha "enrola" no meio do caminho
-  const ang=(p,k)=>{const r=pos(k),u=cl((p-atraso*(1-r))/(1-atraso),0,1);return cl(180*ease(u)+26*Math.sin(Math.PI*u)*r*r,0,180)};
-  const sb=a=>Math.sin(a*Math.PI/180)*.26,g=(x,y)=>`linear-gradient(90deg,rgba(0,0,0,${x.toFixed(3)}),rgba(0,0,0,${y.toFixed(3)}))`;
-  function quadro(agora){
-    const p0=Math.min(1,(agora-t0)/VIRA1_MS),p=dir>0?p0:1-p0;
-    let antes=0,sAnt=sb(ang(p,0));
-    tiras.forEach((t,k)=>{const a=ang(p,k);t.style.transform=`rotateY(${-(a-antes)}deg)`;antes=a;
-      const vs=a>90;t.children[0].style.visibility=vs?"hidden":"visible";t.children[1].style.visibility=vs?"visible":"hidden";
-      const sA=sAnt,sB=sb(a);sAnt=sB;t.children[0].lastElementChild.style.background=g(sA,sB);t.children[1].lastElementChild.style.background=g(sB,sA)});
+  const ang=(p,r)=>{const u=prende((p-atraso*(1-r))/(1-atraso),0,1);return prende(180*macio(u)+26*Math.sin(Math.PI*u)*r*r,0,180)};
+  const pose=t=>{const p0=Math.min(1,t/VIRA1_MS),p=dir>0?p0:1-p0;F.pose(r=>ang(p,r));
     // a sombra acompanha a ponta da folha e some quando ela deita do outro lado
-    const ponta=ang(p,N-1);sombra.style.opacity=(Math.sin(Math.min(ponta,170)*Math.PI/180)*.9).toFixed(3);
-    sombra.style.width=(Math.max(0,Math.cos(ponta*Math.PI/180))*100).toFixed(1)+"%";
-    if(!m.isConnected)return;if(p0<1)requestAnimationFrame(quadro);else viradaAtual&&viradaAtual()
-  }
-  requestAnimationFrame(quadro);
+    const ponta=ang(p,1);sombra.style.opacity=(Math.sin(Math.min(ponta,170)*Math.PI/180)*.9).toFixed(3);
+    sombra.style.transform=`scaleX(${Math.max(0,Math.cos(ponta*Math.PI/180)).toFixed(3)})`};
+  const troca=()=>poePagina("ladoD",paginaHTML(novo,"d"),true);
+  rodaFolha(F,novo,VIRA1_MS,pose,dir>0?troca:null,dir>0?null:troca);
 }
 function abrirMesa(){if(window.Conquistas)Conquistas.evento("mesa");
   terminaVirada();
   const gi=Math.max(0,PAGS.findIndex(P=>P.ci===ci&&P.pg===page));esq=uma()?gi:gi-gi%2;abertura();
-  focoAntes=document.activeElement;$("mesa").hidden=false;document.body.classList.add("mesa-on");if(typeof mesaAbriu==="function")mesaAbriu();($("btProx").disabled?$("btFechar"):$("btProx")).focus();
+  focoAntes=document.activeElement;telaInteira(true);$("mesa").hidden=false;document.body.classList.add("mesa-on");if(typeof mesaAbriu==="function")mesaAbriu();($("btProx").disabled?$("btFechar"):$("btProx")).focus();
 }
 function fecharMesa(){
-  if($("mesa").hidden)return;terminaVirada();if(typeof mesaDetFechar==="function")mesaDetFechar(true);FR="";if(typeof mesaFechou==="function")mesaFechou();$("mesa").hidden=true;document.body.classList.remove("mesa-on");
+  if($("mesa").hidden)return;terminaVirada();if(typeof mesaDetFechar==="function")mesaDetFechar(true);FR="";if(typeof mesaFechou==="function")mesaFechou();$("mesa").hidden=true;document.body.classList.remove("mesa-on");telaInteira(false);
   const P=PAGS[esq];if(P&&!PAGS.some(x=>x.ci===ci&&x.pg===page&&(PAGS.indexOf(x)===esq||PAGS.indexOf(x)===esq+1))){ci=P.ci;page=P.pg;renderAll()}
   (focoAntes&&focoAntes.isConnected?focoAntes:$("btExp")).focus();
 }
 // tocar numa figurinha do álbum expandido: os detalhes abrem num painel em cima da mesa (sem sair do modo expandido)
 function pickMesa(id){if(typeof mesaTocouVaga==="function"&&mesaTocouVaga(id))return;if(virando)return;
   if(typeof mesaDetalhe==="function")return mesaDetalhe(id);
-  terminaVirada();if(typeof mesaFechou==="function")mesaFechou();const c=byId[id];$("mesa").hidden=true;document.body.classList.remove("mesa-on");ci=c.ci;FR="";page=Math.floor(c.i/perV());sel=id;renderAll()}
-// folha molinha: N tiras encadeadas; a tira k (contando da lombada) tem ângulo θk(p) e a ponta da folha vai na frente,
+  terminaVirada();if(typeof mesaFechou==="function")mesaFechou();const c=byId[id];$("mesa").hidden=true;document.body.classList.remove("mesa-on");telaInteira(false);ci=c.ci;FR="";page=Math.floor(c.i/perV());sel=id;renderAll()}
+// folha molinha: N tiras lado a lado; a tira r (0 = lombada, 1 = ponta) tem ângulo θ(r) e a ponta da folha vai na frente,
 // então a página curva como papel fino. Cada tira mostra a sua fatia da página da frente e, no verso, a da próxima.
-// Papel fino: mais tiras, atraso grande entre lombada e ponta, curvatura que cresce no meio da virada e, quando a folha
-// deita, a ponta ainda dá uma "assentada" (sobe um pouco e desce) antes de parar.
-const TIRAS=18,VIRA_MS=1150,ASSENTA_MS=420;
+// Leve de propósito (o iPhone travava e mostrava fatias em branco): as tiras são irmãs, com a posição calculada aqui, em vez
+// de uma dentro da outra; e a cada quadro só mudam transform e opacity, então nada é repintado durante a virada.
+const TIRAS=10,VIRA_MS=1150,ASSENTA_MS=420;
+const macio=x=>-(Math.cos(Math.PI*x)-1)/2,prende=(x,a,b)=>Math.min(b,Math.max(a,x)); // seno: começa e termina macio
+function folhaMole(W,N,dir,frente,verso,forca){
+  const w=W/N,pronta=h=>h.replace(/loading="lazy" decoding="async"/g,'decoding="sync"'),m=document.createElement("div");m.className="mola "+(dir>0?"prox":"ant");m.setAttribute("aria-hidden","true");
+  const cara=(c,x,h)=>`<div class="cara ${c}"><div class="pgw" style="width:${W}px;left:${-x}px">${h}</div><i class="se"></i><i class="sd"></i></div>`;
+  const tiras=[];frente=pronta(frente);verso=pronta(verso);
+  for(let k=0;k<N;k++){
+    const t=document.createElement("div");t.className="tira";t.style.width=(w+1.2)+"px";
+    const ini=k*w,fim=W-(k+1)*w;
+    t.innerHTML=cara("f",dir>0?ini:fim,frente)+cara("v",dir>0?fim:ini,verso);
+    m.appendChild(t);tiras.push([t,...t.children].concat([...t.querySelectorAll(".cara>i")]));
+  }
+  const sb=a=>(Math.sin(a*Math.PI/180)*forca).toFixed(3);
+  return {m,pose(angulo){
+    let x=0,z=0,sA=sb(angulo(N>1?0:1));
+    tiras.forEach(([t,f,v,fe,fd,ve,vd],k)=>{
+      const a=angulo(N>1?k/(N-1):1),rad=a*Math.PI/180,sB=sb(a);
+      t.style.transform=`translate3d(${(dir*x).toFixed(2)}px,0,${z.toFixed(2)}px) rotateY(${(-dir*a).toFixed(2)}deg)`;
+      x+=w*Math.cos(rad);z+=w*Math.sin(rad);
+      // o Safari do iPhone nem sempre respeita backface-visibility: cada tira mostra só a cara virada para a gente
+      const vs=a>90;f.style.opacity=vs?0:1;v.style.opacity=vs?1:0;
+      const [e,d]=dir>0?[sA,sB]:[sB,sA];fe.style.opacity=vd.style.opacity=e;fd.style.opacity=ve.style.opacity=d;sA=sB;
+    });
+  }};
+}
+// roda a virada. O relógio só começa depois que a folha parada já foi pintada por cima; aí a página de baixo é trocada
+// (antes) sem aparecer. No fim, a página de baixo é arrumada (depois) e só no quadro seguinte a folha sai.
+function rodaFolha(F,novo,total,pose,antes,depois){
+  pose(0);$("livro").appendChild(F.m);
+  viradaAtual=()=>{viradaAtual=null;esq=novo;F.m.remove();virando=false;if(!$("mesa").hidden)abertura(true)};
+  let n=0,t0=0,acabou=false;
+  function quadro(agora){
+    if(!F.m.isConnected)return;
+    if(acabou)return viradaAtual&&viradaAtual();
+    if(++n===2){if(antes)antes();t0=agora}
+    const t=n<2?0:agora-t0;pose(Math.min(t,total));
+    if(t>=total){acabou=true;if(depois)depois()}
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+}
 function virar(dir){
   if(virando)return;if(uma())return virarUma(dir);const novo=esq+2*dir;if(novo<0||novo>=PAGS.length)return;
   // movimento reduzido (ex.: "efeitos de animação" desligados no Windows): a folha ainda vira, mas inteira, rápida e sem dobrar
-  const calmo=reduzMov(),N=calmo?1:TIRAS;
+  const calmo=reduzMov();
   virando=true;SOM.pagina(dir);
-  const W=$("ladoD").getBoundingClientRect().width,w=W/N;
-  const frente=dir>0?paginaHTML(esq+1,"d"):paginaHTML(esq,"e"),verso=dir>0?paginaHTML(novo,"e"):paginaHTML(novo+1,"d");
-  if(dir>0)$("ladoD").innerHTML=paginaHTML(novo+1,"d");else $("ladoE").innerHTML=paginaHTML(novo,"e");
-  const m=document.createElement("div");m.className="mola "+(dir>0?"prox":"ant");m.setAttribute("aria-hidden","true");
-  let pai=m;const tiras=[];
-  for(let k=0;k<N;k++){
-    const t=document.createElement("div");t.className="tira";t.style.width=(w+1.2)+"px";
-    if(dir>0)t.style.left=(k?w:0)+"px";else t.style.right=(k?w:0)+"px";
-    const xf=dir>0?k*w:W-(k+1)*w,xv=dir>0?W-(k+1)*w:k*w;
-    t.innerHTML=`<div class="cara f"><div class="pgw" style="width:${W}px;left:${-xf}px">${frente}</div><i></i></div><div class="cara v" style="visibility:hidden"><div class="pgw" style="width:${W}px;left:${-xv}px">${verso}</div><i></i></div>`;
-    pai.appendChild(t);tiras.push(t);pai=t;
-  }
-  $("livro").appendChild(m);
-  viradaAtual=()=>{viradaAtual=null;esq=novo;m.remove();virando=false;if(!$("mesa").hidden)abertura()};
+  const e=paginaHTML(novo,"e"),d=paginaHTML(novo+1,"d");
+  const F=folhaMole($("ladoD").getBoundingClientRect().width,calmo?1:TIRAS,dir,dir>0?paginaHTML(esq+1,"d"):paginaHTML(esq,"e"),dir>0?e:d,.22);
   // o contador já mostra as páginas de destino (antes só mudava no fim da animação)
   $("mesaN").textContent=rotuloPags(novo);
-  const dur=calmo?520:VIRA_MS,fim=calmo?0:ASSENTA_MS,atraso=calmo?0:.42,t0=performance.now(),s=dir>0?-1:1;
-  const ease=x=>-(Math.cos(Math.PI*x)-1)/2; // seno: começa e termina macio
-  const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
-  // posição da tira ao longo da folha (0 = lombada, 1 = ponta)
-  const pos=k=>N>1?k/(N-1):1;
-  const ang=(p,k)=>{
+  const dur=calmo?520:VIRA_MS,fim=calmo?0:ASSENTA_MS,atraso=calmo?0:.42;
+  const ang=(p,r)=>{
     if(p>=1)return 180;
-    const r=pos(k),u=cl((p-atraso*(1-r))/(1-atraso),0,1);
+    const u=prende((p-atraso*(1-r))/(1-atraso),0,1);
     // curvatura extra: a ponta se adianta mais no meio da virada (papel fino "enrola") e volta a zero nas pontas do movimento
-    return cl(180*ease(u)+(calmo?0:22*Math.sin(Math.PI*u)*r*r),0,180);
+    return prende(180*macio(u)+(calmo?0:22*Math.sin(Math.PI*u)*r*r),0,180);
   };
   // assentada: depois de deitar, a ponta levanta alguns graus e desce amortecida (a lombada não mexe)
-  const assenta=(q,k)=>{const r=pos(k);return 180-9*r*r*Math.sin(Math.PI*Math.min(1,q*1.6))*Math.exp(-3.2*q)};
-  const sb=a=>Math.sin(a*Math.PI/180)*.22,g=(x,y)=>`linear-gradient(90deg,rgba(0,0,0,${x.toFixed(3)}),rgba(0,0,0,${y.toFixed(3)}))`;
-  function quadro(agora){
-    const tt=agora-t0,p=Math.min(1,tt/dur),q=fim?Math.min(1,Math.max(0,(tt-dur)/fim)):1;
-    const angulo=k=>p<1?ang(p,k):assenta(q,k);
-    let antes=0,sAnt=sb(angulo(0));
-    tiras.forEach((t,k)=>{const a=angulo(k);t.style.transform=`rotateY(${s*(a-antes)}deg)`;antes=a;
-      // o Safari do iPhone nem sempre respeita backface-visibility nas tiras encadeadas (o verso aparecia espelhado por cima):
-      // aqui cada tira mostra só a cara que está virada para a gente, pelo ângulo total dela
-      const vs=a>90;t.children[0].style.visibility=vs?"hidden":"visible";t.children[1].style.visibility=vs?"visible":"hidden";
-      const sA=sAnt,sB=sb(a);sAnt=sB;const [fa,fb]=dir>0?[sA,sB]:[sB,sA];
-      t.children[0].lastElementChild.style.background=g(fa,fb);t.children[1].lastElementChild.style.background=g(fb,fa)});
-    if(!m.isConnected)return;if(tt<dur+fim)requestAnimationFrame(quadro);else viradaAtual&&viradaAtual()
-  }
-  requestAnimationFrame(quadro);
+  const assenta=(q,r)=>180-9*r*r*Math.sin(Math.PI*Math.min(1,q*1.6))*Math.exp(-3.2*q);
+  const poeE=()=>poePagina("ladoE",e,true),poeD=()=>poePagina("ladoD",d,true);
+  rodaFolha(F,novo,dur+fim,t=>F.pose(r=>t<dur?ang(t/dur,r):assenta(fim?(t-dur)/fim:1,r)),dir>0?poeD:poeE,dir>0?poeE:poeD);
 }
 // arrastar no livro também vira a página
 (()=>{let x0=null;const l=$("livro");l.addEventListener("pointerdown",e=>{x0=e.clientX});l.addEventListener("pointerup",e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40)virar(d<0?1:-1)})})();
@@ -799,7 +806,7 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="album-mesa.js?v=20261231zzzzzzema"></script>
-<script src="/nav.js?v=20261231zzzzzzema"></script>
+<script src="album-mesa.js?v=20261231zzzzzzemc"></script>
+<script src="/nav.js?v=20261231zzzzzzemc"></script>
 </body>
 </html>

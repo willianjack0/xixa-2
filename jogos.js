@@ -238,10 +238,10 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
   abrir(){const v=memo.ler("ns_tv_vol",60);this.vol=v>=0&&v<=100?v:60;
     const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&this.videos(c).length>2).sort((a,b)=>this.videos(b).length-this.videos(a).length).slice(0,7);
     const bt=(k,n,x)=>`<button type="button" data-tv="${k}" aria-label="${n}">${x}</button>`;
-    this.el.innerHTML=`<div class="jg-sala" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h2 class="jg-tit">Zapeando</h2><div class="jg-cx">${TV_ANTENA}<i class="jg-la" aria-hidden="true"></i>${TV_CORPO}
+    this.el.innerHTML=`<div class="jg-sala" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h2 class="jg-tit">Zapeando</h2>${APP.dentro?`<button type="button" class="jg-exp" aria-label="Abrir a TV em tela cheia"><i>${icon("expand")}</i></button>`:""}<div class="jg-cx">${TV_ANTENA}<i class="jg-la" aria-hidden="true"></i>${TV_CORPO}
     <div class="jg-mold"><div class="jg-tela"><div class="jg-chuva"></div><div class="jg-vidro"></div><span class="jg-osd nm" aria-live="polite"></span><span class="jg-osd ch"></span><span class="jg-osd vol some"></span><span class="jg-osd cod some" role="status"></span><button type="button" class="jg-liga"><i>${PW}</i>Ligar a TV</button></div></div>
     <div class="jg-frente"><span class="jg-mk" aria-hidden="true">NãoSalvo</span><div class="jg-pnl" role="group" aria-label="Botões da TV">${bt("v-","Diminuir o volume da TV","▼")}<small aria-hidden="true">VOL</small>${bt("v+","Aumentar o volume da TV","▲")}${bt("c-","Canal anterior da TV","▼")}<small aria-hidden="true">CANAL</small>${bt("c+","Próximo canal da TV","▲")}<i class="jg-lz" aria-hidden="true"></i>${bt("liga","Ligar a TV",PW)}</div></div></div>
-    <div class="jg-rc" role="group" aria-label="Controle remoto"><div class="jg-tpo"><button type="button" class="jg-pw" data-r="liga" aria-label="Ligar a TV">${PW}</button><span class="jg-led"></span></div>
+    <div class="jg-rc" role="group" aria-label="Controle remoto"><div class="jg-tpo"><button type="button" class="jg-pw" data-r="liga" aria-label="Ligar a TV">${PW}</button><span class="jg-led"></span>${APP.dentro?`<button type="button" class="jg-sai" aria-label="Sair da tela cheia">${icon("xmark")}</button>`:""}</div>
     <div class="jg-cs">${[...cats,"Todos"].map(c=>`<button type="button" data-c="${E(c)}" aria-pressed="false">${E(CURTO[c]||c)}</button>`).join("")}</div>
     <div class="jg-rk"><div class="jg-par"><button type="button" data-r="v+" aria-label="Aumentar o volume">+</button><small>VOL</small><button type="button" data-r="v-" aria-label="Diminuir o volume">−</button></div><button type="button" class="jg-mu" data-r="mudo" aria-label="Tirar o som" aria-pressed="false">${MU}</button><div class="jg-par"><button type="button" data-r="c+" aria-label="Próximo canal">▲</button><small>CANAL</small><button type="button" data-r="c-" aria-label="Canal anterior">▼</button></div></div><div class="jg-marca" aria-hidden="true">ZAPEANDO</div></div>`;
     const $=s=>this.el.querySelector(s);this.$=$;$(".jg-liga").onclick=()=>this.liga();
@@ -249,7 +249,19 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     // os botões da própria TV fazem o mesmo que os do controle (o código secreto é só no controle)
     this.el.querySelectorAll("[data-r],[data-tv]").forEach(b=>b.onclick=()=>{const k=b.dataset.r||b.dataset.tv;if(b.dataset.r)this.secreto(k);if(k==="liga")return this.ligada?this.desliga():this.liga();if(!this.ligada)return;
       if(k==="v+"||k==="v-")this.volume(this.vol+(k==="v+"?10:-10));else if(k==="mudo"){this.mudo=!this.mudo;som("toque");this.som()}else this.canal(k==="c+"?1:-1)});
+    if(APP.dentro){$(".jg-exp").onclick=()=>this.cheia(true);$(".jg-sai").onclick=()=>this.cheia(false);
+      addEventListener("keydown",e=>{if(e.key==="Escape"&&this.grande)this.cheia(false)});
+      let foi=false;document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement){foi=true;
+        // até o Chrome 153, a tela cheia que entra depois do popover põe a página por cima da TV: abre o popover de novo para ele voltar ao topo
+        const e=this.el;if(this.grande&&e.hasAttribute("popover")){try{e.hidePopover();e.showPopover()}catch(x){}const b=this.$(".jg-sai");if(b)b.focus({preventScroll:true})}}else if(foi){foi=false;this.cheia(false)}})} // voltar do Android
     addEventListener("message",e=>this.ouvir(e));this.pinta()},
+  // tela cheia (só em quem abre pelo ícone do app): a sala inteira, TV e controle, deitada. O popover põe a TV por cima de tudo sem tirá-la do
+  // lugar: mudar de lugar recarregaria o vídeo. Um espaço vazio guarda a vaga dela, senão a fila de jogos andava. Se o celular estiver em pé e a tela não girar sozinha, o CSS desenha a sala deitada.
+  cheia(on){const e=this.el;if(!!this.grande===on)return;this.grande=on;
+    if(on){const v=this.vago=document.createElement("div");v.style.cssText=`flex:0 0 100%;height:${e.offsetHeight}px`;e.after(v);this.volta=[scrollY,innerWidth];telaInteira(true,true);e.classList.add("cheia");document.documentElement.classList.add("tv-cheia");
+      if(e.showPopover){e.setAttribute("popover","manual");try{e.showPopover()}catch(x){e.removeAttribute("popover")}}}
+    else{e.removeAttribute("popover");e.classList.remove("cheia");document.documentElement.classList.remove("tv-cheia");this.vago.remove();telaInteira(false);const [y,l]=this.volta;setTimeout(()=>l===innerWidth?scrollTo({top:y,behavior:"instant"}):e.scrollIntoView({block:"center",behavior:"instant"}),60)}
+    const b=this.$(on?".jg-sai":".jg-exp");if(b)b.focus({preventScroll:true})},
   // código secreto no controle (o mesmo do teclado: ↑ ↑ ↓ ↓ ← → ← → B A), com a TV ligada ou desligada: canal ▲ ▲ ▼ ▼, volume − + − +, mudo duas vezes
   secreto(k){if(!this.cod&&window.Conquistas&&Conquistas.codigo)this.cod=Conquistas.codigo(["c+","c+","c-","c-","v-","v+","v-","v+","mudo","mudo"],()=>{
     const o=this.$(".jg-osd.cod");o.innerHTML=`PLAYSTATION!${logado()?"":"<small>Entre na sua conta para guardar a conquista</small>"}`;o.classList.remove("some");clearTimeout(this.tp);this.tp=setTimeout(()=>{o.classList.add("some");o.textContent=""},4000)});
@@ -269,8 +281,11 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     if(this.r&&!this.r.ouviu){this.tirar(this.r);this.r=null}const a=this.sortear(L);if(!a||a===this.a)return;
     if(!this.r){this.r=this.quadro(a,true);return}
     Object.assign(this.r,{a,pronto:false,ct:null});this.envia("mute",[],this.r);this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0,...(a.fim>(a.ini||0)?{endSeconds:a.fim}:{})}],this.r)},
-  liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
-  desliga(){if(this.ligada)som("desliga");this.ligada=false;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
+  // conquistas: ligou a TV, passou por todas as categorias do controle (guarda neste navegador) e 30 min no ar sem desligar
+  premios(){if(!window.Conquistas)return;Conquistas.evento("tv");const L=[...this.el.querySelectorAll("[data-c]")].map(b=>b.dataset.c),v=new Set([].concat(memo.ler("ns_tv_cats",[])));v.add(this.cat);memo.por("ns_tv_cats",[...v]);if(L.length>1&&L.every(c=>v.has(c)))Conquistas.evento("tvtodas");
+    if(!this.rel)this.rel=setInterval(()=>{if(this.toca&&!this.pausada&&!document.hidden&&(this.seg+=5)>=1800&&window.Conquistas)Conquistas.evento("tv30")},5000)},
+  liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.seg=0;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
+  desliga(){if(this.ligada)som("desliga");this.ligada=false;clearInterval(this.rel);this.rel=0;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
   // canal +: um vídeo novo da categoria (sem repetir até acabar); canal −: volta para o anterior e, quando não há mais para trás,
   // também traz um novo (que entra no começo da lista, senão ficaria alternando com o primeiro). Cada categoria começa a lista do zero
   hist:[],pos:-1,
@@ -280,7 +295,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     else if(s<0){a=this.reservado(L)||this.sortear(L);this.hist.unshift(a.id);this.pos=0}
     else{a=this.reservado(L)||this.sortear(L);this.hist=this.hist.slice(0,this.pos+1).concat(a.id);this.pos=this.hist.length-1}
     if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?97:0))%99+1;this.pausada=false;
-    this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta()},
+    this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta();this.premios()},
   passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
     if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;v.pronto=false;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
     else if(v&&v.ouviu){v.a=a;v.ct=null;this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0,...(a.fim>(a.ini||0)?{endSeconds:a.fim}:{})}]);this.som(true)}
@@ -399,7 +414,7 @@ if(window.SOM&&SOM.kit){pintaSom();bSom.onclick=()=>{SOM.alternar();pintaSom();s
 sec.querySelector(".jg-abas").addEventListener("keydown",e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();ir(at+s);sec.querySelectorAll("[role=tab]")[at].focus()}});
 // saiu da tela, trocou de aba ou abriu um meme: tudo que toca para
 const calar=()=>{if(at>=0)S[at][2].sair()},voltar=()=>{if(at>=0&&visivel(at)&&abertos.has(at))mostrar()};
-new IntersectionObserver(x=>{const v=x[x.length-1].isIntersecting;if(v===naTela)return;naTela=v;v?voltar():calar()},{rootMargin:"-90px 0px -90px 0px"}).observe(tr);
+new IntersectionObserver(x=>{const v=x[x.length-1].isIntersecting||!!TV.grande;if(v===naTela)return;naTela=v;v?voltar():calar()},{rootMargin:"-90px 0px -90px 0px"}).observe(tr);
 document.addEventListener("visibilitychange",()=>document.hidden?calar():voltar());
 if(typeof openViewer==="function"){const orig=openViewer;window.openViewer=function(){calar();return orig.apply(this,arguments)}}
 // abre num jogo diferente a cada dia; depois disso, só o menu de cima troca de jogo

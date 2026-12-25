@@ -147,20 +147,57 @@
     arco_iris:p("M5 36A19 19 0 0 1 43 36")+p("M11 36A13 13 0 0 1 37 36")+p("M17 36A7 7 0 0 1 31 36")+f("M3 37H11V41H3ZM37 37H45V41H37Z"),
     placa:p("M24 44V6")+f("M24 9H39L43 14L39 19H24Z")+f("M24 22H9L5 27L9 32H24Z")+p("M17 44H31"),
     aviao:p("M43 6L4 21L19 27L25 43L43 6Z")+p("M19 27L43 6")+f("M19 27L22 36L25 31Z"),
-    podio:f("M18 20H30V42H18Z")+p("M5 29H18V42H5ZM30 33H43V42H30Z")+est(24,10,6.5,2.8)+p("M3 42H45")
+    podio:f("M18 20H30V42H18Z")+p("M5 29H18V42H5ZM30 33H43V42H30Z")+est(24,10,6.5,2.8)+p("M3 42H45"),
+    // lote de dez/2026
+    etiqueta:p("M6 8H24L43 27L27 43L6 24Z")+c(14,16,2.8)+p("M30 21C26 18 21 21 24 25C27 28 31 26 32 30C32 34 27 35 24 32M27 18L25 20M29 36L30 33"),
+    apontando:f("M4 13H19A2.6 2.6 0 0 1 19 18.200H14V25H8A4 4 0 0 1 4 21Z")+f("M44 27H29A2.6 2.6 0 0 0 29 32.200H34V39H40A4 4 0 0 0 44 35Z")+p("M25 9L28 6M27 15H31M23 39L20 42M21 33H17"),
+    ratoeira:p("M8 40V26L30 10L40 24L18 40Z")+p("M30 10V40M30 40H44")+p("M36 40V32")+cf(36,29,3),
+    serra:c(20,26,13)+cf(20,26,3.4)+p("M20 9V13M20 39V43M3 26H7M8 14L11 17M8 38L11 35M32 38L29 35")+f("M22 8H40A4 4 0 0 1 44 12V20H36L30 15H22Z"),
+    porta_nada:p("M12 5H36V43H12Z")+p("M20 19A4.5 4.5 0 1 1 26 23C24.5 24 24 25 24 27")+cf(24,32,1.9)+p("M6 43H42"),
+    gato:p("M10 10L17 15H31L38 10V26A14 13 0 0 1 10 26Z")+cf(18.5,23,2)+cf(29.5,23,2)+f("M22 28H26L24 30.500Z")+p("M4 42H44M3 27L9 28M45 27L39 28"),
+    carta_lida:p("M5 18L24 6L43 18V41H5Z")+p("M5 18L24 31L43 18")+p("M14 14V12H34V14M19 18H29"),
+    claquete:p("M6 20H42V41H6Z")+f("M6 9L40 5L41.5 12L7 17Z")+p("M6 20L7 15")+f("M20 25L30 30.500L20 36Z"),
+    cedula:p("M3 13H45V35H3Z")+c(24,24,6.5)+f("M7 17H12V20H7ZM36 28H41V31H36Z")+p("M22 21H26L24 23.500A2 2 0 1 1 22 27"),
+    tomada:p("M14 20H34V27A10 10 0 0 1 14 27Z")+p("M19 20V9M29 20V9M24 37V44")+f("M25 22L20 29H23.500L22.5 34L28 27H24.500Z"),
+    pergunta:p("M6 8H42V34H26L16 43V34H6Z")+p("M19.5 17A4.5 4.5 0 1 1 26 21C24.5 22 24 22.5 24 24.5")+cf(24,29,1.9),
+    promessa:p("M17 25V9A3 3 0 0 1 23 9V22M23 20L27 8A3 3 0 0 1 33 10L29 25")+p("M17 25C11 24 10 30 14 34L20 42H33C37 37 38 30 35 25C31 22 25 23 23 27")+p("M39 6L42 3M41 13H45"),
+    bebe:c(24,25,16)+cf(18,24,2.1)+cf(30,24,2.1)+p("M19 31Q24 36 29 31")+p("M24 9C20 5 27 2 28 6")+p("M8 25C3 24 3 31 9 30M40 25C45 24 45 31 39 30"),
+    velocimetro:p("M8 38A19 19 0 1 1 40 38Z")+p("M24 27L14 20")+cf(24,27,3)+p("M24 11V15M38 24H34M10 24H11M33 15L31 17"),
+    dois_botoes:p("M4 28H44V42H4Z")+f("M8 28A6 6 0 0 1 20 28Z")+f("M28 28A6 6 0 0 1 40 28Z")+p("M14 15V6M11 9L14 6L17 9M34 15V6M31 9L34 6L37 9"),
+    raio_x:p("M7 5H41V43H7Z")+f("M16 13A3.5 3.5 0 0 1 20 11A3.5 3.5 0 0 1 21 16L31 28A3.5 3.5 0 0 1 34 33A3.5 3.5 0 0 1 29 35A3.5 3.5 0 0 1 27 31L17 19A3.5 3.5 0 0 1 16 13Z")+p("M30 13H36M30 18H36M12 36H18"),
+    remoto:p("M16 4H32V44H16Z")+cf(24,11,3)+f("M20 18H23V21H20ZM25 18H28V21H25ZM20 24H23V27H20ZM25 24H28V27H25ZM20 30H28V33H20Z")+p("M8 8A10 10 0 0 0 8 18M40 8A10 10 0 0 1 40 18"),
+    banheira:p("M4 24H44V29A10 10 0 0 1 34 39H14A10 10 0 0 1 4 29Z")+p("M9 24V11A5 5 0 0 1 18 10M12 39L10 44M36 39L38 44")+cf(24,18,3)+cf(31,14,2.4)+cf(35,20,2),
+    olheiras:c(16,20,8.5)+c(32,20,8.5)+f("M7.5 20A8.5 8.5 0 0 1 24.5 20ZM23.5 20A8.5 8.5 0 0 1 40.5 20Z")+p("M10 33Q16 36 22 33M26 33Q32 36 38 33M20 42H28"),
+    placar:p("M4 10H44V36H4Z")+p("M24 14V32M10 16H18L13 30M33 18L36 15V30")+p("M12 36V43M36 36V43"),
+    borboleta:p("M24 14V38")+f("M22 22C18 8 5 7 6 16C7 24 15 26 22 25Z")+f("M26 22C30 8 43 7 42 16C41 24 33 26 26 25Z")+p("M22 28C14 27 9 32 13 38C17 41 22 36 22 31M26 28C34 27 39 32 35 38C31 41 26 36 26 31M24 14L20 7M24 14L28 7"),
+    cerebro:p("M23 9C18 5 11 8 12 14C6 15 5 23 9 26C6 32 11 38 16 37C18 42 23 41 23 37ZM25 9C30 5 37 8 36 14C42 15 43 23 39 26C42 32 37 38 32 37C30 42 25 41 25 37Z")+p("M12 14C14 18 18 17 18 21M36 14C34 18 30 17 30 21M9 26C13 25 16 27 16 31M39 26C35 25 32 27 32 31"),
+    confete:p("M6 42L15 19L29 33Z")+p("M19 14C20 9 17 7 20 4M34 29C39 28 41 31 44 28M26 22L34 14")+cf(29,8,2.2)+cf(40,18,2.2)+est(38,8,4.5,1.9)+p("M12 27L21 36"),
+    multidao:cf(24,14,6)+cf(9.5,18,4.5)+cf(38.5,18,4.5)+f("M12 41V34A9 9 0 0 1 21 25H27A9 9 0 0 1 36 34V41Z")+p("M4 38V32A6 6 0 0 1 9 26M44 38V32A6 6 0 0 0 39 26"),
+    poltronas:p("M4 20V38H20V20A4 4 0 0 0 14 20V28H10V20A3 3 0 0 0 4 20ZM28 20V38H44V20A3 3 0 0 0 38 20V28H34V20A3 3 0 0 0 28 20Z")+p("M7 38V42M17 38V42M31 38V42M41 38V42")+p("M12 5H36V13H26L24 16L22 13H12Z"),
+    aspas:f("M6 12H20V26C20 33 16 37 9 38V33C12 32 14 30 14 27H6Z")+f("M28 12H42V26C42 33 38 37 31 38V33C34 32 36 30 36 27H28Z"),
+    ladeira:p("M5 6V42H44")+p("M10 20L17 12L24 25L30 18L41 34")+p("M41 26V34H33"),
+    paleta:p("M24 6C12 6 5 14 5 24C5 34 13 42 23 42C28 42 27 37 25 34C23 30 26 28 30 28H36C41 28 43 25 43 21C42 12 34 6 24 6Z")+cf(14,22,2.8)+cf(20,14,2.8)+cf(30,13,2.8)+cf(37,20,2.8),
+    carteira:p("M5 14H40V41H8A3 3 0 0 1 5 38Z")+p("M5 14C5 10 7 9 10 9H35V14")+p("M28 23H44V32H28A4.5 4.5 0 0 1 28 23Z")+cf(30.5,27.5,1.9),
+    cartao:p("M4 11H44V37H4Z")+f("M4 16H44V22H4Z")+p("M9 30H20M34 30H39"),
+    polemica:p("M4 7H30V26H18L10 33V26H4Z")+f("M19 9L12 18H17L15 24L23 15H18Z")+p("M35 17H44V35H39V42L31 35H22"),
+    polegar_baixo:f("M4 7H12V28H4Z")+p("M15 8H34C38 8 39 12 37 14C40 15 40 19 38 20C40 22 39 26 36 26C38 28 36 31 33 31H26C28 36 28 42 24 43C21 43 22 37 15 28Z"),
+    quarenta_dois:p("M15 10L5 28H20M16 20V38")+p("M27 16A7.5 7.5 0 1 1 40 21L27 38H43"),
+    lupa_vazia:c(20,20,14)+p("M30.5 30.500L43 43")+p("M15 15L25 25M25 15L15 25"),
+    tartaruga:p("M8 31A15 15 0 0 1 36 31Z")+p("M15 31L18 22H26L29 31M18 22L15 19M26 22L29 19")+p("M36 31C38 22 45 22 45 27C45 31 41 33 36 34H8L4 31")+f("M11 34H17V40H11ZM27 34H33V40H27Z")
   };
   // cada conquista com o seu desenho (as que vierem depois sem desenho usam a estrela)
-  const ICO_ID={"primeiro-pacote":"pacote","pacotes-25":"fogo","pacotes-100":"caca","pacotes-250":"tenda","figurinhas-50":"halter","figurinhas-150":"chapeu",
-    "figurinhas-250":"cartas","figurinhas-400":"garrafa",favorita:"urso","colecao-1":"alvo","colecao-4":"taca","colecoes-todas":"estrelao",lendaria:"brilhos",mitica:"chifre",
-    "moedas-1000":"saco","moedas-5000":"moedas",mesa:"sofa","troca-1":"troca","trocas-10":"caixa","trocas-50":"oculos","trocas-100":"bola",publicou:"camera",
-    "publicou-10":"labios",visual:"tesoura","perfis-10":"olho","perfis-50":"porta","recados-10":"megafone","recados-50":"cadeira","comentarios-10":"balao",
-    "comentarios-50":"baloes","votos-20":"estrela","votos-100":"coracao","link-aprovado":"tv","links-5":"caneta","memepedia-1":"livro","memepedia-25":"capelo",
-    "envio-aprovado":"vhs","envios-3":"chuteira","envios-10":"projetil","envios-25":"caminhao","envios-50":"cachorro","envios-100":"piramide","envios-mes-3":"danca","envios-meses-3":"despertador","envios-decadas-3":"rebobina","envios-meses-12":"alianca","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
+  const ICO_ID={"primeiro-pacote":"pacote","pacotes-25":"ratoeira","pacotes-100":"caca","pacotes-250":"tenda","figurinhas-50":"halter","figurinhas-150":"chapeu",
+    "figurinhas-250":"serra","figurinhas-400":"garrafa",favorita:"urso","colecao-1":"alvo","colecao-4":"taca","colecoes-todas":"estrelao",lendaria:"brilhos",mitica:"chifre",
+    "moedas-1000":"saco","moedas-5000":"moedas",mesa:"gato","troca-1":"troca","trocas-10":"caixa","trocas-50":"etiqueta","trocas-100":"apontando",publicou:"camera",
+    "publicou-10":"labios",visual:"tesoura","perfis-10":"olho","perfis-50":"porta","recados-10":"megafone","recados-50":"carta_lida","comentarios-10":"balao",
+    "comentarios-50":"baloes","votos-20":"estrela","votos-100":"coracao","link-aprovado":"tv","links-5":"tomada","memepedia-1":"livro","memepedia-25":"capelo",
+    "envio-aprovado":"vhs","envios-3":"cedula","envios-10":"projetil","envios-25":"caminhao","envios-50":"cachorro","envios-100":"piramide","envios-mes-3":"danca","envios-meses-3":"despertador","envios-decadas-3":"rebobina","envios-meses-12":"alianca","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"claquete","verbetes-10":"livros","verbetes-50":"coruja",
     "verbetes-200":"lampada","linha-completa":"mapa","anos-10":"pegadas",decadas:"relogio","aleatorio-20":"dado",sobre:"pergaminho","sequencia-3":"caneca",
-    "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
-    "pagina-404":"chinelo","pixel-1":"pixel","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"placa",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata","todos-anos":"microfone","memes-anos-15":"balao_ar","memes-anos-todos":"disco","todos-anos-fim":"loja",
-    "juizo-1":"tridente","ano-1":"et","copa-1":"passaro","jogos-todos":"fichas","juizo-completo":"aureola","ano-10":"luva","copa-fases":"gol","juizo-30":"balanca","copa-campeao":"cambalhota","ano-25":"tesouro",
-    "patente-colaborador":"fones","patente-moderador":"escudo","patente-zap":"fogao","patente-viral":"globo","patente-lenda":"carro","mod-1":"carimbo","mod-25":"mao","mod-100":"jornal",platina:"diamante"};
+    "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"promessa","dias-100":"ampulheta","sequencia-100":"velocimetro","dias-365":"guitarra",
+    "pagina-404":"porta_nada","pixel-1":"raio_x","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"dois_botoes",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata","todos-anos":"microfone","memes-anos-15":"bebe","memes-anos-todos":"disco","todos-anos-fim":"loja",
+    "juizo-1":"tridente","ano-1":"pergunta","copa-1":"passaro","jogos-todos":"fichas","juizo-completo":"aureola","ano-10":"luva","copa-fases":"gol","juizo-30":"balanca","copa-campeao":"cambalhota","ano-25":"tesouro",
+    "patente-colaborador":"fones","patente-moderador":"escudo","patente-zap":"fogao","patente-viral":"globo","patente-lenda":"carro","mod-1":"carimbo","mod-25":"mao","mod-100":"jornal",
+    "tv-1":"remoto","tv-canais":"banheira","tv-30":"olheiras","juizo-7":"placar","ano-zero":"borboleta","ano-dias-7":"cerebro","copa-campeoes-3":"confete","pessoas-10":"multidao","pessoas-50":"poltronas","verbetes-decadas":"ladeira","fontes-5":"aspas","arte-aprovada":"paleta","gastou-1000":"carteira","deu-rara":"cartao","comentou-memes-25":"polemica","notas-baixas-10":"polegar_baixo","memes-42":"quarenta_dois","busca-vazia":"lupa_vazia","parado-10":"tartaruga",platina:"diamante"};
   const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
   // ícone solto (lista, abas, avisos): o mesmo traço dos emblemas, na cor do texto ao lado
   const ico=(nome,tam,cls)=>`<svg class="cq-ico-s${cls?" "+cls:""}" viewBox="0 0 48 48" width="${tam||16}" height="${tam||16}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${G[nome]||G.estrela}</svg>`;
@@ -229,6 +266,9 @@
     try{const r=await Api.conquistaEvento(tipo,ref,{silencioso:true});if(r&&r.nova)agendar(1500)}catch(e){if(!(e&&e.status===429))MARCADAS.delete(ch)}}
   // a sessão chega depois: solta as marcas que estavam esperando
   setInterval(()=>{if(ESPERA.length&&logado())ESPERA.splice(0).forEach(ch=>{const i=ch.indexOf(":");evento(ch.slice(0,i),ch.slice(i+1))})},1500);
+  // secreta: 10 minutos com a página aberta na frente, sem mexer em nada (qualquer toque, tecla, rolagem ou mouse recomeça a conta)
+  let quieto=Date.now(),avisou=false;["pointermove","pointerdown","keydown","wheel","scroll","touchstart","visibilitychange"].forEach(e=>document.addEventListener(e,()=>{quieto=Date.now()},{passive:true,capture:true}));
+  setInterval(()=>{if(avisou||document.hidden||!logado()||Date.now()-quieto<6e5)return;avisou=true;evento("parado")},5000);
   // código secreto dos videogames: ↑ ↑ ↓ ↓ ← → ← → B A no teclado. O controle do Zapeando (jogos.js) tem o dele, para valer também no celular.
   // Guarda só os últimos passos: apertar uma vez a mais no começo não estraga o código
   function codigo(passos,aoAcertar){let u=[];const alvo=passos.join();return k=>{u.push(k);u=u.slice(-passos.length);if(u.join()!==alvo)return false;u=[];evento("konami","konami");som("conquistaPassa");if(aoAcertar)aoAcertar();return true}}

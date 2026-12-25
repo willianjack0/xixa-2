@@ -93,3 +93,17 @@ test("quem já era da equipe: mesmo pop-up, avisando que a área mudou de lugar"
   assert.ok(chamadas.some(([m, p]) => m === "POST" && p === "/api/eu/cargo-visto"));
   await ctx.close();
 });
+
+test("tela baixa de notebook: o começo do pop-up e o X ficam ao alcance", opts, async () => {
+  for (const altura of [600, 720]) {
+    const { ctx, pg } = await pagina({ papel: "moderador", aviso: "moderador" });
+    await pg.setViewportSize({ width: 1280, height: altura });
+    await pg.waitForSelector("#cargoPop.open .cg-box", { timeout: 8000 });
+    await pg.waitForTimeout(400);
+    const topo = await pg.evaluate(() => { document.getElementById("cargoPop").scrollTop = 0; return document.querySelector(".cg-x").getBoundingClientRect().top; });
+    assert.ok(topo >= 0, `X em ${topo}px com ${altura}px de altura`);
+    await pg.click(".cg-x", { timeout: 3000 });
+    await pg.waitForFunction(() => !document.querySelector("#cargoPop.open"));
+    await ctx.close();
+  }
+});

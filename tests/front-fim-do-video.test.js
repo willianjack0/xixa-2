@@ -30,13 +30,13 @@ const YT = `<body><script>let t=+(new URL(location).searchParams.get("start")||0
     if(d.func==="playVideo")on=true;if(d.func==="pauseVideo")on=false;if(d.func==="seekTo")t=d.args[0];if(/Video$|seekTo/.test(d.func||""))diz({event:"onStateChange",info:st()})});
   setInterval(()=>{anda();diz({event:"infoDelivery",info:{currentTime:t,duration:D,playerState:st(),videoLoadedFraction:1}})},250)</script></body>`;
 const M = (id, o) => ({ id, titulo: "Meme " + id, ano: 2024, data: null, categoria: "TV", tipo: "video", youtube_id: "abcdefghijk", descricao: null, status: "publicado", vertical: false, categorias: [], etiquetas: [], midias: [], duracao: 300, ...o });
-async function abrir(url = "/index.html", aprovados = {}) {
+async function abrir(url = "/index.html", aprovados = {}, muda = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" }), log = [];
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => (/youtube-nocookie/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: "text/html", body: YT }) : r.abort()));
   await ctx.route("**/api/**", (route) => {
     const q = route.request(), u = new URL(q.url()), p = u.pathname, j = (s, o) => route.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
     if (q.method() !== "GET") log.push({ m: q.method(), p, c: q.postDataJSON() });
-    const pt = { id: "banda_larga", nome: "Banda larga", cor: "#2fbf5b", xp_minimo: 150 }, itens = [M("corte", { inicio: 100, fim: 103 }), M("ate", { fim: 40 }), M("inteiro", {}), M("trocado", { inicio: 10, fim: 25 })];
+    const pt = { id: "banda_larga", nome: "Banda larga", cor: "#2fbf5b", xp_minimo: 150 }, itens = [M("corte", { inicio: 100, fim: 103 }), M("ate", { fim: 40 }), M("inteiro", muda), M("trocado", { inicio: 10, fim: 25 })];
     if (p === "/api/memes") return j(200, { total: 4, itens });
     if (p === "/api/links/aprovados") return j(200, aprovados);
     if (p === "/api/eu") return j(200, { usuario: { id: 1, apelido: "Ana", avatar_gato: null, cadastro_completo: true }, papel: "admin", patente: pt, moedas: 1, xp: 200, csrf: "t" });
@@ -99,4 +99,12 @@ test("painel: Editar meme mostra o começo e o fim em minutos, confere a ordem e
   if (process.env.FOTO) { await fim.scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.FOTO + "-painel.png" }); }
   await fim.fill("1:55"); await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]"));
   assert.deepStrictEqual(log.find((l) => l.m === "PATCH").c, { fim: 115 }); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("página do meme sem duração guardada: ela entra na ficha quando o vídeo abre", opts, async () => {
+  const { ctx, page, erros } = await abrir("/meme.html?id=inteiro", {}, { duracao: null, autor: "Fulano" });
+  await page.waitForSelector("#mm .mm-meta"); const ficha = () => page.$$eval("#mm .mm-meta dt", (l) => l.map((e) => e.textContent + "=" + e.nextElementSibling.textContent));
+  assert.ok(!(await ficha()).some((x) => /Duração/.test(x)));
+  await page.click("#mmVer"); await page.click(".vp .vp-big"); await page.waitForFunction(() => /Duração/.test(document.querySelector("#mm .mm-meta").textContent));
+  assert.deepStrictEqual((await ficha()).slice(-2), ["Duração=5:00", "Créditos=Fulano"]); assert.deepStrictEqual(erros, []); await ctx.close();
 });

@@ -24,6 +24,7 @@ import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } fro
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
 import { corteXOuNulo, TEMAS_CUIDADO, MAX_MIDIAS, NOME_VERSAO_MAX, ID_MEME, memeOuNulo, tipoVersaoOuNulo, Erro422 } from '../lib/acervo-validacao.js';
 import { originalDe } from '../lib/versoes.js';
+import { xpMemeAdmin } from '../economia/equipe.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
@@ -95,6 +96,9 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
        VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,$13,$14,'publicado')`,
       [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
         yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, rede && rede.rede === 'x' ? envio.video_corte || null : null, envio.cuidado_tipo || null, yt ? envio.fim || null : null]);
+    // vídeo do X com a miniatura que a pessoa mandou (o X não entrega mais a dele): vira a imagem do cartão
+    if (envio.tipo !== 'imagem' && envio.imagem && rede && rede.rede === 'x') await cli.query(
+      `INSERT INTO midias (meme_id, tipo, caminho, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,0)`, [memeId, envio.imagem, envio.imagem_largura, envio.imagem_altura]);
     if (envio.tipo !== 'imagem' && Array.isArray(envio.categorias) && envio.categorias.length) await gravarCategorias(cli, memeId, envio.categorias);
   }
   // versão de outro meme (funk, remix…): o meme novo já nasce ligado ao original; se o original saiu do acervo, entra sem ligação
@@ -125,7 +129,8 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     const premios = new Map(); // usuario_id -> { xp: [[valor, motivo]], moedas: [[valor, motivo]] }
     const dar = (id, tipo, valor, mot) => { const p = premios.get(id) || { xp: [], moedas: [] }; p[tipo].push([valor, mot]); premios.set(id, p); };
     if (resultado === 'aprovado') {
-      dar(envio.usuario_id, 'xp', regras.xp_ganho.envio_aprovado, 'envio_aprovado');
+      const { rows: [quem] } = await cli.query('SELECT papel FROM usuarios WHERE id = $1', [envio.usuario_id]);
+      dar(envio.usuario_id, 'xp', quem?.papel === 'admin' ? xpMemeAdmin(regras) : regras.xp_ganho.envio_aprovado, 'envio_aprovado'); // admin: o mesmo do meme posto direto
       dar(envio.usuario_id, 'moedas', regras.recompensa_moedas.envio_aprovado, 'envio_aprovado');
     }
     for (const v of votos.filter((x) => x.voto === resultado && x.moderador_id !== envio.usuario_id)) dar(v.moderador_id, 'xp', xpAlinhado, 'mod_alinhado');
@@ -140,6 +145,9 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
   return { memeId, motivo, por };
 }
 
+/** Caminho de uma imagem mandada por POST /api/envios/imagem, ou null. */
+const imagemEnviada = (v) => (typeof v === 'string' && /^midias\/envio-[a-f0-9]{12}\.webp$/.test(v) ? v : null);
+
 /** Valida os campos de um envio (o do formulário ou o de um moderador editando). { erros } ou os valores prontos para gravar. */
 function validarCampos(b, { versao = false } = {}) {
   const ehImagem = b.tipo === 'imagem';
@@ -151,7 +159,7 @@ function validarCampos(b, { versao = false } = {}) {
   let url = null, yt = null, rede = null, imagem = null, credPor = null, credUrl = null;
   if (ehImagem) {
     // imagem já enviada por POST /api/envios/imagem (ou baixada do link): caminho midias/envio-*.webp
-    imagem = typeof b.imagem === 'string' && /^midias\/envio-[a-f0-9]{12}\.webp$/.test(b.imagem) ? b.imagem : null;
+    imagem = imagemEnviada(b.imagem);
     if (!imagem) erros.imagem = 'envie a imagem (arquivo ou link) antes';
     if (b.origem_url != null && b.origem_url !== '') { url = urlValida(b.origem_url) && b.origem_url.trim(); if (!url) erros.origem_url = 'link http(s) válido'; }
     credPor = b.credito_por == null || b.credito_por === '' ? null : texto(b.credito_por, 1, 120);
@@ -164,6 +172,8 @@ function validarCampos(b, { versao = false } = {}) {
     if (!url) erros.url = 'link http(s) válido, até 500 caracteres';
     else if (!yt && (!rede || rede.rede === 'facebook')) erros.url = 'link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram';
   }
+  // miniatura do vídeo do X: opcional; nas outras redes a capa vem sozinha e o campo é ignorado
+  if (rede && rede.rede === 'x' && b.imagem != null && b.imagem !== '') { imagem = imagemEnviada(b.imagem); if (!imagem) erros.imagem = 'envie a miniatura de novo'; }
   if (!titulo) erros.titulo = `de ${min} a ${max} caracteres`;
   if (!Number.isInteger(b.ano) || b.ano < 1990 || b.ano > new Date().getFullYear()) erros.ano = 'ano entre 1990 e o atual';
   // categorias: opcionais. A primeira é a principal; sem nenhuma, o meme fica em "Vídeos"
@@ -261,7 +271,7 @@ export default function registrar(r) {
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
          RETURNING id, titulo, ano, categoria, url, status, criado_em, to_char(data, 'YYYY-MM-DD') AS data, inicio, fim, vertical, video_corte, categorias, cuidado_tipo, tipo, imagem, credito_por, credito_url, personalidades, programa_novo`,
         [usuario.id, titulo, b.ano, categoria, url || '/' + imagem, norm, descricao, data, ehImagem ? null : inicio, ehImagem ? null : b.vertical ?? null, extras, cuidado,
-          ehImagem ? 'imagem' : 'video', imagem, ehImagem && Number.isInteger(b.imagem_largura) ? b.imagem_largura : null, ehImagem && Number.isInteger(b.imagem_altura) ? b.imagem_altura : null, credPor, credUrl,
+          ehImagem ? 'imagem' : 'video', imagem, imagem && Number.isInteger(b.imagem_largura) ? b.imagem_largura : null, imagem && Number.isInteger(b.imagem_altura) ? b.imagem_altura : null, credPor, credUrl,
           conferencia, v.corte, donos.lista, novo.nome, ligadoA, versaoTipo, v.fim]);
       return send(res, 201, { ok: true, envio: e, conferencia });
     } catch (e) {
@@ -482,11 +492,12 @@ export default function registrar(r) {
         }
         const { rows: [x] } = await cli.query(
           `UPDATE envios SET titulo = $2, ano = $3, categoria = $4, categorias = $5, descricao = $6, data = $7, inicio = $8, vertical = $9, cuidado_tipo = $10,
-                  url = $11, url_normalizada = $12, credito_por = $13, credito_url = $14, editado_em = now(), editado_por = $15, video_corte = $16, personalidades = $17, programa_novo = $18, fim = $19
+                  url = $11, url_normalizada = $12, credito_por = $13, credito_url = $14, editado_em = now(), editado_por = $15, video_corte = $16, personalidades = $17, programa_novo = $18, fim = $19,
+                  imagem = CASE WHEN $20 THEN NULL ELSE imagem END
             WHERE id = $1
             RETURNING id, titulo, ano, categoria, categorias, descricao, to_char(data, 'YYYY-MM-DD') AS data, inicio, fim, vertical, video_corte, cuidado_tipo, url, credito_por, credito_url, editado_em, personalidades, programa_novo`,
           [e.id, v.titulo, novo.ano, v.categoria, v.extras, v.descricao, v.data, v.ehImagem ? null : v.inicio, v.ehImagem ? null : v.vertical, v.cuidado,
-            url, norm, v.ehImagem ? v.credPor : null, v.ehImagem ? v.credUrl : null, usuario.id, v.corte, donos.lista, prog.nome, v.fim]);
+            url, norm, v.ehImagem ? v.credPor : null, v.ehImagem ? v.credUrl : null, usuario.id, v.corte, donos.lista, prog.nome, v.fim, !v.ehImagem && norm !== e.url_normalizada]); // outro vídeo: a miniatura antiga não serve
         const { rowCount: ajustes } = await cli.query("DELETE FROM votos_moderacao WHERE envio_id = $1 AND voto = 'ajuste'", [e.id]);
         const mudou = EDITAVEIS.filter((k) => b[k] !== undefined && JSON.stringify(b[k]) !== JSON.stringify(atual[k] ?? null));
         await auditar({ ...ctx, pool: cli }, 'envio.editar', 'envios:' + e.id, { campos: mudou, votos_ajuste_removidos: ajustes });

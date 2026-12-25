@@ -200,3 +200,21 @@
 }
 @media(max-width:380px){.jg-rc{padding-inline:10px}.jg-rk{gap:4px}.jg-par{gap:4px}.jg-s .jg-par button{width:34px}.jg-s .jg-mu{width:38px}.jg-menu .jg-abas{gap:0}.jg-abas button[aria-selected=true]{padding:0 9px}.jg-abas button[aria-selected=true] .jg-ic{display:none}}
 @media(prefers-reduced-motion:reduce){.jg-s *,.jg-carta{transition:none!important;animation:none!important}.jg-juizo:not([inert]) .jg-chamas{background-image:url(/tema/fogo-hd-parado.webp)}}
+/* ---- Zapeando em tela cheia (só no app) ---- a sala inteira deitada: TV e controle no meio. --l e --a = largura e altura da sala; --me e --md = câmera e cantos */
+.jg-sai{display:none}.jg-s .jg-exp{position:absolute;z-index:5;right:11px;top:11px;display:grid;place-items:center;width:44px;height:44px;padding:0;background:none;color:#0f4a45}.jg-exp i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffffb8;box-shadow:0 2px 8px #0b2f4526}.jg-exp svg{width:19px;height:19px}
+:root[data-theme="dark"] .jg-s .jg-exp{color:#fff}:root[data-theme="dark"] .jg-exp i{background:#0b2233b8;box-shadow:0 0 0 1px #ffffff2e}
+html.tv-cheia,html.tv-cheia body{overflow:hidden}
+.jg-s.jg-tv.cheia{--l:100vw;--a:100vh;--me:env(safe-area-inset-left,0px);--md:env(safe-area-inset-right,0px);--piso:78%;--tv:min(calc((var(--a) - 48px)*1.357),calc(var(--l) - var(--me) - var(--md) - 204px - 52px));
+  position:fixed;z-index:9990;inset:0 auto auto 0;width:var(--l);height:var(--a);max-width:none;max-height:none;min-height:0;margin:0;border:0;border-radius:0;padding:14px calc(14px + var(--md)) 0 calc(14px + var(--me));display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,56px);overflow:hidden}
+.jg-s.jg-tv.cheia :is(.jg-tit,.jg-pnl,.jg-exp,.jg-led,.jg-marca,.jg-la,.jg-par small){display:none}
+.jg-tv.cheia .jg-cx{flex:none;width:var(--tv);max-width:none;aspect-ratio:760/560;margin:0}.jg-tv.cheia .jg-ant{top:-56px;transform:scale(.7);transform-origin:50% 100%}
+.jg-tv.cheia .jg-rc{flex:none;display:flex;align-items:stretch;flex-direction:column;justify-content:space-between;gap:7px;width:204px;max-width:none;height:min(370px,calc(var(--a) - 24px));margin:0 0 10px;padding:12px 12px 14px;border-radius:24px}.jg-tv.cheia .jg-rc:before{display:none}
+.jg-s.jg-tv.cheia .jg-sai{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#ffffff24;color:#fff}.jg-sai svg{width:20px;height:20px}
+.jg-tv.cheia .jg-cs{grid-template-columns:1fr 1fr;gap:8px 7px}.jg-s.jg-tv.cheia .jg-cs button{min-height:40px;font-size:12.5px}
+.jg-tv.cheia .jg-rk{grid-template-columns:repeat(4,1fr);gap:7px;justify-content:stretch}.jg-tv.cheia .jg-par{display:contents}.jg-s.jg-tv.cheia .jg-par button{width:100%;height:44px}
+.jg-s.jg-tv.cheia .jg-mu{position:absolute;left:50%;top:12px;width:46px;height:46px;margin-left:-23px;border-radius:14px}
+/* celular em pé (o iPhone não deixa o site girar a tela): a sala é desenhada deitada, e a câmera fica no lado esquerdo dela */
+@media(orientation:portrait) and (max-width:760px){.jg-s.jg-tv.cheia{--l:100vh;--a:100vw;--me:env(safe-area-inset-top,0px);--md:env(safe-area-inset-bottom,0px);left:100vw;transform:rotate(90deg);transform-origin:0 0}
+  @supports(height:100dvh){.jg-s.jg-tv.cheia{--l:100dvh}}}
+@media(orientation:landscape){@supports(height:100dvh){.jg-s.jg-tv.cheia{--a:100dvh}}}
+@media(max-height:360px) and (orientation:landscape),(max-width:360px) and (orientation:portrait){.jg-s.jg-tv.cheia .jg-cs button{min-height:36px}.jg-tv.cheia .jg-cs{gap:6px}.jg-tv.cheia .jg-rc{gap:5px;padding-block:8px 10px}}

@@ -63,7 +63,7 @@ test("cache-bust: todas as páginas usam o mesmo ?v= nos arquivos compartilhados
 
 test("página: noindex, idioma, rótulos ligados aos campos, só imagem png/jpeg/webp no input, sem SVG aceito", () => {
   const h = ler("enviar-arte.html");
-  assert.match(h, /<html lang="pt-BR">/);
+  assert.match(h, /<html lang="pt-BR"[ >]/);
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(h, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   for (const m of h.matchAll(/<label for="([^"]+)"/g)) assert.match(h, new RegExp(`id="${m[1]}"`), "label sem campo: " + m[1]);
@@ -153,13 +153,13 @@ test("cliente-economia: Blob vai como corpo binário com o próprio Content-Type
   for (const m of ["arteCartas", "arteMeus", "arteFila", "arteAprovar", "arteRejeitar"]) assert.match(c, new RegExp(m + ": function"));
 });
 
-test("seppzone: seção 'Artes de cartas' na moderação, com prévia, aprovar, rejeitar com motivo e versões novas", () => {
+test("seppzone: seção 'Artes de figurinhas' na moderação, com prévia, aprovar, rejeitar com motivo e versões novas", () => {
   const a = ler("seppzone/admin.js");
-  assert.match(a, /sec\("Artes de cartas", artes/);
+  assert.match(a, /sec\("Artes de figurinhas", artes/);
   assert.match(a, /\/api\/mod\/arte\/envios\?status=pendente/);
   assert.match(a, /\/aprovar/); assert.match(a, /\/rejeitar/);
   assert.match(a, /motivo: \{ rotulo: "Motivo \(3 a 300 caracteres\)"/);
-  assert.ok(!/innerHTML/.test(a.slice(a.indexOf("async function carregarArtes"), a.indexOf("async function carregarMeusEnvios") > 0 ? a.indexOf("async function carregarMeusEnvios") : undefined)));
+  assert.ok(!/innerHTML/.test(a.slice(a.indexOf("async function carregarArtes"), a.indexOf("// mensagens de recusa: toda a equipe"))));
   const i = ler("seppzone/index.html");
   // a versão exata muda a cada PR que mexe no painel: só confere que há ?v= (o aviso de ?v= do CI cobre a coerência)
   assert.match(i, /admin\.js\?v=\d+/); assert.match(i, /admin\.css\?v=\d+/);

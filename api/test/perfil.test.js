@@ -374,6 +374,13 @@ test('novidades_vistas: começa vazia, soma sem repetir e recusa lista inválida
   for (const v of ['jogos', ['com espaço'], [1], Array(51).fill('a')]) assert.equal((await PATCH('/api/eu', { novidades_vistas: v }, u)).status, 422);
 });
 
+test('novidades_desligadas: começa ligada, guarda a escolha na conta e recusa valor inválido', { skip }, async () => {
+  const { u } = await novoUsuario();
+  assert.equal((await GET('/api/eu', u)).json.usuario.novidades_desligadas, false);
+  for (const v of [true, false]) { assert.equal((await PATCH('/api/eu', { novidades_desligadas: v }, u)).status, 200); assert.equal((await GET('/api/eu', u)).json.usuario.novidades_desligadas, v); }
+  for (const v of ['sim', 1, null]) assert.equal((await PATCH('/api/eu', { novidades_desligadas: v }, u)).status, 422);
+});
+
 test('linha_imersiva: começa null (versão limpa), salva true/false e volta a null', { skip }, async () => {
   const { u } = await novoUsuario();
   assert.equal((await GET('/api/eu', u)).json.usuario.linha_imersiva, null);

@@ -118,3 +118,40 @@ test("painel: Editar meme liga ao original e exige o tipo; a fila mostra de quem
   const f = await abrir("/seppzone/index.html#moderacao", { papel: "moderador" }); await f.page.waitForSelector(".mod-versao");
   assert.match(await f.page.textContent(".mod-versao"), /Versão de: Tapa no Teste.*Funk.*ligado ao original/s); await f.ctx.close();
 });
+
+// ---- versões ficam dentro do original: fora da linha do tempo e das categorias, mas na busca, na conta e na página do original ----
+test("versões não aparecem na linha do tempo nem nas categorias, continuam na conta e na busca", opts, async () => {
+  const { ctx, page, erros } = await abrir("/?categoria=tv"); await pronto(page); const nomes = () => page.$$eval("#grid .card h3", (l) => l.map((x) => x.textContent).sort());
+  await page.waitForFunction(() => document.querySelectorAll("#grid .card").length === 2); assert.deepStrictEqual(await nomes(), ["Tapa no Teste", "Vídeo Sozinho"]);
+  assert.match(await page.textContent("#listaTopo"), /4 memes guardados/); assert.match(await page.textContent(".ltp-v"), /2 deles são versões/);
+  await page.goto(base + "/?busca=funk"); await pronto(page); await page.waitForFunction(() => [...document.querySelectorAll("#grid .card h3")].some((x) => /Funk do Teste/.test(x.textContent)));
+  await page.goto(base + "/linha-do-tempo.html#2006"); await page.waitForFunction(() => [...document.querySelectorAll(".lt-ab")].some((x) => /Tapa no Teste/.test(x.textContent)));
+  assert.strictEqual(await page.$$eval(".lt-ab", (l) => l.filter((x) => /Funk do Teste/.test(x.textContent)).length), 0); assert.match(await page.textContent('.ry[data-k="2006"] small'), /^2 memes$/, "o ano continua contando a versão");
+  // original fora do acervo: a versão aparece, senão ninguém a acharia
+  assert.deepStrictEqual(await page.evaluate(() => semVersoes([{ id: "a", vde: "nao-existe" }, { id: "funk", vde: "tapa" }, { id: "b" }]).map((m) => m.id)), ["a", "b"]);
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("página do meme mostra as versões; na página da versão, o original vem primeiro", opts, async () => {
+  const { ctx, page, erros } = await abrir("/meme/tapa"); await page.waitForSelector(".mm-vers"); const it = () => page.$$eval("#mmVersL .mm-it", (l) => l.map((x) => x.querySelector("em").textContent + ": " + x.querySelector("b").textContent));
+  assert.match(await page.textContent(".mm-vers"), /2 versões deste meme/); assert.deepStrictEqual(await it(), ["Funk: Funk do Teste", "Remix: Remix do Teste"]); assert.strictEqual(await page.locator("#mmVersT2").count(), 0);
+  await page.goto(base + "/meme/funk"); await page.waitForSelector(".mm-vers"); assert.deepStrictEqual(await it(), ["Original: Tapa no Teste", "Remix: Remix do Teste"]);
+  await page.goto(base + "/meme/outro"); await page.waitForSelector(".mm-rel"); assert.strictEqual(await page.locator(".mm-vers").count(), 0); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("muitas versões: o player mostra 10 e leva para todas; a página abre o resto e busca pelo nome", opts, async () => {
+  const antes = ACERVO.length; for (let i = 1; i <= 30; i++) ACERVO.push(meme("m" + i, "Montagem número " + i, 2021, { versao_de: "outro", versao_tipo: "montagem", vertical: true }));
+  try { for (const largura of [1280, 390]) {
+    const { ctx, page, erros } = await abrir("/meme/outro", { largura }); await page.waitForSelector(".mm-vers"); const n = () => page.locator("#mmVersL .mm-it").count();
+    assert.strictEqual(await n(), 6); assert.strictEqual(await page.isVisible("#mmVersQ"), false); await page.click("#mmVersT2"); assert.strictEqual(await n(), 30);
+    await page.fill("#mmVersQ", "numero 27"); assert.strictEqual(await n(), 1); await page.fill("#mmVersQ", "zzz"); assert.match(await page.textContent("#mmVersL"), /Nenhuma versão/);
+    for (const vert of [false, true]) {
+      await page.evaluate((v) => { const m = MEMES.find((x) => x.id === "outro"); m.vert = v; openViewer(m, { related: [] }); }, vert); await page.waitForSelector(".vv .vv-l");
+      assert.strictEqual(await page.locator(".vv .vv-i").count(), 11, "original, 9 versões e o Ver todas"); assert.match(await page.textContent(".vv .vv-todas"), /\+21.*Ver todas as 30 versões/s);
+      assert.ok(await page.evaluate(() => { const w = document.querySelector(".vw-win"); return w.scrollWidth <= w.clientWidth + 1; }), "sem rolagem para o lado");
+      await page.evaluate(() => { const m = MEMES.find((x) => x.id === "m30"); openViewer(m, { related: [] }); }); await page.waitForSelector(".vv .vv-i[aria-current]"); await page.evaluate(() => closeViewer());
+    }
+    await page.goto(base + "/"); await page.goto(base + "/meme/outro#versoes"); await page.waitForSelector(".mm-vers"); assert.strictEqual(await n(), 30, "o link do player já abre com todas");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close(); } }
+  finally { ACERVO.length = antes; }
+});

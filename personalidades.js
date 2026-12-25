@@ -20,8 +20,11 @@ const Pers=(()=>{
   // encaixe escolhido no painel: x e y em % da moldura, z = tamanho (1 = a imagem inteira cabendo). Sem ajuste, o CSS encaixa sozinho
   const encaixe=a=>{const n=a?[a.x,a.y,a.z].map(Number):[];return n.length&&n.every(Number.isFinite)?`object-fit:contain;transform:translate(${n[0]}%,${n[1]}%) scale(${n[2]})`:""};
   // foto da pessoa (redonda) ou logo do programa; sem imagem, o bonequinho ou a TV na cor do nome
-  const avatar=(p,cls)=>`<span class="ps-av${ehPrograma(p)?" prog":""}${p.foto?" tem":""}${cls?" "+cls:""}" style="--c:${cor(p.nome)}" aria-hidden="true">${p.foto?`<img src="/${esc(p.foto)}" alt="" loading="lazy" decoding="async"${encaixe(p.foto_ajuste)?` style="${encaixe(p.foto_ajuste)}"`:""}>`
+  const avatar=(p,cls)=>`<span class="ps-av${ehPrograma(p)?" prog":""}${p.foto?" tem":""}${cls?" "+cls:""}" style="--c:${cor(p.nome)}" aria-hidden="true">${p.foto?`${ehPrograma(p)?`<img class="ps-bl" src="/${esc(p.foto)}" alt="" loading="lazy" decoding="async">`:""}<img src="/${esc(p.foto)}" alt="" loading="lazy" decoding="async"${encaixe(p.foto_ajuste)?` style="${encaixe(p.foto_ajuste)}"`:""}>`
     :`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DES[ehPrograma(p)?"programa":"pessoa"]}</svg>`}</span>`;
+  // logo já no formato da moldura (perto de 16:9) e sem encaixe escolhido: preenche tudo e dispensa o fundo borrado
+  const largo=(w,h)=>w/h>1.68&&w/h<1.92;
+  document.addEventListener("load",e=>{const i=e.target;if(i.tagName==="IMG"&&!i.style.transform&&i.parentNode.matches(".ps-av.prog")&&largo(i.naturalWidth,i.naturalHeight)&&!i.parentNode.querySelector("img[style]"))i.parentNode.classList.add("cheia")},true);
   let seq=0;
   /**
    * Campo de escolha: campo(caixa,{programa:true|false, valor:[ids], novo:"nome", rotulo, dica, aoMudar}) → { ler(), novo() }.
@@ -58,7 +61,7 @@ const Pers=(()=>{
       else if(e.key==="Escape"&&!ul.hidden){e.preventDefault();e.stopPropagation();fecha()}});
     pintar();
     return{ler:()=>ids.slice(),novo:()=>novo,atualizar:pintar,erro:t=>{err.textContent=t||""},entrada:inp}}
-  return{carregar,achar,avatar,encaixe,cor,campo,casa,dobra,ehPrograma,TIPO,get itens(){return D.itens},get verbetes(){return D.verbetes},get chegou(){return chegou},
+  return{carregar,achar,avatar,encaixe,largo,cor,campo,casa,dobra,ehPrograma,TIPO,get itens(){return D.itens},get verbetes(){return D.verbetes},get chegou(){return chegou},
     // página em que o verbete do meme foi parar (ou null: ele tem verbete próprio)
     doMeme:id=>Object.hasOwn(D.verbetes,id)?achar(D.verbetes[id]):null}
 })();

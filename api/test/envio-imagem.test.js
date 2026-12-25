@@ -103,3 +103,21 @@ test('baixar imagem por link: bloqueia endereço interno e redirecionamento para
     await new Promise((ok) => { L.closeAllConnections?.(); L.close(ok); });
   }
 });
+
+test('vídeo do X com miniatura (opcional): vai na fila, vira a imagem do meme, cai se o link muda e é ignorada nas outras redes', { skip }, async () => {
+  await pessoa('mini_autor', { xp: 200 }); await pessoa('mini_mod1', { papel: 'moderador' }); await pessoa('mini_mod2', { papel: 'moderador' });
+  const { json: { caminho } } = await subir(await png(), 'mini_autor'), X = (n) => 'https://x.com/fulano/status/77700000000' + n;
+  const env = (titulo, url, extra) => POST('/api/envios', { titulo, url, ano: 2020, ...extra }, 'mini_autor'), com = { imagem: caminho, imagem_largura: 300, imagem_altura: 200 };
+  const ruim = await env('Caminho inventado', X(1), { imagem: 'midias/outra.webp' }); assert.equal(ruim.status, 422); assert.deepEqual(Object.keys(ruim.json.campos), ['imagem']);
+  const a = await env('Cachorro surfista xis', X(1), com), b = await env('Vovó no patinete', X(2), com), c = await env('Papagaio cantor de ópera', X(3)), d = await env('Torta voadora lenta', 'https://youtu.be/MINIMINI001', com);
+  for (const r of [a, b, c, d]) assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal(a.json.envio.tipo, 'video'); assert.equal(a.json.envio.imagem, caminho); assert.equal(c.json.envio.imagem, null); assert.equal(d.json.envio.imagem, null, 'YouTube já tem capa');
+  const naFila = async (r) => (await s.get('/api/mod/fila', como('mini_mod1'))).json.itens.find((x) => x.id === r.json.envio.id);
+  const muda = async (r, corpo) => assert.equal((await s.patch(`/api/mod/fila/${r.json.envio.id}`, corpo, como('mini_mod1'))).status, 200);
+  await muda(a, { ano: 2021 }); assert.equal((await naFila(a)).imagem, caminho, 'mexer em outro campo mantém');
+  await muda(b, { url: X(4) }); assert.equal((await naFila(b)).imagem, null, 'outro vídeo: a miniatura cai');
+  const midias = async (r) => { await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'mini_mod1'); const f = await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'mini_mod2');
+    assert.equal(f.json.decidido, 'aprovado', JSON.stringify(f.json)); return [(await q('SELECT tipo FROM memes WHERE id = $1', [f.json.meme_id]))[0].tipo, await q('SELECT tipo, caminho, largura, altura FROM midias WHERE meme_id = $1', [f.json.meme_id])]; };
+  assert.deepEqual(await midias(a), ['video', [{ tipo: 'imagem', caminho, largura: 300, altura: 200 }]]);
+  assert.deepEqual(await midias(c), ['video', []]);
+});

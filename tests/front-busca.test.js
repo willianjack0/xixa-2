@@ -134,7 +134,7 @@ test("formato: Vídeos e Imagens viram subopções de Todas; categoria ganha o s
   const { ctx, page } = await abrirHome();
   await page.keyboard.press("Escape");
   const itens = await page.evaluate(() => menuCategorias().map((x) => [x.label, x.cls || ""]));
-  assert.deepStrictEqual(itens.slice(0, 3), [["Todas", ""], ["Vídeos", "pop-sub"], ["Imagens", "pop-sub"]]);
+  assert.deepStrictEqual(itens.slice(0, 3), [["Todos memes", ""], ["Vídeos", "pop-sub"], ["Imagens", "pop-sub"]]);
   assert.ok(!itens.slice(3).some(([l]) => /^(Vídeos|Imagens|Fotos)$/.test(l)), "não aparecem como categoria");
   // Todas › Imagens: só memes de imagem
   await page.evaluate(() => menuCategorias()[2].fn());

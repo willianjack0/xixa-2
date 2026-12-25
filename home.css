@@ -699,6 +699,10 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .rkh-tabs button.on{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand)}
 .rkh-tabs button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 /* selo da equipe no ranking da home (admin ou moderador) */
+/* Enviar meme: pergunta antes de sair com o formulário preenchido */
+.env-sair{margin:auto;width:min(420px,calc(100% - 32px));padding:24px;border:1px solid var(--line2);border-radius:20px;background:var(--panel);color:var(--txt);box-shadow:0 24px 60px #0006;font-family:Inter,sans-serif;text-align:center}
+.env-sair::backdrop{background:rgba(8,14,30,.6)}.env-sair h3{margin:0 0 6px;font:800 20px/1.25 Inter,sans-serif}.env-sair p{margin:0 0 18px;font-size:15px;line-height:1.5;color:var(--mut-strong)}
+.env-sair div{display:grid;gap:10px}.env-sair .btn{width:100%;min-height:48px;margin:0;justify-content:center}
 /* ===== Enviar meme: vídeo ou imagem primeiro; imagem por arquivo (qualquer formato) ou link ===== */
 .env-tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
 .env .env-tp{position:relative;display:block;margin:0;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer}
@@ -719,6 +723,17 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .env-dropin img{max-width:100%;max-height:260px;border-radius:10px;object-fit:contain;box-shadow:0 6px 18px #0002}
 .env-file:focus-visible+.env-dropin{outline:3px solid #ffbf00;outline-offset:2px;border-radius:12px}
 .env-lnk{display:flex;gap:8px}.env-lnk input{flex:1;min-width:0}.env-lnk .btn{flex:none;min-height:44px}
+/* vídeo do X: caixa da miniatura (opcional), acima do recorte */
+.xm{margin:12px 0 4px;padding:14px;border-radius:14px;border:2px solid #f2b400;background:var(--panel);display:grid;gap:10px;font-family:Inter,sans-serif;color:var(--txt)}
+.xm.ok{border-color:#2f9e5b}.xm.on{background:color-mix(in srgb,var(--brand-fill) 8%,var(--panel));border-color:var(--brand-fill)}
+.xm-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;font-size:15px;line-height:1.3}.xm-t .ico{flex:none;width:22px;height:22px;color:var(--warn)}.xm.ok .xm-t .ico{color:var(--ok)}
+.xm-op{padding:3px 9px;border-radius:99px;background:var(--brand-soft);color:var(--txt);font-size:12px;font-weight:700}
+.xm p{margin:0;font-size:13.5px;line-height:1.5}.env .xm .xm-e{font-weight:700}.env .xm .xm-e:empty{display:none}.env .xm .xm-e.ruim{color:var(--bad)}
+.xm-c{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:14px;align-items:center}
+.xm-p{display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:2px dashed var(--line2);color:var(--mut-strong)}.xm-p .ico{width:32px;height:32px}.xm-p img{width:100%;height:100%;object-fit:cover}.xm.ok .xm-p{border:0}
+.xm-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xm-a .btn{min-height:44px;margin:0}.xm-a small{flex-basis:100%;font-size:13px;line-height:1.5;color:var(--mut-strong)}
+.xm kbd{padding:1px 7px;border-radius:6px;border:1px solid var(--line2);border-bottom-width:2px;font:700 12px Inter,sans-serif;color:var(--txt)}
+@media(max-width:560px){.xm-c{grid-template-columns:1fr}.xm-a .btn{flex:1 1 100%;justify-content:center;min-height:48px}}
 #sIfe.ok{color:#15803d}:root[data-theme="dark"] #sIfe.ok{color:#7dffb0}
 /* celular: o ícone fica ao lado do nome e o texto de ajuda (redes aceitas / tipos de imagem) desce para a linha de baixo, inteiro */
 @media(max-width:600px){.env-tipo{gap:8px}.env-tp span{padding:10px 12px;column-gap:8px;row-gap:4px;align-items:start}.env-tp .ico{grid-row:1;width:22px;height:22px}.env-tp b{align-self:center}.env-tp small{grid-column:1/-1;font-size:12px}}
@@ -735,6 +750,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .ltp{display:flex;align-items:center;gap:22px;margin:0 0 20px;padding:26px 30px;border-radius:26px;background:radial-gradient(80% 140% at 100% 0,color-mix(in srgb,var(--brand) 26%,transparent),transparent 60%),var(--panel);box-shadow:0 0 0 1px var(--line),0 12px 30px #0a2a4a14}
 .ltp>div{min-width:0}.ltp-ic{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:26px;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand)}.ltp-ic svg{width:42px;height:42px;margin:0}
 .ltp small{font:700 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut-strong)}.ltp h1{margin:3px 0 4px;font:700 clamp(30px,5vw,46px)/1.05 Rajdhani,sans-serif;color:var(--txt);overflow-wrap:anywhere}.ltp p{margin:0;color:var(--mut-strong);font-size:15px}
+.ltp p.ltp-v{margin-top:2px;font-size:14px}
 @media(max-width:600px){.ltp{gap:14px;padding:18px 16px;border-radius:20px}.ltp-ic{width:60px;height:60px;border-radius:18px}.ltp-ic svg{width:30px;height:30px}}
 
 /* "Hoje na história da internet brasileira": o texto fica direto sobre o céu, então é maior, mais escuro (mais claro à noite) e com um halo da cor do fundo */

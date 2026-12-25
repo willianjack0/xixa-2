@@ -40,7 +40,7 @@ body.home #today .lnk{color:#085a84}body.ala.home #today .lnk{color:#074b6f}:roo
 .ceu.fora .cm,.ceu.fora .pisca,.ceu.fora .rays,.limiar.fora .brasa,.limiar.fora .rochas::before,.limiar.fora .rochas::after{animation-play-state:paused}
 .ceu .est{position:absolute;left:0;top:68px;width:100%;height:620px}
 /* paradas; o ceu.js acende uma de cada vez (.brilha), uma logo depois da outra */
-.ceu .pisca{position:absolute;width:var(--e);height:var(--e);margin:calc(var(--e)/-2) 0 0 calc(var(--e)/-2);opacity:.45;transform:scale(.75)}.ceu .pisca.brilha{animation:ceuPisca 1.15s ease-in-out}
+.pisca{position:absolute;width:var(--e);height:var(--e);margin:calc(var(--e)/-2) 0 0 calc(var(--e)/-2);opacity:.45;transform:scale(.75)}.pisca.brilha{animation:ceuPisca 1.15s ease-in-out}
 @keyframes ceuPisca{0%,100%{opacity:.45;transform:scale(.75)}45%{opacity:1;transform:scale(1.15)}}
 @media(max-width:1199px){.ceu .larga{display:none}}
 
@@ -49,10 +49,53 @@ body.home #today .lnk{color:#085a84}body.ala.home #today .lnk{color:#074b6f}:roo
 :root[data-theme="dark"] .meio{background:linear-gradient(180deg,#0c1421 0,#101a2e 6%,#101727 40%,#101628 100%)}
 .ala .meio{background:linear-gradient(180deg,#e6f5fc 0,#e2f0fd 8%,#e6e6fd 22%,#efe0fb 38%,#fbdcef 54%,#fbd3cf 66%,#eeae8f 76%,#cf7452 84%,#a34a36 91%,#7a3029 96%,#5e2222 100%)}
 :root[data-theme="dark"] .ala .meio{background:linear-gradient(180deg,#0c1421 0,#101a2e 6%,#171a3a 38%,#1e1a42 66%,#1a1633 84%,#101628 100%)}
-.meio .canto{position:absolute;top:40px;width:150px;overflow:visible}
-.meio .canto.e{left:-46px}
-.meio .canto.d{right:-46px;transform:scaleX(-1)}
+/* nuvens dos cantos: as soltas do topo, uma por imagem (tema/solta-*.webp). --l é a largura na tela. Um lado fica mais alto que o outro */
+.canto{--u:1px;--g:url(/tema/solta-grande-claro.webp);--m:url(/tema/solta-media-claro.webp);--p:url(/tema/solta-mini-claro.webp);--w:url(/tema/solta-larga-claro.webp);position:absolute;left:0;top:calc(22*var(--u));width:0;height:0}
+:root[data-theme="dark"] .canto{--g:url(/tema/solta-grande-escuro.webp);--m:url(/tema/solta-media-escuro.webp);--p:url(/tema/solta-mini-escuro.webp);--w:url(/tema/solta-larga-escuro.webp)}
+.canto.d{left:auto;right:0;top:calc(104*var(--u));transform:scaleX(-1)}
+.canto b{position:absolute;width:calc(var(--l)*var(--u));aspect-ratio:var(--r);background:var(--n) 0 0/100% 100% no-repeat;filter:saturate(.6) sepia(.06) brightness(1.03);-webkit-mask:linear-gradient(#000 70%,#0006);mask:linear-gradient(#000 70%,#0006)}
+.canto b:first-child{--n:var(--g);--r:210/120;--l:214;left:calc(-112*var(--u));top:0}
+.canto b:last-child:not(:first-child){--n:var(--m);--r:133/68;--l:142;left:calc(-48*var(--u));top:calc(104*var(--u));transform:scaleX(-1)}
+:root[data-theme="dark"] .canto b{filter:none}
+/* ala LGBTQIAPN+: tingidas como as do topo */
+.ala .canto b{filter:none}
+.ala .canto b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffd3e4,#ffe0c4,#cbe6ff,#e2d4ff);mix-blend-mode:multiply;opacity:.78;-webkit-mask:var(--n) 0 0/100% 100% no-repeat;mask:var(--n) 0 0/100% 100% no-repeat}
+:root[data-theme="dark"] .ala .canto b::after{background-image:linear-gradient(90deg,#ff3d9a,#ff8a3d,#2f8cff,#9a4dff);mix-blend-mode:color;opacity:.62}
+@media(max-width:760px){.canto{--u:.62px}}
 .meio .noite{position:absolute;top:0;left:0;width:100%;height:110px;overflow:visible}
+
+/* página de lista: o céu leve (ceu.js, montarLista) */
+.ceu-lista{position:absolute;top:0;left:0;right:0;overflow:hidden;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#b9e0f4 0,#cdeaf8 240px,#e6f5fc 760px)}
+:root[data-theme="dark"] .ceu-lista{background:linear-gradient(180deg,#0b1a38 0,#0d1a33 260px,#0c1421 820px)}
+/* os raios de sempre, saindo do sol ou da lua e sumindo antes dos memes */
+.ceu-lista .rays-wrap{position:absolute;inset:0 0 auto;height:640px;z-index:auto;-webkit-mask:linear-gradient(#000c,#0005 45%,#0000);mask:linear-gradient(#000c,#0005 45%,#0000)}
+.ceu-lista .rays{--ray-c:#ffffff59;left:var(--ax,82%);top:var(--ay,170px);animation-duration:420s}
+:root[data-theme="dark"] .ceu-lista .rays{--ray-c:#5f9fd01f}
+.ceu-lista .trecho{position:absolute;left:0;right:0;height:900px}
+.ceu-lista .canto,.ceu-lista .canto.d{top:var(--y)}.ceu-lista .canto{animation:ceuBoia 16s ease-in-out infinite alternate}.ceu-lista .canto.d{animation-name:ceuBoiaD;animation-duration:21s}
+.ceu-lista .canto.nv-m b:first-child{--n:var(--m);--r:133/68;--l:150;left:calc(-62*var(--u))}
+.ceu-lista .canto.nv-p b:first-child{--n:var(--p);--r:98/53;--l:104;left:calc(-34*var(--u))}
+.ceu-lista .canto.nv-l b:first-child{--n:var(--w);--r:110/49;--l:168;left:calc(-78*var(--u))}
+@keyframes ceuBoia{to{transform:translateX(12px)}}
+@keyframes ceuBoiaD{from{transform:scaleX(-1)}to{transform:translateX(-12px) scaleX(-1)}}
+/* sol (de dia) ou lua (à noite) surgindo atrás do cartão do título, no mesmo traço das nuvens (tema/sol.webp e lua.webp: o disco ocupa 59% da imagem), com duas nuvens pequenas na frente */
+.ceu-lista .astro{--d:232px;position:absolute;left:var(--ax,82%);top:calc(var(--ay,170px) - 14px);width:var(--d);height:var(--d);margin:calc(var(--d)/-2);background:url(/tema/sol.webp) 50%/100% no-repeat}
+:root[data-theme="dark"] .ceu-lista .astro{background-image:url(/tema/lua.webp)}
+.ceu-lista .astro .canto{left:var(--nx);top:calc(50% - var(--ny)*var(--u))}.ceu-lista .astro .canto b:first-child{left:0}
+.modo-lista .lt-volta{margin-bottom:40px}
+.ceu-lista .pts{position:absolute;inset:0;width:100%;height:100%}
+.ceu-lista .passaros{position:absolute;top:var(--y);right:18px;width:66px;color:#6ea6c6;opacity:.75;animation:ceuBoia 11s ease-in-out infinite alternate}
+@media(max-width:1300px){.ceu-lista .passaros{display:none}}
+@media(max-width:760px){.ceu-lista .astro{--d:172px;top:calc(var(--ay,150px) - 14px)}.modo-lista .lt-volta{margin-bottom:22px}}
+@media(prefers-reduced-motion:reduce){.ceu-lista :is(.canto,.passaros){animation:none}}
+
+/* linha do tempo com a imersão desligada (ceu.js põe .linha-ceu no html): o mesmo céu da página de lista */
+.linha-ceu body{isolation:isolate;background:#e6f5fc}
+:root[data-theme="dark"].linha-ceu body{background:#0c1421}
+.linha-ceu body::before{display:none}
+.linha-ceu .hd{background:var(--bg)}
+.linha-ceu .ceu-lista .astro{--d:210px}
+@media(max-width:760px){.linha-ceu .ceu-lista .astro{--d:132px}.linha-ceu .trecho.alto :is(.canto.e,.pisca){display:none}}
 
 /* rochas, lava, fumaça e brasas, atrás dos "facts" */
 .limiar::before{content:"";position:absolute;inset:0;background:url(/tema/ceu-claro.webp) 50% 100%/cover no-repeat;-webkit-mask:linear-gradient(#0000 0,#00000014 35px,#0000004d 75px,#000000a6 115px,#000000e6 150px,#000 185px) no-repeat;mask:linear-gradient(#0000 0,#00000014 35px,#0000004d 75px,#000000a6 115px,#000000e6 150px,#000 185px) no-repeat}
@@ -79,5 +122,5 @@ body.home:has(.limiar) :is(.fact,.fact span,.note){color:#fbe6db}
 body.home:has(main .facts) .nsft2{margin-top:0}
 body.home main:has(.facts){padding-bottom:44px}
 @media(max-width:1099px){body.home main:has(.facts){padding-bottom:104px}}
-@media(max-width:760px){.meio .canto{width:95px}.meio .noite{display:none}.limiar .brasa:nth-of-type(n+9){display:none}}
+@media(max-width:760px){.meio .noite{display:none}.limiar .brasa:nth-of-type(n+9){display:none}}
 @media(prefers-reduced-motion:reduce){.ceu .cm,.ceu .pisca,.ceu .rays,.limiar .rochas::before,.limiar .rochas::after{animation:none}.limiar .rochas::before,.limiar .rochas::after{opacity:.5}}

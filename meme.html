@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="sem-menu">
 <head>
 <meta charset="utf-8">
 <!-- esta página é servida em /meme/<id>: a base faz os arquivos e links do site continuarem relativos à raiz -->
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-title" content="Não Salvo">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzema"></script>
-<script src="gate.js?v=20261231zzzzzzema"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzema"></script>
+<script src="erros-site.js?v=20261231zzzzzzemc"></script>
+<script src="gate.js?v=20261231zzzzzzemc"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemc"></script>
 <title>Meme · NÃO SALVO</title>
 <meta name="description" content="Um meme do museu da internet brasileira. Veja no NÃO SALVO.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/">
@@ -25,20 +29,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemc">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
-/* Página própria de cada meme (/meme/<id>): capa grande, ficha, botões e memes da mesma época */
-.mm{max-width:1100px;margin:0 auto;padding:20px 20px 70px;color:var(--txt)}
-.mm-trilha{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 16px;font:600 14px Inter,sans-serif;color:var(--mut-strong)}
-.mm-trilha a{color:var(--brand-text);text-decoration:none}.mm-trilha a:hover{text-decoration:underline}
-.mm-trilha span[aria-current]{color:var(--txt);max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mm-card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;padding:22px;border-radius:28px;
-  background:radial-gradient(120% 140% at 100% 0,var(--bg-glow),transparent 60%),var(--panel);box-shadow:0 0 0 1px var(--line),0 14px 40px var(--glow)}
-.mm-capa{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:20px;overflow:hidden;cursor:pointer;background:#0d1520;isolation:isolate}
-.mm-capa.vert{aspect-ratio:4/5}
+/* Página própria de cada meme (/meme/<id>), no céu da página inicial: capa, ficha, botões, versões e memes da mesma época */
+html body{background:#e6f5fc;isolation:isolate}html[data-theme="dark"] body{background:#0c1421}
+body::before{display:none!important}.hd{background:var(--bg)}
+.mm-ceu{position:absolute;left:0;right:0;top:0;height:900px;overflow:hidden;pointer-events:none;z-index:-1}.mm-ceu .ceu{height:900px;z-index:auto}
+html[data-theme="dark"] .mm-ceu::after{content:"";position:absolute;inset:0 0 auto;height:420px;background:radial-gradient(1.4px 1.4px at 38px 96px,#cfe4ffcc,#0000),radial-gradient(1px 1px at 172px 214px,#cfe4ff99,#0000),radial-gradient(1.6px 1.6px at 301px 128px,#cfe4ffb3,#0000),radial-gradient(1px 1px at 236px 318px,#cfe4ff80,#0000);background-size:340px 420px}
+.mm{position:relative;max-width:1140px;margin:0 auto;padding:26px 20px 70px;color:var(--txt)}
+.mm-trilha{display:flex;align-items:center;gap:6px;margin:0 0 22px;font:600 14px Inter,sans-serif;color:#0b4a6b}.mm-trilha>*{flex:none}
+html[data-theme="dark"] .mm-trilha{color:#a9c4dc}
+.mm-trilha a{color:#064b70;text-decoration:none}.mm-trilha a:hover{text-decoration:underline}html[data-theme="dark"] .mm-trilha a{color:#8fdcff}
+.mm-trilha span[aria-current]{flex:0 1 auto;min-width:0;color:var(--txt);max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* o cartão flutua: sol (ou lua) nascendo atrás dele e nuvens soltas apoiadas nos cantos, sem encostar nos botões */
+.mm-palco{position:relative}
+.mm-astro{position:absolute;right:32px;top:-102px;width:176px;height:176px;background:url(/tema/sol.webp) 50%/100% no-repeat;pointer-events:none}
+.mm-nuv{--g:url(/tema/solta-grande-claro.webp);--m:url(/tema/solta-media-claro.webp);--p:url(/tema/solta-mini-claro.webp);position:absolute;z-index:2;pointer-events:none;background:var(--g) 0 0/100% 100% no-repeat}
+html[data-theme="dark"] .mm-astro{background-image:url(/tema/lua.webp)}
+html[data-theme="dark"] .mm-nuv{--g:url(/tema/solta-grande-escuro.webp);--m:url(/tema/solta-media-escuro.webp);--p:url(/tema/solta-mini-escuro.webp)}
+.mm-nuv.e{left:-104px;bottom:-78px;width:196px;aspect-ratio:210/120}
+.mm-nuv.d{right:-92px;bottom:-60px;width:168px;aspect-ratio:133/68;background-image:var(--m);transform:scaleX(-1)}
+.mm-nuv.a{right:-58px;top:-40px;width:128px;aspect-ratio:98/53;background-image:var(--p)}
+.mm-card{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px 32px;padding:24px;border-radius:30px;
+  background:linear-gradient(180deg,#fff,#f2faff);box-shadow:0 0 0 1px #fff,0 0 0 6px #ffffff66,0 26px 60px #1b6b9a40}
+html[data-theme="dark"] .mm-card{background:linear-gradient(180deg,#14233d,#0f1a2e);box-shadow:0 0 0 1px #3d6a94,0 0 0 6px #6fb7e61f,0 26px 60px #000a}
+.mm-capa{position:relative;display:block;width:100%;align-self:start;aspect-ratio:16/9;padding:0;border:0;border-radius:20px;overflow:hidden;cursor:pointer;background:#0d1520;isolation:isolate}
 .mm-capa .fundo{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(26px) brightness(.55);z-index:-1}
 .mm-capa img{width:100%;height:100%;object-fit:contain;display:block}
 .mm-capa.cdo img{filter:blur(22px) brightness(.7)}
@@ -50,46 +68,79 @@
 .mm-selo{position:absolute;left:14px;top:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:800 12px Inter,sans-serif;letter-spacing:.5px}
 .mm-cdo{position:absolute;left:14px;right:14px;bottom:14px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font:600 13px/1.4 Inter,sans-serif;text-align:left}
 .mm-k{margin:4px 0 6px;font:800 12px Inter,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand-text)}
-.mm-info h1{margin:0 0 10px;font:800 clamp(30px,4.2vw,46px)/1.04 "Baloo 2",Inter,sans-serif;letter-spacing:-.3px}
-.mm-rar{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:5px 12px;border-radius:99px;font:800 13px Inter,sans-serif;background:var(--rar-bg,#e7edf5);color:var(--rar-tx,#243042)}
-.mm-d{margin:0 0 16px;font-size:16px;line-height:1.6;color:var(--mut-strong)}
-.mm-meta{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 18px;font:500 14px Inter,sans-serif}
-.mm-meta dt{color:var(--mut-strong);font-weight:700}.mm-meta dd{margin:0}
-.mm-acoes{display:flex;flex-wrap:wrap;gap:10px}
-.mm-acoes .btn{min-height:44px}
-.mm-acoes .btn svg{width:18px;height:18px}
-.mm-rel{margin-top:34px}
+.mm-info{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.mm-info h1{margin:0 0 10px;font:800 clamp(30px,3.7vw,44px)/1.06 "Baloo 2",Inter,sans-serif;letter-spacing:-.3px;text-wrap:balance;overflow-wrap:break-word}
+/* etiquetas: raridade, data (o ano, sem data), duração e créditos */
+.mm-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.mm-meta{display:contents}
+.mm-tags :is(.mm-rar,.mm-meta>div){display:inline-flex;align-items:center;gap:7px;min-height:32px;max-width:100%;margin:0;padding:4px 13px;border-radius:99px;font:700 13.5px/1.3 Inter,sans-serif;background:#e3f3fc;color:#0c4566}
+html[data-theme="dark"] .mm-tags .mm-meta>div{background:#1d3452;color:#cfe8fb}
+.mm-tags .mm-rar{font-weight:800;background:var(--rar-bg,#e7edf5);color:var(--rar-tx,#243042)}
+.mm-tags svg{width:15px;height:15px;flex:none}.mm-meta dt{font-weight:500}.mm-meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mm-d{margin:0;font-size:16.5px;line-height:1.6;color:var(--mut-strong);overflow-wrap:break-word}
+.mm-acoes{display:flex;flex-wrap:wrap;gap:12px}
+.mm-card .mm-acoes{grid-column:1/-1;display:grid;grid-template-columns:1.25fr 1fr 1fr}
+.mm-acoes .btn{justify-content:center;min-height:54px;padding:0 14px;border-radius:16px;font-size:15px;letter-spacing:.1px}
+.mm-acoes .btn.ghost{background:#eaf6fd;border-color:#bfe0f2;color:#0c4566}.mm-acoes .btn.ghost:hover{border-color:var(--brand)}
+html[data-theme="dark"] .mm-acoes .btn.ghost{background:#1a2f4b;border-color:#33587e;color:#e4f3ff}
+.mm-acoes .btn svg{width:20px;height:20px;flex:none}
+.mm-rel{margin-top:96px}
 .mm-rel h2{margin:0 0 4px;font:800 26px "Baloo 2",Inter,sans-serif}
 .mm-rel>p{margin:0 0 16px;color:var(--mut-strong)}
 .mm-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-.mm-it a{display:block;color:var(--txt);text-decoration:none;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s}
-.mm-it a:hover,.mm-it a:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 2px var(--brand),0 12px 26px var(--glow)}
+.mm-it :is(a,button){display:block;width:100%;padding:0;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--txt);text-decoration:none;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s}
+.mm-it :is(a,button):is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:0 0 0 2px var(--brand),0 12px 26px var(--glow)}
 .mm-it .th{position:relative;display:block;aspect-ratio:16/9;background:#0d1520;overflow:hidden}
 .mm-it .th img{width:100%;height:100%;object-fit:cover;display:block}
+.mm-it button .th img{object-fit:contain}
 .mm-it .th i{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font:700 12px Inter,sans-serif;font-style:normal}
+.mm-it .th em{position:absolute;left:8px;top:8px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.76);color:#fff;font:800 12px Inter,sans-serif}
+.mm-vq{display:block;box-sizing:border-box;width:min(420px,100%);min-height:44px;margin:0 0 16px;padding:0 16px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);color:var(--txt);font:500 16px Inter,sans-serif}.mm-vq[hidden]{display:none}
+.mm-nada{color:var(--mut-strong)}
+/* versões, dentro do cartão: uma fileira; "Ver todas" abre o resto ali mesmo, com busca. No celular a fileira corre para o lado */
+.mm-vers{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;padding-top:18px;border-top:1px solid #cfe6f3;scroll-margin-top:80px}
+html[data-theme="dark"] .mm-vers{border-color:#2a4668}
+.mm-vers h2{margin:0;font:800 21px "Baloo 2",Inter,sans-serif}
+.mm-vers>p{grid-column:1/-1;margin:0;color:var(--mut-strong);font-size:15px}.mm-vers>p a{color:var(--brand-text);font-weight:700}
+.mm-vt{min-height:44px;padding:0 4px;color:var(--brand-text);font:700 14px Inter,sans-serif}.mm-vt:hover{text-decoration:underline}.mm-vt:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:8px}
+.mm-vers :is(.mm-vq,.mm-grade){grid-column:1/-1;margin:10px 0 0}
+.mm-vers .mm-grade{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;padding:3px 0}
+.mm-vers .mm-it :is(a,button){background:none;box-shadow:none;overflow:visible}
+.mm-vers .mm-it .th{border-radius:12px;box-shadow:0 0 0 1px #bfe0f2;transition:box-shadow .15s}html[data-theme="dark"] .mm-vers .mm-it .th{box-shadow:0 0 0 1px #33587e}
+.mm-vers .mm-it :is(a,button):is(:hover,:focus-visible){transform:none}.mm-vers .mm-it :is(a,button):is(:hover,:focus-visible) .th{box-shadow:0 0 0 3px var(--brand)}
+.mm-vers .mm-it b{padding:7px 0 0;font-size:13.5px}.mm-vers .mm-it small{padding:2px 0 0;font-size:12px}
+.mm-vers .mm-it .mais{display:grid;place-items:center;background:#dceffa;color:var(--brand-text);font:800 26px "Baloo 2",Inter,sans-serif}html[data-theme="dark"] .mm-vers .mm-it .mais{background:#1a2f4b}
 .mm-it b{display:block;padding:10px 12px 2px;font:700 15px/1.3 Inter,sans-serif}
 .mm-it small{display:block;padding:0 12px 12px;color:var(--mut-strong);font:600 13px Inter,sans-serif}
 .mm-vazio{padding:60px 24px;text-align:center;border-radius:28px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
 .mm-vazio h1{margin:0 0 8px;font:800 32px "Baloo 2",Inter,sans-serif}
 .mm-vazio p{margin:0 0 18px;color:var(--mut-strong)}
 .mm-carregando{min-height:50vh;display:grid;place-items:center;color:var(--mut-strong);font:600 15px Inter,sans-serif}
-@media(max-width:860px){.mm-card{grid-template-columns:1fr;padding:14px;gap:18px;border-radius:22px}.mm{padding:14px 12px 60px}.mm-capa.vert{max-height:70vh;aspect-ratio:9/16;margin:0 auto;width:auto;height:70vh}}
-@media(max-width:480px){.mm-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-it b{font-size:14px;padding:8px 10px 2px}.mm-it small{padding:0 10px 10px}.mm-acoes .btn{flex:1 1 auto;justify-content:center}}
+@media(max-width:1340px){.mm-nuv.e{left:-20px}.mm-nuv.d{right:-20px}.mm-nuv.a{right:-14px}}
+@media(max-width:860px){.mm{padding:16px 12px 60px}.mm-trilha{margin-bottom:16px}.mm-astro,.mm-nuv.a{display:none}
+  .mm-card{grid-template-columns:minmax(0,1fr);gap:18px;padding:14px;border-radius:24px}
+  .mm-card .mm-acoes{grid-template-columns:1fr 1fr;gap:10px}.mm-card .mm-acoes .btn:first-child{grid-column:1/-1}.mm-acoes .btn{min-height:50px;font-size:14px;padding:0 8px}
+  .mm-nuv.e{left:-26px;bottom:-62px;width:112px}.mm-nuv.d{right:-12px;bottom:-52px;width:100px}.mm-rel{margin-top:78px}
+  .mm-vers{padding-top:12px}.mm-vers .mm-grade{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mm-vers .mm-grade.fila{display:flex;overflow-x:auto;gap:10px;margin-right:-14px;padding-right:14px;scroll-snap-type:x proximity;scrollbar-width:none}.mm-vers .fila .mm-it{flex:0 0 138px;scroll-snap-align:start}}
+@media(max-width:480px){.mm-lg{display:none}.mm-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-vers .mm-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-it b{font-size:14px;padding:8px 10px 2px}.mm-it small{padding:0 10px 10px}}
 </style>
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemc">
 </head>
 <body>
+<div class="mm-ceu" aria-hidden="true"><div class="ceu"><i class="cm soltas"></i><i class="cm longe"></i><i class="cm perto"></i><i class="cm frente"></i></div></div>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
-<script src="common.js?v=20261231zzzzzzema"></script>
-<script src="patentes.js?v=20261231zzzzzzema"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzema"></script>
-<script src="conquistas.js?v=20261231zzzzzzema"></script>
-<script src="data.js?v=20261231zzzzzzema"></script>
-<script src="player.js?v=20261231zzzzzzema"></script>
-<script src="viewer.js?v=20261231zzzzzzema"></script>
-<script src="alertas.js?v=20261231zzzzzzema"></script>
+<script src="common.js?v=20261231zzzzzzemc"></script>
+<script src="patentes.js?v=20261231zzzzzzemc"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemc"></script>
+<script src="conquistas.js?v=20261231zzzzzzemc"></script>
+<script src="data.js?v=20261231zzzzzzemc"></script>
+<script src="player.js?v=20261231zzzzzzemc"></script>
+<script src="viewer.js?v=20261231zzzzzzemc"></script>
+<script src="alertas.js?v=20261231zzzzzzemc"></script>
 <script>
 renderHeader("meme",{sub:menuSite()});
 renderWallet();
+new IntersectionObserver(l=>l[0].target.classList.toggle("fora",!l[0].isIntersecting)).observe(document.querySelector(".mm-ceu .ceu"));
 // id: /meme/<id> (ou meme.html?id=<id>, para testes e servidores sem a regra do nginx)
 const ID=(()=>{const p=/^\/meme\/([A-Za-z0-9_-]{1,100})\/?$/.exec(location.pathname);if(p)return p[1];
   const q=new URLSearchParams(location.search).get("id");return q&&/^[A-Za-z0-9_-]{1,100}$/.test(q)?q:""})();
@@ -102,7 +153,10 @@ const caminho=i=>/^https?:\/\//i.test(String(i))?String(i):"/"+String(i).replace
 const capaDe=m=>m.img?miniImg(caminho(m.img)):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 const capaGrande=m=>m.img?caminho(m.img):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 const linkMeme=id=>"/meme/"+encodeURIComponent(id);
-const dur=s=>s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
+const dur=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
+// meme sem a duração guardada: quando o player descobre, ela entra na ficha
+document.addEventListener("ns-duracao",e=>{const m=e.detail.id===ID&&MEMES.find(x=>x.id===ID),dl=document.querySelector("#mm .mm-meta");if(!m||!m.dur||!dl||[...dl.querySelectorAll("dt")].some(d=>d.textContent==="Duração"))return;
+  const nv=document.createElement("div");nv.innerHTML=`<dt>Duração</dt><dd>${dur(m.dur)}</dd>`;dl.insertBefore(nv,[...dl.children].find(x=>/^Créditos/.test(x.textContent))||null)});
 const ehFoto=m=>m.tipo==="foto";
 function meta(sel,attr,val){let e=document.head.querySelector(sel);if(!e){e=document.createElement(sel.startsWith("link")?"link":"meta");
   const m=/\[(\w+(?::\w+)?)="([^"]+)"\]/.exec(sel);if(m)e.setAttribute(m[1],m[2]);document.head.appendChild(e)}e.setAttribute(attr,val)}
@@ -117,13 +171,42 @@ function seo(m){
   ld.textContent=JSON.stringify(ehFoto(m)?{...base,"@type":"ImageObject",contentUrl:base.thumbnailUrl,dateCreated:m.date||String(m.y)}
     :{...base,"@type":"VideoObject",uploadDate:m.date||`${m.y}-01-01`,...(m.yt?{embedUrl:"https://www.youtube.com/embed/"+m.yt}:{}),...(m.dur?{duration:`PT${Math.floor(m.dur/60)}M${m.dur%60}S`}:{})})}
 function relacionados(m){
-  return MEMES.filter(x=>x.id!==m.id&&!x.oculto).map(x=>({x,p:Math.abs((parseInt(x.y)||0)-(parseInt(m.y)||0))*3+(x.c===m.c?0:2)}))
+  return semVersoes(MEMES.filter(x=>x.id!==m.id&&x.id!==m.vde&&!x.oculto)).map(x=>({x,p:Math.abs((parseInt(x.y)||0)-(parseInt(m.y)||0))*3+(x.c===m.c?0:2)}))
     .sort((a,b)=>a.p-b.p||(b.x.views||0)-(a.x.views||0)).slice(0,8).map(o=>o.x)}
-function cardRel(x){const c=capaDe(x);
-  return `<li class="mm-it"><a href="${linkMeme(x.id)}"><span class="th">${c&&!x.cuidado?`<img src="${escapeHtml(c)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${!ehFoto(x)&&x.dur?`<i>${dur(x.dur)}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(anoTxt(x.y))} · ${escapeHtml(ehFoto(x)?"Imagem":x.vert?"Vídeo vertical":"Vídeo")}</small></a></li>`}
-function abrir(m){
+function cardRel(x,selo){const c=capaDe(x);
+  return `<li class="mm-it"><a href="${linkMeme(x.id)}"><span class="th">${c&&!x.cuidado?`<img src="${escapeHtml(c)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${!ehFoto(x)&&x.dur?`<i>${dur(x.dur)}</i>`:""}${typeof selo==="string"?`<em>${escapeHtml(selo)}</em>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(anoTxt(x.y))} · ${escapeHtml(ehFoto(x)?"Imagem":x.vert?"Vídeo vertical":"Vídeo")}</small></a></li>`}
+// versões que são memes próprios (funk, remix…): na página do original, todas; na página de uma versão, o original vem primeiro.
+// Mais de 6: aparecem as 5 primeiras e um "+N"; "Ver todas" abre o resto ali mesmo, com busca pelo nome
+const VERS_MAX=6,VERS_INI=5;let VERS_TODAS=location.hash==="#versoes",VERS_Q="";
+const foldV=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+// as imagens que são versões dentro do próprio meme (Desumano: Ema, Mano…) abrem no player; as que são memes próprios têm página
+function versoesDo(m){const F=familiaDe(m),o=F[0];
+  return [...(ehFoto(m)&&m.vs||[]).map((v,i)=>({t:v.nome,h:()=>cardImagem(m,v,i)})).slice(1),...F.filter(x=>x.id!==m.id).map(x=>({t:x.t,h:()=>cardRel(x,x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão")}))]}
+const cardImagem=(m,v,i)=>`<li class="mm-it"><button type="button" data-vs="${i}" aria-label="Ver a versão ${escapeHtml(v.nome)}"><span class="th">${m.cuidado?"":`<img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`}</span><b>${escapeHtml(v.nome)}</b><small>${v.por?`por ${escapeHtml(v.por)}`:"Imagem"}</small></button></li>`;
+function versoesLista(m){const q=foldV(VERS_Q.trim());let L=versoesDo(m),mais="";const n=L.length;if(q)L=L.filter(x=>foldV(x.t).includes(q));
+  else if(!VERS_TODAS&&n>VERS_MAX){L=L.slice(0,VERS_INI);mais=`<li class="mm-it"><button type="button" data-mais><span class="th mais">+${n-VERS_INI}</span><b>Ver todas</b></button></li>`}
+  return L.map(x=>x.h()).join("")+mais||`<li class="mm-nada">Nenhuma versão com esse nome.</li>`}
+function versoesHTML(m){
+  const n=versoesDo(m).length;if(!n)return"";const o=m.vde&&familiaDe(m)[0],muitas=n>VERS_MAX;
+  return `<section class="mm-vers" id="versoes" aria-labelledby="mmVersT"><h2 id="mmVersT">${o?"Original e outras versões":`${n} ${n===1?"versão":"versões"} deste meme`}</h2>${muitas&&!VERS_TODAS?`<button type="button" class="mm-vt" id="mmVersT2">Ver todas</button>`:""}
+      ${o?`<p>Este é uma versão de <a href="${linkMeme(o.id)}">${escapeHtml(o.t)}</a>.</p>`:""}
+      ${muitas?`<input type="search" id="mmVersQ" class="mm-vq" placeholder="Buscar entre as ${n} versões" aria-label="Buscar entre as versões" autocomplete="off"${VERS_TODAS?"":" hidden"}>`:""}
+      <ul class="mm-grade${VERS_TODAS&&muitas?"":" fila"}" id="mmVersL">${versoesLista(m)}</ul></section>`}
+function ligarVersoes(m){const q=document.getElementById("mmVersQ"),l=document.getElementById("mmVersL"),b=document.getElementById("mmVersT2");
+  if(l)l.addEventListener("click",e=>{if(e.target.closest("[data-mais]"))return b.click();const c=e.target.closest("[data-vs]");if(c)abrir(m,+c.dataset.vs)});
+  if(q)q.oninput=()=>{VERS_Q=q.value;l.innerHTML=versoesLista(m)};
+  const todas=()=>{VERS_TODAS=true;b&&b.remove();q&&(q.hidden=false);l.classList.remove("fila");l.innerHTML=versoesLista(m)};
+  if(b)b.onclick=()=>{todas();const a=l.querySelectorAll("a,button")[VERS_INI];a&&a.focus({preventScroll:true})};
+  window.onhashchange=()=>{if(location.hash==="#versoes"){if(typeof closeViewer==="function")closeViewer();todas();document.getElementById("versoes")?.scrollIntoView()}};
+  if(location.hash==="#versoes"&&l&&!ligarVersoes.foi){ligarVersoes.foi=true;requestAnimationFrame(()=>document.getElementById("versoes").scrollIntoView())}}
+function abrir(m,versao){
   const rel=MEMES.filter(x=>x.id!==m.id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));
-  openViewer(m,{related:rel,onPick:id=>{location.href=linkMeme(id)},onYear:y=>{location.href="linha-do-tempo.html#"+encodeURIComponent(yKeyM(y))}})}
+  openViewer(m,{related:rel,versao,onPick:id=>{location.href=linkMeme(id)},onYear:y=>{location.href="linha-do-tempo.html#"+encodeURIComponent(yKeyM(y))}})}
+// de onde é o link do botão: o vídeo original na rede dele (no YouTube, no minuto certo); imagem ou vídeo guardado aqui, a página do meme
+function origemDe(m){
+  if(m.yt){const ini=m.ini||typeof LINKS_OK!=="undefined"&&LINKS_OK[m.id]&&LINKS_OK[m.id].ini||0;return{de:"do YouTube",url:"https://www.youtube.com/watch?v="+encodeURIComponent(m.yt)+(ini?"&t="+ini+"s":"")}}
+  const r=m.rede&&{x:"do X",instagram:"do Instagram",tiktok:"do TikTok"}[m.rede.tipo];
+  return r?{de:r,url:m.rede.url}:m.fb?{de:"do Facebook",url:m.fb}:{de:"do meme"}}
 let PINTADO="";
 function pintar(){
   const el=document.getElementById("mm"),m=ID&&MEMES.find(x=>x.id===ID);
@@ -131,48 +214,45 @@ function pintar(){
     if(PINTADO==="vazio")return;PINTADO="vazio";meta('meta[name="robots"]',"content","noindex");document.title="Meme não encontrado · NÃO SALVO";
     el.innerHTML=`<div class="mm-vazio"><h1>Meme não encontrado</h1><p>Esse endereço não leva a nenhum meme do acervo. Ele pode ter mudado de nome ou saído do museu.</p>
       <div class="mm-acoes" style="justify-content:center"><a class="btn" href="index.html">${icon("home")}Ir para o início</a><a class="btn ghost" href="linha-do-tempo.html">${icon("timeline")}Explorar por ano</a></div></div>`;return}
-  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq,m.vs,m.vde]);if(PINTADO===chave)return;PINTADO=chave;
+  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq,m.vs,m.vde,m.r,m.date,m.by,m.ini,m.rede,m.fb,familiaDe(m).map(x=>x.id)]);if(PINTADO===chave)return;PINTADO=chave;
   seo(m);
   const foto=ehFoto(m),c=capaGrande(m),rc=RAR[m.r]||RAR.Comum,tipo=foto?"Imagem":m.vert?"Vídeo vertical":"Vídeo";
-  const ficha=[["Ano",anoTxt(m.y)],["Categoria",m.c],m.date&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&+m.date.slice(0,4)===+m.y?["Data",new Date(m.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})]:null,
-    !foto&&m.dur?["Duração",dur(m.dur)]:null,m.by?["Créditos",m.by]:null].filter(Boolean);
+  const data=m.date&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&+m.date.slice(0,4)===+m.y&&new Date(m.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+  const ficha=[data?["Data",data]:["Ano",anoTxt(m.y)],!foto&&m.dur?["Duração",dur(m.dur)]:null,m.by?["Créditos",m.by]:null].filter(Boolean),lk=origemDe(m);
   el.innerHTML=`<nav class="mm-trilha" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">›</span><a href="linha-do-tempo.html#${encodeURIComponent(yKeyM(m.y))}">${escapeHtml(anoTxt(m.y))}</a><span aria-hidden="true">›</span><span aria-current="page">${escapeHtml(m.t)}</span></nav>
-    <article class="mm-card">
-      <button type="button" class="mm-capa${m.vert?" vert":""}${m.cuidado?" cdo":""}" id="mmCapa" aria-label="${foto?"Ver a imagem":"Assistir"}: ${escapeHtml(m.t)}">
+    <div class="mm-palco"><i class="mm-astro" aria-hidden="true"></i><article class="mm-card">
+      <button type="button" class="mm-capa${m.cuidado?" cdo":""}" id="mmCapa" aria-label="${foto?"Ver a imagem":"Assistir"}: ${escapeHtml(m.t)}">
         ${c?`<span class="fundo" style="background-image:url('${escapeHtml(c)}')"></span><img src="${escapeHtml(c)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
         <span class="mm-selo">${escapeHtml(tipo.toUpperCase())} · ${escapeHtml(anoTxt(m.y))}</span>
         ${foto?"":`<span class="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>`}
         ${m.cuidado?`<span class="mm-cdo">${ehMais18(m)?'<i class="cdo-18b" aria-hidden="true">+18</i> Proibido para menores de 18: conteúdo adulto. Toque para saber mais antes de ver.':icon("care")+" Selo de cuidado: este meme tem conteúdo preconceituoso. Toque para saber mais antes de ver."}</span>`:""}
       </button>
       <div class="mm-info">
-        <p class="mm-k">${escapeHtml(tipo)} · ${escapeHtml(m.c||"Meme")}</p>
+        <p class="mm-k">${escapeHtml(tipo)}${/^(Vídeos|Imagens|Fotos)$/.test(m.c||"")?"":" · "+escapeHtml(m.c||"Meme")}</p>
         <h1>${escapeHtml(m.t)}</h1>
         ${m.etq?`<p class="mm-etq">${etiquetasHTML(m)}</p>`:""}
-        ${m.r?`<p class="mm-rar" style="--rar-bg:${rc[0]};--rar-tx:${rc[1]}">${escapeHtml(m.r)}</p>`:""}
+        <div class="mm-tags">${m.r?`<p class="mm-rar" style="--rar-bg:${rc[0]};--rar-tx:${rc[1]}">${escapeHtml(m.r)}</p>`:""}<dl class="mm-meta">${ficha.map(([k,v],i)=>`<div>${i?`<dt>${escapeHtml(k)}</dt>`:`${icon("timeline")}<dt class="sr-only">${escapeHtml(k)}</dt>`}<dd>${escapeHtml(v)}</dd></div>`).join("")}</dl></div>
         ${m.d?`<p class="mm-d">${escapeHtml(m.d)}</p>`:""}
-        <dl class="mm-meta">${ficha.map(([k,v])=>`<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
-        <div class="mm-acoes">
-          <button type="button" class="btn" id="mmVer">${icon(foto?"photo":"video")}${foto?"Ver a imagem":"Assistir agora"}</button>
-          <button type="button" class="btn ghost" id="mmLink">${icon("link")}${m.yt?"Copiar link do YouTube":"Copiar link"}</button>
-          <a class="btn ghost" href="memepedia.html#${encodeURIComponent(m.id)}">${icon("book")}Na Memepédia</a>
-        </div>
       </div>
-    </article>
+      <div class="mm-acoes">
+        <button type="button" class="btn" id="mmVer">${icon(foto?"photo":"video")}${foto?"Ver a imagem":"Assistir agora"}</button>
+        <button type="button" class="btn ghost" id="mmLink" aria-label="Copiar link ${lk.de}">${icon("link")}<span>Copiar link<span class="mm-lg"> ${lk.de}</span></span></button>
+        <a class="btn ghost" href="memepedia.html#${encodeURIComponent(m.id)}">${icon("book")}<span><span class="mm-lg">Ver na </span>Memepédia</span></a>
+      </div>
+      ${versoesHTML(m)}
+    </article><i class="mm-nuv e" aria-hidden="true"></i><i class="mm-nuv d" aria-hidden="true"></i><i class="mm-nuv a" aria-hidden="true"></i></div>
     <section class="mm-rel" aria-labelledby="mmRelT"><h2 id="mmRelT">Da mesma época</h2><p>Outros memes de ${escapeHtml(anoTxt(m.y))} e dos anos vizinhos.</p>
-      <ul class="mm-grade">${relacionados(m).map(cardRel).join("")}</ul></section>`;
+      <ul class="mm-grade">${relacionados(m).map(x=>cardRel(x)).join("")}</ul></section>`;
   document.getElementById("mmCapa").onclick=()=>abrir(m);
   document.getElementById("mmVer").onclick=()=>abrir(m);
-  const bl=document.getElementById("mmLink");if(bl)bl.onclick=async()=>{
-    // com vídeo no YouTube: copia o link do próprio vídeo (no minuto certo, se o link aprovado tiver); sem vídeo: o link do meme aqui
-    const ini=typeof LINKS_OK!=="undefined"&&LINKS_OK[m.id]&&LINKS_OK[m.id].ini||0;
-    if(!m.yt){compartilharMeme(m);return}
-    const url="https://www.youtube.com/watch?v="+encodeURIComponent(m.yt)+(ini?"&t="+ini+"s":"");
-    try{await navigator.clipboard.writeText(url);toast("Link do vídeo no YouTube copiado: "+url,3600)}catch(e){prompt("Copie o link do vídeo:",url)}};
+  ligarVersoes(m);
+  document.getElementById("mmLink").onclick=async()=>{if(!lk.url)return compartilharMeme(m);
+    try{await navigator.clipboard.writeText(lk.url);toast(`Link ${lk.de} copiado: ${lk.url}`,3600)}catch(e){prompt("Copie o link do vídeo:",lk.url)}};
 }
 // meme que só existe no servidor (enviado depois do data.js): espera o acervo antes de dizer que não existe
 if(!ID||MEMES.find(x=>x.id===ID))pintar();else setTimeout(()=>{if(!PINTADO)pintar()},6000);
 document.addEventListener("ns:acervo",pintar);
 </script>
-<script src="/nav.js?v=20261231zzzzzzema"></script>
+<script src="/nav.js?v=20261231zzzzzzemc"></script>
 </body>
 </html>

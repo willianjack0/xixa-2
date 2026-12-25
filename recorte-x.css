@@ -1,4 +1,4 @@
-/* Recorte do vídeo do X (recorte-x.js): "Enviar meme", painel e "Ajustar recorte" do player. Só tokens do theme.css, claro e escuro. */
+/* Recorte do vídeo do X (recorte-x.js): "Enviar meme" e painel. Só tokens do theme.css, claro e escuro. */
 .rx{display:grid;gap:12px;margin:10px 0 4px;min-width:0;font-family:Inter,sans-serif;color:var(--txt)}
 .rx[hidden],.rx [hidden]{display:none!important}
 .rx-ex{padding:12px 14px;border-radius:12px;background:var(--brand-soft);border-left:4px solid var(--brand);font-size:13.5px;line-height:1.5}

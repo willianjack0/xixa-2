@@ -49,7 +49,7 @@
   function painel(abrir){const p=$("mesaFundos"),b=$("btFundo"),on=abrir==null?p.hidden:abrir;p.hidden=!on;b.setAttribute("aria-expanded",on);if(on)pintaPainel()}
 
   // ---------- peças na mesa ----------
-  document.querySelector(".mesa-top").insertAdjacentHTML("afterbegin",`<button class="mbt mf-bt" id="btFundo" type="button" aria-expanded="false" aria-controls="mesaFundos" onclick="mesaPainel()">${icon("categories")}Fundo</button>`);
+  document.querySelector(".mesa-top").insertAdjacentHTML("afterbegin",`<button class="mbt mf-bt" id="btFundo" type="button" aria-label="Fundo da mesa" aria-expanded="false" aria-controls="mesaFundos" onclick="mesaPainel()">${icon("categories")}<b>Fundo</b></button>`);
   M.insertAdjacentHTML("afterbegin",`<div class="mz-pilha" id="mesaPilha" aria-hidden="true"></div>`);
   M.insertAdjacentHTML("beforeend",`<div class="mz-fundos" id="mesaFundos" hidden></div>
    <button class="mz-rep" id="mesaRep" type="button" hidden onclick="mesaRepetidas()"></button>

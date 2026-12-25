@@ -69,8 +69,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 .b:disabled{opacity:.5;cursor:default}
 .b.peq{min-height:36px;padding:5px 11px;font-size:12px}
 
-.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.sub button{padding:8px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line2);font:600 13px Inter,sans-serif;color:var(--mut-strong);background:var(--panel)}
+/* o .sub do theme.css é o menu do site e gruda no topo ao rolar; no painel são só filtros: ficam no lugar deles, sem passar por cima do cabeçalho */
+.sub{position:static;z-index:auto;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sub button{justify-content:center;padding:8px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line2);font:600 13px Inter,sans-serif;color:var(--mut-strong);background:var(--panel)}
 .sub button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
 
 /* campos */
@@ -282,6 +283,7 @@ dialog::backdrop{background:var(--overlay)}
 .mod-selos .mod-recusas{flex:1 1 100%}
 /* recorte do X: aviso de meme sem miniatura */
 .rx-capa{display:grid;gap:10px;justify-items:start;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--sunk);box-shadow:inset 4px 0 0 #ffbf00,inset 0 0 0 1px var(--line);font-size:14px;line-height:1.45}.rx-capa[hidden]{display:none}.rx-capa p{margin:0}.rx-capa .b{min-height:44px}
+.rx-capa-v{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px;font-size:14px}.rx-capa-v[hidden]{display:none}.rx-capa-v p{margin:0}.rx-capa-v img{width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 
 /* pessoas: redes sociais oficiais (campoRedes) */
 .rd-lista{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}.rd-lista:empty{display:none}

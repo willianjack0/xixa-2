@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="sem-menu">
 <head>
 <script>if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")
 // página de lista (categoria, busca, pessoa ou todos): o mesmo index.html, só com a lista. Ex.: /?categoria=zoeira · /?busca=luiza · /?ver=todos
@@ -7,10 +7,14 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzema"></script>
-<script src="gate.js?v=20261231zzzzzzema"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzema"></script>
+<script src="erros-site.js?v=20261231zzzzzzemc"></script>
+<script src="gate.js?v=20261231zzzzzzemc"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemc"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-title" content="Não Salvo">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/">
@@ -34,9 +38,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemc">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -252,10 +256,20 @@ main{display:flex;flex-direction:column}
 .timeline{padding:14px 12px 16px}.cur{padding:12px;gap:12px}.cur h2{font-size:40px}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
+/* Hoje na história: todo slide tem a mesma altura (título de 1 ou 2 linhas ocupa o mesmo espaço), para o resto da página não pular na troca */
+.hj-txt{min-height:calc(var(--hj-l) * 2 + 22px);--hj-l:25.3px}.hoje-top .hj-txt h3{color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* brilho em volta do meme: sol (dourado) de dia, luar (prateado) à noite, pulsando de leve. Só a opacidade anima; a luz fica atrás dos textos e do papiro */
+.hoje-top{--br-l:#fffbe9;--br-1:#ffe79ac8;--br-2:#ffd86a78}:root[data-theme="dark"] .hoje-top{--br-l:#eef4ffd9;--br-1:#dfe9ff7a;--br-2:#b9caff4a}
+.hj:not(.hj-esq) .hj-corpo{position:relative;isolation:isolate}.hj:not(.hj-esq) .hj-corpo .tthumb{box-shadow:0 0 0 2px var(--br-l)}
+.hj:not(.hj-esq) .hj-corpo::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;padding-top:56.25%;border-radius:14px;pointer-events:none;box-shadow:0 0 13px 3px var(--br-1),0 0 32px 8px var(--br-2);animation:hjBrilho 2s ease-in-out infinite alternate}
+.hoje-top :is(.sec-title,.folha){position:relative;z-index:1}
+@keyframes hjBrilho{from{opacity:.5}to{opacity:1}}@media(prefers-reduced-motion:reduce){.hj:not(.hj-esq) .hj-corpo::before{animation:none;opacity:.8}}
+:root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
+@media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemc">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -342,16 +356,16 @@ main{display:flex;flex-direction:column}
   <p class="note">O acervo cresce com a ajuda da galera: viu um meme que falta? Envie, e a moderação revisa antes de ele entrar.</p>
 </main>
 
-<div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
+<div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzema"></script>
-<script src="patentes.js?v=20261231zzzzzzema"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzema"></script>
-<script src="conquistas.js?v=20261231zzzzzzema"></script>
-<script src="data.js?v=20261231zzzzzzema"></script>
-<script src="player.js?v=20261231zzzzzzema"></script>
-<script src="viewer.js?v=20261231zzzzzzema"></script>
-<script src="alertas.js?v=20261231zzzzzzema"></script>
+<script src="common.js?v=20261231zzzzzzemc"></script>
+<script src="patentes.js?v=20261231zzzzzzemc"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemc"></script>
+<script src="conquistas.js?v=20261231zzzzzzemc"></script>
+<script src="data.js?v=20261231zzzzzzemc"></script>
+<script src="player.js?v=20261231zzzzzzemc"></script>
+<script src="viewer.js?v=20261231zzzzzzemc"></script>
+<script src="alertas.js?v=20261231zzzzzzemc"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -406,12 +420,12 @@ const SUB_ITEMS=[
   {k:"send",ic:"send",label:"Enviar meme",cta:1,fn:()=>openSubmit()}
 ];
 function renderNav(){setSubOn(view==="todos"?"cat":view)}
-// menu Categorias: "LGBTQIAPN+" vem logo depois de "Todas", com a bandeira, e leva para a ala (o site temático)
-// "Todas" tem duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto)
+// menu Categorias: "LGBTQIAPN+" vem logo depois de "Todos memes", com a bandeira, e leva para a ala (o site temático)
+// "Todos memes" (por dentro, a categoria "Todas") tem duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto)
 function menuCategorias(){
   const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>c!==ALA_CAT&&ehCategoria(c));
   const nImg=ALL.filter(ehImagem).length,nVid=ALL.length-nImg;
-  const itens=[{ic:"all",label:"Todas",fn:()=>pickCat("Todas")},
+  const itens=[{ic:"all",label:"Todos memes",fn:()=>pickCat("Todas")},
     {cls:"pop-sub",ic:"video",label:"Vídeos",note:nVid+"",fn:()=>pickCat("Todas","video")},
     {cls:"pop-sub",ic:"photo",label:"Imagens",note:nImg+"",fn:()=>pickCat("Todas","imagem")}];
   const nAla=ALL.filter(naAla).length;
@@ -455,11 +469,11 @@ function lerLista(){
   if(view==="cat"&&LISTA_CQ!==cat){LISTA_CQ=cat;conquistaCat(cat)}
   renderNav();renderGrid(true)}
 // o topo da página de lista: ícone, nome e quantos memes
-function pintarListaTopo(tit,base){
+function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p></div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -484,13 +498,13 @@ function montarHoje(){
 }
 const reduzMovHJ=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function slideHoje(a){
-  // folhinha de calendário (dia, mês, ano e "há N anos") ao lado do vídeo, título e texto
+  // folhinha de calendário (dia, mês, ano e "há N anos") ao lado do vídeo e do título (sem o contexto: só alguns memes têm e a página pulava a cada troca)
   const ty=+hojeLocal().slice(0,4),y=+(HJ.livre?a.y:a.date.slice(0,4)),ago=ty-y,dd=HJ.livre?null:new Date(a.date+"T12:00:00");
   const ha=ago<=0?"Hoje":"há "+ago+" ano"+(ago===1?"":"s");
   const folha=HJ.livre?`<div class="folha livre"><small>Do acervo</small><b class="a4">${y}</b><span class="ago-b">${ha}</span></div>`
     :`<div class="folha"><small>${MESES_HJ[dd.getMonth()]}</small><b>${dd.getDate()}</b><em>${y}</em><span class="ago-b">${ha}</span></div>`;
   return `${folha}<div class="hj-corpo"><button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}" aria-label="Assistir: ${escapeHtml(a.t)}">${art(a)}${PLAY}</button>
-    <h3>${escapeHtml(a.t)}</h3>${a.d?`<p>${escapeHtml(a.d).slice(0,110)}${a.d.length>110?"…":""}</p>`:""}<button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div>`;
+    <div class="hj-txt"><h3>${escapeHtml(a.t)}</h3><button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div></div>`;
 }
 // o acervo do servidor ainda não chegou (o viewer.js pode até nem ter rodado): nada de mostrar o data.js como se fosse de hoje
 const acervoVindo=()=>typeof ACERVO_ESTADO==="undefined"||ACERVO_ESTADO==="carregando",ESQ_LINHA='<span class="esq"></span>';
@@ -590,7 +604,7 @@ function renderYears(){
 // prévia da linha do tempo: 3 memes sorteados a cada visita (e a cada volta ao ano), misturando vídeo e foto quando houver
 let PREV_SEED=Math.random();const PREV_SEED2=()=>{PREV_SEED=Math.random()};const PREV_CACHE={};
 function prevDoAno(k){
-  const L=ALL.filter(a=>yKey(a.y)===k&&!a.mine);
+  const L=semVersoes(ALL.filter(a=>yKey(a.y)===k&&!a.mine));
   // a prévia fica guardada para não trocar a cada clique; mas se o acervo do banco chegou depois (ex.: na ala, o data.js só tinha
   // alguns memes daquele ano) e agora há mais memes do que a prévia mostra, ela é refeita
   if(PREV_CACHE[k]){const v=PREV_CACHE[k].map(id=>ALL.find(a=>a.id===id)).filter(Boolean);if(v.length>=Math.min(3,L.length))return v;delete PREV_CACHE[k]}
@@ -623,7 +637,8 @@ function renderGrid(doEndereco){
   if(query){if(typeof buscarMemes==="function"){const R=buscarMemes(query);RELEV=new Map(R.map((x,i)=>[x.a,i]));list=R.map(x=>x.a);title=`Busca: “${query}”`+(R.length&&R.every(x=>x.parecido)?" · resultados parecidos":"")}
     else{const fold=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=fold(query);list=ALL.filter(a=>fold(a.t+" "+a.d+" "+a.c+" "+a.y).includes(q));title=`Busca: “${query}”`}}
   if(cat!=="Todas"){list=list.filter(a=>temCat(a,cat));if(!query&&view!=="ano"&&view!=="pessoa")title=cat}
-  const base=list;
+  // versões ficam dentro do meme original: na busca e na página de uma pessoa aparecem; nas categorias e na lista completa, só entram na conta do topo
+  const base=list;if(!query&&view!=="pessoa")list=semVersoes(list);const guardadas=base.length-list.length;
   // formato: só vídeos / só imagens (conta sobre a lista antes de filtrar o formato)
   const nImg=list.filter(ehImagem).length,nVid=list.length-nImg;
   list=list.filter(a=>doFormato(a,formato));
@@ -634,10 +649,10 @@ function renderGrid(doEndereco){
   if(DEC_F&&view!=="ano")title+=" · "+(DECADAS.find(x=>x[0]===DEC_F)||["",""])[1].toLowerCase();
   if(formato!=="todos"&&view!=="pessoa")title+=formato==="video"?" · só vídeos":" · só imagens";
   $("browseTitle").textContent=title;
-  if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
+  if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base,formato!=="todos"&&cat==="Todas"&&!query?0:guardadas);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
   marcaTodosAnos(!ALA&&LISTA&&view==="todos"&&cat==="Todas"&&formato==="todos"&&!query&&!DEC_F&&list.length>0);
   const cats=["Todas",...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT)); // na ala o filtro dela é redundante
-  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
+  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+"Todos memes":icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
   // escolheu uma categoria (ou já filtrou o formato): aparece o seletor de formato, se a lista tiver os dois
   const fs=$("fmtSeg"),mostra=(cat!=="Todas"||formato!=="todos"||query)&&view!=="pessoa"&&nImg+nVid>0;
   if(fs){fs.hidden=!mostra;fs.innerHTML=mostra?[["todos","Os dois","all",nImg+nVid],["video","Só vídeos","video",nVid],["imagem","Só imagens","photo",nImg]].map(([f,l,ic,n])=>`<button type="button" class="${formato===f?"on":""}" aria-pressed="${formato===f}"${n?"":" disabled"} onclick="formato='${f}';renderGrid()">${icon(ic,"in")}${l}<small>${n}</small></button>`).join(""):""}
@@ -653,7 +668,7 @@ function renderGrid(doEndereco){
 // a cada 9 s troca a prévia do ano (se o ano tiver mais de 3 memes); pausa com o mouse em cima ou fora da tela
 setInterval(()=>{const el=document.querySelector("#cur .mini");if(!el||el.matches(":hover")||document.hidden)return;
   const r=$("tl").getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
-  if(ALL.filter(a=>yKey(a.y)===cur&&!a.mine).length<=3)return;
+  if(semVersoes(ALL.filter(a=>yKey(a.y)===cur&&!a.mine)).length<=3)return;
   const old=PREV_CACHE[cur]||[];let tries=0;do{delete PREV_CACHE[cur];PREV_SEED2();}while(tries++<4&&prevDoAno(cur).map(a=>a.id).join()===old.join());
   el.classList.add("swap");setTimeout(()=>{el.innerHTML=prevDoAno(cur).map(a=>card(a)).join("");el.classList.remove("swap")},260)},9000);
 function go(y,scroll){CUR_SORTEADO=false;cur=String(y);marcarAnoVisto(cur);view="ano";query="";$("q").value="";cat="Todas";formato="todos";renderNav();renderYears();renderCur();renderGrid();if(scroll)$("tl").scrollIntoView({behavior:"smooth"})}
@@ -668,10 +683,23 @@ function openM(id){
     onSaveLink:u=>saveOldLink(a.id,u),onClose:()=>{SD.cache={};renderSobeDesce()}});
 }
 function closeM(){player&&player.stop();$("modal").classList.remove("open","sobre");if(SO_ENVIO)avisarPai("envio-fim")}
+// Enviar meme: clicar fora não fecha. X, Cancelar e Esc fecham, mas perguntam antes se a pessoa já preencheu alguma coisa.
+const envAberto=()=>!!$("envF")&&$("modal").classList.contains("open");
+let ENV_INI="";
+/** o que está preenchido agora (o que já vem pronto ao abrir, como o ano da página, fica guardado em ENV_INI) */
+function envPreenchido(){const L=[...$("envF").elements].filter(e=>e.name!=="sT"&&e.type!=="file"&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&(/radio|checkbox/.test(e.type)?e.checked&&e.value:e.value.trim())).map(e=>[e.id||e.name,e.value.trim()]);
+  return JSON.stringify([L,ENV_IMG&&ENV_IMG.caminho,typeof ENV_MINI==="object"&&ENV_MINI.img&&ENV_MINI.img.caminho||null,ENV_PE&&ENV_PE.ler(),ENV_PR&&[ENV_PR.ler(),ENV_PR.novo()],ENV_VO&&ENV_VO.id])}
+function sairM(){if(!envAberto()||envPreenchido()===ENV_INI)return closeM();if($("envSair"))return;
+  const d=document.createElement("dialog");d.id="envSair";d.className="env-sair";d.setAttribute("aria-labelledby","envSairT");d.setAttribute("aria-describedby","envSairD");
+  d.innerHTML=`<h3 id="envSairT">Sair sem enviar o meme?</h3><p id="envSairD">Tudo o que você já preencheu vai ser perdido.</p><div><button type="button" class="btn" data-fica autofocus>Continuar preenchendo</button><button type="button" class="btn ghost" data-sai>Sair sem enviar</button></div>`;
+  const volta=document.activeElement;d.addEventListener("close",()=>{d.remove();if(envAberto()&&volta&&volta.isConnected)volta.focus({preventScroll:true})});
+  d.querySelector("[data-fica]").onclick=()=>d.close();d.querySelector("[data-sai]").onclick=()=>{closeM();d.close()};
+  document.body.append(d);d.showModal()}
 // ?envio=1: só a janela de enviar meme, aberta por cima do player em outra página (viewer.js, abrirEnvioAqui)
 var SO_ENVIO=document.documentElement.classList.contains("so-envio");
+if(SO_ENVIO)addEventListener("message",e=>{if(e.source===parent&&e.origin===location.origin&&e.data&&e.data.ns==="envio-sair")sairM()}); // X e Esc de fora do quadro
 function avisarPai(ns,msg){try{parent.postMessage({ns,msg},location.origin)}catch(e){}}
-new MutationObserver(()=>{const b=$("box");if(b&&!b.querySelector(".xclose")){const x=document.createElement("button");x.className="xclose";x.textContent="✕";x.setAttribute("aria-label","Fechar");x.onclick=closeM;b.prepend(x)}}).observe(document.getElementById("box"),{childList:true});
+new MutationObserver(()=>{const b=$("box");if(b&&!b.querySelector(".xclose")){const x=document.createElement("button");x.className="xclose";x.textContent="✕";x.setAttribute("aria-label","Fechar");x.onclick=sairM;b.prepend(x)}}).observe(document.getElementById("box"),{childList:true});
 
 // ---- Anti-duplicata: mesmo link ou mesmo nome não gera novo ticket ----
 function normUrl(u){
@@ -736,6 +764,7 @@ async function openSubmit(y,de,vde){
     <label for="sU">Link do vídeo ${req}</label>
     <div class="env-link"><input id="sU" type="url" inputmode="url" autocomplete="off" aria-required="true" aria-describedby="sUh sUe" placeholder="Cole o link do vídeo"><span class="env-rede" id="sUr" aria-live="polite"></span></div>
     <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p>
+    <div id="sMi" hidden></div>
     <div id="sXr"></div>
     <div class="two"><div><span class="env-lb" id="sIl0">Começar em</span><div class="env-ms" id="sI" role="group" aria-labelledby="sIl0" aria-describedby="sIh sIe">
       <span><input id="sIm" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="8" aria-label="Minutos"><small aria-hidden="true">min</small></span>
@@ -774,9 +803,9 @@ async function openSubmit(y,de,vde){
    </fieldset>
    <div id="conf" aria-live="polite"></div>
    <div id="dup" aria-live="polite"></div>
-   <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="closeM()">Cancelar</button></div></form>`;
+   <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="sairM()">Cancelar</button></div></form>`;
   envCats();envDias();envVersao(vde);await envDonos(de);
-  ENV_RX=null;CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
+  ENV_RX=null;ENV_MINI={id:null,img:null,vez:0,indo:null};CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
   if(window.TituloDica){const d=TituloDica.montar("sN");$("sNt").firstElementChild.append(d.botao);$("sNt").append(d.painel)}
   $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",()=>{envMinSeg();confAgendar()});$("sI").addEventListener("change",()=>envMinSeg(true));$("sK").addEventListener("input",()=>{envErro("sK","");envMinSeg(false,"sK")});$("sK").addEventListener("change",()=>envMinSeg(true,"sK"));
@@ -790,7 +819,7 @@ async function openSubmit(y,de,vde){
   $("sIlb").addEventListener("click",()=>envImagemLink($("sIl").value.trim()));
   $("sIl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();envImagemLink($("sIl").value.trim())}});
   ["sN","sI","sD","sCu"].forEach(k=>$(k).addEventListener("input",()=>envErro(k,"")));$("sM").addEventListener("change",()=>envErro("sM",""));
-  $("modal").classList.add("open");$("envF").querySelector("input[name=sT]").focus();if(SO_ENVIO)avisarPai("envio-pronto");
+  ENV_INI=envPreenchido();$("modal").classList.add("open");$("envF").querySelector("input[name=sT]").focus();if(SO_ENVIO)avisarPai("envio-pronto");
 }
 // vídeo ou imagem: troca o bloco 1 do formulário
 const envTipoAtual=()=>(($("envF")||document).querySelector("input[name=sT]:checked")||{}).value||"video";
@@ -845,8 +874,32 @@ function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");envEr
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
   const yt=!u||(r&&r.rede==="youtube");["sI","sK"].forEach(k=>{$(k+"m").disabled=$(k+"s").disabled=!yt;if(!yt){inicioPor("",k);envErro(k,"")}});
   if(yt&&!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
-  envRecorteX(r&&r.rede==="x"?u:"");
+  envMini(r&&r.rede==="x"?u:"");envRecorteX(r&&r.rede==="x"?u:"");
   $("sVh").textContent=r&&r.curto?"Automático: abre em pé, como no app.":"O site descobre sozinho."}
+// vídeo do X: a miniatura não vem sozinha (o X não entrega mais). A pessoa pode colocar um print: arquivo, arrastar ou Ctrl+V. É opcional.
+let ENV_MINI={id:null,img:null,vez:0,indo:null};
+function envMini(u){const box=$("sMi");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;box.hidden=!id;
+  if(ENV_MINI.id===id)return;ENV_MINI={id,img:null,vez:ENV_MINI.vez+1,indo:null};if(id)envMiniTela()} // outro vídeo: a miniatura do anterior não serve
+function envMiniTela(msg,erro,foco){const box=$("sMi"),d=ENV_MINI.img,toque=matchMedia("(pointer:coarse)").matches;if(!box)return;
+  box.innerHTML=`<div class="xm${d?" ok":""}" role="group" aria-labelledby="sMt"><div class="xm-t">${icon(d?"check":"alert")}<b id="sMt">${d?"Miniatura pronta":"Coloque a miniatura do vídeo"}</b>${d?"":`<span class="xm-op">Opcional</span>`}</div>
+   <p>${d?"É essa imagem que vai aparecer no cartão do meme.":"A miniatura dos vídeos do X não carrega sozinha: o X não manda mais a imagem para outros sites. Se puder, tire um print do vídeo e coloque aqui. Sem ela, o cartão do meme fica sem imagem."}</p>
+   <div class="xm-c"><div class="xm-p" aria-hidden="true">${d?`<img src="/${escapeHtml(d.caminho)}" alt="">`:icon("photo")}</div>
+    <div class="xm-a"><input type="file" id="sMf" accept="image/*" class="env-file" tabindex="-1" aria-hidden="true"><button type="button" class="btn${d?" ghost":""}" id="sMb">${icon("photo")}${d?"Trocar imagem":toque?"Escolher da galeria":"Escolher imagem"}</button>
+     ${d?`<button type="button" class="btn ghost" id="sMx">Tirar imagem</button>`:`<small>${toque?"Print de tela ou foto salva no celular.":"Ou tire o print e aperte <kbd>Ctrl</kbd> + <kbd>V</kbd> aqui. Também dá para arrastar a imagem."}</small>`}</div></div>
+   <p class="xm-e${erro?" ruim":""}" id="sMe" role="status">${escapeHtml(msg||"")}</p></div>`;
+  $("sMb").addEventListener("click",()=>$("sMf").click());$("sMf").addEventListener("change",()=>{const f=$("sMf").files[0];if(f)envMiniArquivo(f)});
+  if(d)$("sMx").addEventListener("click",()=>{ENV_MINI.img=null;envMiniTela("","",true)});
+  const c=box.firstElementChild;["dragenter","dragover"].forEach(k=>c.addEventListener(k,e=>{e.preventDefault();c.classList.add("on")}));["dragleave","drop"].forEach(k=>c.addEventListener(k,e=>{e.preventDefault();c.classList.remove("on")}));
+  c.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)envMiniArquivo(f)});
+  if(foco)$("sMb").focus({preventScroll:true})}
+function envMiniArquivo(f){const eu=ENV_MINI,vez=++eu.vez,vale=()=>ENV_MINI===eu&&eu.vez===vez,diz=(t,ruim)=>{const e=$("sMe");if(e){e.textContent=t;e.classList.toggle("ruim",!!ruim)}};
+  if(!/^image\//.test(f.type||"")&&!/\.(heic|heif|avif|jxl|bmp|tiff?)$/i.test(f.name||""))return diz("Esse arquivo não é uma imagem.",true);
+  diz("Enviando a imagem…");$("sMb").disabled=true;
+  eu.indo=(async()=>{try{const d=await Api.enviarImagem(await paraWebp(f),{silencioso:true});if(vale()){eu.img=d;envMiniTela("","",true)}}
+    catch(e){if(vale()){$("sMb").disabled=false;$("sMf").value="";diz((e&&(e.erro||e.message))||"Não consegui enviar a imagem. Tente de novo.",true)}}})();return eu.indo}
+// Ctrl+V com um print copiado, em qualquer lugar do formulário aberto; texto colado segue normal
+document.addEventListener("paste",e=>{if(!$("sMi")||$("sMi").hidden||!$("modal").classList.contains("open")||envTipoAtual()!=="video")return;
+  const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();envMiniArquivo(f)}});
 // vídeo do X: explica por que ele aparece diferente e a pessoa centraliza o vídeo na caixa do formato (recorte-x.js)
 let ENV_RX=null;
 async function envRecorteX(u){const box=$("sXr");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;
@@ -966,6 +1019,7 @@ async function sendSub(){
   envMinSeg(true,"sK");const ate=img?"":inicioTxt("sK");if(ate){if(!/^\d{1,3}:\d{2}(:\d{2})?$/.test(ate))marca("sK","Use só números: minutos e segundos.");else if(inicioSeg(ate)<=inicioSeg(ini))marca("sK","O fim precisa ser depois do começo.")}
   if(ENV_VO&&ENV_VO.id&&!ENV_VO.tipo){$("sVoe").textContent="Escolha o tipo de versão.";erro=erro||"sVt"}
   if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro==="sI"||erro==="sK"?erro+"m":erro);el&&el.focus();return}
+  if(!img&&ENV_MINI.indo)await ENV_MINI.indo; // a miniatura ainda estava subindo
   if(CONF){clearTimeout(CONF.t);await confBuscar()}
   liveCheck();
   if(lastDup&&lastDup.lvl==="bad"&&!(CONF&&CONF.dados&&lastDup.why!=="link"))return;
@@ -980,6 +1034,7 @@ async function sendSub(){
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
       credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
     :{...base,url,inicio:ini||undefined,fim:ate||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
+  const mini=!img&&r.rede==="x"&&ENV_MINI.img;if(mini)Object.assign(corpo,{imagem:mini.caminho,imagem_largura:mini.largura,imagem_altura:mini.altura});
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
@@ -987,7 +1042,7 @@ async function sendSub(){
     const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
-    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
+    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:img?"sIfe":"sMb"};
     const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};if(c.versao_de&&$("sVoe"))$("sVoe").textContent=c.versao_de;ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
     campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
@@ -1067,7 +1122,7 @@ document.addEventListener("ns:prefs",()=>renderRankHome());
 // busca: as sugestões enquanto digita ficam no busca.js (a página não rola nem muda até a pessoa escolher)
 document.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  if(e.key==="Escape")closeM();
+  if(e.key==="Escape"&&!$("envSair")){if(envAberto())e.preventDefault();sairM()} // sem o preventDefault, o mesmo Esc fecharia a pergunta
   if($("modal").classList.contains("open"))return;
   if(LISTA||e.target.closest&&e.target.closest("#jogos"))return;
   const i=KEYS.indexOf(cur);
@@ -1094,10 +1149,10 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzema"></script>
-<script src="personalidades.js?v=20261231zzzzzzema"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzema"></script>
-<script src="busca.js?v=20261231zzzzzzema"></script>
+<script src="ceu.js?v=20261231zzzzzzemc"></script>
+<script src="personalidades.js?v=20261231zzzzzzemc"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemc"></script>
+<script src="busca.js?v=20261231zzzzzzemc"></script>
 <script>
 // na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
 if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
@@ -1107,6 +1162,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzema"></script>
+<script src="/nav.js?v=20261231zzzzzzemc"></script>
 </body>
 </html>

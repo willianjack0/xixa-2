@@ -77,6 +77,20 @@ test("carrossel (Instagram, Pinterest): setas, teclado, arrastar, contador, boli
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("página do meme de imagem: mostra as versões, abre o player na escolhida e, com muitas, tem Ver todas e busca", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros } = await abrir("/meme/desumano", { largura }); await page.waitForSelector(".mm-vers"); const nomes = () => page.$$eval("#mmVersL b", (l) => l.map((x) => x.textContent));
+    assert.match(await page.textContent(".mm-vers"), /5 versões deste meme/); assert.deepStrictEqual(await nomes(), ["Mano", "Uno", "Emo", "Demo", "Espumano"]); assert.match(await page.textContent("#mmVersL"), /por @fulana/); assert.strictEqual(await page.locator("#mmVersT2").count(), 0);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-pag-${largura}.png`, fullPage: true });
+    await page.click('#mmVersL [data-vs="4"]'); await page.waitForSelector(".vs-bar"); assert.strictEqual(await nome(page), "Demo"); await page.evaluate(() => closeViewer());
+    await page.click("#mmVer"); await page.waitForSelector(".vs-bar"); assert.notStrictEqual(await nome(page), "Demo", "o botão principal abre no original"); await page.evaluate(() => closeViewer());
+    await page.goto(base + "/meme/muitas"); await page.waitForSelector("#mmVersT2"); assert.strictEqual((await nomes()).length, 6, "5 versões e o +42"); await page.click("#mmVersT2"); assert.strictEqual((await nomes()).length, 47);
+    await page.fill("#mmVersQ", "versao 33"); assert.deepStrictEqual(await nomes(), ["Versão 33"]); await page.click("#mmVersL [data-vs]"); await page.waitForSelector(".vs-bar"); assert.strictEqual(await nome(page), "Versão 33"); await page.evaluate(() => closeViewer());
+    await page.goto(base + "/meme/sozinha"); await page.waitForSelector(".mm-rel"); assert.strictEqual(await page.locator(".mm-vers").count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
 test("cada rede no seu jeito: Orkut (foto 2 de 6), Tumblr (mosaico), miniaturas no Flickr, Fotolog, Flogão e We Heart It; cabe no celular", opts, async () => {
   for (const largura of [1280, 360]) {
     const { ctx, page, erros } = await abrir("/index.html", { largura }); await pronto(page);
@@ -145,4 +159,21 @@ test("painel: versões no Editar meme (várias de uma vez, nome, ordem, tirar) s
   await f.page.click("text=Ajustar envio"); await f.page.waitForSelector("dialog[open]"); assert.strictEqual(await f.page.locator("dialog input").count(), 3, "só nome e fonte");
   await f.page.fill("dialog input >> nth=0", "Espumante"); await f.page.click("dialog button[type=submit]"); await f.page.waitForFunction(() => !document.querySelector("dialog[open]"));
   assert.deepStrictEqual(f.log.find((l) => l.m === "PATCH").c, { titulo: "Espumante" }); assert.deepStrictEqual(f.erros, []); await f.ctx.close();
+});
+
+test("compartilhar funciona em todas as redes de foto, e no Instagram e no Tumblr os ícones têm o tamanho do coração", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros } = await abrir("/", { largura }); await pronto(page);
+    for (const rede of ["fotolog", "flogao", "orkut", "flickr", "weheartit", "tumblr", "ig15", "ig", "pinterest"]) {
+      await ver(page, "sozinha", rede); await page.waitForSelector(".vw [data-like-photo] .ico"); await page.evaluate(() => Promise.all(document.querySelector(".vw-win").getAnimations().map((a) => a.finished)));
+      assert.strictEqual(await page.$$eval(".vw [data-act=share]", (l) => l.length), 1, rede);
+      if (["ig15", "ig", "tumblr"].includes(rede)) { const t = await page.$$eval(".vw :is(.igb,.ti) .ico", (l) => l.map((x) => { const b = x.getBoundingClientRect(); return Math.round(b.width) + "x" + Math.round(b.height); })); assert.ok(t.length >= 3 && new Set(t).size === 1, rede + " " + t); }
+      await page.click(".vw [data-act=share]"); await page.waitForSelector(".vsh"); assert.match(await page.textContent(".vsh"), /No meu perfil.*Copiar o link/s, rede);
+      const c = await page.$eval(".vsh", (e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }); assert.ok(c, rede + ": menu dentro da tela");
+      if (process.env.SHOT && largura === 1280) await (await page.$(".vw-win")).screenshot({ path: `${process.env.SHOT}-${rede}.png` });
+      await page.keyboard.press("Escape"); await page.waitForSelector(".vsh", { state: "detached" }); assert.ok(await page.$(".vw"), "Esc fecha só o menu");
+      await page.focus(".vw [data-act=share]"); await page.keyboard.press("Enter"); await page.waitForSelector(".vsh"); await page.evaluate(() => closeViewer());
+    }
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
 });

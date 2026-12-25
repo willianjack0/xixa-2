@@ -226,6 +226,33 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   await ctx.close();
 });
 
+for (const w of [1900, 1280, 1000, 768, 390, 320]) test(`Hoje na história ${w}px: sem o contexto do meme, e nem o contexto nem o tamanho do título empurram o resto da página`, opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-slide .hj-txt" });
+  await page.setViewportSize({ width: w, height: 900 });
+  const alturas = await page.evaluate(() => {
+    const [a, b, c] = ALL.filter((m) => m.date), y = a.date;
+    HJ.livre = false; HJ.L = [{ ...a, t: "Curto", d: "" }, { ...b, date: y, t: "Curto", d: "Contexto grande do meme. ".repeat(6) }, { ...c, date: y, t: "Um título de meme bem comprido que ocupa mais de uma linha do cartão", d: "Outro contexto." }, { ...c, date: y, t: "Título gigante ".repeat(20) }, { ...c, date: y, t: "K".repeat(150) }];
+    return HJ.L.map((_, i) => { HJ.i = i; pintarHoje(); const t = document.querySelector("#today"); return { h: t.getBoundingClientRect().height, topo: t.getBoundingClientRect().top + scrollY, linha: document.querySelector("#tl").getBoundingClientRect().top + scrollY, texto: t.innerText, p: t.querySelectorAll(".hj-corpo p").length }; });
+  });
+  assert.ok(alturas.every((x) => x.p === 0 && !/contexto/i.test(x.texto)), "sem contexto");
+  assert.ok(Math.max(...alturas.map((x) => x.h)) - Math.min(...alturas.map((x) => x.h)) < 1, "mesma altura: " + alturas.map((x) => x.h).join(", "));
+  for (const k of ["topo", "linha"]) assert.ok(Math.max(...alturas.map((x) => x[k])) - Math.min(...alturas.map((x) => x[k])) < 1, `${k} não sai do lugar: ` + alturas.map((x) => x[k]).join(", "));
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("Hoje na história: brilho em volta do meme pulsa, muda de cor com o tema, acompanha a imagem e fica parado com menos movimento", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-slide .hj-txt" });
+  const luz = () => page.evaluate(() => { const c = document.querySelector("#today .hj-corpo"), s = getComputedStyle(c, "::before"), t = c.querySelector(".tthumb").getBoundingClientRect(); return { anima: s.animationName, cor: s.boxShadow, dif: Math.abs(parseFloat(s.paddingTop) - t.height), clique: s.pointerEvents }; });
+  const tema = (t) => page.evaluate((t) => { document.documentElement.dataset.theme = t; }, t);
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await tema("light"); const dia = await luz();
+  assert.strictEqual(dia.anima, "hjBrilho"); assert.strictEqual(dia.clique, "none"); assert.ok(dia.dif < 1, "do tamanho da imagem: " + dia.dif);
+  await tema("dark"); assert.notStrictEqual((await luz()).cor, dia.cor, "sol de dia, luar à noite");
+  await page.emulateMedia({ reducedMotion: "reduce" }); assert.strictEqual((await luz()).anima, "none");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
 test("linha do tempo imersiva: ligada por padrão; troca o cenário com a década; a chave desliga, salva na conta e liga de novo", opts, async () => {
   const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);

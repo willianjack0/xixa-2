@@ -137,6 +137,9 @@
     arteAprovar: function (id, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/aprovar', {}, o); },
     arteRejeitar: function (id, motivo, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/rejeitar', { motivo: motivo }, o); },
     // conquistas: GET verifica no servidor e devolve catálogo, ganhas, progresso e não vistas; evento = marca de exploração
+    // boas novas: memes por dia, os mais novos e, com conta, a última visita e os avisos desde então
+    novidades: function (o) { return pedir('GET', '/api/novidades', undefined, o); },
+    novidadesMemes: function (dia, o) { return pedir('GET', '/api/novidades/memes?dia=' + encodeURIComponent(dia), undefined, o); },
     conquistas: function (o) { return pedir('GET', '/api/conquistas', undefined, o); },
     conquistasVistas: function (ids, o) { return pedir('POST', '/api/conquistas/vistas', { ids: ids }, o); },
     conquistasDestaque: function (ids, o) { return pedir('PATCH', '/api/conquistas/destaque', { ids: ids }, o); },

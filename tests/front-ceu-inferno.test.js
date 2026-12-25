@@ -252,3 +252,45 @@ test("veias de lava: o clarão laranja pulsa e, com menos movimento, fica parado
     assert.deepStrictEqual(r, [reducedMotion === "reduce" ? "none" : "ceuBrasa", true]); await ctx.close();
   }
 });
+
+test("nuvens dos cantos dos memes: a mesma arte das do topo, um lado mais alto que o outro, sem rolagem para o lado", opts, async () => {
+  for (const [w, tema] of [[1440, "light"], [360, "dark"]]) {
+    const { page, erros, fechar } = await abrir({ w, tema }); await page.waitForSelector(".meio .canto b");
+    const r = await page.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, w: b.width, h: b.height, bg: getComputedStyle(e).backgroundImage }; });
+      return { e: q(".meio .canto.e b"), d: q(".meio .canto.d b"), velhas: document.querySelectorAll(".meio svg.canto").length, sobra: document.documentElement.scrollWidth - innerWidth, W: innerWidth }; });
+    assert.strictEqual(r.velhas, 0); assert.strictEqual(r.e.length + r.d.length, 4);
+    for (const n of [...r.e, ...r.d]) { assert.match(n.bg, tema === "dark" ? /solta-(grande|media)-escuro/ : /solta-(grande|media)-claro/); assert.ok(n.w > 60 && n.h > 30); }
+    assert.ok(r.e.every((n) => n.l < 0 && n.r > 0) && r.d.every((n) => n.r > r.W && n.l < r.W), "saem de cada borda da tela");
+    assert.ok(r.d[0].t - r.e[0].t >= 40, "o lado direito fica mais para baixo"); assert.ok(r.sobra <= 0); assert.deepStrictEqual(erros, []); await fechar();
+  }
+});
+
+test("página de categoria: céu leve atrás da lista (sol e pássaros de dia; lua e estrelas à noite), sem clique e sem rolagem para o lado", opts, async () => {
+  for (const [w, tema] of [[1440, "light"], [1440, "dark"], [360, "light"], [360, "dark"]]) {
+    const ctx = await nav.newContext({ viewport: { width: w, height: 850 } }); await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch { /* sem storage */ } }, tema);
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort()); const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(`${base}/index.html?categoria=zoeira`); await page.waitForSelector(".ltp"); await page.waitForSelector(".ceu-lista .trecho", { state: "attached" }); await page.waitForTimeout(400);
+    const r = await page.evaluate(() => { const c = document.querySelector(".ceu-lista"), n = (s) => c.querySelectorAll(s).length, b = (s) => document.querySelector(s).getBoundingClientRect(), a = b(".ceu-lista .astro"), k = b(".ltp"), v = b(".lt-volta");
+      return { clique: getComputedStyle(c).pointerEvents, oculto: c.getAttribute("aria-hidden"), nuvens: n(".canto"), pass: n(".passaros"), est: n(".pisca"), pesado: document.querySelectorAll(".ceu,.meio,.limiar,.fumaca").length, alt: Math.abs(c.getBoundingClientRect().bottom - b(".ft-band").top), trechos: n(".trecho"), precisa: Math.ceil(c.offsetHeight / 900),
+        astro: a.top < k.top && a.bottom > k.top && a.right - a.width * .2 <= k.right /* o disco; o halo pode passar */, sobra: document.documentElement.scrollWidth - innerWidth,
+        volta: [...c.querySelectorAll(".pisca")].some((e) => { const x = e.getBoundingClientRect(); return x.right > v.left && x.left < v.right && x.bottom > v.top && x.top < v.bottom; }) }; });
+    assert.strictEqual(r.clique, "none"); assert.strictEqual(r.oculto, "true"); assert.strictEqual(r.pesado, 0, "nada das rochas nem da fumaça aqui"); assert.ok(r.nuvens >= 4 && r.nuvens <= 4 + Math.ceil(r.trechos / 2), "poucas nuvens: " + r.nuvens + " em " + r.trechos + " trechos"); assert.ok(r.alt <= 1, "vai até o rodapé"); assert.strictEqual(r.trechos, r.precisa);
+    assert.ok(r.astro, "o sol ou a lua surge atrás do cartão"); assert.ok(r.sobra <= 0); assert.strictEqual(r.volta, false, "nenhuma estrela em cima do link");
+    if (tema === "dark") { assert.ok(r.est >= 8); assert.strictEqual(r.pass, 0); await page.waitForSelector(".ceu-lista .pisca.brilha", { state: "attached", timeout: 5000 }); } else { assert.strictEqual(r.est, 0); assert.ok(r.trechos < 2 || r.pass >= 1); }
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema === "dark" ? "light" : "dark"); await page.waitForFunction((d) => !!document.querySelector(".ceu-lista .pisca") === d, tema !== "dark"); assert.strictEqual(await page.$$eval(".ceu-lista", (l) => l.length), 1);
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
+test("linha do tempo: o céu aparece só com a imersão desligada, liga e desliga na hora e não fica em cima de nada", opts, async () => {
+  for (const [w, tema] of [[1440, "light"], [1440, "dark"], [360, "light"], [360, "dark"]]) {
+    const ctx = await nav.newContext({ viewport: { width: w, height: 850 } }); await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); if (!localStorage.getItem("ns_imersiva")) localStorage.setItem("ns_imersiva", "0"); } catch { /* sem storage */ } }, tema);
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort()); const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(`${base}/linha-do-tempo.html#2016`); await page.waitForSelector(".ceu-lista .trecho", { state: "attached" }); await page.waitForTimeout(400);
+    const r = await page.evaluate(() => { const c = document.querySelector(".ceu-lista"), b = (s) => document.querySelector(s).getBoundingClientRect(); return { clique: getComputedStyle(c).pointerEvents, oculto: c.getAttribute("aria-hidden"), raios: !!c.querySelector("#rays path"), alt: Math.abs(c.getBoundingClientRect().bottom - b(".ft-band").top), sobra: document.documentElement.scrollWidth - innerWidth, est: c.querySelectorAll(".pisca").length, fundo: getComputedStyle(document.body, "::before").display }; });
+    assert.strictEqual(r.clique, "none"); assert.strictEqual(r.oculto, "true"); assert.ok(r.raios); assert.ok(r.alt <= 1, "vai até o rodapé"); assert.ok(r.sobra <= 0); assert.strictEqual(r.fundo, "none"); assert.strictEqual(r.est > 0, tema === "dark");
+    await page.click("#imvBtn"); await page.waitForFunction(() => !document.querySelector(".ceu-lista") && !document.documentElement.classList.contains("linha-ceu"));
+    assert.ok(await page.$eval(".rays-wrap", (e) => e.hidden), "com a imersão ligada fica só o fundo da rede do ano");
+    await page.click("#imvBtn"); await page.waitForSelector(".ceu-lista .trecho", { state: "attached" }); assert.strictEqual(await page.$$eval(".ceu-lista", (l) => l.length), 1); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

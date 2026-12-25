@@ -7,7 +7,9 @@ export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusad
   // feedback aceito pela equipe (routes/admin.js)
   'feedback_aceito', 'feedback_implementado',
   // virou moderador(a) ou admin (routes/admin-usuarios.js e lib/equipe.js): o link abre o pop-up que explica onde fica a área
-  'cargo'];
+  'cargo',
+  // vídeo que parou de tocar, só para admin (lib/videos-caidos.js)
+  'video_caido'];
 
 /** Link só interno (começa com / e não é //algo nem javascript:). */
 export const linkInterno = (l) => {

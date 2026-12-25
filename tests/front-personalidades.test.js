@@ -85,6 +85,9 @@ test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada u
   await page.waitForFunction(() => /moderador vai revisar/.test(document.getElementById("toast")?.textContent || ""));
   assert.deepStrictEqual(log.find((l) => l.p === "/api/personalidades/texto").c, { id: "fulana", campo: "origem", texto: "Quem é a Fulana, afinal.", fonte: "" });
   assert.deepStrictEqual(erros, []);
+  // conquista de visitar personalidades
+  await page.evaluate(() => { window.EV = []; Conquistas.evento = (t, r) => EV.push(t + ":" + r); location.hash = "#tevele"; });
+  await page.waitForFunction(() => EV.includes("pessoa:tevele"));
   await ctx.close();
 });
 
@@ -194,6 +197,24 @@ test("painel: encaixar na moldura a foto que já está na página: arrastar, tam
   const { ctx, page } = await abrir("/memepedia.html#fulana"); await page.waitForSelector(".wk-foto img");
   const st = await page.evaluate(() => [Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png", foto_ajuste: { x: 5, y: -3, z: 2 } }), Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png", foto_ajuste: { x: '"><b>', y: 0, z: 1 } }), Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png" })]);
   assert.match(st[0], /translate\(5%,-3%\) scale\(2\)/); assert.doesNotMatch(st[1] + st[2], /transform|<b>/); await ctx.close();
+});
+
+test("logo de programa: moldura 16:9 em todo lugar; o que não é 16:9 ganha a imagem borrada atrás; pessoa continua redonda", opts, async () => {
+  for (const largura of [1280, 390]) {
+    const { ctx, page, erros } = await abrir("/memepedia.html#fulana", { largura }); await page.waitForSelector(".wk-foto img");
+    const r = await page.evaluate(async () => {
+      const png = (w, h) => { const c = Object.assign(document.createElement("canvas"), { width: w, height: h }); c.getContext("2d").fillRect(0, 0, w, h); return c.toDataURL(); };
+      const poe = async (classe, foto, tipo, foto_ajuste) => {
+        const d = document.createElement("div"); d.className = classe; d.style.width = "300px"; d.innerHTML = Pers.avatar({ nome: "A", tipo, foto: "x.png", foto_ajuste }).replaceAll("/x.png", foto).replaceAll('loading="lazy"', ""); document.body.append(d);
+        await Promise.all([...d.querySelectorAll("img")].map((i) => i.decode())); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 50)));
+        const a = d.firstChild, b = a.getBoundingClientRect(), bl = a.querySelector(".ps-bl"); const im = a.querySelector("img:not(.ps-bl)"), ib = [im.offsetWidth, im.offsetHeight], o = { p: +(b.width / b.height).toFixed(2), dentro: tipo !== "programa" || (Math.abs(ib[0] - b.width) < 1 && Math.abs(ib[1] - b.height) < 1), borrado: !!bl && getComputedStyle(bl).display !== "none" }; d.remove(); return o; };
+      const o = {}; for (const c of ["solto", "wk-pc", "wk-pl", "wk-foto", "ps-ch", "ps-lista"]) o[c] = await poe(c, png(320, 180), "programa");
+      return { o, quadrado: await poe("wk-pc", png(100, 100), "programa"), ajustado: await poe("wk-pc", png(320, 180), "programa", { x: 0, y: 0, z: 0.8 }), pessoa: await poe("wk-pc", png(320, 180), "pessoa") };
+    });
+    for (const [c, v] of Object.entries(r.o)) { assert.ok(Math.abs(v.p - 16 / 9) < 0.03, c + " " + v.p); assert.ok(v.dentro, c); assert.strictEqual(v.borrado, false, c + ": 16:9 não precisa do fundo"); }
+    assert.ok(r.quadrado.dentro, "logo quadrado aparece inteiro"); assert.ok(r.quadrado.borrado && r.ajustado.borrado, "quadrado e encaixe menor mostram o fundo borrado"); assert.deepStrictEqual(r.pessoa, { p: 1, dentro: true, borrado: false });
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
 });
 
 test("painel: cadastro (adicionar, memes, excluir) e revisão de textos; moderador só revisa", opts, async () => {

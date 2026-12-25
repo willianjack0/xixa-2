@@ -85,6 +85,27 @@ test("página do meme: Copiar link do YouTube copia o vídeo no YouTube", opts, 
   await ctx.close();
 });
 
+test("página do meme: o botão de copiar diz de qual rede é o vídeo e copia o link original", opts, async () => {
+  const { ctx, page, erros } = await abrir("/meme/havaianas-de-pau"); await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base }); await page.waitForSelector(".mm-card");
+  for (const [tipo, nome, url] of [["x", "do X", "https://x.com/a/status/1"], ["tiktok", "do TikTok", "https://www.tiktok.com/@a/video/1"], ["instagram", "do Instagram", "https://www.instagram.com/reel/a/"]]) {
+    await page.evaluate((r) => { const m = MEMES.find((x) => x.id === ID); delete m.yt; m.rede = r; pintar(); }, { tipo, url });
+    assert.strictEqual((await page.textContent("#mmLink")).trim(), "Copiar link " + nome); assert.strictEqual(await page.getAttribute("#mmLink", "aria-label"), "Copiar link " + nome);
+    await page.click("#mmLink"); assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), url);
+  }
+  await page.evaluate(() => { const m = MEMES.find((x) => x.id === ID); delete m.rede; m.tipo = "foto"; pintar(); });
+  assert.strictEqual((await page.textContent("#mmLink")).trim(), "Copiar link do meme"); await page.click("#mmLink"); assert.strictEqual(await page.evaluate(() => navigator.clipboard.readText()), base + "/meme/havaianas-de-pau");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("página do meme: céu, botões na mesma linha (no celular, o principal em cima e dois embaixo) e nenhuma nuvem sobre eles", opts, async () => {
+  const { ctx, page } = await abrir("/meme/havaianas-de-pau"); await page.waitForSelector(".mm-card");
+  for (const w of [1440, 1200, 900, 390, 320]) { await page.setViewportSize({ width: w, height: 850 });
+    const r = await page.evaluate(() => { const B = [...document.querySelectorAll(".mm-acoes .btn")].map((e) => e.getBoundingClientRect()), N = [...document.querySelectorAll(".mm-nuv")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+      return { t: B.map((b) => Math.round(b.top)), alt: Math.min(...B.map((b) => b.height)), cobre: N.some((n) => B.some((b) => n.left < b.right && n.right > b.left && n.top < b.bottom - 14 && n.bottom > b.top)), sobra: document.documentElement.scrollWidth - innerWidth, ceu: document.querySelectorAll(".mm-ceu .cm").length }; });
+    assert.ok(w > 860 ? r.t[0] === r.t[1] && r.t[1] === r.t[2] : r.t[1] === r.t[2] && r.t[0] < r.t[1], `${w}: ${r.t}`); assert.ok(r.alt >= 44); assert.strictEqual(r.cobre, false, w + ": nuvem em cima de botão"); assert.ok(r.sobra <= 0, w + ": sobra " + r.sobra); assert.strictEqual(r.ceu, 4); }
+  await ctx.close();
+});
+
 test("sininho: contador, lista, marcar todas como lidas; some sem login", opts, async () => {
   const { ctx, page, chamadas } = await abrir("/sobre.html");
   await page.waitForSelector("#ntB");

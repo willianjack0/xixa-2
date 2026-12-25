@@ -307,3 +307,13 @@ test('Juízo Final: salvo sobe com asas e queimado pega fogo por cima do jogo, s
   await p.waitForFunction(()=>!document.querySelector('.jg-voo,.jg-luz'),null,{timeout:6000});
   await p.emulateMedia({reducedMotion:'reduce'});await p.locator('[data-v="1"]').click();await p.waitForFunction(()=>/Meme 4 de 10/.test(document.querySelector('.jg-juizo').textContent));assert.equal(await p.locator('.jg-voo').count(),0);assert.deepEqual(p.er,[]);await p.context().close()
 });
+test('conquistas do Zapeando e da busca: ligar a TV, passar por todas as categorias, 30 minutos no ar e procurar o que não existe',async()=>{
+  const p=await jogo({},2);await p.evaluate(()=>{window.EV=[];Conquistas.evento=t=>EV.push(t)});const tem=t=>p.evaluate(t=>EV.includes(t),t);
+  await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);assert.ok(await tem('tv'));assert.ok(!await tem('tvtodas'));
+  const b=p.locator('.jg-cs button'),n=await b.count();for(let i=0;i<n;i++){if(i===n-2)assert.ok(!await tem('tvtodas'),'ainda falta categoria');await b.nth(i).click();await p.waitForTimeout(40)}
+  assert.ok(await tem('tvtodas'));await p.waitForFunction(()=>Jogos.TV.toca);
+  await p.evaluate(()=>{Jogos.TV.seg=1794});assert.ok(!await tem('tv30'));await p.evaluate(()=>{Jogos.TV.seg=1796});await p.waitForFunction(()=>EV.includes('tv30'),null,{timeout:12000});
+  await p.locator('.jg-pw').click();assert.equal(await p.evaluate(()=>Jogos.TV.rel),0,'desligou: para de contar');
+  await p.evaluate(()=>{const q=document.getElementById('q');q.value='zzqqxx';q.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForFunction(()=>EV.includes('buscavazia'),null,{timeout:5000});
+  assert.deepEqual(p.er,[]);await p.context().close();
+});

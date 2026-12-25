@@ -15,7 +15,7 @@ export async function metricas(pool, usuario) {
   const regras = await carregarRegras(pool).catch(() => null);
   const fuso = (regras && regras.limites && regras.limites.fuso) || FUSO_PADRAO;
   const um = async (sql, v = [id]) => (await pool.query(sql, v)).rows[0] || {};
-  const [inv, pac, col, moe, tro, env, lnk, mp, rec, pub, com, vot, u, xp, ev, seq, jz, an, cp, em] = await Promise.all([
+  const [inv, pac, col, moe, tro, env, lnk, mp, rec, pub, com, vot, u, xp, ev, seq, jz, an, cp, em, xt] = await Promise.all([
     um(`SELECT count(*)::int AS distintas, count(DISTINCT c.raridade)::int AS raridades,
                bool_or(c.raridade = 'Lendário') AS lendaria, bool_or(c.raridade = 'Mítico') AS mitica
           FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id WHERE i.usuario_id = $1 AND i.quantidade > 0`),
@@ -87,8 +87,29 @@ export async function metricas(pool, usuario) {
           UNION ALL SELECT min(l.criado_em), m.ano FROM log_auditoria l JOIN memes m ON 'memes:' || m.id = l.alvo AND m.status = 'publicado'
                      WHERE l.usuario_id = $1 AND l.acao = 'meme.criar' GROUP BY m.id, m.ano),
         mes AS (SELECT date_trunc('month', em AT TIME ZONE $2) AS m, count(*) AS n FROM a WHERE em IS NOT NULL GROUP BY 1)
-        SELECT (SELECT coalesce(max(n), 0) FROM mes)::int AS mes, (SELECT count(*) FROM mes)::int AS meses, (SELECT count(DISTINCT ano / 10) FROM a)::int AS decadas`, [id, fuso])
+        SELECT (SELECT coalesce(max(n), 0) FROM mes)::int AS mes, (SELECT count(*) FROM mes)::int AS meses, (SELECT count(DISTINCT ano / 10) FROM a)::int AS decadas`, [id, fuso]),
+    um(`SELECT
+      -- Juízo Final: mais derrotas numa campanha fechada (empate não é derrota)
+      (SELECT coalesce(max(n), 0) FROM (SELECT count(*) AS n FROM juizo_votos v JOIN juizo_memes j USING (dia, meme_id)
+         WHERE v.usuario_id = $1 AND j.fechado_em IS NOT NULL AND CASE WHEN v.salvo THEN j.salvo < j.nao_salvo ELSE j.nao_salvo < j.salvo END GROUP BY v.dia) k)::int AS juizo_derrotas,
+      (SELECT count(*) FROM ano_partidas WHERE usuario_id = $1 AND acertos = 0)::int AS ano_zeradas,
+      -- maior sequência de dias jogados (dia menos a posição dele é igual dentro da mesma sequência)
+      (SELECT coalesce(max(n), 0) FROM (SELECT count(*) AS n FROM (SELECT dia - (row_number() OVER (ORDER BY dia))::int AS g FROM (SELECT DISTINCT dia FROM ano_partidas WHERE usuario_id = $1) d) i GROUP BY g) k)::int AS ano_sequencia,
+      (SELECT count(DISTINCT c.id) FROM copa_votos v JOIN copas c ON c.id = v.copa_id WHERE v.usuario_id = $1 AND v.fase = c.fases AND v.meme_id = c.campeao)::int AS copa_campeoes,
+      (SELECT count(DISTINCT CASE WHEN m.ano < 2000 THEN 1990 ELSE least(m.ano / 10 * 10, 2020) END) FROM conquistas_eventos x JOIN memes m ON m.id = x.ref WHERE x.usuario_id = $1 AND x.tipo = 'verbete')::int AS verbetes_decadas,
+      ((SELECT count(*) FROM memepedia_edicoes WHERE status = 'aprovado' AND lower(autor) = lower($3) AND fonte <> '')
+        + (SELECT count(*) FROM personalidade_textos WHERE status = 'aprovado' AND usuario_id = $1 AND fonte <> ''))::int AS fontes,
+      (SELECT count(*) FROM envios_arte_carta WHERE usuario_id = $1 AND status = 'aprovado')::int AS artes,
+      (SELECT coalesce(-sum(valor), 0) FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'pacote_comprado' AND valor < 0)::int AS gasto,
+      (SELECT count(*) FROM trocas t JOIN cartas c ON c.id = CASE WHEN t.proponente_id = $1 THEN t.carta_oferecida ELSE t.carta_pedida END
+        WHERE t.status = 'aceita' AND (t.proponente_id = $1 OR t.aceito_por = $1) AND c.raridade NOT IN ('Comum', 'Relevante'))::int AS deu_rara,
+      (SELECT count(DISTINCT meme_id) FROM comentarios WHERE usuario_id = $1 AND NOT oculto)::int AS memes_comentados,
+      (SELECT count(*) FROM votos_usuario WHERE usuario_id = $1 AND (voto = -1 OR estrelas IN (1, 2)))::int AS notas_baixas,
+      (SELECT coalesce(max(n), 0) FROM (SELECT count(*) AS n FROM conquistas_eventos WHERE usuario_id = $1 AND tipo = 'meme' GROUP BY (em AT TIME ZONE $2)::date) k)::int AS memes_dia,
+      (SELECT count(*) FROM conquistas_eventos WHERE usuario_id = $1 AND tipo = 'pessoa')::int AS pessoas,
+      (SELECT array_agg(tipo) FROM conquistas_eventos WHERE usuario_id = $1 AND tipo IN ('tv', 'tvtodas', 'tv30', 'buscavazia', 'parado')) AS marcas`, [id, fuso, usuario.apelido || ''])
   ]);
+  const marca = (t) => ((xt.marcas || []).includes(t) ? 1 : 0);
   const m = {
     pacotes: pac.n || 0, distintas: inv.distintas || 0, raridades: inv.raridades || 0,
     lendaria: inv.lendaria ? 1 : 0, mitica: inv.mitica ? 1 : 0, colecoes: col.n || 0,
@@ -107,6 +128,10 @@ export async function metricas(pool, usuario) {
     copa_votos: cp.votos || 0, copa_fases: cp.fases || 0, copa_campeao: cp.campeao ? 1 : 0,
     jogos_jogados: (jz.votos ? 1 : 0) + (an.partidas ? 1 : 0) + (cp.votos ? 1 : 0),
     envios_mes: em.mes || 0, envios_meses: em.meses || 0, envios_decadas: em.decadas || 0,
+    juizo_derrotas: xt.juizo_derrotas || 0, ano_zeradas: xt.ano_zeradas || 0, ano_sequencia: xt.ano_sequencia || 0,
+    copa_campeoes: xt.copa_campeoes || 0, verbetes_decadas: xt.verbetes_decadas || 0, fontes: xt.fontes || 0, artes: xt.artes || 0, gasto: xt.gasto || 0,
+    deu_rara: xt.deu_rara || 0, memes_comentados: xt.memes_comentados || 0, notas_baixas: xt.notas_baixas || 0,
+    memes_dia: xt.memes_dia || 0, pessoas: xt.pessoas || 0, tv: marca('tv'), tv_todas: marca('tvtodas'), tv_30: marca('tv30'), busca_vazia: marca('buscavazia'), parado: marca('parado'),
     xp: xp.total || 0, mod_certas: xp.mod_certas || 0,
     linha: ev.eras > 0 && ev.anos >= ev.eras ? 1 : 0, anos: ev.anos || 0, anos_total: ev.eras || 0
   };
@@ -213,7 +238,7 @@ export async function definirDestaque(pool, usuario, ids) {
   return { destaque: ids };
 }
 
-export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio', 'ala', 'categoria', 'compartilhou', 'todosanos', 'todosfim'];
+export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio', 'ala', 'categoria', 'compartilhou', 'todosanos', 'todosfim', 'pessoa', 'tv', 'tvtodas', 'tv30', 'buscavazia', 'parado'];
 // nome da categoria no jeito do link ("Vídeos Virais" → "videos-virais", "LGBTQIAPN+" → "lgbtqiapn")
 export const slugCategoria = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const DECADAS = ['90', '2000', '2010', '2020'];
@@ -238,6 +263,10 @@ export async function registrarEvento(pool, usuario, tipo, ref) {
     const { rows } = await pool.query('SELECT id FROM usuarios WHERE lower(apelido) = lower($1) AND NOT banido AND removida_em IS NULL', [r]);
     if (!rows.length || Number(rows[0].id) === Number(usuario.id)) return { nova: false };
     r = String(rows[0].id);
+  } else if (tipo === 'pessoa') {
+    // página de personalidade ou programa da Memepédia
+    if (!REF.test(r)) throw new ErroNegocio(422, 'página inválida');
+    if (!(await pool.query('SELECT 1 FROM personalidades WHERE id = $1', [r])).rowCount) return { nova: false };
   } else if (tipo === 'decada') {
     // as quatro décadas da Memepédia ("d90", "d2000"... ou só "90", "2000"...)
     r = r.replace(/^d/, '');
@@ -249,7 +278,7 @@ export async function registrarEvento(pool, usuario, tipo, ref) {
     const { rows } = await pool.query('SELECT nome FROM categorias');
     if (!rows.some((c) => slugCategoria(c.nome) === r)) return { nova: false };
   } else {
-    r = tipo; // pagina404, konami, sobre, mesa, noturno, ala, compartilhou, todosanos e todosfim: uma marca só
+    r = tipo; // pagina404, konami, sobre, mesa, noturno, ala, compartilhou, todosanos, todosfim, TV, busca vazia e parado: uma marca só
   }
   const { rowCount } = await pool.query(
     'INSERT INTO conquistas_eventos (usuario_id, tipo, ref) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [usuario.id, tipo, r]);

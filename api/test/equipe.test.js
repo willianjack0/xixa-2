@@ -89,8 +89,8 @@ test('edita_direto: Subversivo e yorkshire publicam na Memepédia e trocam link 
   assert.equal((await s.post('/api/links/direto', { id: meme, yt: 'bbbbbbbbbbb' }, como(sub.apelido))).status, 201);
   assert.equal((await s.get('/api/links/aprovados')).json[meme], 'bbbbbbbbbbb');
   assert.equal((await s.post('/api/links/direto', { id: meme, yt: 'curto' }, como(sub.apelido))).status, 422);
-  // sem XP por isso (por enquanto)
-  assert.equal((await q('SELECT count(*)::int AS n FROM eventos_xp WHERE usuario_id = ANY($1)', [[sub.id, york.id]]))[0].n, 0);
+  // o link paga igual a um link aprovado (10 XP), uma vez para cada um; o texto da Memepédia não dá XP
+  assert.deepEqual((await q('SELECT motivo, valor FROM eventos_xp WHERE usuario_id = ANY($1)', [[sub.id, york.id]])), [{ motivo: 'link_direto', valor: 10 }, { motivo: 'link_direto', valor: 10 }]);
 });
 
 test('moderador não publica direto; admin sim', { skip }, async () => {

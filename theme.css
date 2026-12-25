@@ -44,6 +44,8 @@ a{color:inherit}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 
 /* ---------- cabeçalho ---------- */
+/* o menu do topo é criado pelo common.js: até ele chegar, a página guarda o lugar dele, para não descer de uma vez */
+html.sem-menu body{padding-top:57px}@media(min-width:1200px){html.sem-menu body{padding-top:65px}}@media print{html.sem-menu body{padding-top:0}}
 .hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px 24px;background:color-mix(in srgb,var(--bg) 95%,transparent);border-bottom:1px solid var(--line)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;flex:none}
 .brand img{height:38px;width:auto;display:block;filter:drop-shadow(0 2px 3px #05566930);transition:filter .3s}
@@ -138,7 +140,7 @@ a{color:inherit}
 .xclose:hover{background:#e0303a;transform:rotate(90deg)}
 /* pop-up do site (ranking e "Seu perfil"): moldura comum, abre em qualquer página */
 html.nsp-trava{overflow:hidden}
-.nsp-ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;grid-template-columns:minmax(0,1fr);justify-items:center;padding:20px;overflow:auto;background:var(--overlay);backdrop-filter:blur(3px)}
+.nsp-ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;align-items:safe center;grid-template-columns:minmax(0,1fr);justify-items:center;padding:20px;overflow:auto;background:var(--overlay);backdrop-filter:blur(3px)}
 .nsp-ov.open{display:grid;animation:nsp-in .18s ease-out}
 .nsp-box{position:relative;display:flex;flex-direction:column;max-height:calc(100dvh - 40px);width:100%;max-width:520px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:22px;box-shadow:0 24px 60px -20px rgba(0,20,50,.55),var(--shadow);overflow:hidden;animation:nsp-sobe .22s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes nsp-in{from{opacity:0}}
@@ -345,6 +347,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .rays{position:absolute;z-index:-1;pointer-events:none;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;left:50%;top:420px;color:var(--ray-c);
   animation:raysSpin 120s linear infinite;will-change:transform}
 @keyframes raysSpin{to{transform:rotate(360deg)}}
+html.leve .rays{animation-play-state:paused} /* aparelho fraco (common.js mede a fluidez): os raios ficam parados onde estavam */
 :root,:root[data-theme="light"]{--ray-c:#25aae324}
 :root[data-theme="dark"]{--ray-c:#4fc3f42e}
 @media(max-width:760px){.rays{width:1700px;height:1700px;margin:-850px 0 0 -850px}}
@@ -390,7 +393,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .ft-legal small{display:block;font-size:12px;color:#c4bacd;margin-top:10px}
 .ft-legal small a{color:#fff;text-decoration:underline;font-weight:600}
 /* feedback modal */
-#fbm{position:fixed;inset:0;z-index:72;background:rgba(8,14,30,.62);display:none;place-items:center;padding:20px;overflow:auto}
+#fbm{position:fixed;inset:0;z-index:72;background:rgba(8,14,30,.62);display:none;place-items:center;align-items:safe center;padding:20px;overflow:auto}
 #fbm.open{display:grid}
 .fb-box{width:100%;max-width:520px;background:var(--panel);border-radius:24px;padding:26px;position:relative;box-shadow:0 30px 80px #0006;animation:sgIn .3s cubic-bezier(.2,.9,.3,1.2)}
 .fb-x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--txt)}.fb-x .ico{width:16px;height:16px}
@@ -999,7 +1002,7 @@ body.ns-treme{animation:ns-treme .8s linear}
 }
 
 /* ---- aviso de cargo novo (moderador/admin) ---- */
-.cg-ov{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:18px;background:var(--overlay);overflow:auto}
+.cg-ov{position:fixed;inset:0;z-index:90;display:none;place-items:center;align-items:safe center;padding:18px;background:var(--overlay);overflow:auto}
 .cg-ov.open{display:grid;animation:cgIn .18s ease-out}
 body.cg-trava{overflow:hidden}
 .cg-box{--cg:#a855f7;--cg2:#7c3aed;position:relative;width:100%;max-width:520px;border-radius:22px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow),0 0 0 6px color-mix(in srgb,var(--cg) 14%,transparent);overflow:hidden}
@@ -1103,6 +1106,7 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .ns-topo:hover{filter:brightness(1.1)}.ns-topo:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
 .vw-open .ns-topo{display:none}
 @media print{.ns-topo{display:none}}
+.ft-legal small button.ft-nov.tem::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;border-radius:50%;background:#ffbf00;vertical-align:1px}
 .ft-legal small button.ft-nov{padding:0;border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 
 /* etiquetas ganhas nos jogos (Copa dos Memes e Juízo Final): só na página do meme (/meme/...) */

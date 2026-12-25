@@ -3,6 +3,7 @@
 .mod .mod-sec{counter-increment:modsec;margin-bottom:32px}
 .mod .mod-sec>h2{font:700 13px Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--brand-ink);padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .mod .mod-sec>h2::before{content:"0" counter(modsec) " //";color:var(--mut-strong)}
+.mod .mod-recs-s>div>div{margin-top:14px}
 .mod .mod-cont{letter-spacing:.4px;text-transform:none}
 .mod .mod-sec>.estado{background:var(--panel2)}
 
@@ -21,6 +22,7 @@
 .mod .mod-capa-r,.mod .mod-capa-a{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:8px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);font:700 12px/1.5 Inter,sans-serif}
 .mod .mod-capa-a{top:auto;bottom:10px;left:auto;right:10px;color:var(--brand-ink)}
 .mod .mod-capa:not(:has(img)) .mod-capa-r{inset:0;margin:auto;width:max-content;height:max-content;font-size:16px;padding:8px 16px}
+.mod .mod-link .mod-capa{position:relative;display:block;margin:0 0 12px;aspect-ratio:16/9;background:var(--sunk);border:1px solid var(--line);border-radius:12px;text-decoration:none;overflow:hidden}
 .mod .mod-capa:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
 .mod .mod-fila h3{font-size:18px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .mod .mod-fila h3:focus{outline:none}
@@ -52,24 +54,9 @@
 .mod .mod-sec .filtros .campo{flex:0 1 220px}
 .mod .arte-previa{margin:8px 0}
 
-/* Seus envios: tabela em linhas (título, situação, datas) */
-.mod .mod-meus{gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
-.mod .mod-meu{border:0;border-radius:0;border-bottom:1px solid var(--line);display:block;min-height:44px}
-.mod .mod-meu:last-child{border-bottom:0}
-.mod .mod-meu-t{font-size:15px}
-.mod .mod-meu-m{font-size:13px;color:var(--mut-strong);margin:0 8px}
-.mod .mod-meu-s{display:inline-block;justify-self:start;padding:1px 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);font-size:12px}
-.mod .mod-st-aprovado{border-color:var(--ok);color:var(--ok)}
-.mod .mod-st-rejeitado{border-color:var(--bad);color:var(--bad)}
-.mod .mod-st-aberto,.mod .mod-st-ajuste{border-color:var(--warn);color:var(--warn)}
-@media (min-width:900px){
-  .mod .mod-meu{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:4px 16px;align-items:center}
-  .mod .mod-meu-d{grid-column:1/-1}
-}
 @media (max-width:640px){.mod .mod-item .item-h h3{font-size:18px}}
 
 .mod .mod-sec>p.mini{margin-bottom:12px}
-@media (min-width:900px){.mod .mod-meu-m{margin:0}}
 .mod .chip{line-height:1.4;min-height:0;padding:2px 8px;align-self:center}
 
 /* semelhantes do envio: porcentagem de match com memes do acervo e envios da fila */

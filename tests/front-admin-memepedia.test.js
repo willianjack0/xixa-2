@@ -173,6 +173,20 @@ test("filtros e busca chamam a API: sem texto, incompletos, completos, com pende
   await ctx.close();
 });
 
+test("os números do resumo são botões: levam ao filtro, marcam o ligado e, no segundo clique, voltam para todos", opts, async () => {
+  for (const [largura, tema] of [[1280, "light"], [360, "dark"]]) {
+    const { ctx, page, api, erros } = await abrir({}, { largura, tema }), n = (q) => page.waitForFunction((x) => document.querySelectorAll("#p-memepedia .mp > ul.lista > li").length === x, q);
+    for (const f of ["sem", "incompletos", "completos", "pendentes"]) {
+      await page.click(`.mp-numeros [data-filtro="${f}"]`); await n(1); await page.waitForSelector(`.mp-numeros [data-filtro="${f}"][aria-pressed="true"]`);
+      assert.strictEqual(await page.$eval("#p-memepedia select", (e) => e.value), f); assert.ok(api.n(/GET \/api\/mod\/memepedia\/memes/).some((l) => l.qs.includes("filtro=" + f)));
+      assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.filtro), f, "o foco fica no botão"); assert.strictEqual(await page.$$eval('.mp-numeros [aria-pressed="true"]', (l) => l.length), 1);
+    }
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-mp-${largura}.png` });
+    await page.click('.mp-numeros [data-filtro="pendentes"]'); await n(3); assert.strictEqual(await page.$eval("#p-memepedia select", (e) => e.value), "todos");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
 test("editor: 4 campos, texto atual, contagem de caracteres, publicar só com texto válido, POST com X-CSRF e fonte", opts, async () => {
   const { ctx, page, api, erros } = await abrir();
   await abrirEditor(page);
@@ -223,7 +237,7 @@ test("pendentes dentro do editor: aprovar e recusar com um clique (X-CSRF), text
   await page.waitForFunction(() => /aprovado e publicado/.test(document.querySelector(".avisos").textContent));
   const post = api.n(/POST \/api\/mod\/memepedia\/edicoes\/5\/decidir/)[0];
   assert.ok(post); assert.strictEqual(post.csrf, "tok-csrf"); assert.deepStrictEqual(post.corpo, { status: "aprovado" });
-  assert.strictEqual(await page.$$eval(".mp-pend", (n) => n.length), 0, "saiu da fila");
+  await page.waitForFunction(() => !document.querySelector(".mp-pend") && document.querySelector("#mp-t-hoje"), null, { timeout: 5000 }); // saiu da fila: o aviso aparece antes de a lista recarregar
   assert.ok((await page.inputValue("#mp-t-hoje")).includes("sugestão com html"), "virou o texto publicado");
   assert.deepStrictEqual(erros, []);
   await ctx.close();

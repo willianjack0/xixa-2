@@ -1,13 +1,17 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="sem-menu">
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzema"></script>
-<script src="gate.js?v=20261231zzzzzzema"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzema"></script>
+<script src="erros-site.js?v=20261231zzzzzzemc"></script>
+<script src="gate.js?v=20261231zzzzzzemc"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemc"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-title" content="Não Salvo">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/linha-do-tempo.html">
@@ -30,10 +34,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzema">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzema">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemc">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzemc">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -576,6 +580,7 @@ body.ep-ns .lt-marcas{display:none}
   .th-vine .lt-th{max-width:320px;width:100%}
 }
 </style>
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemc">
 </head>
 <body>
 <main class="lt-wrap">
@@ -593,15 +598,15 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzzzzzema"></script>
-<script src="patentes.js?v=20261231zzzzzzema"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzema"></script>
-<script src="conquistas.js?v=20261231zzzzzzema"></script>
+<script src="common.js?v=20261231zzzzzzemc"></script>
+<script src="patentes.js?v=20261231zzzzzzemc"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemc"></script>
+<script src="conquistas.js?v=20261231zzzzzzemc"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzzzzzema"></script>
-<script src="viewer.js?v=20261231zzzzzzema"></script>
-<script src="alertas.js?v=20261231zzzzzzema"></script>
-<script src="linha-imersiva.js?v=20261231zzzzzzema"></script>
+<script src="player.js?v=20261231zzzzzzemc"></script>
+<script src="viewer.js?v=20261231zzzzzzemc"></script>
+<script src="alertas.js?v=20261231zzzzzzemc"></script>
+<script src="linha-imersiva.js?v=20261231zzzzzzemc"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -697,7 +702,7 @@ function palco(){
   if(e!=="ns"&&e!==EPOCA_BASE(k)&&Object.hasOwn(DETALHE_IMV,k))det[0]=DETALHE_IMV[k];
   if(det[0]&&typeof LTI!=="undefined"&&LTI.contador)det[0]=det[0].replace("000.031.415",LTI.contador()); // contador de visitantes real
   const info=Object.assign({},temAno(k)?YEAR_INFO[k]:{lema:"",txt:""},imvOn()&&typeof LTI!=="undefined"&&LTI.cab&&LTI.cab[e]||{});
-  const L=doAno(k).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const L=semVersoes(doAno(k)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const cats=["Todas",...new Set(L.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));if(!cats.includes(ST.cat))ST.cat="Todas";
   // formato (só vídeos / só imagens): aparece quando o ano tem os dois
   const nImg=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&ehImagem(m)).length,nVid=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&!ehImagem(m)).length;
@@ -723,7 +728,7 @@ function palco(){
   st.querySelectorAll(".lt-fmt[data-fmt]").forEach(b=>b.onclick=()=>{ST.fmt=ST.fmt===b.dataset.fmt?"todos":b.dataset.fmt;palco();const nb=st.querySelector(`.lt-fmt[data-fmt="${b.dataset.fmt}"]`);nb&&nb.focus()});
   st.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{const v=b.dataset.modo;if(v===MODO)return;MODO=v;try{localStorage.setItem("ns_lt_ver",v)}catch(e){}palco();const nb=st.querySelector(`[data-modo="${v}"]`);nb&&nb.focus({preventScroll:true});avisar(v==="grade"?"Memes em grade":"Memes em lista")});
   st.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ST.cat=b.dataset.c;palco();const c=ST.cat;const nb=[...st.querySelectorAll("[data-c]")].find(x=>x.dataset.c===c);nb&&nb.focus();
-    const n=doAno(ST.ano).filter(m=>c==="Todas"||temCat(m,c)).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
+    const n=semVersoes(doAno(ST.ano)).filter(m=>c==="Todas"||temCat(m,c)).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
   st.querySelectorAll("[data-ver]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.ver)});
   st.querySelectorAll(".lt-it").forEach(a=>a.onclick=ev=>{if(ev.target.closest("a,button"))return;const b=a.querySelector(".lt-ab");b&&b.click()});
@@ -775,7 +780,7 @@ function marcarAchado(foco){if(!ACHADO||Date.now()>ACHADO.ate){ACHADO=null;retur
   function pintar(){const q=d.querySelector("input").value,L=achar(q),st=d.querySelector(".lb-st"),l=d.querySelector(".lb-l");
     st.textContent=!q.trim()?"Digite o nome do meme, um assunto ou o ano.":L.length?`${L.length} ${L.length===1?"meme encontrado":"memes encontrados"}${L.length>40?" · mostrando os 40 primeiros":""}`:"Nenhum meme com essas palavras. Tente outro nome.";
     l.innerHTML=L.slice(0,40).map(m=>`<li><button type="button" data-ir="${escapeHtml(m.id)}"><i${m.cuidado?' class="cdo"':""}${foto(m)?` style="background-image:url('${escapeHtml(miniImg(foto(m)).replace(/'/g,"%27"))}')"`:""}></i><span>${escapeHtml(m.t)}<small>${escapeHtml(m.c||"")}</small></span><em>${escapeHtml(String(m.y))}</em></button></li>`).join("")}
-  function irMeme(id){const m=ALL.find(x=>x.id===id);if(!m)return;d.close();const k=yKey(m.y);if(k!==ST.ano)ir(k);else{ST.cat="Todas";ST.fmt="todos";palco()}
+  function irMeme(id){const m=ALL.find(x=>x.id===id);if(!m)return;d.close();if(!semVersoes([m]).length)return ver(id); /* versão: não está na linha, abre direto */const k=yKey(m.y);if(k!==ST.ano)ir(k);else{ST.cat="Todas";ST.fmt="todos";palco()}
     ACHADO={id,ate:Date.now()+5000,titulo:m.t};if(!marcarAchado(true)){ACHADO=null;return ver(id)}avisar(`${m.t}, ${yLab(k)}`)}
   bt.onclick=()=>{if(!d){d=document.createElement("dialog");d.className="lb-dlg";d.setAttribute("aria-label","Buscar meme na linha do tempo");
       d.innerHTML=`<div class="lb-cab"><input type="search" placeholder="Buscar em todos os anos" aria-label="Buscar em todos os anos" enterkeyhint="search" autocomplete="off"><button type="button" aria-label="Fechar a busca">${icon("xmark")}</button></div><p class="lb-st" role="status"></p><ul class="lb-l"></ul>`;
@@ -810,6 +815,7 @@ anos();palco();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a régua e o palco no mesmo ano
 document.addEventListener("ns:acervo",()=>{ALL=MEMES.slice();anosAlaLT();if(ANO_PEDIDO&&KEYS.includes(ANO_PEDIDO)){ST.ano=ANO_PEDIDO;history.replaceState(null,"","#"+encodeURIComponent(ANO_PEDIDO))}ANO_PEDIDO=null;if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];anos();palco()});
 </script>
+<script src="ceu.js?v=20261231zzzzzzemc"></script>
 <script src="/nav.js?v=20261129a"></script>
 </body>
 </html>

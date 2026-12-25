@@ -48,7 +48,8 @@
 .ec-ver{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px;padding:18px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
 .ec-mold,.ec-mini{display:block;overflow:hidden;border-radius:50%;background:var(--line2)}.ec-mold img,.ec-mini img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 .ec-mold{width:200px;height:200px;cursor:grab;touch-action:none;box-shadow:0 0 0 4px var(--panel),0 0 0 6px var(--line2)}.ec-mold.pega{cursor:grabbing}.ec-mold:focus-visible{outline:3px solid var(--brand);outline-offset:7px}
-.ec-mini{width:64px;height:64px}.ec-mold.prog{width:220px;height:140px;border-radius:14px;background:#fff}.ec-mini.prog{border-radius:12px;background:#fff}.ec-lado{display:grid;gap:6px;justify-items:center}
+.ec-mini{width:64px;height:64px}.ec-mold.prog{width:min(256px,100%);height:auto;aspect-ratio:16/9;border-radius:14px;background:#fff}.ec-mini.prog{width:96px;height:54px;border-radius:9px;background:#fff}
+.ec-mold,.ec-mini{position:relative}.ec-mold img,.ec-mini img{position:absolute;inset:0;z-index:1}:is(.ec-mold,.ec-mini) .ps-bl{position:absolute;z-index:0;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(8px) saturate(1.15) brightness(.82)}:is(.ec-mold,.ec-mini):not(.prog) .ps-bl{display:none}.ec-lado{display:grid;gap:6px;justify-items:center}
 .ec-z{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:20px;font-weight:700}.ec-z input{flex:1;min-width:0;min-height:32px;padding:0;accent-color:var(--brand)}
 .ps-foto.vazia{display:grid;place-items:center;font:700 26px Rajdhani,Inter,sans-serif;color:var(--mut-strong);border:2px dashed var(--line2)}
 .foto-prev{display:flex;align-items:center;gap:12px;margin-bottom:8px}.foto-prev img{width:110px;height:110px;object-fit:contain;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
@@ -57,3 +58,7 @@
 /* celular: o código do meme quebra a linha em vez de alargar a tela */
 #p-memes .meme-lin .meta .cod{white-space:normal;overflow-wrap:anywhere;min-width:0}
 #p-memes .mem-link{text-decoration:none}#p-memes .mem-link:hover{text-decoration:underline}#p-memes .mem-link:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+/* vídeos que não tocam: trocar o link na própria linha */
+.vt-lista{margin-top:14px}#p-memes>div:last-child{scroll-margin-top:84px}
+.vt-form{display:grid;gap:5px;margin:10px 0 2px;max-width:640px}.vt-form label{font-size:13px;font-weight:600}.vt-l{display:flex;gap:8px}.vt-l input{flex:1;min-width:0}.vt-form .erro:empty{display:none}.vt-hoje{border-left:4px solid var(--bad,#c33)}
+@media(max-width:520px){.vt-l{flex-direction:column}.vt-l .b{min-height:44px}}

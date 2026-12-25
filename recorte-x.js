@@ -1,7 +1,6 @@
 // Vídeo do X (Twitter): explicação e escolha do recorte, na hora de enviar ou editar um meme.
 // O X só libera o post inteiro (dez/2026), então a pessoa escolhe o formato da caixa (16:9, quadrado ou vertical) e arrasta o
-// post até o vídeo ficar centralizado nela. Usado no "Enviar meme" (index.html), no painel (seppzone/admin.js) e no "Ajustar
-// recorte" do player (viewer.js). No toque (celular e tablet) o ajuste abre em tela cheia: na página, a caixa é só a prévia e não
+// post até o vídeo ficar centralizado nela. Usado no "Enviar meme" (index.html), e no painel (seppzone/admin.js). No toque (celular e tablet) o ajuste abre em tela cheia: na página, a caixa é só a prévia e não
 // atrapalha a rolagem. Resultado: { y, h, H, x, w } em px do post oficial de 550px (memes.video_corte), ou null = automático.
 (function(){
 const LARG=550,ESQ=18,VID=499,RODAPE=127; // medidas do post oficial (as mesmas do player.js)

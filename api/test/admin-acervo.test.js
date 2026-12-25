@@ -144,6 +144,10 @@ test('memes: link do YouTube com minuto vira "inicio"; vertical; vídeo do X/Ins
   // outro vídeo aprovado para o meme: o fim era do vídeo antigo
   const { soltarFim } = await import('../lib/memes-db.js'), fim = async () => (await s.get('/api/admin/memes/com-minuto', T)).json.fim;
   await soltarFim(db.pool, 'com-minuto', 'dQw4w9WgXcQ'); assert.equal(await fim(), 120, 'mesmo vídeo: fica'); await soltarFim(db.pool, 'com-minuto', 'ZZZZZZZZZZZ'); assert.equal(await fim(), null);
+  // duração: trocar o vídeo sem mandar a do novo apaga a antiga; mexer em outra coisa, ou mandar junto, não
+  const D = async (c) => (await M(c)).json.meme.duracao;
+  assert.equal(await D({ duracao: 90 }), 90); assert.equal(await D({ titulo: 'Com minuto 2' }), 90); assert.equal(await D({ youtube_id: 'YYYYYYYYYYY', duracao: 45 }), 45);
+  assert.equal(await D({ youtube_id: 'YYYYYYYYYYY' }), 45, 'mesmo link'); assert.equal(await D({ youtube_id: 'XXXXXXXXXXX' }), null);
   assert.equal((await s.patch('/api/admin/memes/com-minuto', { vertical: 'sim' }, T)).status, 422);
 });
 

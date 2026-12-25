@@ -91,7 +91,10 @@ function motivoYT(c){c=Number(c);
 // avisa o painel que o YouTube recusou este vídeo (uma vez por meme nesta aba): a equipe troca o link por outro que toque
 const AVISADOS=new Set();
 function avisarBloqueio(m,c){c=Number(c);if(![2,5,100,101,150].includes(c)||!m.id||AVISADOS.has(m.id)||!/^https?:/.test(location.origin))return;AVISADOS.add(m.id);
-  try{fetch("/api/videos-bloqueados",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({meme_id:m.id,codigo:c}),keepalive:true}).catch(()=>{})}catch(x){}}
+  mandarAviso({meme_id:m.id,codigo:c})}
+const mandarAviso=c=>{try{fetch("/api/videos-bloqueados",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(c),keepalive:true}).catch(()=>{})}catch(x){}};
+// X, Instagram, TikTok e Facebook: motivo = arquivo | player | nao_abriu | visitante (a pessoa tocou em "O vídeo não abre?")
+function avisarRede(m,motivo){if(!m.id||m.yt||!(m.rede||m.fb)||AVISADOS.has(m.id)||!/^https?:/.test(location.origin))return;AVISADOS.add(m.id);mandarAviso({meme_id:m.id,motivo})}
 
 // SDK do Facebook: carregado só quando alguém dá play num vídeo que só existe lá (uma vez por página)
 let FBSDK=null;
@@ -120,7 +123,7 @@ function initPlayer(root,m,related,onPick,hooks){
   muted=vol===0;
   // meme com fim marcado (m.fim): só o trecho dele existe no player. A barra e o tempo contam do começo ao fim do trecho, e ali ele para
   const clip=!!m.yt&&m.fim>(m.ini||0),de=clip?m.ini||0:0,ate=()=>clip?(dur>de?Math.min(dur,m.fim):m.fim):dur;let indo=false,fechou=false,tFim=0;
-  const draw=()=>{const D=ate()-de,x=clip?Math.max(0,Math.min(D,t-de)):t,p=D?x/D*100:0;prog.style.width=p+"%";knob.style.left=p+"%";time.textContent=mmss(x)+" / "+(D?mmss(D):"--:--")};
+  const draw=()=>{const D=ate()-de,x=clip?Math.max(0,Math.min(D,t-de)):t,p=D?x/D*100:0;prog.style.width=p+"%";knob.style.left=p+"%";if(D>0&&!m.dur&&!clip&&dur){m.dur=Math.round(D);document.dispatchEvent(new CustomEvent("ns-duracao",{detail:{id:m.id}}))}time.textContent=mmss(x)+" / "+(D?mmss(D):"--:--")};
   const setPlaying=v=>{playing=v;scr.classList.toggle("playing",v);const k=v?"pause":(scr.classList.contains("ended")?"replay":"play");pp.innerHTML=VPI[k];pp.setAttribute("aria-label",v?"Pausar":k==="replay"?"Assistir de novo":"Assistir")};
   function endScreen(){setPlaying(false);scr.classList.add("ended");if(hooks.onEnd&&!scr.classList.contains("ytfail"))try{hooks.onEnd()}catch(e){}pp.innerHTML=VPI.replay;pp.setAttribute("aria-label","Assistir de novo");
     const rel=(related||[]).slice(0,4);
@@ -196,14 +199,14 @@ function initPlayer(root,m,related,onPick,hooks){
       v.addEventListener("timeupdate",()=>{t=v.currentTime||0;if(v.duration)dur=v.duration;draw()});
       v.addEventListener("progress",()=>{try{if(v.buffered.length&&v.duration)load.style.width=(v.buffered.end(v.buffered.length-1)/v.duration*100)+"%"}catch(x){}});
       v.addEventListener("ended",()=>endScreen());
-      v.addEventListener("error",()=>{if(started)fail("O vídeo deste post não abre mais aqui.")});
+      v.addEventListener("error",()=>{if(started){avisarRede(m,"arquivo");fail("O vídeo deste post não abre mais aqui.")}});
       if(m.ini)try{v.currentTime=m.ini}catch(x){}
       if(started)tocar();
     },{once:true});
     scr.prepend(ifr);
     const tocar=()=>{if(!v)return;const p=v.play();if(p&&p.catch)p.catch(()=>{scr.classList.remove("buffering");setPlaying(false)})};
     const start=()=>{started=true;scr.classList.add("yt","buffering");tocar();
-      timer=setTimeout(()=>{if(!playing&&scr.classList.contains("buffering"))fail("Não deu para carregar o vídeo do X aqui.")},15000)};
+      timer=setTimeout(()=>{if(!playing&&scr.classList.contains("buffering")){avisarRede(m,"nao_abriu");fail("Não deu para carregar o vídeo do X aqui.")}},15000)};
     api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}tocar()},
       pause:()=>{v&&v.pause()},seek:s=>{t=s;draw();if(v)try{v.currentTime=s}catch(x){}},
       mute:x=>{if(v)v.muted=x},volume:x=>{if(v){v.volume=x/100;if(x>0)v.muted=false}},
@@ -250,6 +253,8 @@ function initPlayer(root,m,related,onPick,hooks){
       if(m.rede.tipo==="tiktok"){
         const onTk=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;let d=ev.data;try{if(typeof d==="string")d=JSON.parse(d)}catch(x){return}
           if(!d||!d["x-tiktok-player"])return;const v=d.value;
+          // o próprio TikTok diz que não abriu (apagado, privado ou bloqueado fora do app)
+          if(/error/i.test(d.type)&&!t){avisarRede(m,"player");clearTimeout(timer);return fail("O TikTok não deixou abrir este vídeo aqui.")}
           if(d.type==="onPlayerReady"){tkOk=true;tk(muted?"mute":"unMute")}
           else if(d.type==="onCurrentTime"&&v){tkOk=true;const n=Number(v.currentTime),D=Number(v.duration);
             if(D>0){dur=D;root.classList.remove("vp-semtempo");root.classList.add("vp-comtempo")}
@@ -257,7 +262,7 @@ function initPlayer(root,m,related,onPick,hooks){
           else if(d.type==="onStateChange"){tkOk=true;if(v===1){clearTimeout(timer);scr.classList.remove("buffering","ended");setPlaying(true)}else if(v===2)setPlaying(false)}};
         addEventListener("message",onTk);xSair=()=>removeEventListener("message",onTk);
       }
-      timer=setTimeout(()=>{if(scr.classList.contains("buffering"))fail(`Não deu para carregar o vídeo do ${REDE_NOME[m.rede.tipo]} aqui.`)},12000);
+      timer=setTimeout(()=>{if(scr.classList.contains("buffering")){avisarRede(m,"nao_abriu");fail(`Não deu para carregar o vídeo do ${REDE_NOME[m.rede.tipo]} aqui.`)}},12000);
     };
     api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}if(tkOk)tk("play")},
       pause:()=>{if(tkOk){tk("pause");setPlaying(false)}},seek:s=>{if(!tkOk)return;tkSeek=Date.now();t=s;draw();tk("seekTo",s)},mute:v=>tk(v?"mute":"unMute"),volume:()=>{},
@@ -293,7 +298,7 @@ function initPlayer(root,m,related,onPick,hooks){
           ev("finishedPlaying",()=>endScreen());
           ev("startedBuffering",()=>scr.classList.add("buffering"));
           ev("finishedBuffering",()=>scr.classList.remove("buffering"));
-          ev("error",()=>fail("Este vídeo não pode ser reproduzido fora do Facebook."));
+          ev("error",()=>{avisarRede(m,"player");fail("Este vídeo não pode ser reproduzido fora do Facebook.")});
           try{if(muted)fp.mute();else{fp.unmute();fp.setVolume(vol/100)}}catch(x){}
           tick=setInterval(()=>{try{const d=fp.getDuration();if(d>0)dur=d;const n=fp.getCurrentPosition()||0;
             // o celular nem sempre avisa "começou": se o tempo andou, está tocando

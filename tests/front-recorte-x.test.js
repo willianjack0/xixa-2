@@ -15,12 +15,13 @@ test.before(async () => { if (!chromium) return;
     if (!a.startsWith(RAIZ) || !fs.existsSync(a) || fs.statSync(a).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[path.extname(a)] || "application/octet-stream" }); fs.createReadStream(a).pipe(r); }).listen(0, "127.0.0.1", () => ok(s)); });
   base = `http://127.0.0.1:${srv.address().port}`; nav = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); });
 test.after(async () => { await nav?.close(); srv?.close(); });
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), MINI = { caminho: "midias/envio-0123456789ab.webp", largura: 640, altura: 360 };
 const H = 640, LINK = "https://x.com/fulano/status/1234567890";
 const POST = `<meta charset="utf-8"><body style="margin:0"><script>setTimeout(()=>parent.postMessage(JSON.stringify({"twttr.embed":{method:"twttr.private.resize",params:[{height:${H}}]}}),"*"),80)</script>`;
 // post parecido com o do X, com o vídeo em pé no lugar certo; cresce depois se `depois` vier
 const VERT = { x: 127, w: 281, h: 499 };
 const postX = (h, depois) => `<meta charset="utf-8"><body style="margin:0;background:#15202b;color:#fff;font:16px sans-serif"><p style="margin:0;padding:20px">Fulano @fulano<br>Olha esse vídeo</p><div style="position:absolute;left:${VERT.x}px;bottom:127px;width:${VERT.w}px;height:${VERT.h}px;background:linear-gradient(#e94,#94e);border-radius:12px;display:grid;place-items:center;font-size:60px">▶</div><script>const t=(h)=>{document.body.style.height=h+"px";document.body.style.position="relative";parent.postMessage(JSON.stringify({"twttr.embed":{method:"twttr.private.resize",params:[{height:h}]}}),"*")};setTimeout(()=>t(${h}),80);${depois ? `window.addEventListener("message",e=>{if(e.data==="cresce")t(${depois})})` : ""}</script>`;
-async function abrir(url, { w = 1280, tema = "light", fila = [], meme = null, toque = false, alto = 900, post = null } = {}) {
+async function abrir(url, { w = 1280, tema = "light", fila = [], meme = null, toque = false, alto = 900, post = null, falhaImg = false } = {}) {
   const ctx = await nav.newContext({ viewport: { width: w, height: alto }, hasTouch: toque, isMobile: toque }), st = { envio: null, patch: null };
   await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch { /* */ } }, tema);
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => (r.request().url().includes("platform.twitter.com/embed") ? r.fulfill({ contentType: "text/html", body: post || POST }) : r.abort()));
@@ -29,6 +30,7 @@ async function abrir(url, { w = 1280, tema = "light", fila = [], meme = null, to
     if (p === "/api/eu") return j({ usuario: { id: 1, apelido: "Ana", cadastro_completo: true }, papel: "admin", csrf: "t", patente: PAT, moedas: 1, xp: 200 });
     if (p === "/api/carteira") return j({ usuario: { id: 1, apelido: "Ana" }, moedas: 1, xp: 200, patente: PAT, pacotes: [], cartas: {} });
     if (p === "/api/envios" && q.method() === "POST") { st.envio = corpo(); return j({ ok: true }, 201); }
+    if (p === "/api/envios/imagem" || p === "/api/admin/uploads/imagem") { st.subiu = (st.subiu || 0) + 1; return j(falhaImg ? { erro: "não consegui ler o arquivo" } : { ...MINI, bytes: 10, bytes_original: 20 }, falhaImg ? 400 : 201); }
     if (p === "/api/envios/conferir") return j({ nivel: "ok", maior_pct: 0, semelhantes: [], na_fila: false });
     if (p === "/api/mod/fila") return j({ itens: fila });
     if (/^\/api\/mod\/fila\/\d+$/.test(p) || (/^\/api\/admin\/memes\/m1$/.test(p) && q.method() === "PATCH")) { st.patch = corpo(); return j({ ok: true, meme: { ...meme, ...st.patch }, envio: {} }); }
@@ -172,13 +174,49 @@ test("miniatura: o post do X sem o arquivo do vídeo usa a capa guardada", opts,
   assert.strictEqual(r[0], "https://pbs.twimg.com/capa.jpg"); assert.match(r[1], /^\/api\/capa\?u=/); assert.strictEqual(r[2], "midias/print.webp", "a imagem do painel manda"); await ctx.close();
 });
 
-test("painel: meme do X sem miniatura avisa e leva direto ao lugar de pôr a imagem; com miniatura, não", opts, async () => {
+test("painel: meme do X sem miniatura avisa e recebe a imagem ali mesmo; com miniatura, não", opts, async () => {
   const meme = { id: "m1", titulo: "Do X", ano: 2015, categoria: "Vídeos", tipo: "video", status: "publicado", video_url: LINK, vertical: null, video_corte: null, midias: [], categorias: [] };
   for (const [w, x, ve] of [[390, {}, true], [1280, { tem_capa: true }, false], [1280, { midias: [{ tipo: "imagem", caminho: "midias/a.webp" }] }, false]]) {
-    const { ctx, page, erros } = await abrir("/seppzone/#memes", { w, meme: { ...meme, ...x } }); await page.click('.meme-lin button:has-text("Editar")'); await page.waitForSelector("dialog .rx.ok");
+    const { ctx, page, st, erros } = await abrir("/seppzone/#memes", { w, meme: { ...meme, ...x } }); await page.click('.meme-lin button:has-text("Editar")'); await page.waitForSelector("dialog .rx.ok");
     assert.strictEqual(await page.isVisible(".rx-capa"), ve, JSON.stringify(x));
     if (ve) { if (process.env.SHOT) { await page.$eval(".rx-capa", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: `${process.env.SHOT}-capa.png` }); }
-      await page.click(".rx-capa button"); const f = await page.$$('dialog input[type="file"]'); assert.ok(f.length >= 1); const b = await f[f.length - 1].evaluate((e) => (e.closest("label") || e.parentElement).getBoundingClientRect().top); assert.ok(b > 0 && b < 900, "à vista " + b); }
+      await page.setInputFiles('.rx-capa input[type="file"]', { name: "p.png", mimeType: "image/png", buffer: PNG }); await page.waitForSelector(".rx-capa-v img", { state: "attached" }); assert.strictEqual(await page.isVisible(".rx-capa"), false);
+      await page.click('dialog button:has-text("Salvar meme")'); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.strictEqual(st.patch.midias.length, 1); assert.strictEqual(st.patch.midias[0].caminho, MINI.caminho); }
     else { await page.fill('dialog input[id*="video_url"]', "https://x.com/fulano/status/999999999"); if (x.tem_capa) assert.ok(await page.isVisible(".rx-capa"), "link novo: a capa guardada não vale mais"); }
     assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
+
+// ---- miniatura no "Enviar meme": opcional, só no X ----
+const mandar = async (page) => { await page.fill("#sN", "Meme do X"); await page.selectOption("#sY", "2015"); await page.click("#sGo"); await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || "")); };
+for (const [w, tema, toque] of [[1280, "light", false], [360, "dark", true]]) test(`miniatura ${w}px ${tema}: só aparece no X, é opcional e vai no envio`, opts, async () => {
+  const { ctx, page, st, erros } = await enviar({ w, tema, toque });
+  await page.fill("#sU", "https://youtu.be/AAAAAAAAAAA"); assert.strictEqual(await page.isVisible(".xm"), false, "YouTube tem capa");
+  await page.fill("#sU", LINK); await page.waitForSelector(".xm"); const t = await page.textContent(".xm"); assert.match(t, /não carrega sozinha/); assert.match(t, /Opcional/); assert.strictEqual(/Ctrl/.test(t), !toque);
+  if (process.env.SHOT) { await page.waitForSelector(".rx.ok"); await page.$eval(".xm", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: `${process.env.SHOT}-mini-${w}.png` }); }
+  await page.setInputFiles("#sMf", { name: "print.png", mimeType: "image/png", buffer: PNG }); await page.waitForSelector(".xm.ok img", { state: "attached" });
+  if (process.env.SHOT) { await page.$eval(".xm", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: `${process.env.SHOT}-mini-ok-${w}.png` }); }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); const alt = await page.$$eval(".xm button", (l) => l.map((b) => b.getBoundingClientRect().height)); assert.ok(alt.length === 2 && Math.min(...alt) >= 44, "" + alt);
+  await mandar(page); assert.deepStrictEqual([st.envio.imagem, st.envio.imagem_largura, st.envio.imagem_altura, st.envio.tipo], [MINI.caminho, 640, 360, undefined]);
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("miniatura: sem ela o envio vai normal; Ctrl+V coloca; trocar o vídeo ou tirar a imagem descarta; erro não trava", opts, async () => {
+  let a = await enviar(); await a.page.fill("#sU", LINK); await a.page.waitForSelector(".xm"); await mandar(a.page); assert.strictEqual("imagem" in a.st.envio, false); await a.ctx.close();
+  const colar = (page) => page.evaluate(async (b) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], "p.png", { type: "image/png" })); document.getElementById("sU").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); }, PNG.toString("base64"));
+  a = await enviar(); await a.page.fill("#sU", "https://youtu.be/AAAAAAAAAAA"); await colar(a.page); await a.page.waitForTimeout(150); assert.strictEqual(a.st.subiu, undefined, "fora do X não sobe nada");
+  await a.page.fill("#sU", LINK); await a.page.waitForSelector(".xm"); await colar(a.page); await a.page.waitForSelector(".xm.ok"); await a.page.fill("#sU", LINK + "1"); await a.page.waitForSelector(".xm:not(.ok)");
+  await colar(a.page); await a.page.waitForSelector(".xm.ok"); await a.page.click("#sMx"); await a.page.waitForSelector(".xm:not(.ok)"); await mandar(a.page); assert.strictEqual("imagem" in a.st.envio, false); await a.ctx.close();
+  a = await enviar({ falhaImg: true }); await a.page.fill("#sU", LINK); await a.page.waitForSelector(".xm"); await colar(a.page); await a.page.waitForSelector(".xm-e.ruim"); assert.match(await a.page.textContent("#sMe"), /não consegui ler/); await mandar(a.page); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+});
+
+test("player: a explicação do X vem sempre fechada, abre só com o clique, e a caixa do recorte não existe mais (nem para o admin)", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html"); await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO && typeof openViewer === "function");
+  for (const ano of [2006, 2008, 2011, 2014, 2023]) {
+    await page.evaluate(([l, y]) => { const m = { id: "z" + y }; memeDoServidor(m, { id: "z" + y, titulo: "Z", ano: y, categoria: "TV", tipo: "video", video_url: l, midias: [] }); m.id = "z" + y; openViewer(m); }, [LINK, ano]);
+    await page.waitForSelector(".xav"); assert.strictEqual(await page.isVisible(".xav p"), false, ano + ": fechada");
+    assert.strictEqual(await page.$$eval(".vw", (l) => l.some((e) => /recorte autom|Ajustar recorte/.test(e.textContent))), false);
+    await page.click(".xav summary"); assert.strictEqual(await page.isVisible(".xav p"), true, ano + ": abre");
+    await page.evaluate(() => closeViewer());
+  }
+  assert.deepStrictEqual(erros, []); await ctx.close();
 });

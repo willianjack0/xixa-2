@@ -80,3 +80,15 @@ test('miniatura do X: a migração 081 preenche só quem está sem capa e no mes
   assert.equal((await s.patch('/api/admin/memes/x-sem-capa', { titulo: 'Outro nome' }, T)).status, 200); assert.ok((await campos('x-sem-capa')).video_capa, 'editar outra coisa mantém');
   assert.equal((await s.patch('/api/admin/memes/x-sem-capa', { video_url: 'https://x.com/a/status/2222222222' }, T)).status, 200); assert.equal((await campos('x-sem-capa')).video_capa, null);
 });
+
+test('miniatura do X: a migração 094 preenche os 8 posts novos e não mexe em quem já tem capa', { skip }, async () => {
+  usarBuscaX(async () => { throw new Error('o X fechou'); });
+  const sql = (await import('node:fs')).readFileSync(new URL('../migrations/094_miniaturas_do_x_2.sql', import.meta.url), 'utf8');
+  const posts = [...sql.matchAll(/\('(\d+)', '([^']+)'\)/g)].map((m) => [m[1], m[2]]);
+  assert.equal(posts.length, 8);
+  for (const [post] of posts) assert.equal((await s.post('/api/admin/memes', { id: 'x94-' + post, titulo: post, ano: 2024, categoria: 'Zoeira', video_url: `https://x.com/alguem/status/${post}` }, T)).status, 201);
+  await db.pool.query("UPDATE memes SET video_capa = 'https://pbs.twimg.com/minha.jpg' WHERE id = $1", ['x94-' + posts[0][0]]);
+  await db.pool.query(sql); await db.pool.query(sql);
+  assert.equal((await campos('x94-' + posts[0][0])).video_capa, 'https://pbs.twimg.com/minha.jpg');
+  for (const [post, capa] of posts.slice(1)) assert.equal((await campos('x94-' + post)).video_capa, 'https://pbs.twimg.com/' + capa);
+});

@@ -5,6 +5,7 @@ import { VOTE_ID } from './votos.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { auditar } from '../lib/auditoria.js';
 import { segundosDoTempo } from '../lib/envios.js';
+import { premiarLinkDireto } from '../economia/equipe.js';
 import { soltarFim } from '../lib/memes-db.js';
 
 // minuto em que o vídeo começa (o site manda o que estava no ?t= do link colado); inválido ou zero = do começo
@@ -56,7 +57,7 @@ export default function registrar(r) {
     return send(res, ins.rowCount ? 201 : 200, { ok: true, repetido: !ins.rowCount });
   }, { patente: 'colaborador' });
 
-  // equipe (edita_direto) ou admin: adiciona ou troca o link do vídeo, publicado na hora (vale o aprovado mais recente). Não dá XP.
+  // equipe (edita_direto) ou admin: adiciona ou troca o link do vídeo, publicado na hora (vale o aprovado mais recente). Paga como um link aprovado.
   r.post('/api/links/direto', async (ctx) => {
     const { req, res, pool, usuario } = ctx;
     if (!(await podeEditarDireto(pool, usuario.id))) return send(res, 403, { erro: 'Só a equipe publica direto. Use o envio normal.' });
@@ -73,6 +74,7 @@ export default function registrar(r) {
         `INSERT INTO links_sugeridos (meme_id, yt, inicio, autor, status, revisado_em) VALUES ($1,$2,$3,$4,'aprovado',now())
          ON CONFLICT (meme_id, yt) DO UPDATE SET status = 'aprovado', revisado_em = now(), inicio = EXCLUDED.inicio`, [id, yt, inicio, u.apelido]);
       await auditar(ctx, 'link.direto', 'memes:' + id, { yt, ...(inicio ? { inicio } : {}) });
+      await premiarLinkDireto(pool, usuario.id, id);
     } catch (e) {
       if (e.code === '23503') return send(res, 404, { erro: 'meme não encontrado' });
       throw e;

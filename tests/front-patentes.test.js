@@ -81,7 +81,7 @@ test("painel por patente: só a aba Moderação, sem artes nem remoções; decid
     const { ctx, pg, chamadas, erros } = await abrir("/seppzone/#usuarios", { largura });
     await pg.waitForSelector(".mod-edicao");
     assert.deepEqual(await pg.$$eval("[role=tab]", (n) => n.map((x) => x.textContent.trim())), ["Moderação"]);
-    const tit = await pg.$$eval(".mod-sec>h2", (n) => n.map((x) => x.firstChild.textContent)); assert.deepEqual(tit, ["Fila de envios", "Edições da Memepédia", "Recusados", "Seus envios"]);
+    const tit = await pg.$$eval(".mod-sec>h2", (n) => n.map((x) => x.firstChild.textContent)); assert.deepEqual(tit, ["Fila de envios", "Edições da Memepédia", "Recusados"]);
     assert.equal(await pg.locator('.mod-edicao a[href^="javascript"]').count(), 0);
     assert.ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "rolagem lateral em " + largura);
     await pg.click(".mod-edicao .b.ok"); await pg.waitForFunction(() => !document.querySelector(".mod-edicao"));

@@ -205,6 +205,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "tempo") { entrada = h("input", { id, type: "text", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto, () => refs.midias, !!valores.tem_capa); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
+      else if (c.t === "duracaoAuto") { const ed = campoDuracaoAuto(v0, () => refs[c.de]); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "encaixe") { const ed = campoEncaixe(v0, id, desc, () => refs[c.de], () => refs.tipo, valores.nome); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
@@ -252,14 +253,50 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
   });
 }
 
+/** Duração do vídeo do YouTube, sem ninguém digitar: abre o vídeo mudo e fora da tela, pergunta o tempo ao player e fecha. null = não deu
+ *  (vídeo que não toca fora do YouTube, sem internet): o meme é salvo sem a duração e a página dele mostra quando o vídeo abrir. */
+const DURACAO_YT = new Map();
+function duracaoDoYoutube(id) {
+  if (DURACAO_YT.has(id)) return DURACAO_YT.get(id);
+  const p = new Promise((ok) => {
+    const f = h("iframe", { title: "Lendo a duração do vídeo", tabindex: "-1", "aria-hidden": "true", allow: "autoplay; encrypted-media", src: "https://www.youtube-nocookie.com/embed/" + id + "?enablejsapi=1&autoplay=1&mute=1&controls=0&origin=" + encodeURIComponent(location.origin) });
+    f.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0";
+    const fim = (s) => { clearInterval(chama); clearTimeout(limite); removeEventListener("message", ouve); f.remove(); if (!s) DURACAO_YT.delete(id); ok(s); };
+    const ouve = (e) => { if (e.source !== f.contentWindow) return; let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+      if (d && d.event === "onError") return fim(null);
+      const s = d && d.info && Number(d.info.duration); if (s > 0 && s <= 86400) fim(Math.round(s)); };
+    const chama = setInterval(() => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), "*"); } catch { /* ainda não abriu */ } }, 250);
+    const limite = setTimeout(() => fim(null), 8000);
+    addEventListener("message", ouve); document.body.append(f);
+  });
+  DURACAO_YT.set(id, p); return p;
+}
+const idDoYoutube = (t) => { t = String(t || "").trim(); const m = /^[\w-]{11}$/.exec(t) || /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(t); return m ? m[1] || m[0] : null; };
+/** Linha "Duração do vídeo: 3:17 (automática)" embaixo do link; ler() devolve uma promessa com os segundos, null ou undefined (não mexer). */
+function campoDuracaoAuto(v0, refLink) {
+  const el = h("p", { class: "dica", role: "status", hidden: true }); let ini = null, atual = null, espera = null, pronto = Promise.resolve(undefined);
+  const mostra = (t) => { el.textContent = t; el.hidden = !t; };
+  const ver = () => { const id = idDoYoutube(refLink().entrada.value); if (id === atual) return; atual = id;
+    if (!id) { pronto = Promise.resolve(ini ? null : undefined); return mostra(""); }
+    if (id === ini && v0 != null) { pronto = Promise.resolve(undefined); return mostra("Duração do vídeo: " + tempoTexto(Number(v0)) + " (automática)"); }
+    mostra("Lendo a duração do vídeo…");
+    pronto = duracaoDoYoutube(id).then((s) => { if (atual === id) mostra(s ? "Duração do vídeo: " + tempoTexto(s) + " (automática)" : "Não deu para ler a duração agora. Pode salvar assim: a página do meme mostra quando o vídeo abrir."); return s || (id === ini ? undefined : null); }); };
+  return { el, ler: () => { clearTimeout(espera); ver(); return pronto; },
+    ligar: () => { const l = el.parentElement.querySelector("label"); if (l) l.remove(); // é só um aviso, não um campo
+      ini = idDoYoutube(refLink().entrada.value); atual = undefined; ver(); refLink().entrada.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(ver, 400); }); } };
+}
 /** Recorte do vídeo do X (recorte-x.js): aparece sozinho quando o campo do link tem um post do X; em outro link, some e vale null. */
 function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa) {
   // meme do X de antes de dez/2026: o arquivo do vídeo já está guardado e toca direto; o recorte só vale se ele parar de funcionar
   const nota = h("p", { class: "dica", hidden: true }, "Este meme ainda toca o vídeo direto, sem o post do X. O recorte abaixo só vale se um dia o vídeo direto parar.");
   // o X não entrega mais a miniatura (dez/2026): sem uma imagem, o cartão do meme fica só com o ícone
-  const semCapa = h("div", { class: "rx-capa", hidden: true }, h("p", null, h("b", null, "Este meme está sem miniatura."), " O X não manda mais a imagem do vídeo. Tire um print do vídeo e coloque como imagem."),
-    h("button", { class: "b peq", type: "button", on: { click: () => { refMidias().entrada.querySelector(":scope > div:last-child > button").click(); refMidias().entrada.lastElementChild.previousElementSibling.scrollIntoView({ block: "start" }); } } }, "Pôr a miniatura"));
-  const caixa = h("div"), el = h("div", { role: "group" }, nota, semCapa, caixa); let ctl = null, idIni = null;
+  // a imagem posta aqui entra na lista de imagens do meme (o campo de mídias) e só vale depois de salvar; é opcional
+  const capaVer = h("div", { class: "rx-capa-v", hidden: true });
+  const porCapa = (d) => { refMidias().entrada.porImagem(d); trocar(capaVer, h("img", { src: "/" + d.caminho, alt: "Miniatura escolhida" }), h("p", { role: "status" }, h("b", null, "Miniatura pronta."), " Falta salvar o meme.")); capaVer.hidden = false; semCapa.hidden = true; };
+  const envCapa = botaoEnviarImagem({ perfil: "meme", rotulo: "Escolher imagem", classe: "b peq", aoEnviar: porCapa });
+  const semCapa = h("div", { class: "rx-capa", hidden: true }, h("p", null, h("b", null, "Este meme está sem miniatura."), " A miniatura dos vídeos do X não carrega sozinha: o X não manda mais a imagem. Tire um print do vídeo e coloque aqui, ou aperte Ctrl + V com o print copiado."), envCapa.el);
+  const colar = (e) => { const f = !semCapa.hidden && [...((e.clipboardData && e.clipboardData.files) || [])].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); envCapa.enviar(f); } };
+  const caixa = h("div"), el = h("div", { role: "group" }, nota, semCapa, capaVer, caixa); let ctl = null, idIni = null;
   const ligar = () => {
     const link = refLink() && refLink().entrada; if (!link || !window.RecorteX) return;
     idIni = window.RecorteX.idDoPost(link.value);
@@ -272,8 +309,8 @@ function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa
       if (id) ctl = window.RecorteX.montar(caixa, { url: link.value, valor: id === idIni ? inicial || null : null,
         aoMudar: (v, f) => { const s = f && refVertical() && refVertical().entrada; if (s) s.value = f === "9:16" ? "true" : "false"; } });
     };
-    link.addEventListener("input", conferir); conferir();
-    el.closest(".corpo").addEventListener("fim", () => { if (ctl) ctl.destruir(); });
+    link.addEventListener("input", conferir); conferir(); document.addEventListener("paste", colar);
+    el.closest(".corpo").addEventListener("fim", () => { document.removeEventListener("paste", colar); if (ctl) ctl.destruir(); });
   };
   return { el, ligar, ler: () => (ctl ? ctl.ler() : null) };
 }
@@ -308,13 +345,14 @@ function campoFoto(v0, id, desc) {
 /** Encaixe da foto na moldura da página: arrastar, zoom, setas. A imagem guardada não é cortada. ler() = { x, y, z } ou null (automático). */
 function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
   let a = v0 || null, tam = null, pega = null, prog = false;
-  const nova = () => h("img", { alt: "", draggable: "false" }), img = nova(), mini = nova();
-  const mold = h("div", { class: "ec-mold", tabindex: "0", role: "group", "aria-label": "Foto na moldura. Setas movem, mais e menos mudam o tamanho." }, img), moldMini = h("span", { class: "ec-mini" }, mini);
+  const nova = () => h("img", { alt: "", draggable: "false" }), img = nova(), mini = nova(), fundo = nova(), fundoMini = nova(); // fundo: a mesma imagem borrada atrás do logo, como no site
+  fundo.className = fundoMini.className = "ps-bl";
+  const mold = h("div", { class: "ec-mold", tabindex: "0", role: "group", "aria-label": "Foto na moldura. Setas movem, mais e menos mudam o tamanho." }, img, fundo), moldMini = h("span", { class: "ec-mini" }, mini, fundoMini);
   const zoom = h("input", { type: "range", min: "0", max: "100", step: "0.5", "aria-label": "Tamanho da foto" }), nota = h("p", { class: "mini", role: "status" });
   // parte da moldura que a imagem ocupa quando cabe inteira
-  const parte = () => { const m = prog ? 220 / 140 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
+  const parte = () => { const m = prog ? 16 / 9 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
   const cheio = () => { const p = parte(); return Math.max(1 / p.w, 1 / p.h); }, menor = 0.5, maior = () => Math.min(40, cheio() * 5);
-  const agora = () => a || { x: 0, y: 0, z: prog ? 1 : cheio() };
+  const agora = () => a || { x: 0, y: 0, z: prog && !(tam && Pers.largo(tam.w, tam.h)) ? 1 : cheio() };
   const arr = (n) => Math.round(n * 100) / 100, preso = (n, l) => Math.max(-l, Math.min(l, n));
   function pinta() {
     const v = agora(), css = Pers.encaixe(v); for (const i of [img, mini]) i.style.cssText = css;
@@ -342,7 +380,7 @@ function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
   const ligar = () => {
     const foto = refFoto(), tipo = refTipo().entrada;
     const forma = () => { prog = tipo.value === "programa"; for (const m of [mold, moldMini]) { m.classList.toggle("prog", prog); m.style.background = prog || !nome ? "" : Pers.cor(nome); } pinta(); }; // o mesmo fundo do site
-    const abrir = () => { const c = foto.ler(); el.closest(".campo").hidden = !c; tam = null; if (c) img.src = mini.src = "/" + c; };
+    const abrir = () => { const c = foto.ler(); el.closest(".campo").hidden = !c; tam = null; if (c) img.src = mini.src = fundo.src = fundoMini.src = "/" + c; };
     img.addEventListener("load", () => { tam = { w: img.naturalWidth || 1, h: img.naturalHeight || 1 }; pinta(); });
     foto.entrada.addEventListener("trocou", () => { a = null; abrir(); }); tipo.addEventListener("change", () => { const era = prog; if (era !== (tipo.value === "programa")) a = null; forma(); }); abrir(); forma();
   };
@@ -485,6 +523,7 @@ function editorMidias(inicial, id, desc) {
     linhas.push(l); lista.append(el); return l;
   }
   inicial.forEach(nova);
+  raiz.porImagem = (d) => nova({ tipo: "imagem", caminho: d.caminho, largura: d.largura, altura: d.altura }); // miniatura posta na caixa do vídeo do X
   raiz.append(lista, h("div", null, h("button", { class: "b peq", type: "button", on: { click: () => nova().el.querySelector("input").focus() } }, "Adicionar mídia")));
   return { el: raiz, ler: () => linhas.map((l) => l.ler()) };
 }
@@ -526,17 +565,17 @@ function botaoEnviarImagem({ perfil, rotulo, aoEnviar, classe }) {
   const entrada = h("input", { id, type: "file", accept: "image/*", class: "so-leitor", tabindex: "-1", "aria-hidden": "true" });
   const estado = h("span", { class: "mini", role: "status" });
   const botao = h("button", { class: classe || "b peq", type: "button", on: { click: () => entrada.click() } }, rotulo || "Enviar imagem");
-  entrada.addEventListener("change", async () => {
-    const arq = entrada.files && entrada.files[0]; entrada.value = "";
-    if (!arq) return;
+  const enviar = async (arq) => {
+    if (!arq || botao.disabled) return;
     botao.disabled = true; estado.textContent = "Enviando e otimizando…";
     const r = await enviarImagem(arq, perfil);
     botao.disabled = false;
     if (!r.ok) { estado.textContent = ""; aviso(msgErro(r), "erro"); return; }
     estado.textContent = "Pronta: " + kb(r.data.bytes) + " (original " + kb(r.data.bytes_original) + ")";
     aoEnviar(r.data);
-  });
-  return { el: h("span", { class: "up-linha" }, botao, entrada, estado), botao };
+  };
+  entrada.addEventListener("change", () => { const arq = entrada.files && entrada.files[0]; entrada.value = ""; enviar(arq); });
+  return { el: h("span", { class: "up-linha" }, botao, entrada, estado), botao, enviar };
 }
 
 /** Campo de imagem da carta: mostra a arte atual, envia outra ou remove. ler() devolve o caminho (midias/...) ou null. */
@@ -754,14 +793,16 @@ function painel() {
   }
   window.addEventListener("fila-mudou", (e) => { if (mapa.moderacao) pintarSelo(e.detail); });
   function ativar(id) {
+    const caidos = id === "videos-caidos" && !!mapa.memes; if (caidos) id = "memes"; // link do sino: direto na lista de vídeos caídos
     if (!mapa[id]) id = visiveis[0].id;
     for (const [k, t] of Object.entries(mapa)) { const on = k === id; t.b.setAttribute("aria-selected", on); t.b.tabIndex = on ? 0 : -1; t.p.hidden = !on; }
     const t = mapa[id];
     titulo(t.a.nome);
     if (!t.montado || t.a.sempre) { t.montado = true; trocar(t.p); t.a.montar(t.p); }
+    else if (caidos) window.dispatchEvent(new Event("ver-videos-caidos"));
     contarFila();
   }
-  window.addEventListener("hashchange", () => { if ($("#p-" + (location.hash.slice(1) || "x")) || !location.hash) ativar(location.hash.slice(1)); });
+  window.addEventListener("hashchange", () => { if ($("#p-" + (location.hash.slice(1) || "x")) || !location.hash || location.hash === "#videos-caidos") ativar(location.hash.slice(1)); });
   trocar($("#nav"), tabs);
   trocar(app, paineis);
   ativar(location.hash.slice(1));
@@ -929,21 +970,63 @@ function contaMod(box, n, sing, plur) {
 }
 function abaMod(p) {
   contadores = [];
-  const fila = h("div"), meus = h("div"), rem = h("div"), artes = h("div"), recs = h("div");
+  const fila = h("div"), rem = h("div"), artes = h("div"), recs = h("div"), mp = h("div"), links = h("div");
   const sec = (tit, box, cls) => h("div", { class: "sec mod-sec " + cls }, h("h2", null, tit, h("span", { class: "chip info mod-cont", hidden: true })), box);
   p.classList.add("mod");
   if (ehPatente()) {
-    const mp = h("div"), nome = (eu.patente && eu.patente.nome) || "Moderador";
+    const nome = (eu.patente && eu.patente.nome) || "Moderador";
     trocar(p, h("div", { class: "mod-pat" }, h("b", null, "Você modera pela patente " + nome), h("p", null, "Aqui chegam os memes enviados e as edições da Memepédia de quem tem patente menor que a sua. Cada decisão certa em um meme vale 15 XP." + (eu.moderacao.desempata ? " A sua patente também desempata votos divididos." : ""))),
-      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Recusados", recs, "mod-recs-s"), sec("Seus envios", meus, "mod-meus-s"));
-    carregarFila(fila); carregarEdicoesMp(mp); carregarRecusados(recs); carregarMeusEnvios(meus);
+      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Recusados", recs, "mod-recs-s"));
+    carregarFila(fila); carregarEdicoesMp(mp); recusadosFechados(recs);
     return;
   }
-  trocar(p, sec("Fila de envios", fila, "mod-fila"), sec("Recusados", recs, "mod-recs-s"), sec("Artes de cartas", artes, "mod-artes"), sec("Seus envios", meus, "mod-meus-s"), sec("Pedidos de remoção", rem, "mod-rem-s"));
-  carregarFila(fila); carregarRecusados(recs); carregarArtes(artes); carregarMeusEnvios(meus); carregarRemocoes(rem);
+  // a ordem é a de trabalho: o que chega mais fica em cima, os recusados (só consulta) por último.
+  const admin = eu.papel === "admin"; // as sugestões de link são decididas só por admin (a rota é /api/admin/links)
+  trocar(p, sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), admin ? sec("Sugestões de link", links, "mod-links") : null, sec("Artes de figurinhas", artes, "mod-artes"),
+    sec("Pedidos de remoção", rem, "mod-rem-s"), sec("Recusados", recs, "mod-recs-s"));
+  carregarFila(fila); carregarEdicoesMp(mp); if (admin) carregarLinksMod(links); carregarArtes(artes); carregarRemocoes(rem); recusadosFechados(recs);
 }
 
-// ---------- edições da Memepédia, para quem modera pela patente (a equipe usa a aba Memepédia) ----------
+/** Recusados: ficam fechados e só são buscados quando alguém clica para ver. */
+function recusadosFechados(box) {
+  const id = uid("recs"), area = h("div", { id, hidden: true }); let lido = false;
+  const b = h("button", { class: "b", type: "button", "aria-expanded": "false", "aria-controls": id, on: { click: () => {
+    const abrir = area.hidden; area.hidden = !abrir; b.setAttribute("aria-expanded", String(abrir)); b.textContent = abrir ? "Esconder recusados" : "Ver recusados";
+    if (abrir && !lido) { lido = true; carregarRecusados(area); } } } }, "Ver recusados");
+  trocar(box, b, area);
+}
+
+// ---------- sugestões de link: quem visita manda outro link para o vídeo de um meme (as já decididas ficam em Comunidade → Links sugeridos) ----------
+async function carregarLinksMod(box) {
+  trocar(box, carregando("Carregando as sugestões…")); contaMod(box, 0);
+  const r = await api("GET", "/api/admin/links");
+  if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarLinksMod(box)));
+  const itens = (r.data.items || []).filter((i) => i.status === "pendente"); let faltam = itens.length;
+  const lista = h("ul", { class: "lista mod-grade" }), pintar = () => { contaMod(box, faltam, "pendente", "pendentes"); if (!faltam) trocar(box, vazio("Nenhuma sugestão de link esperando decisão.")); };
+  itens.forEach((i) => {
+    const yt = "https://www.youtube.com/watch?v=" + encodeURIComponent(i.yt), botoes = [];
+    const decidir = async (status) => {
+      botoes.forEach((b) => (b.disabled = true));
+      const d = await api("POST", "/api/admin/links/" + encodeURIComponent(i.id), { status });
+      if (!d.ok) { aviso(msgErro(d), "erro"); botoes.forEach((b) => (b.disabled = false)); return; }
+      aviso(status === "aprovado" ? "Link aprovado: já é o vídeo do meme." : "Sugestão recusada.", "ok");
+      const prox = li.nextElementSibling || li.previousElementSibling; li.remove(); faltam--; pintar();
+      if (prox) { const t = $("h3", prox); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    };
+    botoes.push(h("button", { class: "b ok", type: "button", on: { click: () => decidir("aprovado") } }, "Aprovar"), h("button", { class: "b bad", type: "button", on: { click: () => decidir("recusado") } }, "Recusar"));
+    const li = h("li", { class: "item mod-item mod-link" },
+      h("a", { class: "mod-capa", href: yt, target: "_blank", rel: "noopener noreferrer", "aria-label": "Ver o vídeo sugerido para " + i.meme_id }, h("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(i.yt) + "/mqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer", on: { error: (e) => e.target.remove() } }),
+        h("span", { class: "mod-capa-r" }, "YouTube"), h("span", { class: "mod-capa-a", "aria-hidden": "true" }, "Ver vídeo ↗")),
+      h("div", { class: "item-h" }, h("h3", null, i.meme_id)),
+      h("p", { class: "mini" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · ", h("a", { href: "/meme/" + encodeURIComponent(i.meme_id), target: "_blank", rel: "noopener" }, "ver como está hoje")),
+      h("div", { class: "acts" }, botoes));
+    lista.append(li);
+  });
+  if (itens.length) trocar(box, h("p", { class: "mini" }, "Aprovar troca o vídeo do meme na hora."), lista);
+  pintar();
+}
+
+// ---------- edições da Memepédia esperando decisão (equipe e quem modera pela patente) ----------
 async function carregarEdicoesMp(box) {
   trocar(box, carregando("Carregando as edições…")); contaMod(box, 0);
   const r = await api("GET", "/api/mod/memepedia/pendentes");
@@ -1019,21 +1102,6 @@ function cartaoArte(i, box) {
     h("div", { class: "acts" }, botoes));
 }
 
-const SITUACAO_ENVIO = { aberto: "Aguardando moderação", aprovado: "Aprovado", rejeitado: "Rejeitado", ajuste: "Ajuste pedido", duplicado: "Duplicado" };
-// os envios de quem está logado: a fila acima nunca mostra os próprios (quem envia não vota no próprio envio)
-async function carregarMeusEnvios(box) {
-  trocar(box, carregando("Carregando seus envios…")); contaMod(box, 0);
-  const r = await api("GET", "/api/envios/meus");
-  if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarMeusEnvios(box)));
-  const itens = r.data.itens || [];
-  if (!itens.length) return trocar(box, vazio("Você ainda não enviou nada por esta conta."));
-  contaMod(box, itens.length, "registro", "registros");
-  trocar(box, h("p", { class: "mini" }, "Quem envia não vota no próprio envio: outra pessoa da moderação precisa votar. Por isso estes envios não aparecem na fila acima."),
-    h("ul", { class: "lista mod-meus" }, itens.map((i) => h("li", { class: "item mod-meu" },
-      h("b", { class: "mod-meu-t" }, i.titulo), h("span", { class: "mod-meu-m" }, i.ano + " · " + i.categoria), h("strong", { class: "mod-meu-s mod-st-" + i.status }, SITUACAO_ENVIO[i.status] || i.status),
-      h("div", { class: "mini mod-meu-d" }, "Enviado em ", quando(i.criado_em), i.decidido_em ? " · decidido em " + quando(i.decidido_em) : "", i.motivo ? " · " + i.motivo : "")))));
-}
-
 // mensagens de recusa: toda a equipe lê o que foi escrito (o resto do voto continua secreto até o envio fechar)
 const linhaRecusa = (x) => h("p", { class: "mod-rec" }, h("b", null, x.quem || "moderação"), h("span", { class: "mini" }, " · " + (VOTO_PASSADO[x.voto] || x.voto) + " · " + quando(x.em)), h("span", { class: "mod-rec-t" }, x.motivo || "Sem mensagem."));
 async function carregarRecusados(box) {
@@ -1062,7 +1130,7 @@ async function carregarFila(box) {
     resumo.textContent = votei ? votei + (votei === 1 ? " envio já tem o seu voto e espera os outros." : " envios já têm o seu voto e esperam os outros.") : ""; resumo.hidden = !votei;
     window.dispatchEvent(new CustomEvent("fila-mudou", { detail: faltam }));
   };
-  const nada = () => vazio(votei ? "Você já votou em tudo. Nada esperando o seu voto agora." : "Nenhum envio esperando o seu voto. Seus próprios envios não entram aqui (veja \"Seus envios\" abaixo).");
+  const nada = () => vazio(votei ? "Você já votou em tudo. Nada esperando o seu voto agora." : "Nenhum envio esperando o seu voto. Seus próprios envios não entram aqui (acompanhe em \"Meus envios\", no menu da sua conta no site).");
   const lista = h("ul", { class: "lista mod-grade" });
   // votou: o cartão sai na hora, sem recarregar a fila (o que você escreveu nos outros cartões continua lá)
   const saiu = (li, decidido) => {
@@ -1079,7 +1147,7 @@ async function carregarFila(box) {
 function capaEnvio(i, url) {
   const yt = url && /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(url);
   const rede = !url ? "Sem link" : /tiktok\.com/i.test(url) ? "TikTok" : /instagram\.com/i.test(url) ? "Instagram" : /(?:\/\/|\.)(?:x|twitter)\.com/i.test(url) ? "X (Twitter)" : "Link do vídeo";
-  const src = i.tipo === "imagem" ? (i.imagem ? "/" + i.imagem : null) : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : null;
+  const src = i.imagem ? "/" + i.imagem : i.tipo === "imagem" ? null : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : null;
   const href = i.tipo === "imagem" ? src : url;
   const dentro = [src ? h("img", { src, alt: "", loading: "lazy", referrerpolicy: "no-referrer", on: { error: (e) => e.target.remove() } }) : null,
     h("span", { class: "mod-capa-r" }, i.tipo === "imagem" ? "Imagem" : yt ? "YouTube" : rede), h("span", { class: "mod-capa-a", "aria-hidden": "true" }, i.tipo === "imagem" ? "Ver imagem ↗" : "Ver vídeo ↗")];
@@ -1665,12 +1733,12 @@ function camposMeme(criando, tipo) {
     ...(video ? [
       { n: "_s2", t: "secao", r: "2. O vídeo" },
       { n: "youtube_id", r: "Link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali." },
+      { n: "duracao", r: "", t: "duracaoAuto", de: "youtube_id" },
       { n: "inicio", r: "Começar em (opcional)", t: "tempo", nulo: true, dica: "Ex.: 1:30. Só para YouTube.", meia: true },
       { n: "fim", r: "Terminar em (opcional)", t: "tempo", nulo: true, dica: "Ex.: 1:45. O player para ali, e a barra mostra só o trecho do meme.", meia: true },
       { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
         dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
       { n: "video_corte", r: "Recorte do vídeo do X", t: "recorteX", de: "video_url" },
-      { n: "duracao", r: "Duração do vídeo", t: "tempo", nulo: true, meia: true, dica: "Em tempo: 3:17 ou 1:02:03." },
       { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]],
         dica: "Sim: abre no visual de TikTok, Shorts, Reels ou Kwai da época. Automático: o site descobre." }
     ] : [
@@ -1736,6 +1804,7 @@ async function abrirMeme(m, aoSalvar) {
     valores: criando ? { tipo, status: "publicado", categoria: (tipo === "foto" && cats.includes("Imagens") ? "Imagens" : cats[0]) || "", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
     salvar: async (v) => {
       v.tipo = tipo;
+      if (v.duracao) { v.duracao = await v.duracao; if (v.duracao === undefined && orig) v.duracao = orig.duracao; }
       if (!v.versao_de) v.versao_tipo = "";
       else if (!v.versao_tipo) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { versao_tipo: "escolha o tipo de versão" } } };
       if (tipo === "foto") {
@@ -1743,7 +1812,7 @@ async function abrirMeme(m, aoSalvar) {
         const { id: _i, ...img } = v.imagem; v.midias = [img, ...v.versoes, ...(orig ? orig.midias.filter((x) => x.tipo !== "imagem").map(({ id, ...x }) => x) : [])];
         for (const k of ["youtube_id", "inicio", "fim", "video_url", "duracao"]) v[k] = criando ? undefined : orig && orig[k] != null ? null : undefined;
       }
-      for (const k of ["duracao", "inicio", "fim"]) if (Number.isNaN(v[k])) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { [k]: "use o tempo, como 3:17 ou 1:02:03" } } };
+      for (const k of ["inicio", "fim"]) if (Number.isNaN(v[k])) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { [k]: "use o tempo, como 3:17 ou 1:02:03" } } };
       if (v.fim && v.fim <= (v.inicio || 0)) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { fim: "precisa ser depois do começo" } } };
       // sem selo, mas com palavras que costumam vir em meme preconceituoso: pergunta antes de salvar
       const pistas = !v.cuidado_tipo && (criando || orig.cuidado_tipo == null) && !(orig && orig._semSelo) ? pistasCuidado(v) : [];
@@ -1836,7 +1905,9 @@ function abaMemes(p) {
     h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   [link, ordem].forEach((s) => s.addEventListener("change", filtrar));
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
-  filtrar();
+  const verCaidos = () => videosQueNaoTocam(box, () => { if (location.hash === "#videos-caidos") history.replaceState(null, "", "#memes"); filtrar(); });
+  window.addEventListener("ver-videos-caidos", verCaidos);
+  if (location.hash === "#videos-caidos") verCaidos(); else filtrar();
 }
 
 // ---------- Personalidades e programas ----------
@@ -1954,8 +2025,45 @@ function abaPersonalidades(p) {
   carregarTextos(); if (ehAdmin) carregar();
 }
 
-/** Memes cujo vídeo do YouTube não toca no site (avisos do player e, se pedir, conferência na API do YouTube). */
+/** Memes cujo vídeo não toca no site: avisos do player e dos visitantes (YouTube, X, Instagram, TikTok, Facebook) e, se pedir, conferência na API do YouTube. */
+const NOME_REDE = { youtube: "YouTube", x: "X (Twitter)", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", outra: "site de origem" };
 async function videosQueNaoTocam(box, voltar) {
+  // troca o link sem sair da lista: YouTube vai num campo e as redes em outro; o corte do vídeo antigo não vale para o novo
+  function trocarNaHora(x, li) {
+    const id = uid("vt"), campo = h("input", { id, type: "url", maxLength: 300, autocomplete: "off", placeholder: "Cole o link novo", "aria-describedby": id + "e" });
+    const erro = h("p", { class: "erro", id: id + "e", role: "alert" }), bt = h("button", { class: "b pri", type: "submit" }, "Trocar");
+    const falha = (t) => { erro.textContent = t; campo.setAttribute("aria-invalid", "true"); campo.focus(); };
+    return h("form", { class: "vt-form", novalidate: true, on: { submit: async (e) => {
+      e.preventDefault(); erro.textContent = ""; campo.removeAttribute("aria-invalid");
+      const u = campo.value.trim(); if (!u) return falha("Cole o link do vídeo novo.");
+      if (u === x.url) return falha("Este é o link que não está abrindo. Cole outro.");
+      const rede = /(^|[/.])(x|twitter|instagram|tiktok|facebook)\.com\/|fb\.watch\//i.test(u);
+      bt.disabled = true;
+      const minuto = !rede && /[?&#](t|start)=/i.test(u); // com o minuto no link, o servidor já preenche o começo
+      const r = await api("PATCH", "/api/admin/memes/" + encodeURIComponent(x.id), { youtube_id: rede ? null : u, video_url: rede ? u : null, fim: null, ...(minuto ? {} : { inicio: null }) });
+      bt.disabled = false;
+      if (!r.ok) { const c = (r.data && r.data.campos) || {}; return falha(c.youtube_id || c.video_url || msgErro(r)); }
+      aviso("Link trocado: " + x.titulo + ".", "ok"); sair(li);
+    } } }, h("label", { for: id }, "Link novo de " + x.titulo), h("div", { class: "vt-l" }, campo, bt), erro);
+  }
+  function sair(li) {
+    const viz = li.nextElementSibling || li.previousElementSibling; li.remove();
+    const b = viz ? $("input", viz) : $("h2", box); if (b) b.focus();
+    if (!viz) { const u = $("ul.lista", box); if (u) u.replaceWith(vazio("Nenhum vídeo com problema.")); }
+  }
+  function linha(x) {
+    const li = h("li", { class: "item" + (x.hoje ? " vt-hoje" : "") },
+      h("div", { class: "item-h" }, h("h3", null, x.titulo), x.hoje ? chip("Caiu hoje", "bad") : null, chip(x.motivo, x.rede === "youtube" && !/^pode ser/.test(x.motivo) ? "bad" : "warn")),
+      h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
+        seguro(x.url) ? h("a", { href: seguro(x.url), target: "_blank", rel: "noopener noreferrer" }, "Abrir no " + (NOME_REDE[x.rede] || NOME_REDE.outra) + " ↗") : null));
+    li.append(trocarNaHora(x, li), h("div", { class: "acts" },
+      x.fonte !== "YouTube" ? h("button", { class: "b", type: "button", "aria-label": "Está tocando: " + x.titulo, on: { click: async () => {
+        const r = await api("POST", "/api/admin/videos-bloqueados/tocando", { meme_id: x.id });
+        if (!r.ok && r.status !== 404) return aviso(msgErro(r), "erro"); aviso("Tirado da lista: " + x.titulo + ".", "ok"); sair(li);
+      } } }, "Está tocando") : null,
+      h("button", { class: "b", type: "button", "aria-label": "Editar o meme " + x.titulo, on: { click: () => abrirMeme({ id: x.id }, () => carregar(false)) } }, "Editar o meme")));
+    return li;
+  }
   async function carregar(conferir) {
     trocar(box, carregando(conferir ? "Conferindo todos os vídeos no YouTube…" : "Carregando…"));
     const r = await api("GET", "/api/admin/videos-bloqueados" + (conferir ? "?conferir=1" : ""));
@@ -1963,16 +2071,12 @@ async function videosQueNaoTocam(box, voltar) {
     const it = r.data.itens || [];
     trocar(box, h("div", { class: "sec" },
       h("h2", null, "Vídeos que não tocam no site"),
-      h("p", { class: "mini" }, "O YouTube recusa estes vídeos fora do site dele: removidos, privados, com a incorporação desligada pelo dono ou com restrição de idade. Troque o link por outro upload do mesmo vídeo que toque."),
+      h("p", { class: "mini" }, "Cole o link de outro upload do mesmo vídeo e toque em Trocar. Vídeo só com restrição de idade não entra aqui. No X, Instagram, TikTok e Facebook os avisos vêm dos visitantes: abra o vídeo antes e, se estiver funcionando, toque em Está tocando."),
       r.data.erro ? h("p", { class: "mini aviso-txt", role: "status" }, r.data.erro) : r.data.conferido ? h("p", { class: "mini", role: "status" }, "Conferido agora no YouTube.") : null,
-      h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
+      h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
         h("button", { class: "b", type: "button", on: { click: voltar } }, "Voltar à lista de memes")),
-      it.length ? h("ul", { class: "lista" }, it.map((x) => h("li", { class: "item" },
-        h("div", { class: "item-h" }, h("h3", null, x.titulo), chip(x.motivo, "bad")),
-        h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
-          h("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(x.youtube_id), target: "_blank", rel: "noopener" }, "Abrir no YouTube ↗")),
-        h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme({ id: x.id }, () => carregar(false)) } }, "Trocar o link"))))) : vazio("Nenhum vídeo com problema." + (r.data.conferido ? "" : " Use \"Conferir todos no YouTube\" para checar o acervo inteiro."))));
-    const t = $("h2", box); if (t) { t.tabIndex = -1; t.focus(); }
+      it.length ? h("ul", { class: "lista vt-lista" }, it.map(linha)) : vazio("Nenhum vídeo com problema." + (r.data.conferido ? "" : " Use \"Conferir todos no YouTube\" para checar o acervo inteiro."))));
+    const t = $("h2", box); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); box.scrollIntoView({ block: "start" }); }
   }
   carregar(false);
 }
@@ -2464,6 +2568,10 @@ function listaMemepedia(raiz) {
     h("div", { class: "filtros" }, h("div", { class: "campo larg" }, h("label", { for: idB }, "Buscar meme"), inBusca), h("div", { class: "campo" }, h("label", { for: idF }, "Mostrar"), selF)),
     info, ul, h("div", { class: "pager" }, mais));
 
+  // os números do resumo são atalhos do filtro "Mostrar"; clicar no que já está ligado volta para todos
+  let focar = null;
+  const numero = (f, n, rot, cls) => h("li", { class: cls || null }, h("button", { type: "button", "data-filtro": f, "aria-pressed": String(filtro === f),
+    on: { click: () => { filtro = filtro === f ? "todos" : f; selF.value = filtro; focar = f; carregar(true); } } }, h("b", null, n), rot));
   function desenharResumo(r) {
     const total = r.resumo.campos_total;
     const pct = total ? Math.round(r.resumo.campos_preenchidos / total * 100) : 0;
@@ -2474,10 +2582,9 @@ function listaMemepedia(raiz) {
       h("p", { class: "mp-cobertura" }, h("b", null, r.resumo.campos_preenchidos + " de " + total), " campos com texto aprovado (", total ? Math.round(r.resumo.campos_preenchidos / total * 100) : 0, "%) em ", r.resumo.memes, " memes"),
       barraCobertura(r.resumo.campos_preenchidos, total, "Cobertura da Memepédia"),
       h("ul", { class: "mp-numeros" },
-        h("li", null, h("b", null, r.resumo.sem_nenhum), " sem nenhum texto"),
-        h("li", null, h("b", null, r.resumo.incompletos), " com texto incompleto"),
-        h("li", null, h("b", null, r.resumo.completos), " completos"),
-        h("li", { class: r.resumo.pendentes ? "mp-num-pend" : null }, h("b", null, r.resumo.pendentes), " edições esperando moderação"))));
+        numero("sem", r.resumo.sem_nenhum, " sem nenhum texto"), numero("incompletos", r.resumo.incompletos, " com texto incompleto"), numero("completos", r.resumo.completos, " completos"),
+        numero("pendentes", r.resumo.pendentes, " edições esperando moderação", r.resumo.pendentes ? "mp-num-pend" : null))));
+    if (focar) { const b = $('[data-filtro="' + focar + '"]', resumoEl); if (b) b.focus({ preventScroll: true }); focar = null; }
   }
 
   function cartao(i) {
