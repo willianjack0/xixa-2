@@ -138,7 +138,7 @@ test('um jogo por vez: nada carrega antes de a rolagem chegar; cada aba carrega 
   for(const w of [1280,390]){const p=await pessoa({w,h:800});await rolar(p,300);await p.waitForFunction(()=>window.Jogos);await p.waitForTimeout(500);
     assert.deepEqual(p.req,[]);assert.equal(await p.locator('.jg-abre').count(),0);assert.equal(await p.locator('.jg-s .jg-carga').count(),4,'nenhum jogo montado');
     await p.evaluate(()=>Jogos.ir(0,true,true));await rolar(p);await p.waitForSelector('.jg-abre .logo');assert.equal(await p.locator('.jg-abre p').innerText(),'Carregando…');
-    assert.ok(await p.evaluate(()=>{const a=document.querySelector('.jg-abre'),l=a.querySelector('.logo').getBoundingClientRect(),t=a.querySelector('p').getBoundingClientRect();return t.top>=l.bottom-1}),'texto abaixo do logo');
+    assert.ok(await p.evaluate(()=>{const a=document.querySelector('.jg-abre'),l=a.querySelector('.nuv').getBoundingClientRect(),t=a.querySelector('p').getBoundingClientRect();return t.top>=l.bottom-1}),'texto abaixo da nuvem do logo');
     await p.waitForSelector('.jg-abre',{state:'detached'});assert.deepEqual(p.req,['/api/jogos/juizo']);assert.equal(await p.locator('.jg-s .jg-carga').count(),3);
     await p.locator('.jg-abas button').nth(3).click();await p.waitForSelector('.jg-abre');await p.waitForSelector('.jg-abre',{state:'detached'});assert.deepEqual(p.req,['/api/jogos/juizo','/api/jogos/copa']);assert.equal(await p.locator('.jg-s .jg-carga').count(),2);
     await p.locator('.jg-abas button').nth(0).click();await p.waitForTimeout(200);assert.equal(await p.locator('.jg-abre').count(),0,'voltar não carrega de novo');assert.equal(p.req.length,2);
