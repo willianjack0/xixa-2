@@ -218,6 +218,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       refs[c.n] = { entrada, erro, ler };
       const info = c.info ? c.info(id) : null;
       const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
+      if (c.so) ligarDepois.push(() => { const t = refs.tipo.entrada, ver = () => { bloco.hidden = t.value !== c.so; }; t.addEventListener("change", ver); ver(); });
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
@@ -421,7 +422,7 @@ function campoVersoes(v0, id, desc) {
   return { el: h("div", { id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc, tabindex: "-1" }, lista, solta, estado), ler: () => linhas().map((l) => l.ler()) };
 }
 
-/** Redes sociais oficiais (redes-sociais.js): uma linha por rede, com a rede, o link, subir e tirar. Só aparece quando o tipo é pessoa. ler() = [{ rede, url }]. */
+/** Redes sociais oficiais (redes-sociais.js): uma linha por rede, com a rede, o link, subir e tirar. Personagem não tem. ler() = [{ rede, url }]. */
 function campoRedes(v0, id, desc, refTipo) {
   const lista = h("ul", { class: "rd-lista" }), opcoes = h("div", { class: "rd-ops" }), k = uid("rd"), estado = h("p", { class: "mini", role: "status" });
   const svg = (rede) => { const s = h("span", { class: "rd-ic", "aria-hidden": "true" }); s.innerHTML = Redes.icone(rede); s.style.setProperty("--c", Redes.LISTA[rede].cor); return s; };
@@ -458,7 +459,7 @@ function campoRedes(v0, id, desc, refTipo) {
   const el = h("div", { class: "rd", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc, tabindex: "-1" }, lista,
     h("div", { class: "rd-mais" }, h("label", { for: k }, "Adicionar: cole o link do perfil"), h("div", { class: "linha-link" }, colar, h("button", { class: "b peq", type: "button", on: { click: usar } }, "Adicionar")), estado,
       h("p", { class: "mini" }, "Ou escolha a rede:"), opcoes));
-  const ligar = () => { const t = refTipo().entrada, ver = () => { el.closest(".campo").hidden = t.value !== "pessoa"; }; t.addEventListener("change", ver); ver(); };
+  const ligar = () => { const t = refTipo().entrada, ver = () => { el.closest(".campo").hidden = t.value === "personagem"; }; t.addEventListener("change", ver); ver(); };
   // linha sem link não é gravada; link colado sem clicar em Adicionar entra junto
   return { el, ligar, ler: () => { if (Redes.reconhecer(colar.value)) usar(); return linhas().map((l) => l.ler()).filter((r) => r.url); } };
 }
@@ -1964,7 +1965,8 @@ function abaPersonalidades(p) {
       { n: "foto", r: "Foto da pessoa ou logo do programa", t: "foto" },
       { n: "foto_ajuste", r: "Encaixe na moldura", t: "encaixe", de: "foto", dica: "Arraste a foto para posicionar e use a barra para aumentar ou diminuir. É assim que ela aparece na página." },
       { n: "foto_credito_por", r: "Fonte da imagem: quem (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "foto_credito_url", r: "Fonte da imagem: link (opcional)", t: "texto", nulo: true, max: 500, meia: true },
-      { n: "redes", r: "Redes sociais oficiais (opcional)", t: "redes", de: "tipo", dica: "Aparecem embaixo da foto, nesta ordem. Só perfil oficial da pessoa." },
+      { n: "redes", r: "Redes sociais oficiais (opcional)", t: "redes", de: "tipo", dica: "Aparecem embaixo da foto, nesta ordem. Só perfil oficial da pessoa ou do programa." },
+      { n: "faleceu_em", r: "Data do falecimento (opcional)", t: "data", so: "pessoa", dica: "Só para quem já morreu: a página mostra “Em memória” com a data embaixo do nome." },
       { n: "descricao", r: "Resumo (opcional)", t: "area", nulo: true, max: 600, rows: 3, dica: "Aparece na página enquanto ninguém escreve a primeira seção." },
       { n: "termos", r: "Nomes que entram sozinhos", t: "lista", dica: "Separados por vírgula. Todo meme com um deles no título entra na página. Vazio: usa o nome." },
       { n: "excluir", r: "Nomes parecidos que não são (opcional)", t: "lista", dica: "Separados por vírgula. Ex.: para Silvio Santos, “silvio santos do ceará”." }],

@@ -30,7 +30,7 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
 const MEMES = new Function(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";return MEMES")();
 const [A, B, ...RESTO] = MEMES.filter((m) => m.y > 2003).slice(0, 12).map((m) => m.id);
 const P = (id, nome, tipo, memes, o = {}) => ({ id, nome, tipo, termos: [nome.toLowerCase()], excluir: [], descricao: null, foto: null, foto_credito_por: null, foto_credito_url: null, memes, ...o });
-const PERS = { itens: [P("fulana", "Fulana", "pessoa", [A, B, ...RESTO], { foto: "avatar-ns.png", redes: [{ rede: "kick", url: "https://kick.com/fulana" }, { rede: "youtube", url: "https://www.youtube.com/@fulana" }, { rede: "twitch", url: "javascript:alert(1)" }] }), P("tevele", "Tevelê", "programa", [B], { redes: [{ rede: "kick", url: "https://kick.com/tevele" }] }), P("vazia", "Vazia", "pessoa", [])],
+const PERS = { itens: [P("fulana", "Fulana", "pessoa", [A, B, ...RESTO], { foto: "avatar-ns.png", redes: [{ rede: "kick", url: "https://kick.com/fulana" }, { rede: "youtube", url: "https://www.youtube.com/@fulana" }, { rede: "twitch", url: "javascript:alert(1)" }] }), P("tevele", "Tevelê", "programa", [B], { redes: [{ rede: "kick", url: "https://kick.com/tevele" }] }), P("vazia", "Vazia", "pessoa", [], { faleceu_em: "2009-12-09" }), P("tufao", "Tufão", "personagem", [], { faleceu_em: "2009-12-09", redes: [{ rede: "kick", url: "https://kick.com/tufao" }] })],
   verbetes: Object.fromEntries([A, B, ...RESTO].map((m) => [m, "fulana"])) };
 async function abrir(url, { largura = 1280, tema = "light", papel = "usuario" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 850 }, serviceWorkers: "block", colorScheme: tema });
@@ -154,11 +154,21 @@ test("Memepédia: \"Enviar meme de\" abre o envio por cima da própria página, 
   }
 });
 
-test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link trocado, muda a ordem e tira; programa não tem", opts, async () => {
+test("Memepédia: programa mostra as redes; pessoa falecida mostra \"Em memória\" com a data; personagem não mostra nada disso", opts, async () => {
+  for (const [id, redes, mem] of [["tevele", ["https://kick.com/tevele"], null], ["vazia", [], "Em memóriaFaleceu em 9 de dezembro de 2009"], ["fulana", ["https://kick.com/fulana", "https://www.youtube.com/@fulana"], null], ["tufao", [], null]]) {
+    const { ctx, page, erros } = await abrir("/memepedia.html#" + id); await page.waitForSelector(".wk-pbox");
+    assert.deepStrictEqual(await page.$$eval(".wk-redes a", (l) => l.map((a) => a.href)), redes, id);
+    assert.strictEqual(await page.locator(".wk-mem").count() ? await page.textContent(".wk-mem") : null, mem, id); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
+test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link trocado, muda a ordem e tira; programa também tem, personagem não", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
   await page.fill(".filtros input[type=search]", "tevele"); await page.click(".ps-item button:text-is('Cadastro')");
-  assert.strictEqual(await page.isVisible("dialog .rd"), false, "programa não tem redes");
-  await page.selectOption("dialog select >> nth=0", "pessoa"); assert.strictEqual(await page.isVisible("dialog .rd"), true);
+  const DATA = "dialog input[type=date]", ve = async () => [await page.isVisible("dialog .rd"), await page.isVisible(DATA)];
+  assert.deepStrictEqual(await ve(), [true, false], "programa tem redes e não tem data de falecimento");
+  await page.selectOption("dialog select >> nth=0", "personagem"); assert.deepStrictEqual(await ve(), [false, false]);
+  await page.selectOption("dialog select >> nth=0", "pessoa"); assert.deepStrictEqual(await ve(), [true, true]);
   await page.click("dialog footer .b >> nth=0");
   await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Cadastro')");
   const L = "dialog .rd-lista li"; assert.strictEqual(await page.locator(L).count(), 3);
@@ -220,7 +230,7 @@ test("logo de programa: moldura 16:9 em todo lugar; o que não é 16:9 ganha a i
 test("painel: cadastro (adicionar, memes, excluir) e revisão de textos; moderador só revisa", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
   await page.waitForSelector(".ps-item");
-  assert.strictEqual(await page.locator(".ps-item").count(), 3);
+  assert.strictEqual(await page.locator(".ps-item").count(), 4);
   await page.click(".filtros >> text=Adicionar");
   await page.fill("dialog input[type=text]", "Novo Programa"); await page.selectOption("dialog select", "programa"); await page.click("dialog button[type=submit]");
   await page.waitForFunction(() => !document.querySelector("dialog[open]"));

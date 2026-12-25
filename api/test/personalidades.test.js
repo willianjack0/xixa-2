@@ -33,7 +33,7 @@ test('redes sociais: só o site da rede escolhida, com perfil, em https e sem re
   assert.deepEqual(Object.fromEntries(Object.entries(LISTA).map(([k, x]) => [k, { nome: x.nome, hosts: x.hosts }])), SITES_DAS_REDES);
 });
 
-const skip = semBanco();
+const skip = semBanco(), FALECIDAS = { clodovil: '2009-03-17', 'silvio-santos': '2024-08-17', 'rita-lee': '2023-05-08' };
 let db, s, autor, mod1, mod2;
 const como = (a) => ({ headers: { 'X-Test-User': a } });
 const q = async (sql, v = []) => (await db.pool.query(sql, v)).rows;
@@ -54,6 +54,11 @@ after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 const lista = async () => (await s.get('/api/personalidades')).json;
 const achar = async (id) => (await lista()).itens.find((p) => p.id === id);
 const admin = (m, c, corpo) => (m === 'get' ? s.get(c, como('chefe')) : m === 'del' ? s.del(c, como('chefe')) : s[m](c, corpo, como('chefe')));
+
+test('falecimento da 090: a data entra em quem é pessoa e em mais ninguém', { skip }, async () => {
+  const { itens } = await lista(); for (const [id, dia] of Object.entries(FALECIDAS)) assert.equal(itens.find((p) => p.id === id)?.faleceu_em ?? dia, dia, id);
+  assert.ok(itens.filter((p) => p.faleceu_em).length >= 5); assert.equal(itens.find((p) => p.id === 'patixa')?.faleceu_em ?? null, null, 'a "morte" de 2025 foi brincadeira dela');
+});
 
 test('cadastro inicial: os nomes pedidos já vêm e os memes do acervo entram sozinhos', { skip }, async () => {
   const d = await lista();
@@ -83,6 +88,10 @@ test('painel: só admin; cria, edita, recusa nome repetido, põe e tira meme e e
   assert.equal(ed.status, 200); assert.equal((await achar(id)).foto, 'midias/meme-abcdef012345.webp');
   assert.ok((await buscarCaminhosReferenciados(db.pool)).has('midias/meme-abcdef012345.webp'), 'a limpeza do armazenamento não apaga a foto');
   assert.deepEqual((await achar(id)).redes, []);
+  const morte = (v) => admin('patch', '/api/admin/personalidades/' + id, { faleceu_em: v });
+  assert.equal((await achar(id)).faleceu_em, null); assert.equal((await morte('2009-12-09')).status, 200); assert.equal((await achar(id)).faleceu_em, '2009-12-09', 'sem escorregar um dia');
+  for (const v of ['2009-02-30', '09/12/2009', '2999-01-01', 5, {}]) assert.equal((await morte(v)).status, 422, String(v));
+  assert.equal((await morte(null)).status, 200); assert.equal((await achar(id)).faleceu_em, null);
   const aj = { x: -12.5, y: 8, z: 2.4 }, foto = async () => (await achar(id)).foto_ajuste;
   assert.equal(await foto(), null); assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { foto_ajuste: aj })).status, 200); assert.deepEqual(await foto(), aj, 'encaixe da foto');
   for (const x of [{ x: 0, y: 0 }, { x: 0, y: 0, z: 0 }, { x: '1', y: 0, z: 1 }, 'x']) assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { foto_ajuste: x })).status, 422);
