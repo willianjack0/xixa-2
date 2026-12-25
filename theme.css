@@ -347,10 +347,10 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .rays{position:absolute;z-index:-1;pointer-events:none;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;left:50%;top:420px;color:var(--ray-c);
   animation:raysSpin 120s linear infinite;will-change:transform}
 @keyframes raysSpin{to{transform:rotate(360deg)}}
-html.leve .rays{animation-play-state:paused} /* aparelho fraco (common.js mede a fluidez): os raios ficam parados onde estavam */
+html.leve :is(.hj-corpo,.hero .sun)::before,html.leve :is(.rays,.ceu .cm,.ceu-lista .canto,.ceu-lista .passaros,.ft-inferno .brasa,.limiar .brasa,.hero .sun picture){animation-play-state:paused!important} /* aparelho fraco (common.js mede a fluidez): os enfeites ficam parados onde estavam */
 :root,:root[data-theme="light"]{--ray-c:#25aae324}
 :root[data-theme="dark"]{--ray-c:#4fc3f42e}
-@media(max-width:760px){.rays{width:1700px;height:1700px;margin:-850px 0 0 -850px}}
+@media(max-width:760px){.rays{width:1700px;height:1700px;margin:-850px 0 0 -850px;animation:none;will-change:auto}} /* no celular ficam parados: girar um desenho de 1700px (5100 na tela do iPhone) travava a rolagem */
 @media(prefers-reduced-motion:reduce){.rays{animation:none}}
 @keyframes bob{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
 
@@ -1098,6 +1098,8 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .ala .ft-inferno::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
 .ala .ft-inferno.perto .fogo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4030300 6%,#e40303 20%,#ff8c00 28%,#ffed00 40%,#00a33a 56%,#2f62e0 75%,#a03ad0 92%);mix-blend-mode:hue;-webkit-mask:url(/tema/fogo-hd-cel.webp) 100% 100%/100% auto no-repeat;mask:url(/tema/fogo-hd-cel.webp) 100% 100%/100% auto no-repeat}
 @media(max-width:760px){.ft-inferno .cav{width:300px;height:245px}.ft-inferno .fogo{width:460px;max-width:118vw;height:162px}.ft-inferno .brasa:nth-of-type(n+8){display:none}}
+/* celular: sem máscara em cima do fogo animado (ela era refeita a cada quadro; o degradê da esquerda já vem no desenho) e clarão parado */
+@media(max-width:760px){.ft-inferno::before{animation:none}.ft-inferno .fogo{-webkit-mask:none;mask:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo-celular.webp)}.ala .ft-inferno.perto .fogo::after{-webkit-mask-image:url(/tema/fogo-celular.webp);mask-image:url(/tema/fogo-celular.webp)}.ft-inferno.fora :is(.fogo,.brasa),html.leve .ft-inferno .brasa{display:none}}
 @media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo-hd-parado.webp)}.ala .ft-inferno.perto .fogo::after{-webkit-mask-image:url(/tema/fogo-hd-parado.webp);mask-image:url(/tema/fogo-hd-parado.webp)}}
 
 /* voltar ao topo */

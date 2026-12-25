@@ -63,6 +63,7 @@ test("sw.js não guarda nada: só troca o erro de falta de internet por um aviso
   const s = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.doesNotMatch(s, /caches/);
   assert.match(s, /mode!=="navigate"/);
+  assert.match(s, /navigationPreload/); assert.match(s, /preloadResponse/); // a página não espera o sw.js acordar
 });
 
 test("iPhone: o convite espera o 3º dia de visita, ensina os passos e, fechado, volta só depois de 30 dias", opts, async () => {
