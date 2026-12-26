@@ -1141,7 +1141,9 @@ i.psh:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-rad
 /* ---------- versões de um meme de imagem (viewer.js, montarVersoes) ---------- */
 .vs-cx{position:relative;overflow:hidden;max-width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.vw-win img.vs-base{visibility:hidden}.fks .vs-cx{width:fit-content}.whc .vs-cx{border-radius:4px}
 .vs-tr{position:absolute;inset:0;display:flex}.vs-tr.vs-anim{transition:transform .3s ease}
-.vs-sl{flex:0 0 100%;height:100%;display:grid;place-items:center;overflow:hidden}.vw-win .vs-sl img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none}
+.vs-sl{flex:0 0 100%;height:100%;display:grid;place-items:center;overflow:hidden}.vs-sl{position:relative}.vw-win .vs-sl img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;pointer-events:none}
+/* o quadro acompanha o formato da versão que está na tela (ajustarQuadro, viewer.js) */
+.vs-cx.vs-fmt{transition:height .25s ease}@media(prefers-reduced-motion:reduce){.vs-cx.vs-fmt{transition:none}}
 .pinterest .pni{align-content:center}.pni .vs-cx{width:100%;border-radius:32px 0 0 32px}@media(max-width:900px){.pni .vs-cx{border-radius:20px 20px 0 0}}
 .vs-seta{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#fffffff0;color:#1b1b1b;box-shadow:0 2px 8px #0006;cursor:pointer}
 .vs-seta[hidden]{display:none}.vs-seta svg{width:19px;height:19px}.vs-seta.e{left:10px}.vs-seta.d{right:10px}
