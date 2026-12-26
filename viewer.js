@@ -403,10 +403,18 @@ function montarVersoes(el,m,q,ini){ // ini: já abrir nesta versão (página do 
   poe(barra);
   const ok=el.querySelector(".okn");if(ok&&k==="orkut")[["[data-vs-ant]",-1],["[data-vs-prox]",1]].forEach(([s,d])=>{const a=ok.querySelector(s),b=um(`<button type="button">${a.innerHTML}</button>`);b.dataset.d=d;a.replaceWith(b);b.onclick=()=>vai(d,true)});
   const bn=barra.querySelector("b"),bp=barra.querySelector("small");
+  // o quadro muda de altura junto com a versão: a imagem aparece inteira, do formato que ela for (em pé, quadrada ou deitada).
+  // Nunca passa do tamanho que cabe na janela; aí a imagem fica inteira, com folga dos lados
+  function ajustarQuadro(){
+    const g=trilho.children[at].firstElementChild,W=caixa.clientWidth;
+    if(!at||!carr){caixa.style.height="";return}
+    if(!g.naturalWidth||!W){g.onload=ajustarQuadro;return}
+    const teto=parseFloat(getComputedStyle(im).maxHeight)||Math.min(460,innerHeight*.52);
+    caixa.classList.add("vs-fmt");caixa.style.height=Math.round(Math.max(120,Math.min(W*g.naturalHeight/g.naturalWidth,Math.max(teto,caixa.querySelector(".vs-base").offsetHeight))))+"px"}
   function pinta(anima){
     {trilho.classList.toggle("vs-anim",!!anima);trilho.style.transform=`translateX(${-100*at}%)`;
       [at-1,at,at+1].forEach(i=>{const g=trilho.children[i]&&trilho.children[i].firstElementChild;if(g&&!g.getAttribute("src"))g.src=g.dataset.src});
-      [...trilho.children].forEach((s,i)=>s.toggleAttribute("inert",i!==at))}
+      [...trilho.children].forEach((s,i)=>s.toggleAttribute("inert",i!==at));ajustarQuadro()}
     if(mos){ // mosaico do Tumblr: a escolhida em cima, no quadro da foto, e as outras embaixo (até 9; o resto fica no "Ver todas")
       const pt=V.map((_,i)=>i).filter(i=>i!==at).slice(0,9),n=pt.length,dois=n===1?1:n%3===1?4:n%3===2?2:0;
       mos.innerHTML=pt.map((i,j)=>`<button type="button" data-vs="${i}" class="${n===1?"g":j<dois?"m":"p"}"><img src="${src(i)}" alt="" referrerpolicy="no-referrer" decoding="async"><span>${nome(i)}</span></button>`).join("")}
