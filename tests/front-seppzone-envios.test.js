@@ -100,7 +100,7 @@ test("ranking: insígnia 'Moderador' só em quem é moderador e 'Admin' só em a
   assert.deepStrictEqual(linhas.map((l) => [l.nome, l.cargo, l.adm]), [["ModeradoraMaria", "Moderador", false], ["ChefeAdmin", "Admin", true], ["Zeca", null, false]]);
   // passar o mouse mostra o cargo, inteiro na tela, também na primeira linha
   for (const [i, t] of [[0, "Moderador"], [1, "Admin"]]) { await page.locator(".rkx .cargo").nth(i).hover(); const b = await page.$eval(".cargo-dica", (e) => { const r = e.getBoundingClientRect(); return { t: e.textContent, ok: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && document.querySelectorAll(".cargo-dica").length === 1 }; }); assert.deepStrictEqual(b, { t, ok: true }); }
-  await page.mouse.move(5, 5); assert.strictEqual(await page.$(".cargo-dica"), null, "some ao sair");
+  await page.mouse.move(5, 5); assert.strictEqual(!!(await page.$(".cargo-dica")), false, "some ao sair");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

@@ -63,6 +63,7 @@ test("sw.js não guarda nada: só troca o erro de falta de internet por um aviso
   const s = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.doesNotMatch(s, /caches/);
   assert.match(s, /mode!=="navigate"/);
+  assert.match(s, /navigationPreload/); assert.match(s, /preloadResponse/); // a página não espera o sw.js acordar
 });
 
 test("iPhone: o convite espera o 3º dia de visita, ensina os passos e, fechado, volta só depois de 30 dias", opts, async () => {
@@ -75,9 +76,9 @@ test("iPhone: o convite espera o 3º dia de visita, ensina os passos e, fechado,
     await p.evaluate(() => setInterval(() => document.querySelector("#ecooff")?.remove(), 50));
     await p.waitForSelector(".apc", { timeout: 25000 });
     assert.match(await p.textContent(".apc"), /Compartilhar[\s\S]*Adicionar à Tela de Início[\s\S]*Abrir como App da Web/);
-    assert.strictEqual(await p.$(".apc-ir"), null, "no iPhone não existe botão que instala");
+    assert.strictEqual(!!(await p.$(".apc-ir")), false, "no iPhone não existe botão que instala");
     await p.click(".apc-x");
-    assert.strictEqual(await p.$(".apc"), null);
+    assert.strictEqual(!!(await p.$(".apc")), false);
     const v = await p.evaluate(() => JSON.parse(localStorage.ns_app));
     assert.strictEqual(v.fechou, 1);
     assert.ok((Date.parse(v.ate) - Date.now()) / 864e5 > 28);
@@ -117,7 +118,7 @@ test("Zapeando: tela cheia só no app; cobre a tela, não recarrega o vídeo e, 
     await p.evaluate(() => [...document.querySelectorAll("#jogos [role=tab]")].find((x) => /Zapeando/.test(x.textContent + x.ariaLabel)).click());
     await p.waitForSelector(".jg-tv .jg-rc");
   };
-  await abrir({}, async (p) => { await zap(p); assert.strictEqual(await p.$(".jg-exp"), null, "no navegador não tem o botão"); });
+  await abrir({}, async (p) => { await zap(p); assert.strictEqual(!!(await p.$(".jg-exp")), false, "no navegador não tem o botão"); });
   for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 667, height: 375 }]) await abrir({ app: true, vp }, async (p) => {
     await zap(p);
     await p.evaluate(() => { const f = document.createElement("iframe"); f.className = "prova"; document.querySelector(".jg-tela").prepend(f); });

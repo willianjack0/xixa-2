@@ -31,13 +31,14 @@ async function abrir(url = "/index.html", { w = 1280, tema = "light" } = {}) {
 }
 const form = async (page, ano) => { await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true); await page.evaluate((a) => openSubmit(a), ano); await page.waitForSelector("#modal.open #sU"); };
 const aberto = (page) => page.evaluate(() => document.getElementById("modal").classList.contains("open"));
+// nunca comparar o elemento do Playwright direto com null: se a comparação falha, o Node tenta imprimir o objeto inteiro, enche a memória e derruba a máquina do CI
 const X = "#box .xclose", CANCELAR = '.env-acts button:has-text("Cancelar")';
 
 for (const [w, tema] of [[1280, "light"], [360, "dark"]]) test(`envio ${w}px ${tema}: clicar fora nunca fecha; X, Cancelar e Esc perguntam quando há algo preenchido`, opts, async () => {
   const { ctx, page, erros } = await abrir("/index.html", { w, tema }); await form(page);
   const fora = () => page.evaluate(() => document.getElementById("modal").click());
   await fora(); assert.ok(await aberto(page), "vazio: clicar fora não fecha");
-  await page.fill("#sN", "Meme quase pronto"); await fora(); assert.ok(await aberto(page)); assert.strictEqual(await page.$("#envSair"), null, "clicar fora nem pergunta");
+  await page.fill("#sN", "Meme quase pronto"); await fora(); assert.ok(await aberto(page)); assert.strictEqual(!!(await page.$("#envSair")), false, "clicar fora nem pergunta");
   for (const sair of [() => page.click(X), () => page.click(CANCELAR), async () => { await page.focus(X); await page.keyboard.press("Escape"); }]) {
     await sair(); await page.waitForSelector("#envSair[open]"); assert.match(await page.textContent("#envSair"), /Sair sem enviar o meme\?/); assert.strictEqual(await page.evaluate(() => document.activeElement.hasAttribute("data-fica")), true);
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${w}.png` });
@@ -45,20 +46,20 @@ for (const [w, tema] of [[1280, "light"], [360, "dark"]]) test(`envio ${w}px ${t
   }
   await page.click(CANCELAR); await page.waitForSelector("#envSair[open]"); await page.keyboard.press("Escape"); await page.waitForSelector("#envSair", { state: "detached" }); assert.ok(await aberto(page), "Esc na pergunta = continuar");
   const alt = await (async () => { await page.click(X); await page.waitForSelector("#envSair[open]"); return page.$$eval("#envSair button", (l) => l.map((b) => b.getBoundingClientRect().height)); })(); assert.ok(Math.min(...alt) >= 44);
-  await page.click("[data-sai]"); assert.strictEqual(await aberto(page), false); assert.strictEqual(await page.$("#envSair"), null);
+  await page.click("[data-sai]"); assert.strictEqual(await aberto(page), false); await page.waitForSelector("#envSair", { state: "detached" });
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
 test("envio sem nada preenchido fecha direto (o ano que já vem da página não conta); qualquer campo faz perguntar", opts, async () => {
   const { ctx, page, erros } = await abrir();
-  for (const ano of [undefined, 2012]) { await form(page, ano); await page.click(X); assert.strictEqual(await aberto(page), false); assert.strictEqual(await page.$("#envSair"), null); }
+  for (const ano of [undefined, 2012]) { await form(page, ano); await page.click(X); assert.strictEqual(await aberto(page), false); assert.strictEqual(!!(await page.$("#envSair")), false); }
   await form(page); await page.check('input[name=sT][value="imagem"]', { force: true }); await page.click(CANCELAR); assert.strictEqual(await aberto(page), false, "só trocar para Imagem não é preencher");
   const campos = { link: () => page.fill("#sU", "https://youtu.be/AAAAAAAAAAA"), ano: () => page.selectOption("#sY", "2015"), contexto: () => page.fill("#sD", "história"), selo: () => page.selectOption("#sS", { index: 1 }), categoria: () => page.check("#sC input >> nth=0", { force: true }),
     imagem: () => page.evaluate(() => { ENV_IMG = { caminho: "midias/envio-0123456789ab.webp" }; }), apagou: async () => { await page.fill("#sN", "x"); await page.fill("#sN", ""); } };
   for (const [k, f] of Object.entries(campos)) { if (k === "categoria" && !(await page.evaluate(() => !!document.querySelector("#sC input")))) continue;
     await form(page); await f(); await page.click(X); assert.strictEqual(await page.$$eval("#envSair", (l) => l.length), k === "apagou" ? 0 : 1, k); if (k !== "apagou") await page.click("[data-sai]"); assert.strictEqual(await aberto(page), false, k); }
   // enviou com sucesso: fecha sem perguntar
-  await form(page); await page.fill("#sU", "https://youtu.be/AAAAAAAAAAA"); await page.fill("#sN", "Meme pronto"); await page.selectOption("#sY", "2015"); await page.click("#sGo"); await page.waitForFunction(() => !document.getElementById("modal").classList.contains("open")); assert.strictEqual(await page.$("#envSair"), null);
+  await form(page); await page.fill("#sU", "https://youtu.be/AAAAAAAAAAA"); await page.fill("#sN", "Meme pronto"); await page.selectOption("#sY", "2015"); await page.click("#sGo"); await page.waitForFunction(() => !document.getElementById("modal").classList.contains("open")); assert.strictEqual(!!(await page.$("#envSair")), false);
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 

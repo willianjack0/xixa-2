@@ -815,7 +815,7 @@ test("duração do vídeo: sem campo para digitar; o painel lê do YouTube, most
   await irPara(page, "Memes"); await page.waitForSelector("#p-memes .item");
   await novo("com-duracao", "https://www.youtube.com/watch?v=AAAAAAAAAAA&t=5s");
   await page.waitForFunction(() => /Duração do vídeo: 3:17 \(automática\)/.test(document.querySelector("dialog").textContent));
-  assert.strictEqual(await page.$('iframe[title="Lendo a duração do vídeo"]'), null, "o vídeo fecha depois de ler");
+  assert.strictEqual(!!(await page.$('iframe[title="Lendo a duração do vídeo"]')), false, "o vídeo fecha depois de ler");
   assert.strictEqual((await criar()).duracao, 197);
   // salvar logo depois de colar: espera a leitura
   await novo("rapido", "https://youtu.be/BBBBBBBBBBB"); assert.strictEqual((await criar()).duracao, 60);

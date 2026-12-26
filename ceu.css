@@ -123,4 +123,7 @@ body.home:has(main .facts) .nsft2{margin-top:0}
 body.home main:has(.facts){padding-bottom:44px}
 @media(max-width:1099px){body.home main:has(.facts){padding-bottom:104px}}
 @media(max-width:760px){.meio .noite{display:none}.limiar .brasa:nth-of-type(n+9){display:none}}
+/* celular: cada camada que anda é uma imagem enorme guardada na memória de vídeo. Só as duas da frente andam (nas de trás quase não se notava); fora da tela somem */
+@media(max-width:760px){.ceu :is(.soltas,.longe){animation:none;will-change:auto}.ceu.fora .cm,.limiar.fora :is(.rochas,.brasa){visibility:hidden}
+.limiar .rochas::before,.limiar .rochas::after{animation:none}.limiar .rochas::before{opacity:.55}.limiar .rochas::after{opacity:.6}.ceu-lista :is(.canto,.passaros){animation:none}}
 @media(prefers-reduced-motion:reduce){.ceu .cm,.ceu .pisca,.ceu .rays,.limiar .rochas::before,.limiar .rochas::after{animation:none}.limiar .rochas::before,.limiar .rochas::after{opacity:.5}}
