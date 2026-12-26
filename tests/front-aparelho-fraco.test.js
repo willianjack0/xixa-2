@@ -51,11 +51,11 @@ test("menos movimento: o lugar do menu sai na hora e os raios nascem atrás do l
     assert.ok(Math.abs(r.quer - r.top) < 2, `${url}: raios em ${r.top}, logo em ${r.quer}`); await ctx.close();
   }
 });
-test("celular: raios, nuvens de trás e lava parados; no computador continuam andando", opts, async () => {
+test("celular: sem nuvens soltas; raios, nuvens de trás e lava parados; no computador continuam andando", opts, async () => {
   for (const [w, parado] of [[390, true], [1280, false]]) {
     const { ctx, page } = await abrir("/index.html", { w }); await page.waitForSelector(".ceu .cm.frente", { state: "attached" });
-    const r = await page.evaluate(() => { const n = (s, p) => getComputedStyle(document.querySelector(s), p).animationName; return { rays: n(".rays"), soltas: n(".cm.soltas"), longe: n(".cm.longe"), lava: n(".limiar .rochas.e", "::after"), camada: getComputedStyle(document.querySelector(".rays")).willChange, perto: n(".cm.perto"), frente: n(".cm.frente") }; });
-    assert.deepStrictEqual(r, { rays: parado ? "none" : "raysSpin", soltas: parado ? "none" : "ceuAnda", longe: parado ? "none" : "ceuAnda", lava: parado ? "none" : "ceuLava", camada: parado ? "auto" : "transform", perto: "ceuAnda", frente: "ceuAnda" }, `${w}px`);
+    const r = await page.evaluate(() => { const n = (s, p) => getComputedStyle(document.querySelector(s), p).animationName; return { rays: n(".rays"), soltas: getComputedStyle(document.querySelector(".cm.soltas")).display, longe: n(".cm.longe"), lava: n(".limiar .rochas.e", "::after"), camada: getComputedStyle(document.querySelector(".rays")).willChange, perto: n(".cm.perto"), frente: n(".cm.frente") }; });
+    assert.deepStrictEqual(r, { rays: parado ? "none" : "raysSpin", soltas: parado ? "none" : "block", longe: parado ? "none" : "ceuAnda", lava: parado ? "none" : "ceuLava", camada: parado ? "auto" : "transform", perto: "ceuAnda", frente: "ceuAnda" }, `${w}px`);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForSelector(".ft-inferno.perto:not(.fora)", { state: "attached" });
     await page.waitForFunction(() => document.querySelector(".ceu").classList.contains("fora"));
     const f = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".ft-inferno .fogo")); return [/fogo-celular\.webp/.test(c.backgroundImage), (c.maskImage || c.webkitMaskImage) === "none", getComputedStyle(document.querySelector(".cm.frente")).visibility === "hidden"]; });
