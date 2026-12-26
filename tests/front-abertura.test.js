@@ -109,6 +109,7 @@ test("celular, claro e escuro: logo e auréola cabem na tela e a página não ga
     const r = await page.evaluate(() => { const l = document.querySelector("#abre .logo").getBoundingClientRect(), a = document.querySelector("#abre .pulso").getBoundingClientRect(); return { l: l.left, r: l.right, topo: a.top, sw: document.documentElement.scrollWidth, ...(() => { const n = document.querySelector("#abre .nuv").getBoundingClientRect(); return { nl: n.left, nr: n.right, ny: n.top < l.top && n.bottom > l.bottom }; })(), chao: getComputedStyle(document.querySelector("#abre .chao:not(.tras)")).backgroundImage, raios: getComputedStyle(document.querySelector("#abre .raios")).animationName, ceu: getComputedStyle(document.getElementById("abre")).backgroundImage }; });
     assert.ok(r.nl >= 0 && r.nr <= 360 && r.ny, "a nuvem envolve o logo e cabe na tela"); assert.strictEqual(r.raios, "none", "no celular os raios não giram");
     assert.ok(r.chao.includes(tema === "dark" ? "nuvem-frente-escuro" : "nuvem-frente-claro"), "nuvens do chão do tema");
+    assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll("#abre .chao")].map((e) => getComputedStyle(e).opacity)), ["1", "1"], "nuvens sem transparência: os raios não aparecem através delas");
     assert.ok(r.l >= 0 && r.r <= 360 && r.r - r.l > 240 && r.topo > 0, JSON.stringify(r)); assert.ok(r.sw <= 361); ceu.push(r.ceu); assert.deepStrictEqual(erros, []); await ctx.close();
   }
   assert.notStrictEqual(ceu[0], ceu[1]);

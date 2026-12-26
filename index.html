@@ -59,7 +59,7 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 @media(max-width:760px){:is(#abre,.jg-abre) .raios{animation:none}} /* no celular os raios ficam parados: girar um desenho deste tamanho pesa */
 /* nuvens no chão: as mesmas da página inicial, paradas. Na abertura só aparecem depois de baixadas (.semchao) */
 :is(#abre,.jg-abre) .chao{position:absolute;left:0;right:0;bottom:-12px;height:clamp(96px,19cqh,180px);background:var(--ch1) 0 0/auto 100% repeat-x;transition:opacity .4s}
-:is(#abre,.jg-abre) .chao.tras{bottom:14px;height:clamp(130px,26cqh,250px);background:var(--ch2) -30cqh 0/auto 100% repeat-x;opacity:.75}
+:is(#abre,.jg-abre) .chao.tras{bottom:14px;height:clamp(130px,26cqh,250px);background:var(--ch2) -30cqh 0/auto 100% repeat-x}
 #abre.semchao .chao{opacity:0}
 /* u = 1% da largura do logo */
 :is(#abre,.jg-abre) .cena{--u:min(.76cqw,var(--umax,3.8px),2cqh);position:relative;width:calc(var(--u)*100);height:calc(var(--u)*19.2)}

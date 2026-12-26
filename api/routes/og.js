@@ -5,11 +5,15 @@
 //   GET /api/og/meme/:id   (o Traefik já encaminha /api/* para a API; nada muda no nginx)
 //   GET /api/og/memepedia/:id   verbete da Memepédia: o link curto /memepedia/<id> (o "#id" nunca chega ao servidor,
 //   então memepedia.html#id não tem prévia própria) manda os robôs para cá e as pessoas para memepedia.html#id.
+//   GET /api/og/memepedia/:id/imagem.jpg   a imagem do verbete dentro da moldura da Memepédia (lib/moldura-og.js), para o og:image
 // Só meme 'publicado' (oculto/removido/inexistente = 404 sem dizer qual). Todo texto do banco passa por escape.
 import { carregarPersonalidades } from '../lib/personalidades.js';
 import { VOTE_ID } from './votos.js';
 import { acharPorApelido } from '../perfil/publico.js';
 import { patenteDoUsuario } from '../lib/patente.js';
+import { baixarImagem } from '../lib/baixar-imagem.js';
+import { criarPrevias, versaoDaPrevia, LARGURA, ALTURA } from '../lib/moldura-og.js';
+import { criarLimitador, cabecalhos429 } from '../lib/limite-taxa.js';
 
 const ORIGEM_PADRAO = 'https://naosalvo.fishlab.com.br';
 const CABECALHOS = {
@@ -43,6 +47,17 @@ function imagemDaPrevia(meme, origem, reserva) {
   if (meme.youtube_id && ID_YT.test(meme.youtube_id)) return { url: `https://i.ytimg.com/vi/${meme.youtube_id}/hqdefault.jpg`, largura: 480, altura: 360 };
   return { url: reserva.url, largura: reserva.largura, altura: reserva.altura };
 }
+
+// arte pronta para verbete sem imagem ou com selo de cuidado
+const verbeteSemImagem = (origem) => `${origem}/og/memepedia-verbete.jpg`;
+/** Endereço da imagem de um verbete (meme ou página de personalidade/programa), ou null quando não tem ou não pode aparecer. */
+const fonteDoMeme = (meme, origem) => imagemDaPrevia(meme, origem, { url: null }).url;
+const fonteDaPagina = (p, origem) => (p.foto ? `${origem}/${caminhoUrl(p.foto)}` : null);
+/** og:image do verbete: a imagem na moldura; sem imagem, a arte pronta. Sempre 1200x630. */
+const imagemDoVerbete = (id, fonte, origem) => ({
+  url: fonte ? `${origem}/api/og/memepedia/${encodeURIComponent(id)}/imagem.jpg?v=${versaoDaPrevia(fonte)}` : verbeteSemImagem(origem),
+  largura: LARGURA, altura: ALTURA
+});
 
 /** HTML curto só com as metatags (tudo escapado aqui) e o redirecionamento de quem abre no navegador. */
 function htmlDePrevia({ titulo, descricao, img, alvo, pagina, tipo = 'article' }) {
@@ -93,7 +108,7 @@ export function htmlDoVerbete(meme, origem) {
     titulo: `${resumo(meme.titulo, 90)}${meme.ano ? ` (${meme.ano})` : ''} — Memepédia · NÃO SALVO`,
     descricao: resumo(textoPuro(meme.verbete), 200) || resumo(meme.descricao, 200)
       || `${resumo(meme.titulo, 90)}${meme.ano ? `, meme de ${meme.ano}` : ''}: de onde veio, por que viralizou e por onde anda. Verbete da Memepédia do NÃO SALVO.`,
-    img: imagemDaPrevia(meme, origem, { url: `${origem}/og/memepedia.jpg`, largura: 1200, altura: 630 }),
+    img: imagemDoVerbete(meme.id, fonteDoMeme(meme, origem), origem),
     alvo: `${origem}/memepedia.html#${id}`,
     pagina: `${origem}/memepedia/${id}`
   });
@@ -105,7 +120,7 @@ export function htmlDaPersonalidade(p, texto, origem) {
   return htmlDePrevia({
     titulo: `${resumo(p.nome, 90)} — Memepédia · NÃO SALVO`,
     descricao: resumo(textoPuro(texto), 200) || resumo(p.descricao, 200) || `${n ? `${n} meme${n === 1 ? '' : 's'}` : 'Os memes'} de ${p.nome} em uma página só, na Memepédia do NÃO SALVO.`,
-    img: p.foto ? { url: `${origem}/${caminhoUrl(p.foto)}` } : { url: `${origem}/og/memepedia.jpg`, largura: 1200, altura: 630 },
+    img: imagemDoVerbete(p.id, fonteDaPagina(p, origem), origem),
     alvo: `${origem}/memepedia.html#${encodeURIComponent(p.id)}`,
     pagina: `${origem}/memepedia/${encodeURIComponent(p.id)}`
   });
@@ -177,7 +192,15 @@ const COLUNAS_PREVIA = 'm.id, m.titulo, m.ano, m.descricao, m.youtube_id, m.cuid
 const IMAGEM_PREVIA = `LEFT JOIN LATERAL (SELECT d.caminho, d.largura, d.altura FROM midias d
     WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1) img ON true`;
 
+/** Página de personalidade ou programa do endereço, ou a do meme cujo verbete foi para uma delas. undefined = verbete próprio do meme. */
+async function paginaDoEndereco(pool, id) {
+  const { itens, verbetes } = await carregarPersonalidades(pool);
+  return itens.find((p) => p.id === (itens.some((x) => x.id === id) ? id : verbetes[id]));
+}
+
 export default function registrar(r) {
+  const previas = criarPrevias({ baixar: (url) => baixarImagem(url) });
+  const montagens = criarLimitador({ porMinuto: 60 }); // por IP, só para imagem que ainda não está pronta
   r.get('/api/sitemap.xml', async ({ res, pool, auth }) => {
     const { rows } = await pool.query(`SELECT id, publicado_em FROM memes WHERE status = 'publicado' ORDER BY publicado_em DESC NULLS LAST, id LIMIT 45000`);
     const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
@@ -231,9 +254,7 @@ export default function registrar(r) {
     const naoAchou = () => { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff' }); res.end('verbete não encontrado'); };
     const id = params[0];
     if (!VOTE_ID.test(id)) return naoAchou();
-    // página de personalidade ou programa, ou meme cujo verbete foi para uma delas
-    const { itens, verbetes } = await carregarPersonalidades(pool);
-    const pagina = itens.find((p) => p.id === (itens.some((x) => x.id === id) ? id : verbetes[id]));
+    const pagina = await paginaDoEndereco(pool, id);
     if (pagina) {
       const { rows: [t] } = await pool.query("SELECT texto FROM personalidade_textos WHERE personalidade_id = $1 AND status = 'aprovado' ORDER BY array_position(ARRAY['origem','porque','hoje','curiosidades'], campo), revisado_em DESC, id DESC LIMIT 1", [pagina.id]);
       res.writeHead(200, CABECALHOS);
@@ -249,5 +270,34 @@ export default function registrar(r) {
     const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
     res.writeHead(200, CABECALHOS);
     res.end(htmlDoVerbete(rows[0], origem));
+  });
+
+  // a imagem do verbete na moldura. Se não der para montar, manda para a imagem original (a prévia nunca fica sem imagem).
+  r.get(/^\/api\/og\/memepedia\/([^/]+)\/imagem\.jpg$/, async ({ res, pool, params, auth, ip }) => {
+    const id = params[0];
+    const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
+    const texto = (codigo, msg, extras) => { res.writeHead(codigo, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff', ...extras }); res.end(msg); };
+    const ir = (url) => texto(302, '', { Location: url });
+    if (!VOTE_ID.test(id)) return texto(404, 'verbete não encontrado');
+    const pagina = await paginaDoEndereco(pool, id);
+    let fonte;
+    if (pagina) fonte = fonteDaPagina(pagina, origem);
+    else {
+      const { rows: [meme] } = await pool.query(`SELECT ${COLUNAS_PREVIA} FROM memes m ${IMAGEM_PREVIA} WHERE m.id = $1 AND m.status = 'publicado'`, [id]);
+      if (!meme) return texto(404, 'verbete não encontrado');
+      fonte = fonteDoMeme(meme, origem);
+    }
+    if (!fonte) return ir(verbeteSemImagem(origem));
+    if (!previas.tem(fonte)) {
+      const l = montagens.registrar(ip || '?');
+      if (!l.ok) return texto(429, 'muitas imagens seguidas; tente de novo daqui a pouco', { 'Cache-Control': 'no-store', ...cabecalhos429(l) });
+    }
+    let jpg;
+    try { jpg = await previas.pegar(fonte, { tarjas: fonte.startsWith('https://i.ytimg.com/') }); } catch (e) {
+      console.warn(`[og] moldura de ${id} não montada: ${e.message}`);
+      return ir(fonte);
+    }
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': jpg.length, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+    res.end(jpg);
   });
 }
