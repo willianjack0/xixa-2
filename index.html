@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemf"></script>
-<script src="gate.js?v=20261231zzzzzzemf"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemf"></script>
+<script src="erros-site.js?v=20261231zzzzzzemg"></script>
+<script src="gate.js?v=20261231zzzzzzemg"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -38,9 +38,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -276,9 +276,9 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemg">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -371,14 +371,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemf"></script>
-<script src="patentes.js?v=20261231zzzzzzemf"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemf"></script>
-<script src="conquistas.js?v=20261231zzzzzzemf"></script>
-<script src="data.js?v=20261231zzzzzzemf"></script>
-<script src="player.js?v=20261231zzzzzzemf"></script>
-<script src="viewer.js?v=20261231zzzzzzemf"></script>
-<script src="alertas.js?v=20261231zzzzzzemf"></script>
+<script src="common.js?v=20261231zzzzzzemg"></script>
+<script src="patentes.js?v=20261231zzzzzzemg"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
+<script src="conquistas.js?v=20261231zzzzzzemg"></script>
+<script src="data.js?v=20261231zzzzzzemg"></script>
+<script src="player.js?v=20261231zzzzzzemg"></script>
+<script src="viewer.js?v=20261231zzzzzzemg"></script>
+<script src="alertas.js?v=20261231zzzzzzemg"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -1164,10 +1164,10 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemf"></script>
-<script src="personalidades.js?v=20261231zzzzzzemf"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemf"></script>
-<script src="busca.js?v=20261231zzzzzzemf"></script>
+<script src="ceu.js?v=20261231zzzzzzemg"></script>
+<script src="personalidades.js?v=20261231zzzzzzemg"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemg"></script>
+<script src="busca.js?v=20261231zzzzzzemg"></script>
 <script>
 // na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
 if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
@@ -1177,6 +1177,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemf"></script>
+<script src="/nav.js?v=20261231zzzzzzemg"></script>
 </body>
 </html>
