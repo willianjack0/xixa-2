@@ -590,21 +590,7 @@ const perfTxt=d=>{const u=contaPlayer();return u?escapeHtml(u.apelido):d};
 // o perfil abre numa aba nova: o meme continua tocando nesta
 function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="function")openLogin("Entre para ver o seu perfil.");return}
   window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}
-// de: id da personalidade ou do programa que já vem escolhido (página dele na Memepédia)
-// vde: id do meme original, quando o que vai ser enviado é uma versão dele
-function abrirEnviarMeme(de,vde){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}abrirEnvioAqui(typeof de==="string"?de:"",typeof vde==="string"?vde:"")}
-// o formulário de envio abre por cima do player, na mesma tela. Fora do início ele vem do próprio index.html, só com a janela do envio.
-function abrirEnvioAqui(de,vde){
-  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit(null,de,vde);return}
-  if(document.querySelector(".env-pop"))return;
-  const volta=document.activeElement,d=document.createElement("div");d.className="env-pop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Enviar meme");
-  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#${vde?"versao/"+encodeURIComponent(vde):"send"+(de?"/"+encodeURIComponent(de):"")}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
-  const fr=d.querySelector("iframe"),sai=()=>{removeEventListener("message",ouve);d.remove();volta&&volta.focus&&volta.focus()};
-  const ouve=ev=>{if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;if(ev.data.ns==="envio-pronto"){d.classList.add("ok");fr.focus()}else if(ev.data.ns==="envio-fim"){sai();if(ev.data.msg)toast(ev.data.msg,3600)}};
-  // com o formulário aberto, quem decide é ele (pergunta antes se já tem coisa preenchida); antes de carregar, fecha direto
-  const pede=()=>{if(d.classList.contains("ok")){fr.contentWindow.postMessage({ns:"envio-sair"},location.origin);fr.focus()}else sai()};
-  addEventListener("message",ouve);d.querySelector(".env-popx").onclick=pede;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();pede()}});
-  document.body.appendChild(d);d.querySelector(".env-popx").focus()}
+// abrirEnviarMeme(de, vde), o botão + do player, fica em common.js: vale em qualquer página
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
 const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);

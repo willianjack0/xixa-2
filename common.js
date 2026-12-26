@@ -1055,6 +1055,28 @@ function openTestPanel(){
 }
 
 
+// ---- "Enviar meme" em qualquer página: a janela abre ali mesmo, sem levar para o início ----
+// de: id da personalidade ou do programa que já vem escolhido (página dele na Memepédia)
+// vde: id do meme original, quando o que vai ser enviado é uma versão dele
+function abrirEnviarMeme(de,vde){const u=SESSAO&&SESSAO.usuario;if(!u||u.cadastro_completo===false){if(u)needAccount("enviar um meme");else openLogin("Entre para enviar um meme.");return}abrirEnvioAqui(typeof de==="string"?de:"",typeof vde==="string"?vde:"")}
+// o formulário de envio abre por cima da tela em que a pessoa está. Fora do início ele vem do próprio index.html, só com a janela do envio.
+function abrirEnvioAqui(de,vde){
+  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit(null,de,vde);return}
+  if(document.querySelector(".env-pop"))return;
+  const volta=document.activeElement,d=document.createElement("div");d.className="env-pop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Enviar meme");
+  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#${vde?"versao/"+encodeURIComponent(vde):"send"+(de?"/"+encodeURIComponent(de):"")}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
+  const fr=d.querySelector("iframe"),sai=()=>{removeEventListener("message",ouve);d.remove();volta&&volta.focus&&volta.focus()};
+  const ouve=ev=>{if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;if(ev.data.ns==="envio-pronto"){d.classList.add("ok");fr.focus()}else if(ev.data.ns==="envio-fim"){sai();if(ev.data.msg)toast(ev.data.msg,3600)}};
+  // com o formulário aberto, quem decide é ele (pergunta antes se já tem coisa preenchida); antes de carregar, fecha direto
+  const pede=()=>{if(d.classList.contains("ok")){fr.contentWindow.postMessage({ns:"envio-sair"},location.origin);fr.focus()}else sai()};
+  addEventListener("message",ouve);d.querySelector(".env-popx").onclick=pede;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();pede()}});
+  document.body.appendChild(d);d.querySelector(".env-popx").focus()}
+// os links "Enviar meme" (menu, Memepédia, Sobre) apontam para index.html#send[/id]: o clique comum abre a janela aqui.
+// Com Ctrl, o botão do meio ou sem a janela de login (página sem cabeçalho), o link segue como antes
+document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest&&e.target.closest('a[href*="index.html#send"]'),m=a&&/#send(?:\/([a-z0-9-]{1,80}))?$/.exec(a.getAttribute("href"));
+  if(!m||!document.getElementById("login-dialog"))return;e.preventDefault();abrirEnviarMeme(m[1]||"")});
+
 // ---- "Meus envios": os memes que a pessoa mandou e a situação de cada um (GET /api/envios/meus) ----
 // Abre pelo "Seu progresso", pelo menu do gatinho e pelas notificações de envio (link /#envios/<id>, que já vai no envio certo).
 const ENV_ST={aberto:["Na fila","clock","fila"],aprovado:["Aprovado","check","ok"],ajuste:["Precisa de ajuste","edit","ajuste"],rejeitado:["Recusado","xmark","nao"],duplicado:["Já existia","xmark","nao"]};
@@ -1081,7 +1103,7 @@ async function abrirMeusEnvios(id){
   const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");
   let d;try{d=await carregarMeusEnvios()}catch(e){if(!bd.isConnected)return;bd.innerHTML=`<div class="me-vazio" role="alert"><p>Não deu para carregar os seus envios agora.</p><button type="button" class="tp-bt" data-me-de-novo>Tentar de novo</button></div>`;bd.querySelector("button").onclick=()=>abrirMeusEnvios(id);return}
   if(!bd.isConnected)return;
-  const novo=()=>{nspFechar("envPop");if(typeof openSubmit==="function")openSubmit();else location.href="/index.html#send"};
+  const novo=()=>{nspFechar("envPop");abrirEnviarMeme()};
   if(!d.itens.length){bd.innerHTML=`<div class="me-vazio">${icon("send")}<p><b>Você ainda não mandou nenhum meme.</b></p><p>Quando mandar, dá para acompanhar tudo por aqui.</p><button type="button" class="tp-bt pri" data-me-novo>${icon("send")}Enviar meme</button></div>`;bd.querySelector("button").onclick=novo;return}
   const soma=f=>Object.entries(d.totais).reduce((a,[s,n])=>a+(f(s)?n:0),0);
   let filtro="todos";
