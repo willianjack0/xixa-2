@@ -2,6 +2,8 @@
 // dispara o fechamento (com trava no banco) e o server.js confere a cada 10 minutos, para o XP sair mesmo sem visita.
 import { ErroNegocio, transacao, travarUsuario, criarRazao, diaNoFuso } from '../economia/servico.js';
 
+// vagas de cada sorteio guardadas para os memes que acabaram de entrar no site; se faltar novo, a vaga vai para os outros
+export const JUIZO_NOVOS = 5, COPA_NOVOS = 4;
 export const FUSO = 'America/Sao_Paulo', JUIZO_MEMES = 10, JUIZO_DIAS = 7, XP = { juizo: 5, copa: 10, campeao: 25 };
 // Copa: uma rodada por semana. As de 3 fases (8 memes, 14 dias) são as de antes da migration 088 e terminam como começaram.
 const NOMES = ['oitavas', 'quartas', 'semifinal', 'final'];
@@ -44,22 +46,37 @@ async function fecharJuizos(cli, hoje) {
 const juizoAberto = async (db) => (await db.query("SELECT to_char(max(dia), 'YYYY-MM-DD') AS dia FROM juizo_memes WHERE fechado_em IS NULL")).rows[0].dia;
 async function abrirJuizo(cli, hoje) {
   if (await juizoAberto(cli)) return;
-  // sorteio da semana: primeiro quem está há mais tempo sem ser julgado (quem nunca foi vem antes)
+  // sorteio da semana: até 5 dos que entraram nos últimos 7 dias e o resto de todo o acervo. Ninguém volta enquanto houver
+  // quem nunca foi julgado; se um dia acabar, volta quem está há mais tempo sem jogar. Quem está na Copa do momento espera
   await cli.query(
-    `INSERT INTO juizo_memes (dia, ordem, meme_id)
-     SELECT $1, row_number() OVER (), id FROM (
-       SELECT m.id FROM memes m LEFT JOIN (SELECT meme_id, max(dia) AS ult FROM juizo_memes GROUP BY 1) u ON u.meme_id = m.id
-        WHERE ${BOM} ORDER BY u.ult NULLS FIRST, random() LIMIT $2) s`, [hoje, JUIZO_MEMES]);
+    `WITH bons AS (
+       SELECT m.id, m.publicado_em >= $3::timestamptz AS novo, (SELECT max(dia) FROM juizo_memes x WHERE x.meme_id = m.id) AS ult, random() AS sorte,
+              EXISTS (SELECT 1 FROM copa_jogos j JOIN copas c ON c.id = j.copa_id AND c.fechada_em IS NULL WHERE m.id IN (j.meme_a, j.meme_b)) AS na_copa
+         FROM memes m WHERE ${BOM}),
+     novos AS (SELECT id FROM bons WHERE novo AND ult IS NULL AND NOT na_copa ORDER BY sorte LIMIT $4)
+     INSERT INTO juizo_memes (dia, ordem, meme_id)
+     SELECT $1, row_number() OVER (ORDER BY random()), id FROM (
+       SELECT b.id FROM bons b LEFT JOIN novos n ON n.id = b.id ORDER BY n.id IS NULL, b.ult NULLS FIRST, b.na_copa, b.sorte LIMIT $2) s`,
+    [hoje, JUIZO_MEMES, inicioDoDia(somaDias(hoje, -JUIZO_DIAS)), JUIZO_NOVOS]);
 }
 
 // ---------- Copa dos Memes ----------
 async function abrirCopa(cli, hoje) {
-  const { rows } = await cli.query(
-    `SELECT id FROM (
-       SELECT m.id, EXISTS (SELECT 1 FROM copa_jogos j WHERE j.fase = 1 AND m.id IN (j.meme_a, j.meme_b) AND j.copa_id > (SELECT coalesce(max(id), 0) - 8 FROM copas)) AS jogou,
-              (SELECT coalesce(sum(e.total), 0) FROM eventos_meme_dia e WHERE e.meme_id = m.id) AS visitas
-         FROM memes m WHERE ${BOM} ORDER BY jogou, visitas DESC, random() LIMIT 160) s ORDER BY random() LIMIT $1`, [COPA_MEMES]);
-  if (rows.length < COPA_MEMES) return;
+  // até 4 estreantes: os mais visitados entre os que entraram desde que a copa anterior começou. O resto sai dos 160 mais visitados.
+  // Ninguém joga duas copas enquanto houver quem nunca jogou. Quem está no Juízo Final do momento espera
+  const { rows: bons } = await cli.query(
+    `SELECT m.id, m.publicado_em >= $1::timestamptz AS novo, (SELECT max(j.copa_id) FROM copa_jogos j WHERE j.fase = 1 AND m.id IN (j.meme_a, j.meme_b)) AS ult,
+            EXISTS (SELECT 1 FROM juizo_memes x WHERE x.meme_id = m.id AND x.fechado_em IS NULL) AS no_juizo,
+            (SELECT coalesce(sum(e.total), 0) FROM eventos_meme_dia e WHERE e.meme_id = m.id) AS visitas
+       FROM memes m WHERE ${BOM} ORDER BY ult NULLS FIRST, no_juizo, visitas DESC, random()`, [inicioDoDia(somaDias(hoje, -FASES[4][3]))]);
+  if (bons.length < COPA_MEMES) return;
+  const misturar = (l) => { for (let i = l.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [l[i], l[k]] = [l[k], l[i]]; } return l; };
+  const novos = bons.filter((m) => m.novo && !m.ult && !m.no_juizo).slice(0, COPA_NOVOS), resto = bons.filter((m) => !novos.includes(m));
+  const livres = resto.filter((m) => !m.ult && !m.no_juizo).slice(0, 160), vagas = COPA_MEMES - novos.length;
+  const outros = livres.length >= vagas ? misturar(livres).slice(0, vagas) : resto.slice(0, vagas);
+  // cada estreante pega um dos outros na primeira rodada, em jogos espalhados pela chave
+  const pares = novos.map((n) => misturar([n, outros.pop()])); while (outros.length) pares.push([outros.pop(), outros.pop()]);
+  const rows = misturar(pares).flat();
   const { rows: [c] } = await cli.query('INSERT INTO copas (inicio) VALUES ($1) ON CONFLICT DO NOTHING RETURNING id', [hoje]);
   if (c) for (let i = 0; i < COPA_MEMES / 2; i++) await cli.query('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1, 1, $2, $3, $4)', [c.id, i + 1, rows[i * 2].id, rows[i * 2 + 1].id]);
 }
