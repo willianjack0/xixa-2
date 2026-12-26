@@ -317,3 +317,13 @@ test('conquistas do Zapeando e da busca: ligar a TV, passar por todas as categor
   await p.evaluate(()=>{const q=document.getElementById('q');q.value='zzqqxx';q.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForFunction(()=>EV.includes('buscavazia'),null,{timeout:5000});
   assert.deepEqual(p.er,[]);await p.context().close();
 });
+test('sorteio sem repetir: no Que ano foi isso? e no Zapeando nenhum meme volta, nem em outra visita, e os novos entram uma vez em cada três',async()=>{
+  const p=await abrir('/',{logado:false});await rolar(p,300);await p.waitForFunction(()=>window.Jogos);await p.waitForTimeout(500);
+  const r=await p.evaluate(()=>{const A=Jogos.Ano,T=Jogos.TV,L=A.lista(),V=T.videos('Todos');localStorage.removeItem('ns_ano_ja');localStorage.removeItem('ns_tv_ja');A.pintar=()=>{};A.dia='x';A.a=null;
+    const agora=new Date().toISOString();[...L].forEach(a=>{delete a.addedTs});const novos=L.slice(0,12).map(a=>(a.addedTs=agora,a.id));
+    const ids=[];while(ids.length<L.length){if(ids.length%7===0)A.novo();else A.proximo();ids.push(A.a.id)}A.proximo();const recomeca=JSON.parse(localStorage.ns_ano_ja).length;
+    // chance de um meme novo sair na primeira rodada: perto de um terço
+    let n=0;for(let i=0;i<600;i++){localStorage.removeItem('ns_ano_ja');A.vistos=new Set();A.proximo();if(novos.includes(A.a.id))n++}
+    T.vistos=new Set();T.a=null;const tv=[];for(let i=0;i<Math.min(60,V.length);i++){const a=T.sortear(V);T.vistos.add(a.id);tv.push(a.id)}
+    return {t:L.length,u:new Set(ids).size,recomeca,taxa:n/600,tv:tv.length,utv:new Set(tv).size}});
+  assert.equal(r.u,r.t,'passa por todos antes de repetir');assert.equal(r.recomeca,1,'só recomeça quando acabam');assert.ok(r.taxa>.25&&r.taxa<.6,'taxa '+r.taxa);assert.equal(r.utv,r.tv);assert.deepEqual(p.er,[]);await p.context().close()});

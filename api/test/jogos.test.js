@@ -61,6 +61,21 @@ test('Copa: uma rodada por semana (oitavas, quartas, semifinal e final) que fech
   assert.equal(somaDias('2027-02-28', 1), '2027-03-01');
 });
 
+test('memes novos têm vaga: 5 no Juízo e 4 estreantes na Copa, sempre contra um dos outros; ninguém repete enquanto há quem nunca jogou', { skip }, async () => {
+  const D = new Date('2029-01-01T15:00:00Z'), dia = (n) => new Date(D.getTime() + n * 864e5), jz = async (n) => (await verJuizo(db.pool, eu('ana', dia(n)))).memes.map((m) => m.id);
+  await q('DELETE FROM copas'); await q('DELETE FROM juizo_memes'); await q("UPDATE memes SET publicado_em = '2026-01-01'");
+  const bons = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL AND youtube_id IS NOT NULL ORDER BY id LIMIT 20")).map((x) => x.id), novos = bons.slice(0, 12);
+  await q("UPDATE memes SET publicado_em = '2028-12-30T12:00:00Z' WHERE id = ANY($1)", [novos]);
+  const um = await jz(0); assert.equal(um.length, 10); assert.ok(um.filter((id) => novos.includes(id)).length >= 5, 'cinco vagas para os novos');
+  const { jogos } = await verCopa(db.pool, { agora: dia(0) }), c1 = jogos.flatMap((g) => [g.a.id, g.b.id]); assert.equal(new Set(c1).size, 16);
+  assert.ok(c1.filter((id) => novos.includes(id)).length >= 4, 'quatro estreantes'); assert.ok(!c1.some((id) => um.includes(id)), 'quem está no Juízo não está na Copa');
+  // semana sem meme novo: continua com 10; e nada se repete até todo mundo ter jogado
+  const total = (await q("SELECT count(*)::int AS n FROM memes m WHERE status = 'publicado' AND cuidado_tipo IS NULL AND (youtube_id IS NOT NULL OR EXISTS (SELECT 1 FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem')) AND NOT EXISTS (SELECT 1 FROM videos_bloqueados v WHERE v.meme_id = m.id AND v.youtube_id = m.youtube_id)"))[0].n;
+  const passou = new Set(um); for (let w = 1; w < Math.floor(total / 10); w++) { const l = await jz(w * 7); assert.equal(l.length, 10); for (const id of l) { assert.ok(!passou.has(id), 'repetiu ' + id); passou.add(id); } }
+  await q('DELETE FROM copas'); const copas = new Set(); let n = 0; await q('DELETE FROM juizo_memes');
+  for (let k = 0; k < Math.min(8, Math.floor(total / 16) - 1); k++) { const c = await verCopa(db.pool, { agora: dia(4000 + k * 28) }); for (const g of c.jogos.filter((x) => x.fase === 1)) for (const id of [g.a.id, g.b.id]) { assert.ok(!copas.has(id), 'copa repetiu ' + id); copas.add(id); n++; } }
+  assert.ok(n >= 32);
+});
 test('Copa: a de 8 memes que estava no ar vira oitavas sem perder votos (migration 088); se já passou da primeira fase, termina como era', { skip }, async () => {
   const sql = fs.readFileSync(new URL('../migrations/088_copa_com_oitavas.sql', import.meta.url), 'utf8'), converte = 'DO ' + sql.split(/^DO /m)[1];
   const ms = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL ORDER BY id LIMIT 8")).map((x) => x.id);

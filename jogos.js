@@ -158,6 +158,13 @@ const Juizo={el:null,d:null,voos:[],
     catch(e){if(fim)fim();c.style.visibility="";if(e.status===409)return this.abrir();bs.forEach(b=>{b.disabled=false;b.classList.remove("sim","nao")});erroMsg(e)}},
   sair(){pararVideo();this.voos.splice(0).forEach(f=>f())}};
 
+// ---------- sorteio do Que ano foi isso? e do Zapeando ----------
+// Nenhum meme volta (nem em outro dia, neste navegador) enquanto houver algum que ainda não passou; quando acabam, recomeça.
+// Uma vez em cada três, o sorteio é só entre os que entraram no site nos últimos 7 dias, se ainda houver algum desses por passar.
+const sortearSemRepetir=(L,ja,chave,menos)=>{let N=L.filter(a=>!ja.has(a.id));if(!N.length){L.forEach(a=>ja.delete(a.id));memo.por(chave,[...ja]);N=L.filter(a=>a!==menos);if(!N.length)N=L}
+  const novos=N.filter(a=>Date.parse(a.addedTs||"")>Date.now()-7*864e5);if(novos.length&&Math.random()<1/3)N=novos;return N[Math.floor(Math.random()*N.length)]};
+const jaPassou=(ja,id,chave)=>{ja.add(id);memo.por(chave,[...ja])};
+const lerPassados=chave=>{const v=memo.ler(chave,[]);return new Set(Array.isArray(v)?v:[])};
 // ---------- Que ano foi isso? ----------
 const PONTOS=[150,100,80,50];
 // engrenagens do fundo
@@ -176,9 +183,9 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
   entrar(){if(this.dia&&this.dia!==hojeBR())this.abrir()},
   // nada com o ano (ou a edição do BBB) no título, senão entrega a resposta
   lista(){return ALL.filter(a=>!a.cuidado&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b|\bBBB\s?\d/i.test(a.t))},
-  novo(){this.vidas=3;this.pontos=0;this.acertos=0;this.proximo()},
-  proximo(){let L=this.lista().filter(a=>!this.vistos.has(a.id));if(!L.length){this.vistos.clear();L=this.lista()}
-    this.a=L[Math.floor(Math.random()*L.length)];this.vistos.add(this.a.id);this.chute=Math.round((this.de+this.ate)/2);this.fase="joga";this.guardar();this.pintar()},
+  novo(){this.vistos=new Set();this.vidas=3;this.pontos=0;this.acertos=0;this.proximo()},
+  proximo(){const ja=lerPassados("ns_ano_ja");this.vistos.forEach(id=>ja.add(id));this.a=sortearSemRepetir(this.lista(),ja,"ns_ano_ja",this.a);
+    if(this.vistos.has(this.a.id))this.vistos.clear();this.vistos.add(this.a.id);jaPassou(ja,this.a.id,"ns_ano_ja");this.chute=Math.round((this.de+this.ate)/2);this.fase="joga";this.guardar();this.pintar()},
   // relógio: as horas são os anos, em volta do mostrador; a estrela marca o meio-dia, entre o último ano e o primeiro
   ang(y){return (y-this.de+1)*360/(this.ate-this.de+2)},
   pos(y,r){const a=(this.ang(y)-90)*Math.PI/180;return [50+r*Math.cos(a),50+r*Math.sin(a)]},
@@ -233,7 +240,7 @@ const CURTO={"LGBTQIAPN+":"LGBT+"};
 // desenho da TV de tubo prateada (corpo e antena); a tela, a moldura e os botões ficam por cima, em jogos.css
 const TV_CORPO='<svg class="jg-corpo" viewBox="0 0 760 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tvPr" x2="0" y2="1"><stop stop-color="#f4f6f8"/><stop offset=".06" stop-color="#d3d7dc"/><stop offset=".5" stop-color="#b4b9c0"/><stop offset=".86" stop-color="#a2a8b0"/><stop offset="1" stop-color="#7c838c"/></linearGradient><linearGradient id="tvLd"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".035" stop-color="#fff" stop-opacity="0"/><stop offset=".95" stop-color="#2b3038" stop-opacity="0"/><stop offset="1" stop-color="#2b3038" stop-opacity=".5"/></linearGradient><linearGradient id="tvCs" x2="0" y2="1"><stop stop-color="#7d848d"/><stop offset="1" stop-color="#3a4048"/></linearGradient></defs><path d="M64 22Q380 -34 696 22Z" fill="url(#tvCs)"/><path d="M36 16Q380 -4 724 16Q746 17 747 38Q767 280 745 524Q744 546 722 548Q380 563 38 548Q16 546 15 524Q-7 280 13 38Q14 17 36 16Z" fill="url(#tvPr)"/><path d="M36 16Q380 -4 724 16Q746 17 747 38Q767 280 745 524Q744 546 722 548Q380 563 38 548Q16 546 15 524Q-7 280 13 38Q14 17 36 16Z" fill="url(#tvLd)" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><path d="M44 20Q30 280 46 546M716 20Q730 280 714 546" fill="none" stroke="#59606a" stroke-opacity=".55" stroke-width="2"/><path d="M46.5 20Q32.5 280 48.5 546M718.5 20Q732.5 280 716.5 546" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>',
   TV_ANTENA='<svg class="jg-ant" viewBox="0 0 210 78" aria-hidden="true"><defs><linearGradient id="tvCr" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#aeb9c4"/><stop offset=".55" stop-color="#5d6873"/><stop offset="1" stop-color="#dfe6ec"/></linearGradient><linearGradient id="tvBs" x2="0" y2="1"><stop stop-color="#5b4a3e"/><stop offset=".25" stop-color="#2a1e17"/><stop offset="1" stop-color="#0d0806"/></linearGradient><radialGradient id="tvBo" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset="1" stop-color="#7a8690"/></radialGradient></defs><g transform="translate(96 62) rotate(-138.5)"><rect y="-3.6" width="36" height="7.2" rx="2" fill="url(#tvCr)"/><rect x="35" y="-2.7" width="30" height="5.4" rx="1.5" fill="url(#tvCr)"/><rect x="64" y="-1.8" width="22" height="3.6" rx="1" fill="url(#tvCr)"/><circle cx="88" r="4.8" fill="url(#tvBo)"/><path d="M33 -4.2h3.5v8.4h-3.5zM63 -3.4h3v6.8h-3z" fill="#d79f3c"/></g><g transform="translate(114 62) rotate(-41.5)"><rect y="-3.6" width="36" height="7.2" rx="2" fill="url(#tvCr)"/><rect x="35" y="-2.7" width="30" height="5.4" rx="1.5" fill="url(#tvCr)"/><rect x="64" y="-1.8" width="22" height="3.6" rx="1" fill="url(#tvCr)"/><circle cx="88" r="4.8" fill="url(#tvBo)"/><path d="M33 -4.2h3.5v8.4h-3.5zM63 -3.4h3v6.8h-3z" fill="#d79f3c"/></g><path d="M66 78c2-16 18-24 39-24s37 8 39 24z" fill="url(#tvBs)"/><path d="M78 64c8-6 16-7 27-7" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
-const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",vistos:new Set(),n:0,f:null,r:null,erros:0,errosR:0,
+const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",vistos:lerPassados("ns_tv_ja"),n:0,f:null,r:null,erros:0,errosR:0,
   videos(c){return ALL.filter(a=>a.yt&&!a.cuidado&&(c==="Todos"||temCat(a,c)))},
   abrir(){const v=memo.ler("ns_tv_vol",60);this.vol=v>=0&&v<=100?v:60;
     const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&this.videos(c).length>2).sort((a,b)=>this.videos(b).length-this.videos(a).length).slice(0,7);
@@ -273,8 +280,8 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     el.allow="autoplay; encrypted-media";el.title="TV: vídeos de memes";el.tabIndex=-1;el.referrerPolicy="strict-origin-when-cross-origin";el.classList.toggle("res",!!res);this.$(".jg-tela").prepend(el);
     el.onload=()=>{let n=0;clearInterval(q.oi);q.oi=setInterval(()=>{if(q.ouviu||++n>30)return clearInterval(q.oi);try{el.contentWindow.postMessage(JSON.stringify({event:"listening",id:"tv",channel:"widget"}),"*")}catch(e){}},250)};return q},
   tirar(q){if(q){clearInterval(q.oi);q.el.remove()}},
-  // um vídeo que ainda não passou (quando acabam, recomeça)
-  sortear(L){let N=L.filter(x=>!this.vistos.has(x.id));if(!N.length){L.forEach(x=>this.vistos.delete(x.id));N=L.filter(x=>x!==this.a);if(!N.length)N=L}return N[Math.floor(Math.random()*N.length)]},
+  // um vídeo que ainda não passou neste navegador (quando acabam, recomeça)
+  sortear(L){return sortearSemRepetir(L,this.vistos,"ns_tv_ja",this.a)},
   reservado(L){const a=this.r&&this.r.a;return a&&L.includes(a)&&!this.vistos.has(a.id)?a:null},
   // com o canal no ar, carrega o próximo (menos em internet lenta ou economia de dados)
   preparar(){const c=navigator.connection,L=this.videos(this.cat);if(!this.ligada||c&&(c.saveData||/2g/.test(c.effectiveType||""))||L.length<2||this.reservado(L))return;
@@ -294,7 +301,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     else if(s>0&&this.pos<this.hist.length-1&&L.some(x=>x.id===this.hist[this.pos+1]))a=byId(this.hist[++this.pos]);
     else if(s<0){a=this.reservado(L)||this.sortear(L);this.hist.unshift(a.id);this.pos=0}
     else{a=this.reservado(L)||this.sortear(L);this.hist=this.hist.slice(0,this.pos+1).concat(a.id);this.pos=this.hist.length-1}
-    if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?97:0))%99+1;this.pausada=false;
+    if(!a)return;if(!quieto)som("canal");jaPassou(this.vistos,a.id,"ns_tv_ja");this.a=a;this.n=(this.n+(s<0?97:0))%99+1;this.pausada=false;
     this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta();this.premios()},
   passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
     if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;v.pronto=false;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
@@ -306,7 +313,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
   falhou(){if(++this.erros>5){this.desliga();toast("A TV está sem sinal agora. Tente de novo daqui a pouco.");return}this.canal(1,true)},
   ouvir(e){const q=[this.f,this.r].find(x=>x&&e.source===x.el.contentWindow);if(!q)return;let d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(x){return}if(!d||!d.event)return;const res=q===this.r;
     if(!q.ouviu){q.ouviu=true;clearInterval(q.oi);this.envia("addEventListener",["onStateChange"],q);this.envia("addEventListener",["onError"],q);if(res)this.envia("mute",[],q);else this.som(true)}
-    if(d.event==="onError"){if(q.a)avisarBloqueio(q.a,d.info);if(!res)return this.falhou();if(q.a)this.vistos.add(q.a.id);q.a=null;if(++this.errosR<4)this.preparar();return}
+    if(d.event==="onError"){if(q.a)avisarBloqueio(q.a,d.info);if(!res)return this.falhou();if(q.a)jaPassou(this.vistos,q.a.id,"ns_tv_ja");q.a=null;if(++this.errosR<4)this.preparar();return}
     const ct=d.info&&d.info.currentTime,anda=typeof ct==="number"&&typeof q.ct==="number"&&ct>q.ct;if(typeof ct==="number")q.ct=ct;
     let st=d.info&&typeof d.info.playerState==="number"?d.info.playerState:d.event==="onStateChange"?d.info:undefined;
     if(st===undefined&&anda&&!res&&!this.toca)st=1; // já está andando e o aviso de "tocando" não veio
