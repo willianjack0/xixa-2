@@ -643,15 +643,13 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 .account-actions .sg-av{display:grid;place-items:center;font-weight:800;background:var(--brand-soft);color:var(--brand-ink)}
 
 /* jujuba escondida (easter-egg, qualquer página) */
-.jjb{position:absolute;width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;opacity:.55;z-index:5;transition:transform .2s,opacity .2s;filter:drop-shadow(0 1px 1px #0003)}
-.jjb:hover,.jjb:focus-visible{opacity:1;transform:scale(1.35) rotate(-12deg)}
-.jjb svg{width:100%;height:100%;display:block}
-/* no toque, a jujuba continua pequena, mas a área para tocar nela tem 44 px */
-@media(pointer:coarse){.jjb{width:44px;height:44px;padding:11px;margin:-11px;box-sizing:border-box}}
+/* cor cheia, sem transparência: no modo noturno o azul do fundo não se mistura com ela. --a é a área de toque (44px; em página apertada, menos) */
+.jjb{position:absolute;display:grid;place-items:center;width:var(--a,44px);height:var(--a,44px);padding:0;border:0;background:none;cursor:pointer;z-index:5;transition:transform .2s}.jjb[hidden]{display:none}
+.jjb:hover,.jjb:focus-visible{transform:scale(1.3) rotate(-12deg)}
+.jjb svg{width:24px;height:24px;display:block;pointer-events:none}
 .xpfl{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;padding:6px 12px;border-radius:99px;background:linear-gradient(180deg,#1f8f44,#176b33);color:#fff;font:800 15px Inter,sans-serif;box-shadow:0 6px 16px #1d8a4066;animation:xpfl 1.6s ease-out forwards}
 @keyframes xpfl{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-160%) scale(1)}100%{opacity:0;transform:translate(-50%,-200%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.xpfl{animation:none;transform:translate(-50%,-120%)}}
-.jjb::after{content:"";position:absolute;inset:-11px}@media(pointer:coarse){.jjb::after{inset:0}} /* no toque o botão já tem 44px: a área extra passava da tela quando a jujuba caía na beirada */
 .jjb.pego{animation:jjpop .7s ease forwards}
 @keyframes jjpop{40%{transform:scale(1.8) rotate(20deg);opacity:1}100%{transform:translateY(-60px) scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.jjb.pego{animation:none;opacity:0}.jjb:hover{transform:none}}

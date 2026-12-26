@@ -1557,63 +1557,38 @@ function registrarEvento(id,tipo){
 
 
 // ---- easter-egg: a jujuba escondida ----
-// Todo dia uma jujuba se esconde num cantinho de UMA página do site (início, linha do tempo, Memepédia ou álbum).
-// Quem acha vê um aviso (1 vez por dia), sem prêmio por enquanto: a recompensa volta quando o servidor decidir (Fase 3). O lugar muda todo dia e é igual para todo mundo.
-const JUJUBA_SVG='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="jjg" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6"/><stop offset=".25" stop-color="#ff5ca8"/><stop offset="1" stop-color="#c2185b"/></radialGradient></defs><path d="M8 26c0-9 5-17 12-17s12 8 12 17c0 4-5 6-12 6s-12-2-12-6z" fill="url(#jjg)"/><g fill="#fff" opacity=".85"><circle cx="15" cy="20" r="1.1"/><circle cx="22" cy="16" r="1"/><circle cx="26" cy="23" r="1.1"/><circle cx="18" cy="27" r="1"/><circle cx="12" cy="25" r=".9"/></g></svg>';
-// esconderijos que não são redesenhados pela página, cada um com o canto livre (sem cobrir texto)
-const JUJUBA_LUGARES={
-  index:[[".hero .sun","left","bottom"],[".sdp","right","bottom"],[".facts","right","top"],[".pulse .panel:first-child","right","bottom"]],
-  linha:[[".lt-top","right","top"],[".lt-rail","right","bottom"]],
-  memepedia:[[".wk-logo","right","top"]],
-  album:[[".side .tot","right","top"],[".side .wallet","right","top"]]
-};
-// se os esconderijos da página estiverem escondidos naquele tamanho de tela, a jujuba vai para cá (não é redesenhado)
-const JUJUBA_RESERVA={album:".album"};
-// só as 4 páginas do esconde-esconde (as outras, como termos, 404 e perfil, nunca têm jujuba)
-function paginaDaJujuba(){const p=location.pathname;return /album\.html/.test(p)?"album":/memepedia\.html/.test(p)?"memepedia":/linha-do-tempo\.html/.test(p)?"linha":/(^|\/)(index\.html)?$/.test(p)?"index":null}
+// Todo dia uma jujuba se esconde em UMA página do site, num lugar sorteado que não cobre nada (jujuba.js, carregado só na página do dia).
+// A página e a cor são iguais para todo mundo. Quem acha ganha XP uma vez por dia (o servidor decide quanto).
+// Ficam de fora só o painel, a entrada, o teste e o 404, onde quem tem conta não passa.
+const JUJUBA_PAGINAS={index:/^\/(index\.html)?$/,linha:/^\/linha-do-tempo\.html$/,memepedia:/^\/memepedia(\.html$|\/)/,album:/^\/album\.html$/,meme:/^\/meme(\.html$|\/)/,perfil:/^\/perfil\.html$/,trocas:/^\/trocas\.html$/,
+  sobre:/^\/sobre\.html$/,arte:/^\/enviar-arte\.html$/,termos:/^\/termos\.html$/,privacidade:/^\/privacidade\.html$/,dev:/^\/desenvolvedores\.html$/};
+function paginaDaJujuba(){const p=location.pathname;return Object.keys(JUJUBA_PAGINAS).find(k=>JUJUBA_PAGINAS[k].test(p))||null}
 // o "dia" da jujuba é o mesmo do servidor (fuso de São Paulo): troca à meia-noite de Brasília, não à do UTC
 function diaJujuba(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return nsToday()}}
 const jujubaJaPega=()=>NS.jujuba===diaJujuba()||(ECO.pronto&&ECO.jujuba_hoje===true);
 // a carteira diz se a jujuba de hoje já foi achada nesta conta (em qualquer aparelho): some e não volta
 function sumirJujubaSePega(){if(!jujubaJaPega())return;if(NS.jujuba!==diaJujuba()){NS.jujuba=diaJujuba();nsSave()}document.querySelectorAll(".jjb:not(.pego)").forEach(b=>b.remove())}
-function jujubaDeHoje(){const d=diaJujuba();let h=7;for(const c of d)h=(h*131+c.charCodeAt(0))>>>0;
-  const pags=Object.keys(JUJUBA_LUGARES),pg=pags[h%pags.length],L=JUJUBA_LUGARES[pg];
-  const h2=Math.imul(h^(h>>>13),2654435761)>>>0,x=L[h2%L.length];
-  return{pagina:pg,lugar:x[0],canto:[x[1],x[2]],todos:L.map(y=>y[0])}}
+// a cada rodada de 12 dias ela passa por todas as páginas, em ordem embaralhada e sem repetir a página de ontem
+function jujubaDeHoje(dia=diaJujuba()){
+  const d=Math.floor(Date.parse(dia+"T12:00:00Z")/864e5),P=Object.keys(JUJUBA_PAGINAS),N=P.length;
+  const ordem=r=>{const L=[...P];let s=(r*7919+13)%2147483647;for(let i=N-1;i;i--){s=s*16807%2147483647;const j=s%(i+1);[L[i],L[j]]=[L[j],L[i]]}return L};
+  const r=Math.floor(d/N),L=ordem(r);if(L[0]===ordem(r-1)[N-1])[L[0],L[1]]=[L[1],L[0]];
+  return{dia,pagina:L[d%N],cor:d%6}}
 // "+15 XP" que sobe de onde a jujuba estava
 function xpFlutuante(el,n){const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="xpfl";f.setAttribute("aria-hidden","true");f.textContent=`+${fmt(n)} XP`;
   f.style.left=(r.left+r.width/2)+"px";f.style.top=(r.top)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
+let JUJUBA_JS=null;
 function esconderJujuba(tentativa=0){
   if(jujubaJaPega()){sumirJujubaSePega();return}
   if(document.querySelector(".jjb"))return;
   // com conta: espera a carteira dizer se a jujuba já foi achada (até ~5 s) para não piscar e sumir
   if(!ECO.pronto&&!ECO.convidado&&!ECO.indisponivel&&tentativa<16){setTimeout(()=>esconderJujuba(tentativa+1),300);return}
   const j=jujubaDeHoje();if(j.pagina!==paginaDaJujuba())return;
-  // só vale esconderijo que aparece na tela (no PC do álbum, totais e moedas foram para a barra de cima e a lateral os esconde)
-  const visivel=e=>e&&e.getClientRects().length>0;
-  const el=[j.lugar,...j.todos,JUJUBA_RESERVA[j.pagina]].filter(Boolean).map(q=>document.querySelector(q)).find(visivel)||document.getElementById("nsft");if(!el)return;
-  if(getComputedStyle(el).position==="static")el.style.position="relative";
-  const b=document.createElement("button");b.className="jjb";b.type="button";b.title="?";b.setAttribute("aria-label","Uma jujuba?");b.innerHTML=JUJUBA_SVG;
-  b.style[j.canto[0]]="14px";b.style[j.canto[1]]="6px"; // 14px: a área de toque (::after, -11px) não passa da borda
-  b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(b.classList.contains("pego"))return;NS.jujuba=diaJujuba();NS.jujubas=(NS.jujubas||0)+1;nsSave();
-    b.classList.add("pego");setTimeout(()=>b.remove(),700);
-    const achou=NS.jujubas===1?"🍬 Você achou a jujuba escondida!":`🍬 Jujuba nº ${NS.jujubas} encontrada!`;
-    // XP: só com conta (o servidor dá uma vez por dia e diz quanto)
-    if(!(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario)){toast(`${achou} Entre na sua conta para ganhar XP com ela.`,4600);return}
-    try{const r=await Api.jujuba({silencioso:true});
-      ECO.jujuba_hoje=true;
-      if(r&&r.xp_ganho>0){
-        if(r.carteira&&Number.isFinite(r.carteira.xp)){ECO.xp=r.carteira.xp;if(Number.isFinite(r.carteira.moedas))ECO.moedas=r.carteira.moedas;renderWallet()}
-        xpFlutuante(b,r.xp_ganho);
-        toast(`${achou} Você ganhou +${fmt(r.xp_ganho)} XP. Amanhã ela se esconde em outro lugar do site.`,5000);
-      }else toast(`${achou} O XP da jujuba de hoje você já ganhou. Amanhã tem outra!`,4600);
-    }catch(e){toast(`${achou} Não consegui dar o XP agora; tente de novo mais tarde.`,4600);NS.jujuba=null;NS.jujubas=Math.max(0,(NS.jujubas||1)-1);nsSave()}};
-  el.appendChild(b);
-  // não fica por cima de um botão ou link (em telas estreitas o canto sorteado pode cair em cima de um): tenta os outros cantos
-  const tampa=()=>{const q=b.getBoundingClientRect();return[...el.querySelectorAll("a,button,input,select,[role=switch]")].some(x=>{if(x===b||x.contains(b))return false;const r=x.getBoundingClientRect();return r.width&&r.left<q.right+6&&r.right>q.left-6&&r.top<q.bottom+6&&r.bottom>q.top-6})};
-  for(const [v,h] of [["top","left"],["bottom","left"],["bottom","right"],["top","right"]]){if(!tampa())break;b.style.top=b.style.bottom=b.style.left=b.style.right="";b.style[v]="14px";b.style[h]="6px"}
-}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(esconderJujuba,400));else setTimeout(esconderJujuba,400);
+  const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+  JUJUBA_JS=JUJUBA_JS||new Promise((ok,erro)=>{const s=document.createElement("script");s.src="/jujuba.js?v="+v;s.onload=ok;s.onerror=erro;document.head.appendChild(s)});
+  return JUJUBA_JS.then(()=>Jujuba.esconder(j)).catch(()=>{JUJUBA_JS=null})}
+// navegador controlado por robô (testes) só esconde quando pede (window.__jujuba)
+if(!navigator.webdriver||window.__jujuba)if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(esconderJujuba,400));else setTimeout(esconderJujuba,400);
 
 // ---- Notificações (o sininho do topo) ----
 // Recado no perfil, proposta de troca, troca aceita/recusada, meme aprovado/recusado e conquista nova.

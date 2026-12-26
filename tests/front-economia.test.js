@@ -438,8 +438,8 @@ test("jujuba já achada hoje (em outro aparelho ou outro navegador) não aparece
   const { ctx, page, erros } = await abrirPagina("/album.html", { pacotes: [], jujubaPaga: true });
   await esperarEconomia(page);
   // a jujuba de hoje é desta página e este navegador nunca a pegou: mesmo assim a carteira diz que já foi achada
-  await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ pagina: paginaDaJujuba(), lugar: ".side .tot", canto: ["right", "top"], todos: [".side .tot"] }); esconderJujuba(); });
-  await page.waitForTimeout(500);
+  await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ dia: diaJujuba(), pagina: paginaDaJujuba(), cor: 0 }); esconderJujuba(); });
+  await page.waitForTimeout(2500);
   assert.strictEqual(!!(await page.$(".jjb")), false, "jujuba apareceu de novo");
   assert.strictEqual(await page.evaluate(() => NS.jujuba === diaJujuba()), true, "o navegador guarda que já foi achada");
   // e se ela já estava na tela quando a carteira chega, some
@@ -459,11 +459,11 @@ test("o dia da jujuba segue o fuso de São Paulo (não vira às 21h)", opts, asy
   await ctx.close();
 });
 
-test("jujuba escondida: achar dá XP e mostra quanto (+15 XP) e o XP da carteira sobe", opts, async () => {
+for (const url of ["/album.html", "/trocas.html"]) test(`jujuba escondida em ${url}: achar dá XP e mostra quanto (+15 XP) e o XP da carteira sobe`, opts, async () => {
   // a jujuba de hoje pode estar em qualquer página: o teste a coloca na página aberta
-  const { ctx, page, api, erros } = await abrirPagina("/album.html", { pacotes: [] });
+  const { ctx, page, api, erros } = await abrirPagina(url, { pacotes: [] });
   await esperarEconomia(page);
-  await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ pagina: paginaDaJujuba(), lugar: ".side .tot", canto: ["right", "top"], todos: [".side .tot"] }); document.querySelector(".jjb")?.remove(); esconderJujuba(); });
+  await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ dia: diaJujuba(), pagina: paginaDaJujuba(), cor: 0 }); document.querySelector(".jjb")?.remove(); esconderJujuba(); });
   await page.click(".jjb");
   await page.waitForSelector(".xpfl");
   assert.strictEqual(await page.textContent(".xpfl"), "+15 XP");
