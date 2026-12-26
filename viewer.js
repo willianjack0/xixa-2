@@ -119,7 +119,12 @@ function carregarRecorteX(){if(window.RecorteX)return Promise.resolve();
   return recorteXPronto=recorteXPronto||new Promise((ok,erro)=>{const eu=document.querySelector('script[src*="viewer.js"]'),q=eu&&eu.src.includes("?")?"?"+eu.src.split("?")[1]:"";
     const l=document.createElement("link");l.rel="stylesheet";l.href="/recorte-x.css"+q;document.head.append(l);
     const s=document.createElement("script");s.src="/recorte-x.js"+q;s.onload=ok;s.onerror=()=>{recorteXPronto=null;s.remove();erro(new Error("não carregou"))};document.head.append(s)})}
-const descTxt=m=>escapeHtml(m.d||"");
+// texto do meme em qualquer player: o que cabe em 3 linhas no celular (no computador, 2 linhas largas mostram o mesmo tanto; coluna estreita, 3), com "ver mais" e "ver menos" (o botão só aparece quando sobra texto: ajustarTexto).
+// antes = o que vem na mesma linha, antes do texto (o nome e o título, no Nãostagram)
+const descTxt=(m,antes="")=>`<span class="dsc">${antes}${escapeHtml(m.d||"")}</span><button type="button" class="dsc-b" aria-expanded="false" hidden>ver mais</button>`;
+function ajustarTexto(el){el.querySelectorAll(".dsc:not(.tudo)").forEach(t=>{t.classList.toggle("larga",t.clientWidth>480);t.nextElementSibling.hidden=t.scrollHeight<=t.clientHeight+2})}
+function ligarTexto(el){el.querySelectorAll(".dsc-b").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();const t=b.previousElementSibling,on=t.classList.toggle("tudo");
+  b.textContent=on?"ver menos":"ver mais";b.setAttribute("aria-expanded",on);if(VW&&VW.fit)VW.fit();if(!on)b.scrollIntoView({block:"nearest"})}));ajustarTexto(el)}
 
 // ---- notas: estrelas (2004–2009) ou curtidas (2010+) ----
 function ratingHTML(e,tot,mine){
@@ -223,7 +228,7 @@ function photoPage(m,rel){
   const img=m.img?`<img class="pimg" src="${escapeHtml(m.img)}" alt="${T}" referrerpolicy="no-referrer">${photoCredit(m)}`:`<div class="pimg ph" style="background:${vpGrad(m.t)}">${m.art||""}<small>foto do acervo</small></div>`;
   const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
   if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">nãotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
-    <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
+    <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<i class="fxi">~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
       <div class="gb"><h4>livro de visitas</h4><div class="pac"><div data-like-photo></div>${compart("Compartilhar este flog")}</div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">nãorkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
@@ -261,7 +266,7 @@ function photoPage(m,rel){
   return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">Nãostagram</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Entrar")}">${icon("user","in")}</i>${x}</div></header>
     <div class="igw"><article><div class="igh"><img src="${AV}" alt=""><b>naosalvo</b>${old?`<span class="igt">${ago(m.y).replace("há ","")}</span>`:`<i>${icon("more","in")}</i>`}</div>${img}
       <div class="igb"><div data-like-photo></div>${coment()}${compart()}${old?"":`<i class="bm">${icon("bookmark")}</i>`}</div>
-      <div class="igc"><b data-likes></b><p><b>naosalvo</b> ${T} — ${descTxt(m)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
+      <div class="igc"><b data-likes></b><p>${descTxt(m,`<b>naosalvo</b> ${T} — `)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
 }
 
 
@@ -679,7 +684,7 @@ function openViewer(m,opt={}){
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
   if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA,opt.versao);VS_BUSCA="";montarFamilia(el,m);
   if(m.cuidado)montarCuidado(el,m);
-  ligarBuscaPlayer(el,m);
+  ligarBuscaPlayer(el,m);ligarTexto(el);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");
   el.querySelectorAll("img").forEach(i=>i.complete||i.addEventListener("load",()=>VW&&VW.fit&&VW.fit(),{once:true}));
   VW={el,m,onClose:opt.onClose,vai:el._vai};VW.fit=()=>encaixarJanela(el);VW.rs=()=>VW&&VW.fit();addEventListener("resize",VW.rs);requestAnimationFrame(VW.fit);[250,800,1600].forEach(t=>setTimeout(()=>VW&&VW.el===el&&VW.fit(),t));
@@ -772,7 +777,11 @@ function dialUp(root){return new Promise(res=>{
 // Mede como se a parte das versões não existisse (.vs-mede esconde tudo dela): ela nunca muda o tamanho do player, em rede ou ano nenhum.
 // Se por causa dela apareceu a barra de rolagem, a janela fica com a largura que teria sem a barra.
 function encaixarJanela(el){
-  const w=el.querySelector(".vw-win");if(!w)return;
+  const w=el.querySelector(".vw-win");if(!w)return;ajustarTexto(el);
+  // texto aberto no "ver mais" também não mexe no player: mede com ele fechado e a janela só cresce para baixo
+  const abertos=[...el.querySelectorAll(".dsc.tudo")];abertos.forEach(t=>t.classList.remove("tudo"));
+  try{encaixarSemTexto(el,w)}finally{abertos.forEach(t=>t.classList.add("tudo"))}}
+function encaixarSemTexto(el,w){
   if(!el.querySelector(".vv,.vs-bar")){encaixarMidia(el);return}
   ["width","max-width","flex"].forEach(k=>w.style.removeProperty(k));el.classList.add("vs-mede");
   let larg=0;try{encaixarMidia(el);larg=w.getBoundingClientRect().width}finally{el.classList.remove("vs-mede")}

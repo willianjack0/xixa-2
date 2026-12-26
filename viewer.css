@@ -1204,3 +1204,11 @@ a.vv-i{color:inherit!important;text-decoration:none}.vv-todas .vv-c{display:grid
 .vs-selo{max-width:calc(100% - 16px);box-sizing:border-box;overflow:hidden;white-space:nowrap}.vs-selo u{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:none;font-weight:500}
 /* "Enviar meme": é versão de… */
 .env-vo-m{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid var(--line2);border-radius:12px}.env-vo-m span{flex:none;width:92px;height:52px;border-radius:7px;background:#222 center/cover}.env-vo-m b{flex:1;min-width:0;overflow-wrap:anywhere}.env-vo-m small{display:block;color:var(--mut-strong);font-weight:500}.env-vo select{width:100%}
+
+/* texto do meme: 3 linhas (medida do celular; 2 onde a linha é larga) e "ver mais" (viewer.js, descTxt). O botão usa a cor e a letra de cada época */
+.vw .dsc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.vw .dsc.larga{-webkit-line-clamp:2}
+.vw .dsc.tudo{display:block;overflow:visible}
+.vw button.dsc-b{display:inline-flex;align-items:center;position:relative;min-height:28px;margin:0;padding:2px 0;border:0;border-radius:4px;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0;cursor:pointer}
+.vw button.dsc-b[hidden]{display:none}.vw button.dsc-b::after{content:"";position:absolute;inset:-6px -14px}
+.vw .fx .fxi{display:block}
