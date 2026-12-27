@@ -247,10 +247,6 @@ body.ep-thr .lt-top small{color:#333}
 .ii-msnct .ii-st{width:12px;height:12px;border-radius:50%;flex:none;background:#53b84a;box-shadow:inset 0 0 0 2px #fff}
 
 /* ---------- 2009 e 2010: Twitter do passarinho ---------- */
-.ii-twq{display:grid;gap:6px;margin:0 0 14px;padding:12px;background:#f5fbfe;border:1px solid #c0deed;border-radius:6px;font:13px "Lucida Grande",Arial,sans-serif;color:#333}
-.ii-twq b{font-size:17px;font-weight:normal;color:#333}.ii-twq .ii-in{height:44px;background:#fff;border:1px solid #aaa;border-radius:4px}
-.ii-twq div{display:flex;justify-content:flex-end;gap:10px;align-items:center}.ii-twq .ii-cnt{color:#767676;font-size:18px}
-.ii-twq .ii-bt{background:linear-gradient(#fff,#ddd);border:1px solid #bbb;border-radius:4px;color:#333}
 
 /* ---------- 2011 e 2012: Facebook ---------- */
 .lt-stage.ii-on .ii-fb{background:#fff;border:1px solid #dddfe2;border-radius:3px;padding:12px;font:13px "Lucida Grande",Tahoma,Verdana,sans-serif;color:#1d2129;max-width:680px}
@@ -456,7 +452,6 @@ body.ep-thr .lt-top small{color:#333}
 .ii-trb:hover,.ii-trb:focus-visible{background:#25313d}
 .th-koo.ii-on .lt-list{max-width:640px;margin:0 auto}.th-koo.ii-on .lt-mes{max-width:640px}
 body.ep-tw19 .lt-marcas,body.ep-live .lt-marcas{color:#c9d3dc}body.ep-yt .lt-marcas,body.ep-thr .lt-marcas{color:#4a4a4a}
-.th-tw.ii-on .lt-d{font-size:12px}
 .th-95.ii-on .lt-mes{display:inline-block;color:#ff0;background:#000080;padding:2px 10px;text-shadow:none;border:2px outset #c0c0c0}
 
 /* faixinha do ano com ícone desenhado (ex.: a mãozinha de Cutucar do Facebook antigo) */
@@ -660,7 +655,7 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 .th-tt .lt-deco,.th-tt .lt-chips button.on{background:#df264a!important;border-color:#df264a!important;color:#fff!important}
 .th-zap .lt-deco,.th-zap .lt-chips button.on{background:#178440!important;border-color:#178440!important;color:#fff!important}
 .th-zap .lt-chips button.on small{color:#fff}
-.ii-90c{color:#fff}.ii-ctg.ii-off{color:#5a6a55}.ii-twq .ii-cnt{color:#6b6b6b}
+.ii-90c{color:#fff}.ii-ctg.ii-off{color:#5a6a55}
 .ii-msq .ii-on{color:#17772a}.ii-bgt span,.ii-bgs b{color:#666}
 
 /* ---------- "i" da Imersão (igual ao do "Expandir álbum"): explica que a rede da época não segue o claro/noturno ---------- */
@@ -740,3 +735,41 @@ a.lt-bus.lt-todos{text-decoration:none}@media(max-width:600px){a.lt-bus.lt-todos
 .v1m-r{color:#fff!important;font-size:13px!important;margin:14px 0 0!important}
 @keyframes v1mPisca{0%{color:#ff0}100%{color:#fff}}
 @media(prefers-reduced-motion:reduce){.v1m-c h2{animation:none}}
+
+/* ---------- 2009: Twitter antigo. Azul-água com bolhas, a página branca com "O que você está fazendo?" e a lateral azul-clara ---------- */
+.th-tw{background:#9ae4e8;color:#333;font-family:"Lucida Grande","Helvetica Neue",Arial,sans-serif;--lt-bg:#9ae4e8;--tl:#0a6385}
+.th-tw .lt-hero{background:radial-gradient(circle 92px at 9% 38%,rgba(255,255,255,0.2) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 58px at 18% 24%,rgba(255,255,255,0.22) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 46px at 25% 60%,rgba(255,255,255,0.16) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 74px at 3% 88%,rgba(255,255,255,0.18) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 80px at 91% 30%,rgba(255,255,255,0.2) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 52px at 82% 62%,rgba(255,255,255,0.18) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 64px at 97% 84%,rgba(255,255,255,0.14) 98%,rgba(255,255,255,0) 100%),#9ae4e8}
+.th-tw .lt-big{font-family:"Arial Rounded MT Bold","Helvetica Rounded","Baloo 2",Arial,sans-serif;font-weight:800;color:#2fc2ef;letter-spacing:-3px;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,4px 6px 0 #0002}
+.th-tw .lt-era{color:#084f6b}.th-tw .lt-lema{color:#12344a}.th-tw .lt-sub{color:#17384a;opacity:1}
+.th-tw .nav{background:#fff;border:0;color:var(--tl);border-radius:6px;box-shadow:none}
+.th-tw .lt-deco{background:#fff;color:var(--tl);border:0;border-radius:6px}
+.th-tw .lt-body{background:none;padding-top:0}
+/* os filtros ficam na barra branca do alto, onde ficava o menu */
+.th-tw .lt-chips{align-items:center;gap:0 4px;margin:0 0 14px;padding:4px 10px;background:#fff;border:0;border-radius:6px}
+.th-tw .lt-chips button{background:none;border:0;border-radius:4px;color:var(--tl);font:14px "Lucida Grande","Helvetica Neue",Arial,sans-serif;padding:0 10px;min-height:44px}
+.th-tw .lt-chips button:hover{text-decoration:underline}.th-tw .lt-chips button.on{background:none;color:#333;font-weight:bold}.th-tw .lt-chips button .ico{display:none!important}.th-tw .lt-chips button small{color:#5d676d;opacity:1}
+.th-tw.ii-on .ii-cols{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:0;align-items:stretch;border-radius:9px;overflow:hidden;background:#ddeef6;box-shadow:0 1px 3px #0b4a6b33}
+.th-tw.ii-on .ii-main{min-width:0;background:#fff;padding:20px 22px 24px}
+.th-tw.ii-on .ii-lado{position:static;border-left:1px solid #a9d9e0;padding:18px 16px;font-size:14px;color:#333}
+.ii-twq{margin:0 0 6px;color:#333}.ii-twq>div{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:7px}
+.ii-twq b{font:21px/1.3 Georgia,"Times New Roman",serif}.ii-twq .ii-cnt{font:bold 24px/1 Georgia,serif;color:#737373}
+.ii-twq .ii-in{display:block;height:54px;background:#fff;border:1px solid #8b9aa3;border-radius:3px}
+.ii-twq p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0 0;font-size:13px;color:#555}
+.ii-twq .ii-bt{display:inline-flex;align-items:center;min-height:36px;padding:0 20px;background:linear-gradient(#fff,#e2e2e2);border:1px solid #aaa;border-radius:5px;color:#333;font-weight:bold;font-size:14px}
+.ii-twa{display:flex;gap:2px;margin:14px 0 0;border-bottom:1px solid #ddd;font-size:14px;color:var(--tl)}.ii-twa span{padding:9px 13px;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}.ii-twa .on{background:#fff;border-color:#ddd;border-radius:5px 5px 0 0;color:#333;font-weight:bold}
+.th-tw .lt-list{--lt-pad:0px}.th-tw .lt-list:before,.th-tw .lt-mes:before{display:none}
+.th-tw .lt-mes{margin:0;padding:14px 6px 6px;border-bottom:1px solid #e3e9ec;font:bold 13px "Lucida Grande",Arial,sans-serif;color:#555;text-transform:none}
+.lt-stage.ii-on .ii-tw{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start;max-width:none;margin:0;padding:13px 6px 10px;background:none;border:0;border-bottom:1px dashed #d2dadf;border-radius:0;box-shadow:none}
+.lt-stage.ii-on .ii-tw:hover{background:#f7fcfe}
+.ii-tw .ii-av{width:48px;height:48px;border-radius:4px;background-color:#fff}
+.lt-stage.ii-on .ii-tw h3{display:inline;margin:0;font:15px/1.45 "Lucida Grande","Helvetica Neue",Arial,sans-serif;color:#333}.ii-tw h3 b{color:var(--tl)}.lt-stage.ii-on .ii-tw h3 .lt-ab{display:inline;padding:0;font:inherit;color:var(--tl);text-align:left}.ii-tw h3 .lt-ab:hover{text-decoration:underline}
+.lt-stage.ii-on .ii-tw .ii-dsc{display:inline;margin:0;font:15px/1.45 "Lucida Grande","Helvetica Neue",Arial,sans-serif;color:#333}.ii-tw .ii-twh{color:var(--tl);font-size:15px}
+.lt-stage.ii-on .ii-tw .lt-th{width:100%;max-width:400px;margin:9px 0 2px;border:1px solid #ccc;border-radius:3px}.lt-stage.ii-on .ii-tw .lt-th.vert{max-width:230px}
+.ii-tw .ii-twm{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;margin-top:5px;font:italic 13px Georgia,serif;color:#5d676d}.ii-tw .ii-twm span{display:inline-flex;align-items:center;gap:4px;font:13px "Lucida Grande",Arial,sans-serif;color:var(--tl)}
+.ii-twl{display:flex;align-items:center;gap:10px;margin-bottom:12px}.ii-twl .ii-av{width:48px;height:48px;flex:none;border-radius:4px;background-color:#fff}.ii-twl b{display:block;font-size:15px}
+.ii-twn{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;border-block:1px solid #a9d9e0;padding:9px 0;margin:0 0 6px}.ii-twn div{display:flex;flex-direction:column}.ii-twn b{font-size:17px;color:var(--tl)}.ii-twn small{font-size:12px;color:#333}
+.ii-twv{margin:0 -16px 14px}.ii-twv span{display:flex;justify-content:space-between;padding:7px 16px;color:var(--tl)}.ii-twv .on{background:#fff;color:#333;font-weight:bold}
+.ii-twt h4{margin:0 0 4px;font:bold 14px "Lucida Grande",Arial,sans-serif;color:#333}.ii-twt button{display:block;width:100%;min-height:32px;padding:4px 0;border:0;background:none;color:var(--tl);font:14px/1.35 "Lucida Grande",Arial,sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}.ii-twt button:hover{text-decoration:underline}
+.ii-twf{margin:16px 0 0;padding-top:10px;border-top:1px solid #a9d9e0;font-size:13px;color:var(--tl)}
+.th-tw .lt-mais button{background:linear-gradient(#fff,#f1f1f1);border:1px solid #bcd3dc;color:var(--tl);border-radius:5px}
+@media(max-width:900px){.th-tw .lt-chips:before{content:"Trending Topics:";flex:none;white-space:nowrap;font-weight:bold;font-size:14px;padding:0 6px 0 8px}.th-tw.ii-on .ii-cols{display:block}.th-tw.ii-on .ii-main{padding:16px 12px 18px}.th-tw .lt-chips{flex-wrap:nowrap;overflow-x:auto;padding:2px 4px}.th-tw .lt-chips>*{flex:none}.lt-stage.ii-on .ii-tw{padding:12px 0 10px;gap:10px}.lt-stage.ii-on .ii-tw .lt-th{max-width:none}}

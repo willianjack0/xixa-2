@@ -9,6 +9,7 @@ import {
 import { premiarMemeDireto } from '../economia/equipe.js';
 import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
+import { completarAutor } from '../lib/autor-meme.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 import { soltarDuracao } from '../lib/memes-db.js';
 
@@ -96,6 +97,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
     });
     await premiarMemeDireto(pool, id); // XP e moedas do dono da chave (rascunho: só quando publicar)
     await completarVideoX(pool, id); // post do X: guarda o vídeo para tocar no player do site
+    await completarAutor(pool, id);
 
     return {
       ok: true,
@@ -171,6 +173,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
       await auditar({ ...ctx, pool }, 'meme.editar', 'memes:' + id, { campos: mudou });
     }
     await completarVideoX(pool, id, { forcar: 'video_url' in lido.dados });
+    await completarAutor(pool, id, { forcar: ['youtube_id', 'video_url'].some((c) => mudou[c]) && !mudou.autor });
 
     return {
       ok: true,

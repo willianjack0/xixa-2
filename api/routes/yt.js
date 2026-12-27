@@ -36,7 +36,8 @@ export default function registrar(r) {
 // Cache em memória: 24 h (o que veio vazio, 1 h). No máximo 50 ids por pedido e 6 pedidos ao YouTube ao mesmo tempo.
 let buscaYt = (...a) => globalThis.fetch(...a);
 /** Teste: troca o fetch (sem rede). */
-export function usarBuscaYt(f) { buscaYt = f; }
+export function usarBuscaYt(f) { buscaYt = f; buscaTrocada = true; }
+let buscaTrocada = false;
 const infoCache = new Map(); // id -> { ate, data }
 const isoSeg = (d) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : null; };
 const urlFoto = (u) => (typeof u === 'string' && /^https:\/\/yt3\.(ggpht|googleusercontent)\.com\//.test(u) ? u : null);
@@ -111,5 +112,15 @@ export async function infoYt(ytKey, ids) {
   }
   for (const i of ids) { const c = infoCache.get(i); if (c && c.data) out[i] = c.data; }
   return out;
+}
+/** Só o nome do canal de um vídeo (oEmbed público, sem chave), ou null. Nos testes, sem rede: só quando o teste troca a busca. */
+export async function canalDoVideo(id) {
+  const c = infoCache.get(id); if (c && c.data && c.data.canal) return c.data.canal;
+  if (!buscaTrocada && process.env.VIDEO_X === '0') return null;
+  try {
+    const r = await comTempo(buscaYt(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`), 4000);
+    if (!r.ok) return null;
+    const d = await r.json(); return typeof d.author_name === 'string' ? d.author_name : null;
+  } catch { return null; }
 }
 export const limparCacheYt = () => { infoCache.clear(); fotoCache.clear(); };

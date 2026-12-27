@@ -134,9 +134,12 @@ function sugerir(q){
     else if(["imagens","imagem","fotos","foto","prints","print"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"imagem",c:"Imagens",n:nI});}
   // memes: o motor tolerante (título > descrição, palavras em qualquer ordem, aceita erro de digitação)
   const R=buscarMemes(q);G.total=R.length;G.memes=R.slice(0,6).map(x=>x.a);G.parecido=R.length>0&&R.slice(0,6).every(x=>x.parecido);
+  // tweets: texto, @, nome do perfil ou a pessoa ligada
+  const T=typeof Tweets==="undefined"||ALA||qf.length<2?[]:Tweets.buscar(q);G.tweets=T.slice(0,2);G.totalTw=T.length;if(T.length)G.memes=G.memes.slice(0,4);
   return G;
 }
 
+const twDe=p=>{const n=p.cad&&typeof Tweets!=="undefined"&&!ALA?Tweets.daPessoa(p.cad.id).length:0;return n?` · ${n} tweet${n===1?"":"s"}`:""};
 let BZ_OPC=[],BZ_ATIVO=-1,BZ_NADA=0;
 const caixaBusca=()=>document.getElementById("qSug");
 function fecharSugestoes(){const c=caixaBusca(),q=document.getElementById("q");if(c){c.hidden=true;c.innerHTML=""}BZ_OPC=[];BZ_ATIVO=-1;if(q){q.setAttribute("aria-expanded","false");q.removeAttribute("aria-activedescendant")}}
@@ -148,10 +151,12 @@ function pintarSugestoes(q){
   const grupo=(rot,itens)=>itens?`<div class="bz-g" role="group" aria-label="${rot}"><div class="bz-h" aria-hidden="true">${rot}</div>${itens}</div>`:"";
   let h="";
   h+=grupo("Linha do tempo",G.anos.map(x=>op(`<span class="bz-ic">${icon("timeline")}</span><span class="bz-tx"><b>${x.dec?"Anos "+x.dec:escapeHtml(yLab(x.k))}</b><small>Ver na linha do tempo · ${x.n} meme${x.n===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>{location.href="linha-do-tempo.html#"+encodeURIComponent(x.k)})).join(""));
-  const linhaPes=x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes");
+  const linhaPes=x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}${twDe(x.p)}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes");
   h+=grupo("Pessoas",G.pessoas.map(linhaPes).join(""))+grupo(G.programas.length>1?"Programas":"Programa",G.programas.map(linhaPes).join(""));
   h+=grupo("Categorias",G.cats.map(x=>op(`<span class="bz-ic">${icon(x.f==="imagem"?"photo":CAT_IC[x.c]||"video")}</span><span class="bz-tx"><b>${x.f?(x.f==="video"?"Todos os vídeos":"Todas as imagens"):marcar(x.c,qf)}</b><small>${x.f?"Formato":"Categoria"} · ${x.n} meme${x.n===1?"":"s"}</small></span>`,()=>x.f?pickCat("Todas",x.f):pickCat(x.c))).join(""));
   h+=grupo(G.parecido?"Memes parecidos":"Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
+  const nTw=G.tweets.length;if(nTw)h+=grupo("Tweets",G.tweets.map(t=>op(`<span class="bz-th bz-tw">${Tweets.POMBA}</span><span class="bz-tx"><b>${marcar(Tweets.resumo(t,60),qf)}</b><small>Tweet de ${marcar("@"+t.usuario,qf)} · ${t.data.slice(0,4)}</small></span>`,()=>{location.href=Tweets.link(t)})).join("")
+    +(G.totalTw>nTw?op(`<span class="bz-tx"><b>Ver os ${G.totalTw} tweets</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>{location.href="/tweets?q="+encodeURIComponent(q.trim())},"bz-tudo"):""));
   if(G.total>G.memes.length)h+=op(`<span class="bz-tx"><b>Ver todos os ${G.total} resultados para “${escapeHtml(q.trim())}”</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>verTodosBusca(q),"bz-tudo");
   if(!BZ_OPC.length)h=`<p class="bz-vazio">Nada encontrado para “${escapeHtml(q.trim())}”.<br>Tente um ano (ex.: 2010), o nome de alguém (ex.: Gretchen) ou parte do nome do meme.</p>`;
   // conquista secreta: parou de digitar numa busca que não acha nada

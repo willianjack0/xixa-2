@@ -140,7 +140,7 @@
 .mini-instagram .x1{top:24px;height:14px;background:linear-gradient(#fafafa,#e3e3e3);border:1px solid #c9c9c9}
 .mini-instagram .x2{display:none}
 .mini-instagram .x3{top:58px;height:16px;border-radius:0;background:linear-gradient(90deg,#9cb7cf 0 32%,transparent 32% 34%,#c9a27d 34% 66%,transparent 66% 68%,#8fb08a 68%)}
-.mini-twitter{background:#c0deed radial-gradient(ellipse 30px 9px at 20% 12%,#fff 60%,transparent 62%),radial-gradient(ellipse 34px 10px at 80% 10%,#fff 60%,transparent 62%) #c0deed}
+.mini-twitter{background:radial-gradient(circle 17px at 10% 16%,#ffffff55 96%,transparent),radial-gradient(circle 11px at 34% 8%,#ffffff4d 96%,transparent),radial-gradient(circle 14px at 90% 12%,#ffffff45 96%,transparent),#9ae4e8}
 .mini-twitter .t{display:none}
 .mini-twitter .x1{background:#fff;left:8px;right:8px;top:18px;height:54px;border-radius:5px;z-index:1}
 .mini-twitter .x2{z-index:2;background:#0a6e9c;height:5px;top:30px}
@@ -398,11 +398,8 @@ a.pf-tb{text-decoration:none}
 .pf-tnota{margin:-4px 0 10px;text-align:right;font:600 13px/1.4 Inter,sans-serif;color:var(--mut)}
 @media(max-width:640px){.pf-tnota{text-align:left}}
 
-/* selo da equipe (admin ou moderador) ao lado da patente, em todos os visuais */
-.pf-papel{display:inline-flex;align-items:center;gap:4px;margin:2px 0 2px 6px;padding:2px 8px;border-radius:5px;font:800 12px/1.4 Inter,Arial,sans-serif;letter-spacing:.6px;text-transform:uppercase;vertical-align:middle;border:1px solid}
-.pf-papel .ico,.pf-papel svg{width:12px;height:12px;flex:none}
-.pf-papel.mod{color:#5b1d8c;background:#f1e4fb;border-color:#c9a3ec}
-.pf-papel.adm{color:#7a2e00;background:#ffe9c7;border-color:#f0b35a}
+/* escudo da equipe (admin ou moderador, o mesmo do ranking) ao lado da patente, em todos os visuais */
+.pf-papel{display:inline-flex;margin:0 0 0 7px;vertical-align:middle}.pf-pat:has(+.pf-papel){vertical-align:middle}.pf-papel .cargo{width:23px;height:23px}
 
 /* prévia do visual no cadastro (perfil.html?previa=… dentro de um iframe): só o perfil, sem cabeçalho, rodapé, avisos nem cliques */
 html.pf-previa body>*:not(main){display:none!important}

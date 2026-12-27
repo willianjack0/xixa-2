@@ -177,3 +177,17 @@ test("compartilhar funciona em todas as redes de foto, e no Instagram e no Tumbl
     assert.deepStrictEqual(erros, []); await ctx.close();
   }
 });
+
+test("carrossel: cada versão aparece inteira e o quadro acompanha o formato dela (em pé, quadrada ou deitada)", opts, async () => {
+  for (const largura of [1280, 390]) {
+    const { ctx, page, erros } = await abrir("/index.html", { largura }); const F = { v0: [900, 1200], v1: [87, 105], v2: [600, 800], v3: [800, 200], v4: [500, 500] };
+    await page.route("**/midias/v*.webp", (r) => { const [w, h] = F[/v\d+/.exec(r.request().url())[0]] || [300, 168]; return r.fulfill({ contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#07c"/></svg>` }); });
+    await pronto(page);
+    for (const k of ["ig", "pinterest"]) { await ver(page, "desumano", k); const alt = [];
+      for (let i = 1; i < 5; i++) { await page.click(".vs-seta.d"); await page.waitForTimeout(150);
+        const m = await page.evaluate(() => { const q = document.querySelector(".vs-cx").getBoundingClientRect(), i = document.querySelector(".vs-sl:not([inert]) img"), g = i.getBoundingClientRect(); return { q: [q.width, q.height], g: [g.width, g.height], fit: getComputedStyle(i).objectFit }; });
+        assert.ok(Math.abs(m.g[0] - m.q[0]) < 1.5 && Math.abs(m.g[1] - m.q[1]) < 1.5, `${k} ${largura} versão ${i}: a imagem não passa do quadro ${JSON.stringify(m)}`); assert.strictEqual(m.fit, "contain"); alt.push([m.q[0], m.q[1]]); }
+      assert.ok(Math.abs(alt[2][1] - Math.max(120, alt[2][0] / 4)) < 2, `${k} ${largura}: deitada fica baixa`); assert.ok(alt[1][1] > alt[2][1] * 1.5, "em pé fica mais alta"); await page.evaluate(() => closeViewer()); }
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

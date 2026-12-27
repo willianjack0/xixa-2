@@ -5,6 +5,7 @@
 //  - cartas não são apagadas (inventários apontam para elas); só criar e editar;
 //  - toda mudança grava em log_auditoria com os campos alterados (de/para, valores longos cortados).
 import { completarVideoX } from '../lib/video-x.js';
+import { completarAutor } from '../lib/autor-meme.js';
 import { send, lerJson } from '../lib/http.js';
 import { auditar, atorDe } from '../lib/auditoria.js';
 import {
@@ -132,6 +133,7 @@ export default function registrar(r) {
       await auditar(ctx, 'meme.criar', 'memes:' + id, { titulo: corta(d.titulo), midias: midias.length, ...(novo.categorias.length ? { categorias: novo.categorias } : {}) });
       await premiarMemeDireto(pool, id); // XP e moedas de quem adicionou (rascunho: só quando publicar)
       await completarVideoX(pool, id); // post do X: guarda o vídeo para tocar no player do site
+      await completarAutor(pool, id);
       return send(res, 201, { ok: true, meme: novo });
     } catch (e) { return erroDeBanco(res, e); }
   });
@@ -185,6 +187,7 @@ export default function registrar(r) {
       if (mudou.status && lido.dados.status === 'publicado') await premiarMemeDireto(pool, params[0]);
       if (['youtube_id', 'video_url'].some((c) => mudou[c] && lido.dados[c])) await premiarLinkDireto(pool, atorDe(ctx).usuario_id, params[0]);
       await completarVideoX(pool, params[0], { forcar: 'video_url' in lido.dados }); // trocou o link: lê o vídeo de novo
+      await completarAutor(pool, params[0], { forcar: ['youtube_id', 'video_url'].some((c) => mudou[c]) && !mudou.autor }); // e quem publicou
       return send(res, 200, { ok: true, meme: resultado.novo });
     } catch (e) { return erroDeBanco(res, e); }
   });

@@ -85,3 +85,11 @@ test("envio aberto por cima do player em outra página: o X de fora também perg
   await page.evaluate(() => abrirEnvioAqui("")); await page.waitForSelector(".env-pop.ok", { timeout: 20000 }); await page.evaluate(() => document.querySelector(".env-popx").click()); await page.waitForSelector(".env-pop", { state: "detached" });
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("\"Enviar meme\" do menu abre a janela na tela em que a pessoa está, em qualquer página, no PC e no celular", opts, async () => {
+  for (const pag of ["memepedia.html", "linha-do-tempo.html", "meme.html", "perfil.html", "sobre.html", "termos.html", "privacidade.html", "desenvolvedores.html", "trocas.html", "enviar-arte.html", "roteiro-teste.html", "404.html"]) {
+    const w = pag === "sobre.html" || pag === "memepedia.html" ? 390 : 1280, { ctx, page } = await abrir("/" + pag, { w });
+    await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true); const link = page.locator('#sub a[href="index.html#send"]'); if (!(await link.count())) { await ctx.close(); continue; }
+    const antes = page.url(); if (w < 1200) await page.click(".menu-toggle"); await link.click(); await page.waitForSelector(".env-pop.ok", { timeout: 20000 }); assert.strictEqual(page.url(), antes, pag);
+    const q = page.frameLocator(".env-pop iframe"); assert.ok(await q.locator("#envF #sU").isVisible(), pag); await q.locator(".env-acts .ghost").click(); await page.waitForSelector(".env-pop", { state: "detached" }); assert.strictEqual(page.url(), antes, pag + ": fechou e continua na mesma página"); await ctx.close(); }
+});

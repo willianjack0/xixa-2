@@ -65,6 +65,7 @@ export const CONQUISTAS = [
   c('verbetes-50', 'Filósofo Piton', 'Leu 50 verbetes da Memepédia.', '🦉', 'rara', 'exploracao', 'filosofo-piton', 'verbetes', 50),
   c('verbetes-200', 'Cérebro Expandindo', 'Leu 200 verbetes da Memepédia.', '🧠', 'epica', 'exploracao', 'cerebro-expandindo', 'verbetes', 200),
   c('linha-completa', 'Onde É Que Eu Tô?', 'Passou por todos os anos da linha do tempo.', '🗺️', 'epica', 'exploracao', 'aonde-e-que-eu-to-sertaozinho', 'linha', 1),
+  c('tweets-1', 'Só tuitada Violenta!', 'Entrou no nãotwitter, a categoria dos tweets.', '🐦', 'comum', 'exploracao', 'tweets-do-neymar-never-gonna-give-you-up', 'tweets', 1),
   // ---- frequência ----
   c('sequencia-3', 'Fala Zezé, Bom Dia!', 'Entrou no museu 3 dias seguidos.', '☕', 'comum', 'frequencia', 'fala-zeze-bom-dia', 'sequencia', 3),
   c('sequencia-7', 'Tô Triste Não, Tô Feliz!', 'Entrou no museu 7 dias seguidos.', '📅', 'rara', 'frequencia', 'to-triste-nao-to-feliz', 'sequencia', 7),

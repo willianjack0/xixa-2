@@ -27,11 +27,13 @@ import { originalDe } from '../lib/versoes.js';
 import { xpMemeAdmin } from '../economia/equipe.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
+import { completarAutor, perfilDoLink, fonteComoAutor } from '../lib/autor-meme.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 import { notificar } from '../lib/notificacoes.js';
 import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/personalidades.js';
 import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
+import { criarTweet, conferirLigacoes } from '../lib/tweets.js';
 
 const MAX_ABERTOS = 5;
 const MAX_VERSOES_ABERTAS = 10; // versões de memes aguardando moderação, por pessoa (não contam no limite de memes)
@@ -61,7 +63,7 @@ async function slugLivre(cli, titulo) {
 /** Fecha o envio com `resultado`: grava o meme (se aprovado), as recompensas e o log. Roda dentro da transação do voto. */
 async function fechar(cli, ctx, envio, votos, resultado, por) {
   const motivo = votos.find((v) => v.voto === resultado && v.motivo)?.motivo || null;
-  let memeId = null, original = null;
+  let memeId = null, original = null, tweetId = null;
   if (envio.versao_de) original = (await cli.query('SELECT id, titulo, status, tipo FROM memes WHERE id = $1 FOR UPDATE', [envio.versao_de])).rows[0] || null;
   if (resultado === 'aprovado' && envio.versao_de) {
     // versão de um meme que já existe: entra como mais uma imagem dele, no fim da fila
@@ -72,9 +74,16 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
       `INSERT INTO midias (meme_id, tipo, caminho, nome, credito_por, credito_url, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,$8)`,
       [original.id, envio.imagem, envio.titulo, envio.credito_por, envio.credito_url, envio.imagem_largura, envio.imagem_altura, prox]);
     memeId = original.id;
+  } else if (resultado === 'aprovado' && envio.tipo === 'tweet') {
+    // tweet: vai para o nãotwitter. A pessoa ou um meme ligado pode ter saído do site enquanto esperava: entra sem essa ligação
+    const d = { ...envio.tweet }, faltou = await conferirLigacoes(cli, d);
+    if (faltou.personalidade_id) d.personalidade_id = null;
+    if (faltou.memes) d.memes = (await cli.query("SELECT id FROM memes WHERE id = ANY($1) AND status = 'publicado'", [d.memes])).rows.map((m) => m.id);
+    if (faltou.categorias) d.categorias = (await cli.query('SELECT nome FROM categorias WHERE nome = ANY($1)', [d.categorias])).rows.map((c) => c.nome);
+    if (d.post_id && (await cli.query('SELECT 1 FROM tweets WHERE post_id = $1', [d.post_id])).rowCount) throw new ErroNegocio(409, 'esse tweet já está no museu: marque como duplicado');
+    tweetId = await criarTweet(cli, d, envio.usuario_id);
   } else if (resultado === 'aprovado') {
     if (!envio.ano || !envio.categoria) throw new ErroNegocio(409, 'envio sem ano ou categoria: peça ajuste ao autor');
-    const { rows: [autor] } = await cli.query('SELECT apelido FROM usuarios WHERE id = $1', [envio.usuario_id]);
     memeId = await slugLivre(cli, envio.titulo);
     const dataTxt0 = envio.data ? (envio.data instanceof Date ? envio.data.toISOString().slice(0, 10) : String(envio.data).slice(0, 10)) : null;
     if (envio.tipo === 'imagem') {
@@ -82,7 +91,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
       await cli.query(
         `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, cuidado_tipo, status)
          VALUES ($1,$2,$3,$4,$5,'foto',$6,$7,$8,'publicado')`,
-        [memeId, envio.titulo, envio.ano, dataTxt0, envio.categoria, envio.descricao, autor?.apelido || null, envio.cuidado_tipo || null]);
+        [memeId, envio.titulo, envio.ano, dataTxt0, envio.categoria, envio.descricao, fonteComoAutor(envio.credito_por), envio.cuidado_tipo || null]);
       await cli.query(
         `INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,0)`,
         [memeId, envio.imagem, /^https?:\/\//.test(envio.url || '') ? envio.url : null, envio.credito_por, envio.credito_url, envio.imagem_largura, envio.imagem_altura]);
@@ -94,7 +103,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (envio.tipo !== 'imagem') await cli.query(
       `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, youtube_id, inicio, vertical, video_url, video_corte, cuidado_tipo, fim, status)
        VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,$13,$14,'publicado')`,
-      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
+      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, perfilDoLink(envio.url), yt,
         yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, rede && rede.rede === 'x' ? envio.video_corte || null : null, envio.cuidado_tipo || null, yt ? envio.fim || null : null]);
     // vídeo do X com a miniatura que a pessoa mandou (o X não entrega mais a dele): vira a imagem do cartão
     if (envio.tipo !== 'imagem' && envio.imagem && rede && rede.rede === 'x') await cli.query(
@@ -113,12 +122,12 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (donos.length) await cli.query('INSERT INTO personalidade_memes (personalidade_id, meme_id) SELECT id, $2 FROM personalidades WHERE id = ANY($1) ON CONFLICT DO NOTHING', [donos, memeId]);
   }
   await cli.query(
-    'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, decidido_em = now() WHERE id = $1',
-    [envio.id, resultado, motivo, memeId]);
+    'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, tweet_id = $5, decidido_em = now() WHERE id = $1',
+    [envio.id, resultado, motivo, memeId, tweetId]);
   const tit = String(envio.titulo || '').slice(0, 80);
   // os avisos levam para "Meus envios", já no envio decidido (lá estão a situação, o motivo inteiro e o link do meme)
   const link = `/#envios/${envio.id}`, porque = motivo ? ': ' + String(motivo).slice(0, 90) : '.';
-  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', original ? `Sua versão “${tit}” do meme “${String(original.titulo).slice(0, 60)}” foi aprovada!` : `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
+  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', tweetId ? `Seu ${tit.replace(/^Tweet/, 'tweet')} foi aprovado e já está no nãotwitter!` : original ? `Sua versão “${tit}” do meme “${String(original.titulo).slice(0, 60)}” foi aprovada!` : `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
   else if (resultado === 'ajuste') await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” precisa de um ajuste${porque}`, link);
   else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${porque}`, link);
 
@@ -142,7 +151,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
       await razao.aplicar();
     }
   }
-  return { memeId, motivo, por };
+  return { memeId, tweetId, motivo, por };
 }
 
 /** Caminho de uma imagem mandada por POST /api/envios/imagem, ou null. */
@@ -361,7 +370,7 @@ export default function registrar(r) {
 
   r.get('/api/envios/meus', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
-      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em, tipo, imagem, editado_em, versao_de,
+      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, tweet_id::int AS tweet_id, criado_em, decidido_em, tipo, imagem, editado_em, versao_de,
               (SELECT m.titulo FROM memes m WHERE m.id = coalesce(envios.versao_de, envios.ligado_a)) AS versao_titulo
          FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100`, [usuario.id]);
     // quantos em cada situação (todos, mesmo os que passam dos 100 da lista)
@@ -380,7 +389,7 @@ export default function registrar(r) {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
               to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.fim, e.vertical, e.video_corte, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
-              e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia, e.personalidades, e.programa_novo,
+              e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia, e.personalidades, e.programa_novo, e.tweet,
               (SELECT json_build_object('id', m.id, 'titulo', m.titulo, 'imagens', (SELECT count(*) FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem'),
                   'imagem', (SELECT d.caminho FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1)) FROM memes m WHERE m.id = e.versao_de) AS versao_de,
               (SELECT json_build_object('id', m.id, 'titulo', m.titulo, 'tipo', e.versao_tipo, 'youtube_id', m.youtube_id,
@@ -393,7 +402,7 @@ export default function registrar(r) {
     if (rows.length) {
       const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
       const todos = acervo.concat(fila);
-      for (const e of rows) e.semelhantes = e.versao_de ? [] : maisParecidos(e, todos); // versão: compara-se com o original, não com o acervo
+      for (const e of rows) e.semelhantes = e.versao_de || e.tipo === 'tweet' ? [] : maisParecidos(e, todos); // versão: compara-se com o original, não com o acervo
     }
     return send(res, 200, { itens: rows });
   }, { moderacao: true });
@@ -433,14 +442,20 @@ export default function registrar(r) {
         const dividido = antes.length >= 2 && !decidir(antes).resultado;
         const d = decidir(votos, { desempate: dividido && ctx.mod.desempata ? b.voto : null });
         await auditar({ ...ctx, pool: cli }, 'envio.votar', 'envios:' + e.id, { voto: b.voto }); // no mesmo cliente: se a transação desfizer, o log some junto
+        // print é fácil de falsificar (e link que o X não confirmou é digitado à mão): só entra com a aprovação de um admin
+        if (d.resultado === 'aprovado' && e.tipo === 'tweet' && !e.tweet.conferido) {
+          const { rowCount } = await cli.query("SELECT 1 FROM usuarios WHERE id = ANY($1) AND papel = 'admin'", [votos.filter((v) => v.voto === 'aprovado').map((v) => v.moderador_id)]);
+          if (!rowCount) return { decidido: null, votos: votos.length, espera_admin: true };
+        }
         if (!d.resultado) return { decidido: null, votos: votos.length };
         const fim = await fechar(cli, ctx, e, votos, d.resultado, d.por);
         if (fim.memeId) memeAprovado = fim.memeId;
-        await auditar({ ...ctx, pool: cli }, 'envio.decidir', 'envios:' + e.id, { resultado: d.resultado, por: d.por, votos: votos.length, ...(fim.memeId ? { meme: fim.memeId } : {}) });
-        return { decidido: d.resultado, por: d.por, meme_id: fim.memeId, votos: votos.length };
+        await auditar({ ...ctx, pool: cli }, 'envio.decidir', 'envios:' + e.id, { resultado: d.resultado, por: d.por, votos: votos.length, ...(fim.memeId ? { meme: fim.memeId } : {}), ...(fim.tweetId ? { tweet: fim.tweetId } : {}) });
+        return { decidido: d.resultado, por: d.por, meme_id: fim.memeId, tweet_id: fim.tweetId, votos: votos.length };
       });
       if (memeAprovado) esquecerPersonalidades(pool);
       if (memeAprovado) await completarVideoX(pool, memeAprovado); // post do X: guarda o vídeo para tocar no player do site (melhor esforço)
+      if (memeAprovado) await completarAutor(pool, memeAprovado); // autor = quem publicou o vídeo, não quem mandou para o site
       return send(res, 200, { ok: true, ...out });
     } catch (e) {
       if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message });
@@ -464,6 +479,7 @@ export default function registrar(r) {
         if (e.status !== 'aberto') throw new ErroNegocio(409, 'esse envio já foi decidido');
         if (Number(e.usuario_id) === Number(usuario.id)) throw new ErroNegocio(403, 'você não edita o próprio envio pela moderação');
         await conferirAutor(cli, ctx.mod, e.usuario_id);
+        if (e.tipo === 'tweet') throw new ErroNegocio(409, 'tweet não se ajusta por aqui: aprove, e um admin corrige na página dele');
         const ehImagem = e.tipo === 'imagem';
         // o envio como está + o que o moderador mudou, validado como um envio novo
         const atual = { tipo: e.tipo, titulo: e.titulo, ano: e.ano, data: e.data_txt, categorias: [e.categoria, ...(e.categorias || [])].filter(Boolean),

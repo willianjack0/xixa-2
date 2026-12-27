@@ -61,6 +61,21 @@ test('Copa: uma rodada por semana (oitavas, quartas, semifinal e final) que fech
   assert.equal(somaDias('2027-02-28', 1), '2027-03-01');
 });
 
+test('memes novos têm vaga: 5 no Juízo e 4 estreantes na Copa, sempre contra um dos outros; ninguém repete enquanto há quem nunca jogou', { skip }, async () => {
+  const D = new Date('2029-01-01T15:00:00Z'), dia = (n) => new Date(D.getTime() + n * 864e5), jz = async (n) => (await verJuizo(db.pool, eu('ana', dia(n)))).memes.map((m) => m.id);
+  await q('DELETE FROM copas'); await q('DELETE FROM juizo_memes'); await q("UPDATE memes SET publicado_em = '2026-01-01'");
+  const bons = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL AND youtube_id IS NOT NULL ORDER BY id LIMIT 20")).map((x) => x.id), novos = bons.slice(0, 12);
+  await q("UPDATE memes SET publicado_em = '2028-12-30T12:00:00Z' WHERE id = ANY($1)", [novos]);
+  const um = await jz(0); assert.equal(um.length, 10); assert.ok(um.filter((id) => novos.includes(id)).length >= 5, 'cinco vagas para os novos');
+  const { jogos } = await verCopa(db.pool, { agora: dia(0) }), c1 = jogos.flatMap((g) => [g.a.id, g.b.id]); assert.equal(new Set(c1).size, 16);
+  assert.ok(c1.filter((id) => novos.includes(id)).length >= 4, 'quatro estreantes'); assert.ok(!c1.some((id) => um.includes(id)), 'quem está no Juízo não está na Copa');
+  // semana sem meme novo: continua com 10; e nada se repete até todo mundo ter jogado
+  const total = (await q("SELECT count(*)::int AS n FROM memes m WHERE status = 'publicado' AND cuidado_tipo IS NULL AND (youtube_id IS NOT NULL OR EXISTS (SELECT 1 FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem')) AND NOT EXISTS (SELECT 1 FROM videos_bloqueados v WHERE v.meme_id = m.id AND v.youtube_id = m.youtube_id)"))[0].n;
+  const passou = new Set(um); for (let w = 1; w < Math.floor(total / 10); w++) { const l = await jz(w * 7); assert.equal(l.length, 10); for (const id of l) { assert.ok(!passou.has(id), 'repetiu ' + id); passou.add(id); } }
+  await q('DELETE FROM copas'); const copas = new Set(); let n = 0; await q('DELETE FROM juizo_memes');
+  for (let k = 0; k < Math.min(8, Math.floor(total / 16) - 1); k++) { const c = await verCopa(db.pool, { agora: dia(4000 + k * 28) }); for (const g of c.jogos.filter((x) => x.fase === 1)) for (const id of [g.a.id, g.b.id]) { assert.ok(!copas.has(id), 'copa repetiu ' + id); copas.add(id); n++; } }
+  assert.ok(n >= 32);
+});
 test('Copa: a de 8 memes que estava no ar vira oitavas sem perder votos (migration 088); se já passou da primeira fase, termina como era', { skip }, async () => {
   const sql = fs.readFileSync(new URL('../migrations/088_copa_com_oitavas.sql', import.meta.url), 'utf8'), converte = 'DO ' + sql.split(/^DO /m)[1];
   const ms = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL ORDER BY id LIMIT 8")).map((x) => x.id);
@@ -86,4 +101,17 @@ test('rotas: visitante vota só no Juízo; Copa e placar pedem login; recorde é
   const amanha = await gravarAno(db.pool, U.ana, { pontos: 500, acertos: 5 }, new Date(Date.now() + 864e5)); assert.deepEqual([amanha.ja_jogou, amanha.recorde, amanha.novo_recorde, amanha.dias.length], [false, 500, true, 2]);
   const [x, y] = await Promise.all([1, 2].map((n) => gravarAno(db.pool, U.caio, { pontos: n, acertos: 1 }))); assert.deepEqual([x.ja_jogou, y.ja_jogou].sort(), [false, true], 'duas abas ao mesmo tempo: só uma entra');
   assert.equal((await s.get('/api/jogos/ano', H('bia'))).json.recorde, 0); assert.equal((await s.post('/api/jogos/ano', { pontos: -5, acertos: 0 }, H('ana'))).status, 422);
+});
+
+test('versão de outro meme não entra no Juízo nem na Copa; se o original saiu do site, a versão pode jogar', { skip }, async () => {
+  const D = new Date('2040-01-02T15:00:00Z'), limpa = async () => { await q('DELETE FROM copas'); await q('DELETE FROM juizo_memes'); };
+  await limpa(); const ids = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL AND youtube_id IS NOT NULL AND versao_de IS NULL AND id NOT IN (SELECT versao_de FROM memes WHERE versao_de IS NOT NULL) ORDER BY id LIMIT 40")).map((x) => x.id);
+  const [original, ...resto] = ids, versoes = resto.slice(0, 20);
+  await q("UPDATE memes SET versao_de = $1, versao_tipo = 'parodia' WHERE id = ANY($2)", [original, versoes]);
+  await q("UPDATE memes SET publicado_em = '2039-12-31T12:00:00Z' WHERE id = ANY($1)", [versoes]); // recém-chegadas: seriam as primeiras do sorteio
+  const sorteados = async (n) => { const agora = new Date(D.getTime() + n * 864e5), j = (await verJuizo(db.pool, eu('ana', agora))).memes, c = (await verCopa(db.pool, { agora })).jogos; return [...j.map((m) => m.id), ...c.flatMap((g) => [g.a.id, g.b.id])]; };
+  const l = await sorteados(0); assert.ok(l.length >= 26); assert.deepEqual(l.filter((id) => versoes.includes(id)), []);
+  await limpa(); await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [original]);
+  assert.ok((await sorteados(1)).some((id) => versoes.includes(id)), 'sem o original no site, a versão joga');
+  await q("UPDATE memes SET status = 'publicado' WHERE id = $1", [original]); await q('UPDATE memes SET versao_de = NULL, versao_tipo = NULL WHERE id = ANY($1)', [versoes]); await limpa();
 });

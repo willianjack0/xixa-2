@@ -26,6 +26,8 @@ const versoes=()=>`<div class="bn-vs"><div class="bn-v1"><b>Desumano</b><div>${v
 // o site como app: a TV e o álbum em tela cheia, cada um num celular deitado, e o ícone que fica na tela inicial
 const fone=(k,c)=>`<span class="${c}"><img src="${print(k)}" alt=""></span>`;
 const celulares=()=>`<div class="bn-ap">${fone("app-album","f1")}${fone("app-tv","f2")}<b><img src="/novidades/app-icone.webp" alt="">Não Salvo</b></div>`;
+// a lista dos tweets atrás e, na frente, o tweet clicado, aberto com a cara da época
+const tweets=()=>`<div class="bn-tw"><span class="t1"><img src="${print("tweets")}" alt=""></span><span class="t2"><img src="${print("tweet-aberto")}" alt=""></span><svg viewBox="0 0 24 24"><path d="M4 2l15 11.500-6.600.800 3.900 7-2.900 1.500-3.800-7.100L4 20z"/></svg></div>`;
 const noApp=()=>typeof APP!=="undefined"&&APP.dentro,podeApp=()=>typeof APP!=="undefined"&&APP.pode();
 const instalar=()=>noApp()?vaiPara("/album.html")():podeApp()?abrirConviteApp():toast("Abra o Não Salvo no navegador do celular e toque em Menu › Instalar o app.",6000);
 const buscar=()=>{const b=document.querySelector('header [aria-label="Buscar no acervo"]');if(b){scrollTo(0,0);b.click()}else location.href="/"};
@@ -51,6 +53,11 @@ const TELAS={
     cena:d=>`${(d.memes||[]).map((m,i)=>`<span class="bn-m m${i}">${capa(m)}</span>`).join("")}<div class="bn-pp">${d.total===1?"Chegou":"Chegaram"}<b>${fmt(d.total)}</b>${d.total===1?"meme":"memes"}</div>`,ic:"home",bt:"Ver os recém-chegados",cam:()=>"Página inicial › Recém-chegados ao céu",vai:rolar(".pn-ceu","/")},
   volta:{t:"Crie sua conta e guarde tudo",p:"Com ela você joga valendo XP, coleciona figurinhas e ainda ganha um pacote ao entrar.",cena:conta,ic:"login",bt:"Entrar com o Discord",vai:()=>openLogin(),fim:"Agora não"},
   // ---- novidades (as chaves são as do common.js) ----
+  tweets:{g:"Memes",t:"Nova categoria: Tweets",p:"Os tweets que marcaram a internet brasileira agora têm um lugar só deles. Clique em um e ele abre com a cara que o Twitter tinha na época.",r:"Os tweets que marcaram a internet brasileira. Clique em um e ele abre com a cara do Twitter da época.",
+    cena:tweets,mini:"tweet-aberto",ic:"tweets",bt:"Ver os tweets",cam:()=>menu("Categorias › Tweets"),vai:vaiPara("/tweets")},
+  "tweets-enviar":{g:"Memes",t:"Mande um tweet também",p:"Conhece um que marcou a internet? Com 150 XP você já pode mandar. Se o tweet foi apagado e você só tem o print, mande a imagem.",r:"Cole o link do tweet no alto da página dos Tweets e a equipe confere. Só tem o print? Também vale.",
+    cena:()=>`<div class="bn-fo">${aviso("#0b72b0",I("link"),"1. Copie o link do tweet","No X, em Compartilhar › Copiar link")}${aviso("#7b2fd1",I("tweets"),"2. Cole na página dos Tweets","O texto, o autor e a data vêm sozinhos")}${aviso("#1a7f4b",CHECK,"3. A equipe confere","Se for aprovado, ele entra e o sininho avisa")}</div>`,
+    mini:()=>I("send"),ic:"send",bt:"Mandar um tweet",cam:()=>menu("Categorias › Tweets"),vai:vaiPara("/tweets")},
   app:{g:"Celular",t:"O Não Salvo virou app",p:"É o melhor jeito de usar o museu no celular: a TV do Zapeando e o álbum abrem em tela cheia, sem a barra do navegador.",r:"O melhor jeito de usar no celular: Zapeando e álbum em tela cheia, sem a barra do navegador.",
     cena:celulares,mini:()=>`<img class="nv-ap" src="/novidades/app-icone.webp" alt="" loading="lazy">`,ic:"phone",bt:()=>noApp()?"Abrir o álbum":podeApp()?"Instalar o app":"Como instalar",cam:()=>noApp()?"Você já está no app":"No celular: Menu › Instalar o app",vai:instalar},
   leve:{g:"Celular",t:"O site ficou mais leve",p:"A página do álbum vira sem travar, e celular mais simples desliga sozinho os efeitos pesados.",cena:()=>quadro("album"),mini:"album",ic:"album",bt:"Abrir o álbum",cam:()=>menu("Álbum de figurinhas"),vai:vaiPara("/album.html")},

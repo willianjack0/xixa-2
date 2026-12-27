@@ -119,7 +119,12 @@ function carregarRecorteX(){if(window.RecorteX)return Promise.resolve();
   return recorteXPronto=recorteXPronto||new Promise((ok,erro)=>{const eu=document.querySelector('script[src*="viewer.js"]'),q=eu&&eu.src.includes("?")?"?"+eu.src.split("?")[1]:"";
     const l=document.createElement("link");l.rel="stylesheet";l.href="/recorte-x.css"+q;document.head.append(l);
     const s=document.createElement("script");s.src="/recorte-x.js"+q;s.onload=ok;s.onerror=()=>{recorteXPronto=null;s.remove();erro(new Error("não carregou"))};document.head.append(s)})}
-const descTxt=m=>escapeHtml(m.d||"");
+// texto do meme em qualquer player: o que cabe em 3 linhas no celular (no computador, 2 linhas largas mostram o mesmo tanto; coluna estreita, 3), com "ver mais" e "ver menos" (o botão só aparece quando sobra texto: ajustarTexto).
+// antes = o que vem na mesma linha, antes do texto (o nome e o título, no Nãostagram)
+const descTxt=(m,antes="")=>`<span class="dsc">${antes}${escapeHtml(m.d||"")}</span><button type="button" class="dsc-b" aria-expanded="false" hidden>ver mais</button>`;
+function ajustarTexto(el){el.querySelectorAll(".dsc:not(.tudo)").forEach(t=>{t.classList.toggle("larga",t.clientWidth>480);t.nextElementSibling.hidden=t.scrollHeight<=t.clientHeight+2})}
+function ligarTexto(el){el.querySelectorAll(".dsc-b").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();const t=b.previousElementSibling,on=t.classList.toggle("tudo");
+  b.textContent=on?"ver menos":"ver mais";b.setAttribute("aria-expanded",on);if(VW&&VW.fit)VW.fit();if(!on)b.scrollIntoView({block:"nearest"})}));ajustarTexto(el)}
 
 // ---- notas: estrelas (2004–2009) ou curtidas (2010+) ----
 function ratingHTML(e,tot,mine){
@@ -223,7 +228,7 @@ function photoPage(m,rel){
   const img=m.img?`<img class="pimg" src="${escapeHtml(m.img)}" alt="${T}" referrerpolicy="no-referrer">${photoCredit(m)}`:`<div class="pimg ph" style="background:${vpGrad(m.t)}">${m.art||""}<small>foto do acervo</small></div>`;
   const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
   if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">nãotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
-    <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
+    <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<i class="fxi">~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
       <div class="gb"><h4>livro de visitas</h4><div class="pac"><div data-like-photo></div>${compart("Compartilhar este flog")}</div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">nãorkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
@@ -261,7 +266,7 @@ function photoPage(m,rel){
   return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">Nãostagram</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Entrar")}">${icon("user","in")}</i>${x}</div></header>
     <div class="igw"><article><div class="igh"><img src="${AV}" alt=""><b>naosalvo</b>${old?`<span class="igt">${ago(m.y).replace("há ","")}</span>`:`<i>${icon("more","in")}</i>`}</div>${img}
       <div class="igb"><div data-like-photo></div>${coment()}${compart()}${old?"":`<i class="bm">${icon("bookmark")}</i>`}</div>
-      <div class="igc"><b data-likes></b><p><b>naosalvo</b> ${T} — ${descTxt(m)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
+      <div class="igc"><b data-likes></b><p>${descTxt(m,`<b>naosalvo</b> ${T} — `)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
 }
 
 
@@ -403,10 +408,18 @@ function montarVersoes(el,m,q,ini){ // ini: já abrir nesta versão (página do 
   poe(barra);
   const ok=el.querySelector(".okn");if(ok&&k==="orkut")[["[data-vs-ant]",-1],["[data-vs-prox]",1]].forEach(([s,d])=>{const a=ok.querySelector(s),b=um(`<button type="button">${a.innerHTML}</button>`);b.dataset.d=d;a.replaceWith(b);b.onclick=()=>vai(d,true)});
   const bn=barra.querySelector("b"),bp=barra.querySelector("small");
+  // o quadro muda de altura junto com a versão: a imagem aparece inteira, do formato que ela for (em pé, quadrada ou deitada).
+  // Nunca passa do tamanho que cabe na janela; aí a imagem fica inteira, com folga dos lados
+  function ajustarQuadro(){
+    const g=trilho.children[at].firstElementChild,W=caixa.clientWidth;
+    if(!at||!carr){caixa.style.height="";return}
+    if(!g.naturalWidth||!W){g.onload=ajustarQuadro;return}
+    const teto=parseFloat(getComputedStyle(im).maxHeight)||Math.min(460,innerHeight*.52);
+    caixa.classList.add("vs-fmt");caixa.style.height=Math.round(Math.max(120,Math.min(W*g.naturalHeight/g.naturalWidth,Math.max(teto,caixa.querySelector(".vs-base").offsetHeight))))+"px"}
   function pinta(anima){
     {trilho.classList.toggle("vs-anim",!!anima);trilho.style.transform=`translateX(${-100*at}%)`;
       [at-1,at,at+1].forEach(i=>{const g=trilho.children[i]&&trilho.children[i].firstElementChild;if(g&&!g.getAttribute("src"))g.src=g.dataset.src});
-      [...trilho.children].forEach((s,i)=>s.toggleAttribute("inert",i!==at))}
+      [...trilho.children].forEach((s,i)=>s.toggleAttribute("inert",i!==at));ajustarQuadro()}
     if(mos){ // mosaico do Tumblr: a escolhida em cima, no quadro da foto, e as outras embaixo (até 9; o resto fica no "Ver todas")
       const pt=V.map((_,i)=>i).filter(i=>i!==at).slice(0,9),n=pt.length,dois=n===1?1:n%3===1?4:n%3===2?2:0;
       mos.innerHTML=pt.map((i,j)=>`<button type="button" data-vs="${i}" class="${n===1?"g":j<dois?"m":"p"}"><img src="${src(i)}" alt="" referrerpolicy="no-referrer" decoding="async"><span>${nome(i)}</span></button>`).join("")}
@@ -516,6 +529,7 @@ function memeDoServidor(m,s){
   const ims=s.tipo==="foto"?md.filter(d=>d.tipo==="imagem"&&d.caminho):[];
   if(ims.length>1)m.vs=ims.map((d,i)=>({src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:i&&d.credito_por||"",url:i&&d.credito_url||""}));else delete m.vs;
   // versão de outro meme (só quando a resposta traz o campo: resposta antiga não apaga)
+  if(Number.isInteger(s.tweet))m.tw=s.tweet;else delete m.tw; // o meme era o print de um tweet: abre o tweet (nãotwitter)
   if("versao_de" in s){VV_MAPA=null;if(s.versao_de){m.vde=s.versao_de;m.vtp=s.versao_tipo||"outra"}else{delete m.vde;delete m.vtp}}
   const vd=md.find(d=>d.tipo==="video_arquivo"&&d.caminho);if(vd)m.vid=vd.caminho;else delete m.vid;
   // post do X: a API lê o arquivo do vídeo (video.twimg.com) e a capa; o player toca só o vídeo, sem o card do post
@@ -590,21 +604,7 @@ const perfTxt=d=>{const u=contaPlayer();return u?escapeHtml(u.apelido):d};
 // o perfil abre numa aba nova: o meme continua tocando nesta
 function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="function")openLogin("Entre para ver o seu perfil.");return}
   window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}
-// de: id da personalidade ou do programa que já vem escolhido (página dele na Memepédia)
-// vde: id do meme original, quando o que vai ser enviado é uma versão dele
-function abrirEnviarMeme(de,vde){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}abrirEnvioAqui(typeof de==="string"?de:"",typeof vde==="string"?vde:"")}
-// o formulário de envio abre por cima do player, na mesma tela. Fora do início ele vem do próprio index.html, só com a janela do envio.
-function abrirEnvioAqui(de,vde){
-  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit(null,de,vde);return}
-  if(document.querySelector(".env-pop"))return;
-  const volta=document.activeElement,d=document.createElement("div");d.className="env-pop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Enviar meme");
-  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#${vde?"versao/"+encodeURIComponent(vde):"send"+(de?"/"+encodeURIComponent(de):"")}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
-  const fr=d.querySelector("iframe"),sai=()=>{removeEventListener("message",ouve);d.remove();volta&&volta.focus&&volta.focus()};
-  const ouve=ev=>{if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;if(ev.data.ns==="envio-pronto"){d.classList.add("ok");fr.focus()}else if(ev.data.ns==="envio-fim"){sai();if(ev.data.msg)toast(ev.data.msg,3600)}};
-  // com o formulário aberto, quem decide é ele (pergunta antes se já tem coisa preenchida); antes de carregar, fecha direto
-  const pede=()=>{if(d.classList.contains("ok")){fr.contentWindow.postMessage({ns:"envio-sair"},location.origin);fr.focus()}else sai()};
-  addEventListener("message",ouve);d.querySelector(".env-popx").onclick=pede;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();pede()}});
-  document.body.appendChild(d);d.querySelector(".env-popx").focus()}
+// abrirEnviarMeme(de, vde), o botão + do player, fica em common.js: vale em qualquer página
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
 const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
@@ -665,6 +665,7 @@ function menuCompartilhar(btn,m,el){
 let VW=null;
 function closeViewer(){if(!VW)return;fecharMenuCompartilhar();removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
+  if(m&&m.tw){location.href="/tweet/"+m.tw;return}
   if(m&&m.id&&window.Conquistas)Conquistas.evento("meme",m.id); // "assistiu N memes" (conquistas)
   // abrir de novo o mesmo meme já aberto (ex.: virou Short) mantém o visual; abrir outra vez depois sorteia outro
   if(!(VW&&VW.m===m)){delete m.__rede;delete m.__app}
@@ -679,7 +680,7 @@ function openViewer(m,opt={}){
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
   if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA,opt.versao);VS_BUSCA="";montarFamilia(el,m);
   if(m.cuidado)montarCuidado(el,m);
-  ligarBuscaPlayer(el,m);
+  ligarBuscaPlayer(el,m);ligarTexto(el);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");
   el.querySelectorAll("img").forEach(i=>i.complete||i.addEventListener("load",()=>VW&&VW.fit&&VW.fit(),{once:true}));
   VW={el,m,onClose:opt.onClose,vai:el._vai};VW.fit=()=>encaixarJanela(el);VW.rs=()=>VW&&VW.fit();addEventListener("resize",VW.rs);requestAnimationFrame(VW.fit);[250,800,1600].forEach(t=>setTimeout(()=>VW&&VW.el===el&&VW.fit(),t));
@@ -772,7 +773,11 @@ function dialUp(root){return new Promise(res=>{
 // Mede como se a parte das versões não existisse (.vs-mede esconde tudo dela): ela nunca muda o tamanho do player, em rede ou ano nenhum.
 // Se por causa dela apareceu a barra de rolagem, a janela fica com a largura que teria sem a barra.
 function encaixarJanela(el){
-  const w=el.querySelector(".vw-win");if(!w)return;
+  const w=el.querySelector(".vw-win");if(!w)return;ajustarTexto(el);
+  // texto aberto no "ver mais" também não mexe no player: mede com ele fechado e a janela só cresce para baixo
+  const abertos=[...el.querySelectorAll(".dsc.tudo")];abertos.forEach(t=>t.classList.remove("tudo"));
+  try{encaixarSemTexto(el,w)}finally{abertos.forEach(t=>t.classList.add("tudo"))}}
+function encaixarSemTexto(el,w){
   if(!el.querySelector(".vv,.vs-bar")){encaixarMidia(el);return}
   ["width","max-width","flex"].forEach(k=>w.style.removeProperty(k));el.classList.add("vs-mede");
   let larg=0;try{encaixarMidia(el);larg=w.getBoundingClientRect().width}finally{el.classList.remove("vs-mede")}

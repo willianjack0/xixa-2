@@ -157,3 +157,24 @@ test("álbum expandido deitado: o fundo ocupa a tela toda e os botões desviam d
     assert.doesNotMatch(await p.getAttribute("meta[name=viewport]", "content"), /viewport-fit/);
   });
 });
+
+test("Zapeando no app: com a TV ligada a tela do celular não apaga; desligar, sair da TV ou do app solta", opts, async () => {
+  for (const app of [true, false]) await abrir({ app }, async (p) => {
+    await p.route("**/*youtube*/**", (r) => r.fulfill({ contentType: "text/html", body: "<p>tv</p>" }));
+    await p.evaluate(() => {
+      window.__on = 0; window.__pedidos = 0;
+      const lock = { request: async () => { window.__pedidos++; window.__on++; const t = new EventTarget(); let solto = false; t.release = async () => { if (solto) return; solto = true; window.__on--; t.dispatchEvent(new Event("release")); }; window.__sistema = () => t.release(); return t; } };
+      Object.defineProperty(navigator, "wakeLock", { value: lock, configurable: true });
+      window.__olho = (h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); };
+      document.querySelector("#ecooff")?.remove(); document.querySelector("#jogos").scrollIntoView({ behavior: "instant" });
+    });
+    await p.waitForSelector("#jogos [role=tab]"); const aba = (n) => p.evaluate((n) => [...document.querySelectorAll("#jogos [role=tab]")].find((x) => x.textContent.includes(n)).click(), n);
+    await aba("Zapeando"); await p.waitForSelector(".jg-tv .jg-rc"); const on = async () => { await p.waitForTimeout(250); return p.evaluate(() => window.__on); }, liga = () => p.evaluate(() => document.querySelector(".jg-pw").click());
+    assert.strictEqual(await on(), 0, "desligada"); await liga();
+    if (!app) { assert.strictEqual(await on(), 0, "no navegador comum não mexe"); return; }
+    assert.strictEqual(await on(), 1); await p.evaluate(() => document.querySelector('[data-r="v+"]').click()); assert.strictEqual(await on(), 1, "um pedido só");
+    await p.evaluate(() => { window.__olho(true); window.__sistema(); }); assert.strictEqual(await on(), 0, "saiu do app"); await p.evaluate(() => window.__olho(false)); assert.strictEqual(await on(), 1, "voltou");
+    await aba("Copa"); assert.strictEqual(await on(), 0, "foi para outro jogo"); await aba("Zapeando"); assert.strictEqual(await on(), 1);
+    await liga(); assert.strictEqual(await on(), 0, "desligou");
+  });
+});

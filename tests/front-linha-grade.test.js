@@ -75,12 +75,12 @@ test("com a imersão ligada não há seletor nem grade; ao desligar, a escolha v
   await ctx.close();
 });
 
-test("celular: duas colunas sem rolar para o lado e botões de 44 px, claro e escuro", opts, async () => {
+test("celular: duas colunas sem rolar para o lado e seletor pequeno, só com ícones e com área de toque de 44 px, claro e escuro", opts, async () => {
   for (const tema of ["light", "dark"]) for (const largura of [320, 390]) {
     const { ctx, page } = await abrir({ largura, tema });
     await page.click('[data-modo="grade"]');
     assert.strictEqual(await colunas(page), 2);
-    const r = await page.evaluate(() => ({ sobra: document.documentElement.scrollWidth - innerWidth, alto: [...document.querySelectorAll(".lt-modo button")].every((b) => b.offsetHeight >= 44),
+    const r = await page.evaluate(() => ({ sobra: document.documentElement.scrollWidth - innerWidth, alto: [...document.querySelectorAll(".lt-modo button")].every((b) => b.offsetHeight <= 32 && parseFloat(getComputedStyle(b, ":after").height) >= 44 && !b.innerText.trim() && b.getAttribute("aria-label")),
       cortados: [...document.querySelectorAll(".lt-list.grade .lt-it")].filter((x) => x.scrollWidth > x.clientWidth + 1).length }));
     assert.deepStrictEqual(r, { sobra: 0, alto: true, cortados: 0 }, `${tema} ${largura}`);
     await ctx.close();

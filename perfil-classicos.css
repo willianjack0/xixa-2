@@ -451,7 +451,8 @@
 
 /* ---------- TWITTER ---------- */
 .pf-twitter{background:#9ae4e8;color:#333;font-family:"Lucida Grande","Lucida Sans Unicode",Arial,sans-serif}
-.tw2-pg{padding:0 18px 26px;background:radial-gradient(ellipse 170px 52px at 9% 60px,#fff 55%,#fff0 70%),radial-gradient(ellipse 230px 64px at 58% 34px,#fffffff0 50%,#fff0 70%),radial-gradient(ellipse 150px 44px at 88% 110px,#fffffff0 50%,#fff0 70%),radial-gradient(ellipse 120px 36px at 30% 160px,#ffffffd0 50%,#fff0 70%),linear-gradient(#9ae4e8,#c0deed 420px,#c0deed)}
+/* azul-água com bolhas, como a página de tweets do site */
+.tw2-pg{padding:0 18px 26px;background:radial-gradient(circle 92px at calc(50% - 410px) 70px,rgba(255,255,255,0.2) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 58px at calc(50% - 322px) 48px,rgba(255,255,255,0.22) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 46px at calc(50% - 260px) 104px,rgba(255,255,255,0.16) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 74px at calc(50% - 490px) 150px,rgba(255,255,255,0.18) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 66px at calc(50% - 364px) 150px,rgba(255,255,255,0.14) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 60px at calc(50% - 534px) 250px,rgba(255,255,255,0.18) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 44px at calc(50% - 464px) 268px,rgba(255,255,255,0.16) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 52px at calc(50% - 520px) 372px,rgba(255,255,255,0.14) 98%,rgba(255,255,255,0) 100%),radial-gradient(circle 38px at calc(50% - 552px) 470px,rgba(255,255,255,0.13) 98%,rgba(255,255,255,0) 100%),#9ae4e8}
 .tw2-topo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:800px;margin:0 auto;padding:20px 0 16px}
 .tw2-logo{font:bold 40px "Arial Rounded MT Bold","Helvetica Rounded","Baloo 2",Arial,sans-serif;letter-spacing:-2px;color:#33ccff;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,3px 4px 0 #0a6e9c55}
 .tw2-topo nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
@@ -1347,56 +1348,52 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf.pf-winamp :is(.wa-si,.pf-col .ic)::before{content:"";display:block;width:8px;height:8px;background:var(--cc,#00e600);box-shadow:0 0 4px var(--cc,#00e600),inset 0 0 0 1px #0006}
 
 /* =========================================================================================
-   TWITTER (2010): coluna branca com "o que está acontecendo?" e a linha do tempo; coluna azul à direita com
-   o mini perfil e o menu em cima e, embaixo, busca, favoritos, patente, assuntos, números, coleções e figurinhas.
-   No celular: mini perfil e menu no alto, depois a linha do tempo, depois o resto da coluna azul.
+   TWITTER ANTIGO: página branca com a foto, a última atualização e a linha do tempo; lateral azul-clara com os dados,
+   os números, o menu, favoritos, patente, assuntos, coleções e figurinhas.
    ========================================================================================= */
 #pf .tw3 .tw2-topo{max-width:860px}
-#pf .tw3-cx{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;grid-template-areas:"main s1" "main s2";max-width:860px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #a9d6ec}
+#pf .tw3 .tw2-logo{font-size:46px;color:#2fc2ef}
+#pf .tw3 .tw2-topo nav{padding:0 12px;gap:0 16px;background:#fff;border-radius:6px;font-size:14px}#pf .tw3 .tw2-topo nav :is(span,.pf-ir){color:#0a6385}
+#pf .tw3-cx{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;grid-template-areas:"main s1" "main s2";max-width:860px;margin:0 auto;border-radius:9px;overflow:hidden;box-shadow:0 1px 3px #0b4a6b33}
 #pf .tw3-main{grid-area:main;min-width:0;background:#fff;padding:18px 20px 22px}
-#pf .tw3-s1{grid-area:s1;min-width:0;background:#ddeef6;border-left:1px solid #a9d6ec;padding:14px 0 6px;font-size:13px}
-#pf .tw3-s2{grid-area:s2;min-width:0;background:#ddeef6;border-left:1px solid #a9d6ec;padding:0 14px 14px;font-size:12.5px;color:#333}
-/* mini perfil */
-#pf .tw3-eu{display:flex;gap:10px;align-items:center;padding:0 14px 10px}
-#pf .tw3-eu>.pf-gato,#pf .tw3-eu>.pf-edw-av{width:48px;flex:none;border-radius:4px;border:1px solid #a9d6ec;background:#fff}
-#pf .tw3-eu .pf-gato{border-radius:4px}
-#pf .tw3-eu .pf-nome{margin:0;font:bold 19px "Lucida Grande",Arial,sans-serif;color:#333;letter-spacing:-.5px;overflow-wrap:anywhere}
-#pf .tw3-eu small{display:block;color:#555;font-size:12px}
-#pf .tw3-inter{padding:0 14px 8px}
-#pf .tw3-inter .pf-int{margin:0}
+#pf .tw3-s1{grid-area:s1;min-width:0;background:#ddeef6;border-left:1px solid #a9d9e0;padding:14px 0 6px;font-size:13px}
+#pf .tw3-s2{grid-area:s2;min-width:0;background:#ddeef6;border-left:1px solid #a9d9e0;padding:0 14px 14px;font-size:12.5px;color:#333}
+/* dados e números */
+#pf .tw3-bio{margin:0;padding:0 14px 10px;display:grid;gap:4px;font-size:13px}#pf .tw3-bio div{display:flex;gap:6px}#pf .tw3-bio dt{font-weight:bold}#pf .tw3-bio dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#pf .tw3-tres{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px;margin:0 14px 10px;padding:9px 0;border-block:1px solid #a9d9e0}#pf .tw3-tres div{display:flex;flex-direction:column}#pf .tw3-tres dd{order:-1;margin:0;font-size:17px;font-weight:bold;color:#0a6385}#pf .tw3-tres dt{font-size:12px;color:#333}
+/* foto grande, nome e a última atualização em letra grande */
+#pf .tw3-eu{display:flex;gap:14px;align-items:center}
+#pf .tw3-eu>.pf-gato,#pf .tw3-eu>.pf-edw-av{width:73px;flex:none;border-radius:4px;border:1px solid #cfdde6;background:#fff}#pf .tw3-eu .pf-gato{border-radius:4px}
+#pf .tw3-eu .pf-nome{margin:0;min-width:0;font:bold 30px/1.15 "Lucida Grande",Arial,sans-serif;color:#333;letter-spacing:-1px;overflow-wrap:anywhere}
+#pf .tw3-inter{margin-top:12px}#pf .tw3-inter .pf-int{margin:0}
+#pf .tw3-ult{margin-top:14px;padding-bottom:14px;border-bottom:1px solid #ddd}#pf .tw3-ult p{margin:0;font:24px/1.3 "Lucida Grande",Arial,sans-serif;letter-spacing:-.3px;color:#333;overflow-wrap:break-word}#pf .tw3-ult p.vazio{font-size:16px;letter-spacing:0;color:#555}
+#pf .tw3 .tw2-meta{font:italic 13px Georgia,serif;color:#5d676d}#pf .tw3-ult .tw2-meta{margin-top:7px}
 /* menu da coluna azul: lista, o atual em branco */
 #pf .tw3-menu{display:flex;flex-direction:column}
 #pf .tw3-menu>.pf-ir{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:0;background:none;color:#0a6e9c;font:13px "Lucida Grande",Arial,sans-serif;text-align:left;text-decoration:none}
 #pf .tw3-menu>.pf-ir b{color:inherit;font-weight:normal}
 #pf .tw3-menu>.pf-ir:hover{background:#ffffff80}
 #pf .tw3-menu>.pf-ir[aria-current="page"]{background:#fff;color:#333;font-weight:bold;text-decoration:none}
-/* o que está acontecendo */
-#pf .tw3-cmp{padding-bottom:4px}
-#pf .tw3-q{margin:0 0 8px;font:bold 18px "Lucida Grande",Arial,sans-serif;color:#333}
+/* escrever para a pessoa */
+#pf .tw3-cmp{padding-top:14px}
 #pf .tw3 .tw2-q{margin:0}
 #pf .tw3 .tw2-q .pf-form{padding:0;background:none;border:0}
-#pf .tw3 .tw2-q .tw-q{font:bold 18px "Lucida Grande",Arial,sans-serif}
-#pf .tw3-box{border:1px solid #aaa;border-radius:4px;padding:10px 12px;min-height:56px}
-#pf .tw3-box p{margin:0;font:18px/1.35 Georgia,"Times New Roman",serif;color:#333}
-#pf .tw3-box p.vazio{font:14px "Lucida Grande",Arial,sans-serif;color:#666}
-#pf .tw3-last{margin:8px 0 0;font-size:12px;color:#555}
+#pf .tw3 .tw2-q .tw-q{font:21px/1.3 Georgia,"Times New Roman",serif}
 /* abas */
 #pf .tw3 .tw2-abas{margin-top:18px}
 /* linha do tempo: gatinho à esquerda, o tweet e a cartinha */
 #pf .tw3-tl{margin:0}
-#pf .tw3-tw{display:flex;gap:10px;padding:10px 6px;border-bottom:1px dashed #ddd}
-#pf .tw3-tw:hover{background:#f7f7f7}
-#pf .tw3-av{flex:none;width:48px;height:48px;border-radius:4px;overflow:hidden;border:1px solid #c0deed;background:#fff}
-#pf .tw3-av .pf-gato{width:100%;height:100%;border-radius:0}
-#pf .tw3-c{min-width:0;flex:1}
+#pf .tw3-tw{padding:12px 6px 10px;border-bottom:1px dashed #d2dadf}
+#pf .tw3-tw:hover{background:#f7fcfe}
+#pf .tw3-tw .tw2-tx{font-size:15px}
 #pf .tw3-cartinha{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:6px 0 2px;padding:4px 10px 4px 4px;border:1px solid #e2d3a0;border-radius:4px;background:#fffbea;font-size:12px;color:#555}
 #pf .tw3-cartinha .tw2-pic{grid-row:auto;width:46px;height:46px;flex:none}
 #pf .tw3-vazio{padding:14px 0}
 /* coluna azul de baixo */
-#pf .tw3-busca{display:flex;margin:12px 0 4px;border-top:1px solid #a9d6ec;padding-top:12px}
+#pf .tw3-busca{display:flex;margin:12px 0 4px;border-top:1px solid #a9d9e0;padding-top:12px}
 #pf .tw3-busca span{flex:1;border:1px solid #aaa;border-right:0;border-radius:3px 0 0 3px;background:#fff;padding:4px 6px;color:#999}
 #pf .tw3-busca i{width:26px;border:1px solid #aaa;border-radius:0 3px 3px 0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='5' cy='5' r='3.6' fill='none' stroke='%23333' stroke-width='1.6'/%3E%3Cpath d='M7.6 7.6l3 3' stroke='%23333' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat}
-#pf .tw3-s2 .tw2-sh{margin:0;padding:12px 0 6px;border-top:1px solid #a9d6ec}
+#pf .tw3-s2 .tw2-sh{margin:0;padding:12px 0 6px;border-top:1px solid #a9d9e0}
 #pf .tw3-favs{display:grid;gap:8px}
 #pf .tw3-favs.dois{grid-template-columns:minmax(0,1fr);gap:12px}
 #pf .tw3-favs .tw2-fav{min-width:0;text-align:center}
@@ -1405,9 +1402,6 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf .tw3-s2 .tw2-pat{margin:0 0 10px}
 #pf .tw3-s2 .tw2-tt p{margin:0 0 10px;line-height:1.55}
 #pf .tw3-s2 .tw2-tt span{display:inline;padding:0;color:#0a6e9c}
-#pf .tw3-nums{display:grid;gap:3px;margin:0;padding:10px 0;border-top:1px solid #a9d6ec}
-#pf .tw3-nums div{display:flex;justify-content:space-between;gap:8px}
-#pf .tw3-nums dt{color:#0a6e9c}#pf .tw3-nums dd{margin:0;font-weight:bold;color:#333}
 #pf .tw3-cols{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px}
 #pf .tw3-cols li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;font-size:12px}
 #pf .tw3-cols li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1417,11 +1411,12 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf .tw3-minis .q{width:100%;aspect-ratio:1;height:auto;border-radius:2px}
 #pf .tw3-minis .q .lg,#pf .tw3-minis .q .nm{display:none}
 @media(max-width:700px){
-  #pf .tw3-cx{grid-template-columns:minmax(0,1fr);grid-template-areas:"s1" "main" "s2"}
+  /* no celular: foto, nome e última atualização primeiro, depois os dados e o menu, e então a lista */
+  #pf .tw3-cx{display:flex;flex-direction:column;background:#fff}#pf .tw3-main{display:contents}#pf .tw3-main>*{order:3;margin-inline:14px}#pf .tw3-main>.tw3-cab{order:1;padding-top:16px}#pf .tw3-main>:last-child{margin-bottom:18px}#pf .tw3-s1{order:2}#pf .tw3-s2{order:4}
+  #pf .tw3-ult{border:0}#pf .tw3-ult p{font-size:21px}#pf .tw3-s1{border-top:1px solid #a9d9e0}
   #pf .tw3-s1,#pf .tw3-s2{border-left:0}
-  #pf .tw3-s1{border-bottom:1px solid #a9d6ec}
-  #pf .tw3-s2{border-top:1px solid #a9d6ec}
-  #pf .tw3-main{padding:12px}
+  #pf .tw3-s1{border-bottom:1px solid #a9d9e0}
+  #pf .tw3-s2{border-top:1px solid #a9d9e0}
   #pf .tw3-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   #pf .tw3-menu>.pf-ir{padding:0 10px;gap:4px}
   #pf .tw3-minis{grid-template-columns:repeat(6,minmax(0,1fr))}

@@ -61,7 +61,7 @@ export async function metricas(pool, usuario) {
                count(*) FILTER (WHERE tipo = 'verbete')::int AS verbetes,
                count(*) FILTER (WHERE tipo = 'perfil')::int AS perfis,
                bool_or(tipo = 'pagina404') AS pagina404, bool_or(tipo = 'konami') AS konami,
-               bool_or(tipo = 'sobre') AS sobre, bool_or(tipo = 'mesa') AS mesa, bool_or(tipo = 'noturno') AS noturno,
+               bool_or(tipo = 'sobre') AS sobre, bool_or(tipo = 'mesa') AS mesa, bool_or(tipo = 'tweets') AS tweets, bool_or(tipo = 'noturno') AS noturno,
                bool_or(tipo = 'todosanos') AS todos_anos, bool_or(tipo = 'todosfim') AS todos_anos_fim,
                (SELECT count(DISTINCT e.ano) FROM conquistas_eventos x JOIN memes m ON m.id = x.ref JOIN eras e ON m.ano BETWEEN e.ano AND coalesce(e.ano_fim, e.ano)
                  WHERE x.usuario_id = $1 AND x.tipo = 'meme')::int AS memes_anos,
@@ -120,7 +120,7 @@ export async function metricas(pool, usuario) {
     dias: xp.dias || 0, jujubas: xp.jujubas || 0, madrugada: xp.madrugada ? 1 : 0, sequencia: Number(seq) || 0,
     memes: ev.memes || 0, verbetes: ev.verbetes || 0, perfis: ev.perfis || 0,
     pagina404: ev.pagina404 ? 1 : 0, konami: ev.konami ? 1 : 0,
-    sobre: ev.sobre ? 1 : 0, ala: ev.ala ? 1 : 0, compartilhou: ev.compartilhou ? 1 : 0, categorias: ev.categorias || 0, mesa: ev.mesa ? 1 : 0, noturno: ev.noturno ? 1 : 0, decadas: ev.decadas || 0, aleatorio: ev.aleatorio || 0,
+    sobre: ev.sobre ? 1 : 0, ala: ev.ala ? 1 : 0, compartilhou: ev.compartilhou ? 1 : 0, categorias: ev.categorias || 0, mesa: ev.mesa ? 1 : 0, tweets: ev.tweets ? 1 : 0, noturno: ev.noturno ? 1 : 0, decadas: ev.decadas || 0, aleatorio: ev.aleatorio || 0,
     todos_anos: ev.todos_anos ? 1 : 0, todos_anos_fim: ev.todos_anos_fim ? 1 : 0, memes_anos: ev.memes_anos || 0,
     memes_anos_todos: ev.anos_com_meme > 0 && ev.memes_anos >= ev.anos_com_meme ? 1 : 0,
     juizo_votos: jz.votos || 0, juizo_completos: jz.completos || 0, juizo_acertos: jz.acertos || 0,
@@ -238,7 +238,7 @@ export async function definirDestaque(pool, usuario, ids) {
   return { destaque: ids };
 }
 
-export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio', 'ala', 'categoria', 'compartilhou', 'todosanos', 'todosfim', 'pessoa', 'tv', 'tvtodas', 'tv30', 'buscavazia', 'parado'];
+export const TIPOS_EVENTO = ['meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio', 'ala', 'categoria', 'compartilhou', 'todosanos', 'todosfim', 'pessoa', 'tv', 'tvtodas', 'tv30', 'buscavazia', 'parado', 'tweets'];
 // nome da categoria no jeito do link ("Vídeos Virais" → "videos-virais", "LGBTQIAPN+" → "lgbtqiapn")
 export const slugCategoria = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const DECADAS = ['90', '2000', '2010', '2020'];
@@ -278,7 +278,7 @@ export async function registrarEvento(pool, usuario, tipo, ref) {
     const { rows } = await pool.query('SELECT nome FROM categorias');
     if (!rows.some((c) => slugCategoria(c.nome) === r)) return { nova: false };
   } else {
-    r = tipo; // pagina404, konami, sobre, mesa, noturno, ala, compartilhou, todosanos, todosfim, TV, busca vazia e parado: uma marca só
+    r = tipo; // pagina404, konami, sobre, mesa, noturno, ala, compartilhou, todosanos, todosfim, TV, busca vazia, parado e tweets: uma marca só
   }
   const { rowCount } = await pool.query(
     'INSERT INTO conquistas_eventos (usuario_id, tipo, ref) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [usuario.id, tipo, r]);

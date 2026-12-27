@@ -1,0 +1,18 @@
+/* nãotwitter fora da página dele: cartão do tweet na página do meme e na Memepédia, e a pombinha na busca e no menu */
+.tw-av{position:relative;display:inline-grid;place-items:end center;flex:none;width:36px;height:36px;border-radius:5px;overflow:hidden;background:#c9e1ec}
+.tw-av svg{width:88%;height:88%;fill:#7fa9bd;display:block}.tw-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tw-pb{width:24px;height:20px;flex:none}.tw-l{color:var(--brand-text)}.tw-u{overflow-wrap:anywhere}
+.tw-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.tw-card{display:flex;flex-direction:column;gap:10px;padding:14px 15px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--txt);text-decoration:none}
+.tw-card:is(:hover,:focus-visible){border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.tw-q{display:flex;align-items:center;gap:9px;font:700 14px/1.25 Inter,sans-serif}.tw-q>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}.tw-q small{display:block;font-weight:500;color:var(--mut-strong)}
+.tw-t{font:500 15px/1.5 Inter,sans-serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:break-word}.tw-d{margin-top:auto;color:var(--mut-strong);font:500 13px Inter,sans-serif}
+.pop button.pop-tw{font-weight:700;background:#e3f8fc;border:2px solid #5fcfe6;border-radius:10px;margin:4px 0;color:#0a5e86}.pop button.pop-tw .tw-pb{margin-right:8px}
+:root[data-theme="dark"] .pop button.pop-tw{background:#12344a;border-color:#2f7f9b;color:#c8f0fb}
+.bz-tw{display:grid;place-items:center;background:#e3f8fc;box-shadow:inset 0 0 0 1px #9fdff0}:root[data-theme="dark"] .bz-tw{background:#12344a;box-shadow:inset 0 0 0 1px #2f7f9b}
+/* no Hoje na história: o tweet ocupa o quadro 16:9 do vídeo, no azul-água do nãotwitter */
+.hj-corpo a.hj-tw{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;box-sizing:border-box;padding:18px 22px;background:#fff;border:8px solid #9ae4e8;color:#0b2a3a;text-decoration:none;cursor:pointer}
+.hj-tw small{color:#46636f}.hj-tw .tw-t{font-size:clamp(15px,1.5vw,19px);-webkit-line-clamp:4}.hj-tw .tw-l{color:#0a6a9a}
+:root[data-theme="dark"] .hj-corpo a.hj-tw{background:#101c2b;border-color:#2f7f9b;color:#eef6fc}:root[data-theme="dark"] .hj-tw small{color:#b3c4d1}:root[data-theme="dark"] .hj-tw .tw-l{color:#7cc9ee}
+/* no celular o quadro é pequeno: só o texto (o @ já está no título embaixo) e a pombinha no canto */
+@media(max-width:600px){.hj-corpo a.hj-tw{padding:8px 11px;border-width:5px}.hj-tw .tw-q>:not(.tw-pb){display:none}.hj-tw .tw-q{position:absolute;right:7px;bottom:6px}.hj-tw .tw-pb{width:19px;height:16px}.hj-tw .tw-t{font-size:14px;line-height:1.35;-webkit-line-clamp:4}}

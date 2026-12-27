@@ -9,7 +9,7 @@
   const pega=(arr,m,j,n)=>{const out=[],h=hs(m.id)+j*7;for(let i=0;out.length<Math.min(n,arr.length);i++){const x=arr[(h+i)%arr.length];if(!out.includes(x))out.push(x)}return out};
   const um=(arr,m,j)=>arr[(hs(m.id)+j)%arr.length];
   const T=(txt,m,H)=>H.esc(txt.replace("{t}",m.t));
-  const ab=(m,H)=>`<button class="lt-ab" data-id="${H.esc(m.id)}">${H.esc(m.t)}</button>`;
+  const ab=(m,H)=>`<button class="lt-ab" data-id="${H.esc(m.id)}">${H.esc(m.t)}${m.lido?`<span class="lt-lido">: ${H.esc(m.lido)}</span>`:""}</button>`;
   const ds=(m,H)=>m.d?`<p class="ii-dsc">${H.esc(m.d)}</p>`:"";
   const num=(m,a,b)=>a+hs(m.id)%b;
   const vid=m=>m.tipo!=="foto";
@@ -187,7 +187,10 @@
      <div class="ii-diz" aria-hidden="true"><b>você</b> diz:</div><p class="ii-fala ii-eu" aria-hidden="true">${emoTxt(um(C.msnEu,m,j+1),H)}</p></div><div class="ii-dig" aria-hidden="true">${dono(m,"NãoSalvo")} está digitando uma mensagem…</div>`,atn?" ii-atnw":"")};
 
   // ===== 2009 e 2010: Twitter do passarinho (os itens já são tweets; ganha a caixa "O que você está fazendo?") =====
-  LTI.topo.tw=()=>`<div class="ii-twq" aria-hidden="true"><b>O que você está fazendo?</b><span class="ii-in"></span><div><span class="ii-cnt">140</span><span class="ii-bt">atualizar</span></div></div>`;
+  LTI.topo.tw=()=>`<div class="ii-twq" aria-hidden="true"><div><b>O que você está fazendo?</b><span class="ii-cnt">140</span></div><span class="ii-in"></span><p><span>Última: vendo os memes de 2009</span><span class="ii-bt">atualizar</span></p></div><div class="ii-twa" aria-hidden="true"><span class="on">Início</span><span>@naosalvo</span><span>Favoritos</span></div>`;
+  // o tweet: @ e texto na mesma linha, a imagem embaixo (como abria o TwitPic) e a data em itálico, "via web"
+  LTI.item.tw=(m,j,c)=>{const H=c.H,n=LK(m);return art("tw",m,`${av(m)}<div><h3><b>${dono(m,"naosalvo")}</b> ${ab(m,H)}</h3>${m.d?` ${ds(m,H)}`:""} <span class="ii-twh">#${H.esc(String(m.c||"").replace(/[^\p{L}\p{N}]/gu,""))}</span>${H.th(m)}<div class="ii-twm">${H.esc(H.data(m))}, via web<span aria-hidden="true">${H.icon("back")}Responder</span><span aria-hidden="true">${H.icon("reblog")}Retweetar</span><span aria-hidden="true">${H.icon("star")}${n?H.fmt(n)+(n===1?" favorito":" favoritos"):"Favoritar"}</span></div></div>`)};
+  LTI.lado.tw=c=>{const H=c.H;return`<div class="ii-twl" aria-hidden="true"><i class="ii-av"></i><b>naosalvo</b></div><div class="ii-twn" aria-hidden="true"><div><b>${H.fmt(c.todos.reduce((n,m)=>n+VW(m),0))}</b><small>visitas</small></div><div><b>${H.fmt(c.todos.reduce((n,m)=>n+LK(m),0))}</b><small>curtidas</small></div><div><b>${H.fmt(c.todos.length)}</b><small>tweets</small></div></div><div class="ii-twv" aria-hidden="true"><span class="on">Início</span><span>@naosalvo</span><span>Mensagens diretas<i>0</i></span><span>Favoritos</span></div><div class="ii-twt"><h4>Trending Topics</h4>${mesmos(c,10).map(m=>`<button type="button" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button>`).join("")}</div><p class="ii-twf" aria-hidden="true">Feed RSS</p>`};
 
   // ===== 2011 e 2012: Facebook =====
   LTI.lado.fb=c=>{const H=c.H,L=mesmos(c,6);return`<div class="ii-tk"><b aria-hidden="true">Atividade</b>${L.map((m,i)=>`<p><span aria-hidden="true">${H.esc(C.fb[i%C.fb.length][0])} ${C.fbAt[i%3]} </span><button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button></p>`).join("")}</div><div class="ii-chat" aria-hidden="true">Bate-papo (12)</div>`};

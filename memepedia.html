@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemf"></script>
-<script src="gate.js?v=20261231zzzzzzemf"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemf"></script>
+<script src="erros-site.js?v=20261231zzzzzzemg"></script>
+<script src="gate.js?v=20261231zzzzzzemg"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,10 +34,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 .wk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:22px 22px 60px}
@@ -194,16 +195,17 @@
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231zzzzzzemf"></script>
-<script src="patentes.js?v=20261231zzzzzzemf"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemf"></script>
-<script src="conquistas.js?v=20261231zzzzzzemf"></script>
-<script src="personalidades.js?v=20261231zzzzzzemf"></script>
+<script src="common.js?v=20261231zzzzzzemg"></script>
+<script src="patentes.js?v=20261231zzzzzzemg"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
+<script src="conquistas.js?v=20261231zzzzzzemg"></script>
+<script src="personalidades.js?v=20261231zzzzzzemg"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemg"></script>
 <script src="redes-sociais.js?v=1"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zzzzzzemf"></script>
-<script src="viewer.js?v=20261231zzzzzzemf"></script>
-<script src="alertas.js?v=20261231zzzzzzemf"></script>
+<script src="player.js?v=20261231zzzzzzemg"></script>
+<script src="viewer.js?v=20261231zzzzzzemg"></script>
+<script src="alertas.js?v=20261231zzzzzzemg"></script>
 <script>
 renderHeader("memepedia",{sub:menuSite()});
 setSubOn("wiki");renderWallet();
@@ -274,6 +276,8 @@ const CAMPOS_PROG=[["origem","O que é","Canal, época e quem fazia o programa."
 // pessoa falecida (data no cadastro do painel): "Em memória" embaixo do nome
 const emMemoria=p=>{const d=p.tipo==="pessoa"&&/^\d{4}-\d{2}-\d{2}$/.test(p.faleceu_em||"")?new Date(p.faleceu_em+"T12:00:00Z"):null;
   return d&&!isNaN(d)?`<p class="wk-mem"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2 2.4 3 4 3 5.50a3 3 0 0 1-6 0C9 6 10 4.400 12 2z" fill="#f5a623"/><path d="M8.500 12.500h7V21h-7zM6 22h12M12 10.500v2" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Em memória</b><span>Faleceu em <time datetime="${p.faleceu_em}">${d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time></span></p>`:""};
+// tweets que a pessoa escreveu (nãotwitter), nos cartões da Memepédia; quem não tem não ganha a parte
+const tweetsDe=(p,nome)=>{const T=typeof ALA!=="undefined"&&ALA?[]:Tweets.daPessoa(p.id);return T.length?`<section class="wk-sec" id="s-tweets"><h2>Tweets de ${nome}</h2><div class="tw-cards">${T.slice(0,3).map(Tweets.cartao).join("")}</div>${T.length>3?`<a class="wk-btn wk-mais" href="/tweets?q=${encodeURIComponent(p.nome)}">Ver os ${T.length} tweets</a>`:""}</section>`:""};
 function pagina(p,veio){
   const prog=Pers.ehPrograma(p),ms=memesDe(p),n=ms.length,g=prog?"programas":"pessoas",anosM=ms.map(m=>+m.y).filter(Boolean),de=Math.min(...anosM),ate=Math.max(...anosM),nome=escapeHtml(p.nome);
   document.title=p.nome+" · Memepédia";
@@ -282,7 +286,7 @@ function pagina(p,veio){
   $("wm").innerHTML=`<div class="wk-bc"><a href="memepedia.html">Memepédia</a> › <a href="#${g}">${GRUPOS_PES[g]}</a> › ${nome}</div>
     <h1>${nome}</h1><div class="wk-sub">${prog?"Programa":"Meme ambulante"} · ${n} meme${n===1?"":"s"} no acervo</div>
     ${veio?`<p class="wk-veio">“${escapeHtml(veio.t)}” mora na página ${prog?"do programa":"de"} ${nome}. <button type="button" class="wk-btn gh" data-ver="${escapeHtml(veio.id)}">Ver o meme</button></p>`:""}
-    <div class="wk-art"><div>${secs}
+    <div class="wk-art"><div>${secs}${tweetsDe(p,nome)}
       <section class="wk-sec" id="s-memes"><h2>Memes ${prog?"do programa":"de "+nome}</h2>${n?`<div class="wk-rel">${ms.slice(0,6).map(cartaoMeme).join("")}</div>${n>6?`<button type="button" class="wk-btn wk-mais" data-todos>Ver todos os ${n} memes</button>`:""}`:`<p class="vz">Ainda não tem nenhum meme aqui. Mande o primeiro!</p>`}</section></div>
       <aside class="wk-box wk-pbox"><div class="wk-foto">${Pers.avatar(p)}</div>
         <h3>${nome}</h3>${emMemoria(p)}${p.tipo==="personagem"?"":Redes.linha(p.redes,p.nome)}<dl><dt>Tipo</dt><dd>${Pers.TIPO[p.tipo]}</dd><dt>Memes</dt><dd>${n}</dd>${anosM.length?`<dt>Anos</dt><dd>${de===ate?de:de+" a "+ate}</dd>`:""}${p.foto&&p.foto_credito_por?`<dt>${prog?"Imagem":"Foto"}</dt><dd>${/^https?:/.test(p.foto_credito_url||"")?`<a href="${escapeHtml(p.foto_credito_url)}" target="_blank" rel="noopener">${escapeHtml(p.foto_credito_por)}</a>`:escapeHtml(p.foto_credito_por)}</dd>`:""}</dl>
@@ -438,6 +442,7 @@ function rota(){const id=decodeURIComponent(location.hash.slice(1));WK.dec="";
 addEventListener("hashchange",rota);
 function onAccountChange(){rota()}
 Pers.carregar().then(()=>{ordenar();rota()});
+Tweets.carregar().then(T=>{const id=decodeURIComponent(location.hash.slice(1));if(Pers.achar(id)&&T.some(t=>t.pessoa===id)&&!document.querySelector(".wk-form.open"))rota()});
 fetch("/api/personalidades/textos",{headers:{accept:"application/json"}}).then(r=>r.ok?r.json():null).then(d=>{if(d&&typeof d==="object"){WK.pers=d;if(Pers.achar(decodeURIComponent(location.hash.slice(1))))rota()}}).catch(()=>{});
 fetch("/api/memepedia",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null).then(d=>{if(d&&typeof d==="object"){WK.srv=d;rota()}}).catch(()=>{});
 rota();

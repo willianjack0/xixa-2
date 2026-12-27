@@ -141,6 +141,17 @@ export function htmlDaAla(n, origem) {
   });
 }
 
+/** Prévia do nãotwitter: a página toda (t = null) ou um tweet. O +18 não mostra o texto nem a imagem. */
+export function htmlDoTweet(t, origem) {
+  const [, m, d] = t ? t.data.split('-') : [], dia = t && `${d}/${m}/${t.data.slice(0, 4)}`;
+  return htmlDePrevia({
+    titulo: t ? `${resumo(t.nome, 60)} (@${t.usuario}) no nãotwitter · NÃO SALVO` : 'nãotwitter: os tweets que marcaram a internet · NÃO SALVO',
+    descricao: !t ? 'Os tweets que todo mundo repete até hoje, com o visual do Twitter da época.' : t.adulto ? `Tweet de ${dia} com conteúdo +18. Abra para escolher se quer ver.` : resumo(t.texto, 200) || `Tweet de ${dia}, guardado no museu da internet brasileira.`,
+    img: t && t.imagem && !t.adulto ? { url: `${origem}/${t.imagem}`, largura: t.imagem_largura, altura: t.imagem_altura } : { url: `${origem}/og/padrao.jpg`, largura: 1200, altura: 630 },
+    alvo: origem + (t ? `/tweet/${t.id}` : '/tweets'), pagina: origem + (t ? `/tweet/${t.id}` : '/tweets'), tipo: t ? 'article' : 'website'
+  });
+}
+
 export function htmlDoPerfil(p, origem) {
   const titulo = `${p.apelido} no NÃO SALVO`;
   const partes = [p.patente && `Patente ${p.patente}`, `${p.figurinhas} de ${p.total} figurinhas`, `${p.conquistas} conquista${p.conquistas === 1 ? '' : 's'}`, p.meme && `meme favorito: ${resumo(p.meme, 60)}`].filter(Boolean);
@@ -174,15 +185,16 @@ export function htmlDoPerfil(p, origem) {
 }
 
 // páginas fixas que valem ir para o mapa do site (as fechadas ou de uso interno ficam de fora)
-const PAGINAS_MAPA = ['/', '/lgbt', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html', '/desenvolvedores.html'];
+const PAGINAS_MAPA = ['/', '/lgbt', '/tweets', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html', '/desenvolvedores.html'];
 
 /** Mapa do site (sitemap.xml): páginas fixas + a página de cada meme publicado. */
-export function xmlDoMapa(memes, origem) {
+export function xmlDoMapa(memes, origem, tweets = []) {
   const url = (loc, mod, pri) => `<url><loc>${esc(origem + loc)}</loc>${mod ? `<lastmod>${new Date(mod).toISOString().slice(0, 10)}</lastmod>` : ''}${pri ? `<priority>${pri}</priority>` : ''}</url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${PAGINAS_MAPA.map((p) => url(p, null, p === '/' ? '1.0' : '0.7')).join('\n')}
 ${memes.map((m) => url(`/meme/${encodeURIComponent(m.id)}`, m.publicado_em, '0.6')).join('\n')}
+${tweets.map((t) => url(`/tweet/${t.id}`, null, '0.5')).join('\n')}
 </urlset>
 `;
 }
@@ -205,7 +217,8 @@ export default function registrar(r) {
     const { rows } = await pool.query(`SELECT id, publicado_em FROM memes WHERE status = 'publicado' ORDER BY publicado_em DESC NULLS LAST, id LIMIT 45000`);
     const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
     res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
-    res.end(xmlDoMapa(rows, origem));
+    const { rows: tweets } = await pool.query("SELECT id::int AS id FROM tweets WHERE status = 'publicado' AND NOT adulto ORDER BY id LIMIT 4000");
+    res.end(xmlDoMapa(rows, origem, tweets));
   });
 
   // prévia do perfil (o "Copiar link" do perfil usa este endereço: no Discord/WhatsApp aparece o resumo de quem é)
@@ -235,6 +248,17 @@ export default function registrar(r) {
     const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
     res.writeHead(200, CABECALHOS);
     res.end(htmlDaAla(c.n, origem));
+  });
+
+  r.get(/^\/api\/og\/tweets?(?:\/(\d{1,15}))?\/?$/, async ({ res, pool, params, auth }) => {
+    let t = null;
+    if (params[0]) {
+      ({ rows: [t] } = await pool.query(`SELECT t.id::int AS id, t.nome, t.usuario, t.texto, to_char(t.data, 'YYYY-MM-DD') AS data, t.imagem, t.imagem_largura, t.imagem_altura,
+          (t.adulto OR EXISTS (SELECT 1 FROM memes m WHERE m.id = ANY(t.memes) AND m.cuidado_tipo = 'adulto')) AS adulto FROM tweets t WHERE t.id = $1 AND t.status = 'publicado'`, [params[0]]));
+      if (!t) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff' }); return res.end('tweet não encontrado'); }
+    }
+    res.writeHead(200, CABECALHOS);
+    res.end(htmlDoTweet(t, (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '')));
   });
 
   r.get(/^\/api\/og\/meme\/([^/]+)$/, async ({ res, pool, params, auth }) => {

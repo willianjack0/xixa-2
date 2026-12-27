@@ -873,7 +873,7 @@ function abaVisao(p) {
 }
 
 // ---------- Navegação do site (Visão geral) ----------
-const NOMES_PAGINA = { home: "Início", "linha-do-tempo": "Linha do tempo", memepedia: "Memepédia", album: "Álbum", perfil: "Perfil", entrar: "Entrar", contribuir: "Contribuir", equipe: "Equipe", "404": "Página não encontrada", outras: "Outras" };
+const NOMES_PAGINA = { home: "Início", "linha-do-tempo": "Linha do tempo", memepedia: "Memepédia", album: "Álbum", tweets: "nãotwitter", perfil: "Perfil", entrar: "Entrar", contribuir: "Contribuir", equipe: "Equipe", "404": "Página não encontrada", outras: "Outras" };
 const NOMES_ORIGEM = { direto: "Direto / link salvo", google: "Google", bing: "Bing", duckduckgo: "DuckDuckGo", instagram: "Instagram", facebook: "Facebook", x: "X (Twitter)", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp", telegram: "Telegram", reddit: "Reddit", discord: "Discord", outros: "Outros sites" };
 const NOMES_DISP = { celular: "Celular", desktop: "Computador", tablet: "Tablet" };
 const PERIODOS_NAV = [["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["total", "Todo o tempo"]];
@@ -1148,19 +1148,20 @@ async function carregarFila(box) {
 function capaEnvio(i, url) {
   const yt = url && /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(url);
   const rede = !url ? "Sem link" : /tiktok\.com/i.test(url) ? "TikTok" : /instagram\.com/i.test(url) ? "Instagram" : /(?:\/\/|\.)(?:x|twitter)\.com/i.test(url) ? "X (Twitter)" : "Link do vídeo";
-  const src = i.imagem ? "/" + i.imagem : i.tipo === "imagem" ? null : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : null;
-  const href = i.tipo === "imagem" ? src : url;
+  const src = i.imagem ? "/" + i.imagem : i.tipo === "imagem" || i.tipo === "tweet" ? null : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : null;
+  const href = i.tipo === "imagem" || (i.tweet && i.tweet.modo === "print") ? src : url;
   const dentro = [src ? h("img", { src, alt: "", loading: "lazy", referrerpolicy: "no-referrer", on: { error: (e) => e.target.remove() } }) : null,
-    h("span", { class: "mod-capa-r" }, i.tipo === "imagem" ? "Imagem" : yt ? "YouTube" : rede), h("span", { class: "mod-capa-a", "aria-hidden": "true" }, i.tipo === "imagem" ? "Ver imagem ↗" : "Ver vídeo ↗")];
-  return href ? h("a", { class: "mod-capa", href, target: "_blank", rel: "noopener noreferrer", "aria-label": (i.tipo === "imagem" ? "Ver a imagem de " : "Ver o vídeo de ") + i.titulo }, dentro)
+    h("span", { class: "mod-capa-r" }, i.tipo === "imagem" ? "Imagem" : i.tipo === "tweet" ? (i.tweet.modo === "print" ? "Print" : "Tweet") : yt ? "YouTube" : rede), h("span", { class: "mod-capa-a", "aria-hidden": "true" }, i.tipo === "imagem" ? "Ver imagem ↗" : i.tipo === "tweet" ? "Abrir ↗" : "Ver vídeo ↗")];
+  return href ? h("a", { class: "mod-capa", href, target: "_blank", rel: "noopener noreferrer", "aria-label": (i.tipo === "imagem" ? "Ver a imagem de " : i.tipo === "tweet" ? "Abrir: " : "Ver o vídeo de ") + i.titulo }, dentro)
     : h("div", { class: "mod-capa" }, dentro);
 }
 
 /** Cartão do envio, sempre no mesmo molde: capa, título, dados, texto, parecidos, detalhes, motivo e os quatro votos embaixo. */
 function cartaoEnvio(i, box, saiu) {
+  const tw = i.tipo === "tweet" ? i.tweet : null; // tweet (nãotwitter): mostra o tweet pronto; não tem "ajustar"
   const idM = uid("motivo"), url = seguro(i.url);
   const motivo = h("textarea", { id: idM, maxLength: 300, rows: 2 });
-  const botoes = Object.entries(VOTOS).map(([v, rot]) => h("button", { class: "b " + (v === "aprovado" ? "ok" : v === "rejeitado" ? "bad" : ""), type: "button",
+  const botoes = Object.entries(VOTOS).filter(([v]) => !tw || v !== "ajuste").map(([v, rot]) => h("button", { class: "b " + (v === "aprovado" ? "ok" : v === "rejeitado" ? "bad" : ""), type: "button",
     on: { click: () => (v === "ajuste" ? editar() : votar(v)) } }, v === "ajuste" ? "Ajustar envio" : rot));
   // "Ajustar envio": quem modera corrige o envio na hora (título, ano, link…); pedir ajuste ao autor fica como opção dentro do editor
   async function editar() {
@@ -1183,7 +1184,8 @@ function cartaoEnvio(i, box, saiu) {
     const r = await api("POST", "/api/mod/fila/" + encodeURIComponent(i.id) + "/voto", corpo);
     if (!r.ok) { aviso(msgErro(r), "erro"); if (r.status === 409) carregarFila(box); else botoes.forEach((b) => (b.disabled = false)); return; }
     const d = r.data;
-    if (d.decidido) aviso("Decidido: " + (VOTO_PASSADO[d.decidido] || d.decidido).toLowerCase() + (d.por === "desempate" ? " (desempate)" : " (consenso)") + (d.meme_id ? (i.versao_de ? ". A versão entrou em: " + i.versao_de.titulo : ". Meme criado: " + d.meme_id) : "."), "ok");
+    if (d.decidido) aviso("Decidido: " + (VOTO_PASSADO[d.decidido] || d.decidido).toLowerCase() + (d.por === "desempate" ? " (desempate)" : " (consenso)") + (d.tweet_id ? ". Já está no nãotwitter: /tweet/" + d.tweet_id : d.meme_id ? (i.versao_de ? ". A versão entrou em: " + i.versao_de.titulo : ". Meme criado: " + d.meme_id) : "."), "ok");
+    else if (d.espera_admin) aviso("Voto registrado. Este tweet não foi confirmado pelo X: falta a aprovação de um admin.", "ok");
     else aviso("Voto registrado (" + (VOTO_PASSADO[v]).toLowerCase() + "). O envio saiu da sua fila e espera os outros votos.", "ok");
     saiu(li, !!d.decidido);
   }
@@ -1194,22 +1196,23 @@ function cartaoEnvio(i, box, saiu) {
   const li = h("li", { class: "item mod-item" },
     capaEnvio(i, url),
     h("h3", { title: i.titulo }, i.titulo),
-    h("p", { class: "mod-dados" }, [i.ano, i.categoria, ...(i.categorias || [])].filter(Boolean).join(" · ")),
+    tw ? h("div", { class: "mod-versao mod-tweet" }, tw.foto ? h("img", { src: "/" + tw.foto, alt: "Foto do perfil", loading: "lazy" }) : null, h("span", null, h("b", null, tw.nome + " · @" + tw.usuario), h("span", { class: "txt" }, tw.texto || "Sem texto."), tw.citado ? h("small", null, "Citou @" + tw.citado.usuario + ": " + tw.citado.texto) : null, h("small", null, dataEnvio(tw.data)))) : null,
+    h("p", { class: "mod-dados" }, [i.ano, tw ? "Tweets" : i.categoria, ...((tw ? tw.categorias : i.categorias) || [])].filter(Boolean).join(" · ")),
     i.versao_de ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.versao_de.id), target: "_blank", rel: "noopener" }, i.versao_de.imagem ? h("img", { src: "/" + i.versao_de.imagem, alt: "Imagem original", loading: "lazy" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.versao_de.titulo), h("small", null, i.versao_de.imagens > 1 ? "Já tem " + i.versao_de.imagens + " imagens. Ver ↗" : "Seria a primeira versão. Ver ↗"))) : null,
     i.ligado_a ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.ligado_a.id), target: "_blank", rel: "noopener" }, i.ligado_a.imagem || i.ligado_a.youtube_id ? h("img", { src: i.ligado_a.imagem ? "/" + i.ligado_a.imagem : "https://i.ytimg.com/vi/" + i.ligado_a.youtube_id + "/mqdefault.jpg", alt: "Meme original", loading: "lazy", referrerpolicy: "no-referrer" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.ligado_a.titulo), h("small", null, ((TIPOS_VERSAO.find(([v]) => v === i.ligado_a.tipo) || [])[1] || "Outro tipo") + ". Vira um meme próprio, ligado ao original. Ver ↗"))) : null,
     h("p", { class: "mini mod-quem" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · " + (i.votos || 0) + (i.votos === 1 ? " voto" : " votos")),
-    h("div", { class: "mod-selos" }, ...(i.personalidades || []).map((x) => { const p = Pers.achar(x); return chip(p ? (Pers.ehPrograma(p) ? "Programa: " : "De: ") + p.nome : x, "info"); }), i.programa_novo ? chip("Programa novo: " + i.programa_novo, "warn") : null, i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
+    h("div", { class: "mod-selos" }, tw ? chip("Tweet", "info") : null, tw && !tw.conferido ? chip(tw.modo === "print" ? "Print: confira se é verdadeiro (só entra com um admin)" : "Digitado à mão: o X não confirmou (só entra com um admin)", "warn") : null, tw && tw.conferido ? chip("Confirmado pelo X", "info") : null, tw && tw.apagado ? chip("Apagado", "warn") : null, tw && tw.adulto ? chip("+18", "warn") : null, ...(i.personalidades || []).map((x) => { const p = Pers.achar(x); return chip(p ? (Pers.ehPrograma(p) ? "Programa: " : "De: ") + p.nome : x, "info"); }), i.programa_novo ? chip("Programa novo: " + i.programa_novo, "warn") : null, i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
       i.conferencia && i.conferencia.resposta === "sem_resposta" ? chip("Não respondeu se é outro meme", "warn") : null,
       i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação"), "warn") : null,
       (i.recusas || []).length ? h("div", { class: "mod-recusas", role: "note" }, h("b", null, "Mensagem de recusa da equipe"), i.recusas.map(linhaRecusa)) : null),
-    h("p", { class: "txt mod-desc" + (i.descricao ? "" : " vazio"), title: i.descricao || null }, i.descricao || "Sem descrição."),
-    blocoSemelhantes(i, motivo, votar),
+    tw ? null : h("p", { class: "txt mod-desc" + (i.descricao ? "" : " vazio"), title: i.descricao || null }, i.descricao || "Sem descrição."),
+    tw ? null : blocoSemelhantes(i, motivo, votar),
     h("details", { class: "mod-mais" }, h("summary", null, "Ver detalhes do envio"),
       i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
       h("dl", null,
-        linha(i.tipo === "imagem" ? "Origem" : "Link", url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.url) : i.url && i.tipo !== "imagem" ? "Link inválido: " + i.url : "Não informado"),
+        linha(tw ? "Tweet" : i.tipo === "imagem" ? "Origem" : "Link", url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.url) : i.url && i.tipo !== "imagem" ? "Link inválido: " + i.url : "Não informado"),
         i.data ? linha("Data", dataEnvio(i.data)) : null, i.inicio ? linha("Começa em", tempoEnvio(i.inicio)) : null, i.fim ? linha("Termina em", tempoEnvio(i.fim)) : null,
         i.vertical == null ? null : linha("Formato", i.vertical ? "Vertical" : "Deitado"), i.video_corte ? linha("Recorte", "Centralizado por quem enviou") : null,
         fonte ? linha("Fonte", i.credito_por || "", cred ? [i.credito_por ? " · " : "", h("a", { href: cred, target: "_blank", rel: "noopener noreferrer" }, i.credito_url)] : null) : null,
@@ -1760,7 +1763,7 @@ function camposMeme(criando, tipo) {
     { n: "_s5", t: "secao", r: "5. Acervo", dica: "Como o meme aparece no site." },
     ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, slug: true, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). O espaço vira hífen sozinho. Não dá para mudar depois." }] : []),
     { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
-    { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80 },
+    { n: "autor", r: "Autor (perfil que publicou)", t: "texto", nulo: true, max: 80, dica: "O canal ou @ que publicou o vídeo ou a imagem, não quem mandou o meme para o site. Em branco, o site preenche pelo link do YouTube, X ou TikTok." },
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
 }

@@ -154,7 +154,7 @@ test('aprovar por consenso: cria o meme (sem raridade), paga autor (XP e moedas)
   assert.equal(r.status, 200, JSON.stringify(r.json)); assert.equal(r.json.decidido, 'aprovado'); assert.equal(r.json.por, 'consenso');
   assert.equal(r.json.meme_id, 'meme-enviado');
   const [m] = await q("SELECT titulo, ano, categoria, raridade, status, youtube_id, autor, descricao FROM memes WHERE id = 'meme-enviado'");
-  assert.deepEqual(m, { titulo: 'Meme Enviado', ano: 2012, categoria: 'Zoeira', raridade: null, status: 'publicado', youtube_id: 'ZZZZZZZZZZ1', autor: 'autor1', descricao: 'contexto' });
+  assert.deepEqual(m, { titulo: 'Meme Enviado', ano: 2012, categoria: 'Zoeira', raridade: null, status: 'publicado', youtube_id: 'ZZZZZZZZZZ1', autor: null, descricao: 'contexto' });
   assert.equal((await q("SELECT inicio FROM memes WHERE id = 'meme-enviado'"))[0].inicio, 125, 'minuto do link');
   assert.equal((await s.get('/api/memes/meme-enviado')).status, 200, 'aparece no site');
   const [e] = await q('SELECT status, meme_id, decidido_em FROM envios WHERE id = $1', [idE]);

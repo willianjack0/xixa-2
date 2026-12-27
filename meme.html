@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemf"></script>
-<script src="gate.js?v=20261231zzzzzzemf"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemf"></script>
+<script src="erros-site.js?v=20261231zzzzzzemg"></script>
+<script src="gate.js?v=20261231zzzzzzemg"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
 <title>Meme · NÃO SALVO</title>
 <meta name="description" content="Um meme do museu da internet brasileira. Veja no NÃO SALVO.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/">
@@ -29,9 +29,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* Página própria de cada meme (/meme/<id>), no céu da página inicial: capa, ficha, botões, versões e memes da mesma época */
@@ -77,6 +77,9 @@ html[data-theme="dark"] .mm-tags .mm-meta>div{background:#1d3452;color:#cfe8fb}
 .mm-tags .mm-rar{font-weight:800;background:var(--rar-bg,#e7edf5);color:var(--rar-tx,#243042)}
 .mm-tags svg{width:15px;height:15px;flex:none}.mm-meta dt{font-weight:500}.mm-meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .mm-d{margin:0;font-size:16.5px;line-height:1.6;color:var(--mut-strong);overflow-wrap:break-word}
+/* tweets ligados ao meme; quando o meme era o print de um tweet, o próprio tweet entra no lugar da imagem */
+.mm-tw{margin-top:96px}.mm-tw+.mm-rel{margin-top:40px}.mm-tw h2{margin:0 0 16px;font:800 26px "Baloo 2",Inter,sans-serif}
+.mm-card>.tw-card{align-self:start;padding:20px 22px;gap:14px;border-radius:20px;background:#fff}html[data-theme="dark"] .mm-card>.tw-card{background:#0d1728}.mm-card>.tw-card .tw-av{width:48px;height:48px}.mm-card>.tw-card .tw-q{font-size:17px}.mm-card>.tw-card .tw-t{font-size:19px;-webkit-line-clamp:12}
 .mm-acoes{display:flex;flex-wrap:wrap;gap:12px}
 .mm-card .mm-acoes{grid-column:1/-1;display:grid;grid-template-columns:1.25fr 1fr 1fr}
 .mm-acoes .btn{justify-content:center;min-height:54px;padding:0 14px;border-radius:16px;font-size:15px;letter-spacing:.1px}
@@ -124,19 +127,21 @@ html[data-theme="dark"] .mm-vers{border-color:#2a4668}
   .mm-vers .mm-grade.fila{display:flex;overflow-x:auto;gap:10px;margin-right:-14px;padding-right:14px;scroll-snap-type:x proximity;scrollbar-width:none}.mm-vers .fila .mm-it{flex:0 0 138px;scroll-snap-align:start}}
 @media(max-width:480px){.mm-lg{display:none}.mm-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-vers .mm-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-it b{font-size:14px;padding:8px 10px 2px}.mm-it small{padding:0 10px 10px}}
 </style>
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemg">
 </head>
 <body>
 <div class="mm-ceu" aria-hidden="true"><div class="ceu"><i class="cm soltas"></i><i class="cm longe"></i><i class="cm perto"></i><i class="cm frente"></i></div></div>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
-<script src="common.js?v=20261231zzzzzzemf"></script>
-<script src="patentes.js?v=20261231zzzzzzemf"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemf"></script>
-<script src="conquistas.js?v=20261231zzzzzzemf"></script>
-<script src="data.js?v=20261231zzzzzzemf"></script>
-<script src="player.js?v=20261231zzzzzzemf"></script>
-<script src="viewer.js?v=20261231zzzzzzemf"></script>
-<script src="alertas.js?v=20261231zzzzzzemf"></script>
+<script src="common.js?v=20261231zzzzzzemg"></script>
+<script src="patentes.js?v=20261231zzzzzzemg"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
+<script src="conquistas.js?v=20261231zzzzzzemg"></script>
+<script src="data.js?v=20261231zzzzzzemg"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemg"></script>
+<script src="player.js?v=20261231zzzzzzemg"></script>
+<script src="viewer.js?v=20261231zzzzzzemg"></script>
+<script src="alertas.js?v=20261231zzzzzzemg"></script>
 <script>
 renderHeader("meme",{sub:menuSite()});
 renderWallet();
@@ -203,7 +208,9 @@ function abrir(m,versao){
   const rel=MEMES.filter(x=>x.id!==m.id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));
   openViewer(m,{related:rel,versao,onPick:id=>{location.href=linkMeme(id)},onYear:y=>{location.href="linha-do-tempo.html#"+encodeURIComponent(yKeyM(y))}})}
 // de onde é o link do botão: o vídeo original na rede dele (no YouTube, no minuto certo); imagem ou vídeo guardado aqui, a página do meme
+const tweetNoLugar=m=>m.tw&&Tweets.itens.find(t=>t.id===m.tw)||null;
 function origemDe(m){
+  const w=tweetNoLugar(m);if(w)return{de:"do tweet",url:w.url&&!w.apagado?w.url:location.origin+Tweets.link(w)};
   if(m.yt){const ini=m.ini||typeof LINKS_OK!=="undefined"&&LINKS_OK[m.id]&&LINKS_OK[m.id].ini||0;return{de:"do YouTube",url:"https://www.youtube.com/watch?v="+encodeURIComponent(m.yt)+(ini?"&t="+ini+"s":"")}}
   const r=m.rede&&{x:"do X",instagram:"do Instagram",tiktok:"do TikTok"}[m.rede.tipo];
   return r?{de:r,url:m.rede.url}:m.fb?{de:"do Facebook",url:m.fb}:{de:"do meme"}}
@@ -214,19 +221,20 @@ function pintar(){
     if(PINTADO==="vazio")return;PINTADO="vazio";meta('meta[name="robots"]',"content","noindex");document.title="Meme não encontrado · NÃO SALVO";
     el.innerHTML=`<div class="mm-vazio"><h1>Meme não encontrado</h1><p>Esse endereço não leva a nenhum meme do acervo. Ele pode ter mudado de nome ou saído do museu.</p>
       <div class="mm-acoes" style="justify-content:center"><a class="btn" href="index.html">${icon("home")}Ir para o início</a><a class="btn ghost" href="linha-do-tempo.html">${icon("timeline")}Explorar por ano</a></div></div>`;return}
-  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq,m.vs,m.vde,m.r,m.date,m.by,m.ini,m.rede,m.fb,familiaDe(m).map(x=>x.id)]);if(PINTADO===chave)return;PINTADO=chave;
+  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq,m.vs,m.vde,m.r,m.date,m.by,m.ini,m.rede,m.fb,Tweets.doMeme(m.id).map(t=>t.id),m.tw,familiaDe(m).map(x=>x.id)]);if(PINTADO===chave)return;PINTADO=chave;
   seo(m);
-  const foto=ehFoto(m),c=capaGrande(m),rc=RAR[m.r]||RAR.Comum,tipo=foto?"Imagem":m.vert?"Vídeo vertical":"Vídeo";
+  const w=tweetNoLugar(m),TWS=Tweets.doMeme(m.id).filter(t=>t!==w);
+  const foto=ehFoto(m),c=capaGrande(m),rc=RAR[m.r]||RAR.Comum,tipo=w?"Tweet":foto?"Imagem":m.vert?"Vídeo vertical":"Vídeo";
   const data=m.date&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&+m.date.slice(0,4)===+m.y&&new Date(m.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
   const ficha=[data?["Data",data]:["Ano",anoTxt(m.y)],!foto&&m.dur?["Duração",dur(m.dur)]:null,m.by?["Créditos",m.by]:null].filter(Boolean),lk=origemDe(m);
   el.innerHTML=`<nav class="mm-trilha" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">›</span><a href="linha-do-tempo.html#${encodeURIComponent(yKeyM(m.y))}">${escapeHtml(anoTxt(m.y))}</a><span aria-hidden="true">›</span><span aria-current="page">${escapeHtml(m.t)}</span></nav>
     <div class="mm-palco"><i class="mm-astro" aria-hidden="true"></i><article class="mm-card">
-      <button type="button" class="mm-capa${m.cuidado?" cdo":""}" id="mmCapa" aria-label="${foto?"Ver a imagem":"Assistir"}: ${escapeHtml(m.t)}">
+      ${w?Tweets.cartao(w):`<button type="button" class="mm-capa${m.cuidado?" cdo":""}" id="mmCapa" aria-label="${foto?"Ver a imagem":"Assistir"}: ${escapeHtml(m.t)}">
         ${c?`<span class="fundo" style="background-image:url('${escapeHtml(c)}')"></span><img src="${escapeHtml(c)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
         <span class="mm-selo">${escapeHtml(tipo.toUpperCase())} · ${escapeHtml(anoTxt(m.y))}</span>
         ${foto?"":`<span class="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>`}
         ${m.cuidado?`<span class="mm-cdo">${ehMais18(m)?'<i class="cdo-18b" aria-hidden="true">+18</i> Proibido para menores de 18: conteúdo adulto. Toque para saber mais antes de ver.':icon("care")+" Selo de cuidado: este meme tem conteúdo preconceituoso. Toque para saber mais antes de ver."}</span>`:""}
-      </button>
+      </button>`}
       <div class="mm-info">
         <p class="mm-k">${escapeHtml(tipo)}${/^(Vídeos|Imagens|Fotos)$/.test(m.c||"")?"":" · "+escapeHtml(m.c||"Meme")}</p>
         <h1>${escapeHtml(m.t)}</h1>
@@ -235,15 +243,16 @@ function pintar(){
         ${m.d?`<p class="mm-d">${escapeHtml(m.d)}</p>`:""}
       </div>
       <div class="mm-acoes">
-        <button type="button" class="btn" id="mmVer">${icon(foto?"photo":"video")}${foto?"Ver a imagem":"Assistir agora"}</button>
+        <button type="button" class="btn" id="mmVer">${icon(foto?"photo":"video")}${w?"Abrir o tweet":foto?"Ver a imagem":"Assistir agora"}</button>
         <button type="button" class="btn ghost" id="mmLink" aria-label="Copiar link ${lk.de}">${icon("link")}<span>Copiar link<span class="mm-lg"> ${lk.de}</span></span></button>
         <a class="btn ghost" href="memepedia.html#${encodeURIComponent(m.id)}">${icon("book")}<span><span class="mm-lg">Ver na </span>Memepédia</span></a>
       </div>
       ${versoesHTML(m)}
     </article><i class="mm-nuv e" aria-hidden="true"></i><i class="mm-nuv d" aria-hidden="true"></i><i class="mm-nuv a" aria-hidden="true"></i></div>
+    ${TWS.length?`<section class="mm-tw" aria-labelledby="mmTwT"><h2 id="mmTwT">${TWS.length===1?"O tweet deste meme":"Os tweets deste meme"}</h2><div class="tw-cards">${TWS.map(Tweets.cartao).join("")}</div></section>`:""}
     <section class="mm-rel" aria-labelledby="mmRelT"><h2 id="mmRelT">Da mesma época</h2><p>Outros memes de ${escapeHtml(anoTxt(m.y))} e dos anos vizinhos.</p>
       <ul class="mm-grade">${relacionados(m).map(x=>cardRel(x)).join("")}</ul></section>`;
-  document.getElementById("mmCapa").onclick=()=>abrir(m);
+  if(!w)document.getElementById("mmCapa").onclick=()=>abrir(m);
   document.getElementById("mmVer").onclick=()=>abrir(m);
   ligarVersoes(m);
   document.getElementById("mmLink").onclick=async()=>{if(!lk.url)return compartilharMeme(m);
@@ -252,7 +261,8 @@ function pintar(){
 // meme que só existe no servidor (enviado depois do data.js): espera o acervo antes de dizer que não existe
 if(!ID||MEMES.find(x=>x.id===ID))pintar();else setTimeout(()=>{if(!PINTADO)pintar()},6000);
 document.addEventListener("ns:acervo",pintar);
+document.addEventListener("ns:tweets",()=>{if(PINTADO&&PINTADO!=="vazio")pintar()});Tweets.carregar();
 </script>
-<script src="/nav.js?v=20261231zzzzzzemf"></script>
+<script src="/nav.js?v=20261231zzzzzzemg"></script>
 </body>
 </html>

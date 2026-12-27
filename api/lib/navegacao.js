@@ -1,5 +1,5 @@
 // Classificação de navegação para o analytics: página, origem do visitante e dispositivo. Sem dados pessoais.
-const PAGINAS = new Set(['home', 'linha-do-tempo', 'memepedia', 'album', 'perfil', 'entrar', 'contribuir', 'equipe', '404']);
+const PAGINAS = new Set(['home', 'linha-do-tempo', 'memepedia', 'tweets', 'album', 'perfil', 'entrar', 'contribuir', 'equipe', '404']);
 
 /** '/', '/index.html' → 'home'; '/album.html' → 'album'; '/contribuir/' → 'contribuir'; o que não conhece → 'outras'. */
 export function paginaDe(caminho) {

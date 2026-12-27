@@ -5,7 +5,7 @@ before(async()=>{srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.sp
 after(async()=>{await b.close();srv.close()});
 // data fixa (26/12/2026, meio-dia no Brasil): as novidades têm data, e o teste não pode mudar de resultado com o passar dos dias
 const NOVAS=['app','versoes','pessoas','jogos','todos'],CONTA={criada:'2026-12-01',ultima_visita:'2026-12-25',avisos:[]};
-async function abrir({logado=true,vistas=[],w=1280,h=900,url='/',robo=false,local,visita={ult:'2026-12-26'},conta=CONTA,desligadas=false,tem={}}={}){
+async function abrir({logado=true,vistas=[],w=1280,h=900,url='/',robo=false,local,visita={ult:'2026-12-26'},conta=CONTA,desligadas=false,tem={},agora='2026-12-26T15:00:00Z'}={}){
   const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'}),env=[],u={id:1,apelido:'ana',cadastro_completo:true,papel:'usuario',novidades_vistas:vistas,novidades_desligadas:desligadas};
   await c.addInitScript(({robo,local,visita})=>{localStorage.setItem('ns_convidado','1');if(!localStorage.semeado){localStorage.semeado=1;if(local)localStorage.ns_novidades=JSON.stringify(local);if(visita)localStorage.ns_nov_visita=JSON.stringify(visita)}if(!robo)Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false})},{robo,local,visita});
   await c.route(x=>x.hostname!=='127.0.0.1',r=>r.abort());
@@ -16,7 +16,7 @@ async function abrir({logado=true,vistas=[],w=1280,h=900,url='/',robo=false,loca
     if(p==='/api/novidades/memes')return j({dia:'x',itens:[{id:'taca',titulo:'Taca-le <b>Pau</b>',youtube_id:'x'}]});
     if(p==='/api/carteira')return j({moedas:40,xp:200,patente:{id:2,nome:'Banda larga',xp_minimo:150,cor:'#22aa55'},proxima_patente:{nome:'Colaborador',xp_minimo:500,faltam:300}});
     return j({erro:'x'},404)});
-  const p=await c.newPage();await p.clock.install({time:new Date('2026-12-26T15:00:00Z')});p.er=[];p.on('pageerror',e=>p.er.push(e.message));p.env=env;await p.goto(base+url);return p}
+  const p=await c.newPage();await p.clock.install({time:new Date(agora)});p.er=[];p.on('pageerror',e=>p.er.push(e.message));p.env=env;await p.goto(base+url);return p}
 const pop=p=>p.locator('#bnPop.open'),tit=p=>p.locator('#bnPop-t').innerText(),aparece=p=>pop(p).waitFor({timeout:12000}),fim=p=>p.context().close();
 const naoAbre=async(p,m)=>{await p.waitForTimeout(4800);assert.equal(await pop(p).count(),0,m)};
 const todas=async p=>{const L=[];while(await pop(p).count()){L.push(await tit(p));assert.ok(L.length<9);await p.locator('.bn-px').click()}return L};
@@ -38,6 +38,11 @@ test('quem entra sempre: novidades grandes juntas, uma vez, e no máximo um pop-
   await p.reload();await naoAbre(p);assert.deepEqual(p.er,[]);await fim(p);
   const h=await abrir({visita:{ult:'2026-12-26',pop:'2026-12-26'}});await naoAbre(h,'já abriu hoje');await fim(h);
   const s=await abrir({vistas:NOVAS});await naoAbre(s,'nada grande');assert.ok(await s.locator('.ft-nov.tem').count(),'a pequena só acende a bolinha');await fim(s)
+});
+test('categoria Tweets: a novidade abre a partir de 27/12, com os prints, e leva para a página dos tweets',async()=>{
+  const p=await abrir({vistas:NOVAS,agora:'2026-12-27T15:00:00Z',visita:{ult:'2026-12-26'},w:390,h:800});await aparece(p);assert.equal(await tit(p),'Nova categoria: Tweets');assert.match(await p.locator('.bn-tx').innerText(),/cara que o Twitter tinha na época/);
+  assert.ok(await p.locator('.bn-tw img').evaluateAll(l=>Promise.all(l.map(i=>i.decode().then(()=>i.naturalWidth>300))).then(x=>x.length===2&&x.every(Boolean))));assert.ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)));
+  await p.locator('.bn-px').click();assert.equal(await tit(p),'Mande um tweet também');assert.match(await p.locator('.bn-fo').innerText(),/Copie o link[\s\S]*Cole na página[\s\S]*A equipe confere/);assert.deepEqual(p.er,[]);await p.locator('.bn-ir').click();await p.waitForURL('**/tweets');await fim(p)
 });
 test('voltou depois de dias: o que aconteceu, os memes e as mudanças, com "Ver todas" no fim',async()=>{
   const p=await abrir({conta:{criada:'2026-12-01',ultima_visita:'2026-12-06',avisos:[{tipo:'envio_aprovado',texto:'Seu <i>meme</i> foi aprovado'}]}});await aparece(p);

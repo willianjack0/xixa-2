@@ -40,7 +40,7 @@ const COLECOES = [
   { id: "tv", nome: "TV Aberta", total: 20, tenho: 1, completa: false }
 ];
 
-async function abrir(layout, vp, { recados = [], tema = null } = {}) {
+async function abrir(layout, vp, { recados = [], tema = null, papel = null } = {}) {
   const st = { patches: [], fav: null, layout };
   const eu = () => ({ id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true, perfil_layout: st.layout, carta_favorita: st.fav });
   const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
@@ -52,7 +52,7 @@ async function abrir(layout, vp, { recados = [], tema = null } = {}) {
     if (p === "/api/eu" && m === "GET") return json(route, 200, { usuario: eu(), patente: PAT, proxima_patente: null, moedas: 10, xp: 200, csrf: "tok" });
     if (p === "/api/eu" && m === "PATCH") { const c = JSON.parse(req.postData() || "{}"); st.patches.push(c); if (c.perfil_layout) st.layout = c.perfil_layout; if ("carta_favorita" in c) st.fav = CARTAS.find((x) => x.id === c.carta_favorita) || null; return json(route, 200, { usuario: eu(), pacote_boas_vindas: null }); }
     if (/^\/api\/perfil\/ana\/recados$/i.test(p)) return json(route, 200, { itens: recados });
-    if (p.toLowerCase() === "/api/perfil/ana") return json(route, 200, { perfil: { apelido: "Ana", avatar_gato: GATO, avatar_url: null, layout: st.layout, membro_desde: "2026-11-01T12:00:00Z", eh_meu: true }, patente: { id: PAT.id, nome: PAT.nome, cor: PAT.cor }, proxima_patente: { nome: "Fibra", faltam: 50 }, xp: 200, carta_favorita: st.fav, recados: recados.length, album: { total: 120, tenho: CARTAS.length, colecoes_completas: 0, colecoes: COLECOES, cartas: CARTAS } });
+    if (p.toLowerCase() === "/api/perfil/ana") return json(route, 200, { perfil: { apelido: "Ana", avatar_gato: GATO, avatar_url: null, layout: st.layout, membro_desde: "2026-11-01T12:00:00Z", eh_meu: true, papel }, patente: { id: PAT.id, nome: PAT.nome, cor: PAT.cor }, proxima_patente: { nome: "Fibra", faltam: 50 }, xp: 200, carta_favorita: st.fav, recados: recados.length, album: { total: 120, tenho: CARTAS.length, colecoes_completas: 0, colecoes: COLECOES, cartas: CARTAS } });
     if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 2, total_no_album: 120, quantidade_total: 2, repetidas: 0 } });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
@@ -240,4 +240,14 @@ test("vine: a barrinha do loop anima transform (sem layout por quadro) mantendo 
   await ctx.close();
 });
 
-
+test("admin e moderador: o escudo do ranking ao lado da patente, sem o nome escrito, em todos os visuais", opts, async () => {
+  const { ctx, page } = await abrir("orkut", { width: 1280, height: 900 }, { papel: "admin" });
+  const visuais = await page.evaluate(() => Object.keys(LAYOUTS));
+  for (const v of visuais) for (const [papel, nome] of [["admin", "Admin"], ["moderador", "Moderador"]]) {
+    const r = await page.evaluate(([v, papel]) => { P.perfil.layout = v; P.perfil.papel = papel; montar(); const c = document.querySelectorAll("#pf .cargo"), q = c[0] && c[0].getBoundingClientRect(), pat = document.querySelector("#pf .pf-pat").getBoundingClientRect(); return { n: c.length, nome: c[0] && c[0].getAttribute("aria-label"), adm: !!c[0] && c[0].classList.contains("adm"), texto: document.querySelector("#pf .pf-papel").innerText.trim(), visivel: q && q.width >= 20 && q.height >= 20, junto: Math.abs(q.top + q.height / 2 - pat.top - pat.height / 2) < 5 && q.left >= pat.right }; }, [v, papel]);
+    assert.deepStrictEqual(r, { n: 1, nome, adm: papel === "admin", texto: "", visivel: true, junto: true }, `${v} ${papel}`);
+  }
+  await page.locator("#pf .cargo").hover(); assert.strictEqual(await page.textContent(".cargo-dica"), "Moderador");
+  await page.evaluate(() => { P.perfil.papel = null; montar(); }); assert.strictEqual(await page.locator("#pf .cargo").count(), 0);
+  await ctx.close();
+});

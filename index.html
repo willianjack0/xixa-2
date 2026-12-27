@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemf"></script>
-<script src="gate.js?v=20261231zzzzzzemf"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemf"></script>
+<script src="erros-site.js?v=20261231zzzzzzemg"></script>
+<script src="gate.js?v=20261231zzzzzzemg"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -38,9 +38,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -276,9 +276,10 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemf">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemf">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemg">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -371,14 +372,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemf"></script>
-<script src="patentes.js?v=20261231zzzzzzemf"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemf"></script>
-<script src="conquistas.js?v=20261231zzzzzzemf"></script>
-<script src="data.js?v=20261231zzzzzzemf"></script>
-<script src="player.js?v=20261231zzzzzzemf"></script>
-<script src="viewer.js?v=20261231zzzzzzemf"></script>
-<script src="alertas.js?v=20261231zzzzzzemf"></script>
+<script src="common.js?v=20261231zzzzzzemg"></script>
+<script src="patentes.js?v=20261231zzzzzzemg"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
+<script src="conquistas.js?v=20261231zzzzzzemg"></script>
+<script src="data.js?v=20261231zzzzzzemg"></script>
+<script src="player.js?v=20261231zzzzzzemg"></script>
+<script src="viewer.js?v=20261231zzzzzzemg"></script>
+<script src="alertas.js?v=20261231zzzzzzemg"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -417,7 +418,7 @@ let cur=anoInicial(),cat="Todas",query="",view=TEM_LISTA?"todos":"ano",formato="
 // na ala o data.js só tem alguns memes: o ano sorteado sai de poucos anos. Quando o acervo do banco chega, sorteia de novo (se a pessoa ainda não escolheu um ano)
 let CUR_SORTEADO=true;
 const $=id=>document.getElementById(id);
-const card=(a,big)=>`<button class="card" onclick="openM('${a.id}')">
+const card=(a,big)=>`<button class="card" onclick="openM('${a.id}')"${a.lido?` aria-label="${escapeHtml(a.t+": "+a.lido)}"`:""}>
   <div class="thumb" style="background:${grad(a.t)}"><i>${a.y}</i>${art(a)}${PLAY}${seloVersao(a)}</div>
   <div class="meta"><h3>${escapeHtml(a.t)}</h3>${big?`<small>${a.c}${a.mine?" · enviado por você":""}</small><br>`:""}${big?"":`<span class="tag cat">${escapeHtml(a.c)}</span>`}</div></button>`;
 const addCard=y=>`<button class="card add" data-gate="logado" onclick="openSubmit('${y}')"><div class="thumb"><span>＋</span></div><div class="meta"><h3>Salvar um viral de ${y}</h3><small>enviar para a moderação</small></div></button>`;
@@ -443,7 +444,8 @@ function menuCategorias(){
     {cls:"pop-sub",ic:"photo",label:"Imagens",note:nImg+"",fn:()=>pickCat("Todas","imagem")}];
   const nAla=ALL.filter(naAla).length;
   if(!ALA&&nAla)itens.push({cls:"pop-ala",pre:ALA_BANDEIRA,label:ALA_CAT,note:nAla+"",fn:entrarNaAla});
-  return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+"",fn:()=>pickCat(c)})));
+  if(!ALA&&typeof Tweets!=="undefined"&&Tweets.itens.length)itens.push({cls:"pop-tw",pre:Tweets.POMBA,label:"Tweets",note:Tweets.itens.length+"",fn:()=>{location.href="/tweets"}});
+  return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+tweetsDaCat(c).length+"",fn:()=>pickCat(c)})));
 }
 const slugCat=c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // endereço da lista com o que está na tela agora (serve para mandar o link e para o "voltar" do navegador)
@@ -506,6 +508,9 @@ function montarHoje(){
   let L=comDia.filter(a=>a.date.slice(5)===md),exato=true;
   // nenhum meme caiu neste dia: nunca mostra outro dia (confundia). Avisa e passa memes aleatórios do acervo, com o ano de cada um.
   HJ.livre=false;if(!L.length){L=ALL.filter(a=>!a.mine&&a.y).sort(()=>Math.random()-.5).slice(0,6);HJ.livre=L.length>0;exato=false}
+  // tweets do mesmo dia entram junto com os memes (menos os +18 e os que já aparecem como meme)
+  if(typeof Tweets!=="undefined"&&!ALA){const TW=Tweets.itens.filter(t=>!t.adulto&&(t.precisao||"dia")==="dia"&&t.data.slice(5)===md&&+t.data.slice(0,4)<ty).map(t=>({tw:t,t:Tweets.resumo(t,70),date:t.data,y:t.data.slice(0,4)}));
+    if(TW.length){const ids=new Set(TW.map(x=>x.tw.id));L=exato?L.filter(a=>!ids.has(a.tw)).concat(TW):TW;HJ.livre=false;exato=true}}
   L.sort((p,q)=>String(p.date||p.y).localeCompare(String(q.date||q.y))||(q.views||0)-(p.views||0));
   HJ.L=L;HJ.exato=exato;HJ.i=L.length?Math.floor(Math.random()*L.length):0;
 }
@@ -516,6 +521,8 @@ function slideHoje(a){
   const ha=ago<=0?"Hoje":"há "+ago+" ano"+(ago===1?"":"s");
   const folha=HJ.livre?`<div class="folha livre"><small>Do acervo</small><b class="a4">${y}</b><span class="ago-b">${ha}</span></div>`
     :`<div class="folha"><small>${MESES_HJ[dd.getMonth()]}</small><b>${dd.getDate()}</b><em>${y}</em><span class="ago-b">${ha}</span></div>`;
+  if(a.tw)return `${folha}<div class="hj-corpo"><a class="tthumb hj-tw" href="${Tweets.link(a.tw)}"><span class="tw-q">${Tweets.foto(a.tw)}<span><b>${escapeHtml(a.tw.nome)}</b><small>@${escapeHtml(a.tw.usuario)}</small></span>${Tweets.POMBA}</span><span class="tw-t">${Tweets.texto(a.tw)}</span></a>
+    <div class="hj-txt"><h3>Tweet de @${escapeHtml(a.tw.usuario)}</h3><a class="lnk" href="${Tweets.link(a.tw)}">Relembrar →</a></div></div>`;
   return `${folha}<div class="hj-corpo"><button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}" aria-label="Assistir: ${escapeHtml(a.t)}">${art(a)}${PLAY}</button>
     <div class="hj-txt"><h3>${escapeHtml(a.t)}</h3><button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div></div>`;
 }
@@ -615,16 +622,23 @@ function renderYears(){
   const ys=$("years"),el=ys.querySelector(".on");if(el)ys.scrollTo({left:el.offsetLeft-ys.clientWidth/2+el.clientWidth/2,behavior:"smooth"});
 }
 // prévia da linha do tempo: 3 memes sorteados a cada visita (e a cada volta ao ano), misturando vídeo e foto quando houver
+// às vezes (metade dos sorteios) um dos 3 é um tweet do ano, no balão; nunca mais de um, e nada de +18
+const comArte=m=>{m.art=icon("tweets","art");return m};
+// tweets que também estão em outra categoria (Esportes, Música…) aparecem na lista dela, no balão
+const tweetsDaCat=c=>typeof Tweets==="undefined"?[]:Tweets.daCategoria(c,ALL).filter(m=>!ALA||!m.cuidado).map(comArte);
+const tweetPrev=id=>{const t=typeof Tweets!=="undefined"&&Tweets.itens.find(x=>"tweet-"+x.id===id);if(!t)return null;return comArte(Tweets.comoMeme(t))};
+const tweetsDoAno=k=>ALA||typeof Tweets==="undefined"?[]:Tweets.itens.filter(t=>!t.adulto&&yKey(t.data.slice(0,4))===k&&!ALL.some(a=>a.tw===t.id));
 let PREV_SEED=Math.random();const PREV_SEED2=()=>{PREV_SEED=Math.random()};const PREV_CACHE={};
 function prevDoAno(k){
   const L=semVersoes(ALL.filter(a=>yKey(a.y)===k&&!a.mine));
   // a prévia fica guardada para não trocar a cada clique; mas se o acervo do banco chegou depois (ex.: na ala, o data.js só tinha
   // alguns memes daquele ano) e agora há mais memes do que a prévia mostra, ela é refeita
-  if(PREV_CACHE[k]){const v=PREV_CACHE[k].map(id=>ALL.find(a=>a.id===id)).filter(Boolean);if(v.length>=Math.min(3,L.length))return v;delete PREV_CACHE[k]}
+  if(PREV_CACHE[k]){const v=PREV_CACHE[k].map(id=>ALL.find(a=>a.id===id)||tweetPrev(id)).filter(Boolean);if(v.length>=Math.min(3,L.length))return v;delete PREV_CACHE[k]}
   const h=a=>{let x=PREV_SEED*1e6;for(const c of a.id)x=(x*31+c.charCodeAt(0))%1e9;return x/1e9};
   const fotos=L.filter(a=>a.tipo==="foto").sort((a,b)=>h(a)-h(b)),vids=L.filter(a=>a.tipo!=="foto").sort((a,b)=>h(a)-h(b));
   const out=[];if(fotos.length&&vids.length){out.push(vids.shift(),fotos.shift())}
   const resto=[...vids,...fotos].sort((a,b)=>h(a)-h(b));while(out.length<3&&resto.length)out.push(resto.shift());
+  const TW=tweetsDoAno(k);if(TW.length&&(out.length<3||PREV_SEED<.5)){const t=TW.map(x=>tweetPrev("tweet-"+x.id)).sort((a,b)=>h(a)-h(b))[0];out.length<3?out.push(t):out[2]=t}
   out.sort((a,b)=>h(a)-h(b));PREV_CACHE[k]=out.map(a=>a.id);return out;
 }
 function renderCur(){
@@ -647,6 +661,7 @@ function renderGrid(doEndereco){
   if(view==="ano"&&!query){list=ALL.filter(a=>yKey(a.y)===cur);title="Registros de "+yLab(cur)}
   if(view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA){list=memesDaPessoa(PESSOA);title="Memes com "+PESSOA.n}
   let RELEV=null;
+  if(cat!=="Todas"&&!query&&view!=="pessoa")list=list.concat(tweetsDaCat(cat).filter(a=>view!=="ano"||yKey(a.y)===cur));
   if(query){if(typeof buscarMemes==="function"){const R=buscarMemes(query);RELEV=new Map(R.map((x,i)=>[x.a,i]));list=R.map(x=>x.a);title=`Busca: “${query}”`+(R.length&&R.every(x=>x.parecido)?" · resultados parecidos":"")}
     else{const fold=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=fold(query);list=ALL.filter(a=>fold(a.t+" "+a.d+" "+a.c+" "+a.y).includes(q));title=`Busca: “${query}”`}}
   if(cat!=="Todas"){list=list.filter(a=>temCat(a,cat));if(!query&&view!=="ano"&&view!=="pessoa")title=cat}
@@ -689,6 +704,7 @@ function go(y,scroll){CUR_SORTEADO=false;cur=String(y);marcarAnoVisto(cur);view=
 // ---- Modal do meme com o player da época ----
 let player=null;
 function openM(id){
+  if(/^tweet-\d+$/.test(id)){location.href="/tweet/"+id.slice(6);return}
   const a=byId(id);if(!a)return;
   const rel=ALL.filter(x=>x.id!==a.id).sort((p,q)=>Math.abs(p.y-a.y)-Math.abs(q.y-a.y)||q.views-p.views);
   openViewer({...a,e:a.art},{busca:($("q")||{}).value||"",related:rel.map(r=>({...r,e:r.art})),onPick:openM,
@@ -885,7 +901,9 @@ function inicioTxt(k="sI"){const a=$(k+"m").value.trim(),b=$(k+"s").value.trim()
 function envMinSeg(fim,k="sI"){const t=[$(k+"m").value,$(k+"s").value].find(v=>v.includes(":"));if(t){if(/:\d\d$/.test(t.trim())||fim)inicioPor(t,k);return}
   if(fim&&+$(k+"s").value>59)inicioPor(inicioTxt(k),k)}
 function envErro(id,msg){const e=$(id+"e"),c=$(id);if(e)e.textContent=msg||"";if(c&&c.setAttribute){if(msg)c.setAttribute("aria-invalid","true");else c.removeAttribute("aria-invalid")}}
-function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");envErro("sU","");
+function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");
+  // tweet de texto ou imagem tem lugar próprio: o nãotwitter
+  $("sUh").innerHTML=r&&r.rede==="x"?`Se o tweet é de texto ou imagem, <a href="/tweets?enviar=${encodeURIComponent(u)}" target="_top">mande para os Tweets</a>. Aqui é só para vídeo.`:"YouTube, TikTok, X (Twitter) ou Instagram.";envErro("sU","");
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
   const yt=!u||(r&&r.rede==="youtube");["sI","sK"].forEach(k=>{$(k+"m").disabled=$(k+"s").disabled=!yt;if(!yt){inicioPor("",k);envErro(k,"")}});
   if(yt&&!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
@@ -1164,10 +1182,16 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemf"></script>
-<script src="personalidades.js?v=20261231zzzzzzemf"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemf"></script>
-<script src="busca.js?v=20261231zzzzzzemf"></script>
+<script src="ceu.js?v=20261231zzzzzzemg"></script>
+<script src="personalidades.js?v=20261231zzzzzzemg"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemg"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemg"></script>
+<script src="busca.js?v=20261231zzzzzzemg"></script>
+<script>
+// os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
+document.addEventListener("ns:tweets",()=>{if(cat!=="Todas")renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
+Tweets.carregar();
+</script>
 <script>
 // na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
 if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
@@ -1177,6 +1201,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemf"></script>
+<script src="/nav.js?v=20261231zzzzzzemg"></script>
 </body>
 </html>

@@ -266,23 +266,23 @@ function perfilClassicos(x){
 
   // ---------------- TWITTER (2009): céu azul, logo em letras redondas, coluna de atualizações e a barra azul ao lado ----------------
   T.twitter=()=>{const f=lista(12),top=f[0],resto=f.slice(1);
-    // TWITTER (2010): "o que está acontecendo?" no alto, linha do tempo com o gatinho ao lado de cada tweet e a coluna azul
-    // à direita (mini perfil, menu, favoritos, patente, assuntos do momento, números, coleções e figurinhas).
-    const av=`<span class="tw3-av" aria-hidden="true">${gato(p.avatar_gato,p.apelido)}</span>`;
-    const tw=c=>`<li class="tw3-tw">${av}<div class="tw3-c"><span class="tw2-tx"><b class="tw2-u">${ap}</b> consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span></span><div class="tw3-cartinha">${quadro(c,"q tw2-pic")}<span>${esc(c.nome)} · ${esc(c.raridade)}</span></div><span class="tw2-meta" aria-hidden="true">via álbum do Não Salvo</span></div></li>`;
+    // página de perfil como era: foto grande e @ no alto, a última atualização em letra grande, a lista com linhas tracejadas
+    // e a lateral azul-clara (dados da pessoa, números, menu, favoritos, patente, assuntos do momento e coleções).
+    const tw=c=>`<li class="tw3-tw"><span class="tw2-tx">consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span></span><div class="tw3-cartinha">${quadro(c,"q tw2-pic")}<span>${esc(c.nome)} · ${esc(c.raridade)}</span></div><span class="tw2-meta" aria-hidden="true">via álbum do Não Salvo</span></li>`;
     const u1=top||ordem[0],ultima=u1?`consegui a figurinha <b>${esc(u1.nome)}</b> (${esc(u1.raridade)}) no álbum! <span class="tw2-h">#naosalvo</span>`:"";
     const seg=(I.marcas&&I.marcas.seguir)||0;
     const minis=ordem.slice(0,12);
     return `<div class="tw2-pg tw3"><div class="tw2-topo"><b class="tw2-logo" aria-hidden="true">twitter</b><nav aria-label="Partes do perfil">${ir("inicio","Início")}${ir("fav","Perfil")}${ir("colecoes","Encontrar pessoas")}<span aria-hidden="true">Configurações</span><span aria-hidden="true">Ajuda</span><span aria-hidden="true">Sair</span></nav></div>
     <div class="tw3-cx">
-     <aside class="tw3-s1"${S("inicio")}>
-      <div class="tw3-eu">${fotoPerfil(p)}<div><h1 class="pf-nome">${ap}</h1><small>${fmt(a.tenho)} atualizaç${a.tenho===1?"ão":"ões"}${P.patente?` · ${esc(P.patente.nome)}`:""}</small></div></div>
-      ${inter?`<div class="tw3-inter">${inter}</div>`:""}
+     <aside class="tw3-s1">
+      <dl class="tw3-bio"><div><dt>Nome</dt><dd>${ap}</dd></div>${P.patente?`<div><dt>Patente</dt><dd>${esc(P.patente.nome)}</dd></div>`:""}${p.membro_desde&&!isNaN(new Date(p.membro_desde))?`<div><dt>Desde</dt><dd>${new Date(p.membro_desde).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</dd></div>`:""}</dl>
+      <dl class="tw3-tres"><div><dd>${fmt(a.colecoes.length)}</dd><dt>${a.colecoes.length===1?"coleção":"coleções"}</dt></div><div><dd>${fmt(seg)}</dd><dt>${seg===1?"seguidor":"seguidores"}</dt></div><div><dd>${fmt(a.tenho)}</dd><dt>${a.tenho===1?"figurinha":"figurinhas"}</dt></div></dl>
       <nav class="tw3-menu" aria-label="Menu do perfil">${ir("inicio","Início")}${ir("recados",`Menções<b>${nRec}</b>`)}${ir("fav","Favoritos")}${posts?ir("posts","Compartilhados"):""}${fotosP?ir("fotos","Fotos"):""}${vit?ir("trocas","Trocas"):""}${ir("colecoes","Coleções")}</nav>
      </aside>
      <div class="tw3-main">
-      <div class="tw3-cmp">${recForm?`<div class="tw2-q">${recForm}</div>`:`<h2 class="tw3-q">O que está acontecendo?</h2><div class="tw3-box">${ultima?`<p>${ultima}</p>`:`<p class="vazio">${eu?"Abra um pacote no <a href=\"album.html\">álbum</a> e a sua primeira figurinha aparece aqui.":"Nada por aqui ainda."}</p>`}</div>`}
-       ${recForm&&ultima?`<p class="tw3-last"><b>Última:</b> ${ultima}</p>`:""}</div>
+      <header class="tw3-cab"${S("inicio")}><div class="tw3-eu">${fotoPerfil(p)}<h1 class="pf-nome">${ap}</h1></div>${inter?`<div class="tw3-inter">${inter}</div>`:""}
+       <div class="tw3-ult">${ultima?`<p>${ultima}</p><span class="tw2-meta" aria-hidden="true">última atualização, via álbum do Não Salvo</span>`:`<p class="vazio">${eu?"Abra um pacote no <a href=\"album.html\">álbum</a> e a sua primeira figurinha aparece aqui.":"Nada por aqui ainda."}</p>`}</div></header>
+      ${recForm?`<div class="tw3-cmp"><div class="tw2-q">${recForm}</div></div>`:""}
       <nav class="tw2-abas" aria-label="Abas do perfil">${ir("figurinhas","Atualizações","on")}${ir("recados",`Menções (${nRec})`)}${posts?ir("posts","Compartilhados"):""}${fotosP?ir("fotos","Fotos"):""}${vit?ir("trocas","Trocas"):""}</nav>
       <div${S("figurinhas")}>${f.length?`<h2 class="sr-only">Figurinhas de ${ap} (${a.tenho})</h2><ol class="tw2-tl tw3-tl">${f.map(tw).join("")}</ol>${mais(12,"mais")}`:`<div class="tw3-vazio">${semFig(`${ap} ainda não atualizou.`)}</div>`}</div>
       ${vit?`<div${S("trocas")}><div class="tw2-sec tw2-vit"><h2 class="pf-h">#TrocoFigurinha</h2>${vit}</div></div>`:""}${posts?`<div${S("posts")}><div class="tw2-sec">${posts}</div></div>`:""}${fotosP?`<div${S("fotos")}><div class="tw2-sec">${fotosP}</div></div>`:""}
@@ -293,7 +293,6 @@ function perfilClassicos(x){
       <div${S("fav")}><h2 class="tw2-sh">Favoritos</h2><div class="tw3-favs${mf?" dois":""}"><div class="tw2-fav">${fav}<small>figurinha favorita</small></div>${mf?`<div class="tw2-fav pf-mfb">${mf}<small>meme favorito</small></div>`:""}</div></div>
       <h2 class="tw2-sh">Patente</h2><div class="tw2-pat">${pat}</div>
       <div class="tw2-tt" aria-hidden="true"><h2 class="tw2-sh">Assuntos do momento</h2><p><span>#naosalvo</span>, <span>#TrocoFigurinha</span>, <span>${esc(colN(ordem[0]?ordem[0].colecao_id:"orkut"))}</span>${u1?`, <span>${esc(u1.nome)}</span>`:""}, <span>#${esc(nick||"colecionador")}</span></p></div>
-      <dl class="tw3-nums"><div><dt>Seguidores</dt><dd>${fmt(seg)}</dd></div><div><dt>Seguindo (coleções)</dt><dd>${a.colecoes.length}</dd></div><div><dt>Coleções completas</dt><dd>${a.colecoes_completas}</dd></div><div><dt>Figurinhas</dt><dd>${fmt(a.tenho)}</dd></div></dl>
       <div${S("colecoes")}><h2 class="tw2-sh">Coleções</h2><ul class="tw3-cols">${a.colecoes.map(k=>`<li style="--cc:${esc(PAL(k))}"><span>${esc(k.nome)}</span><b>${k.tenho}/${k.total}</b><i aria-hidden="true"><i style="width:${pctCol(k)}%"></i></i></li>`).join("")}</ul></div>
       ${minis.length?`<h2 class="tw2-sh">Figurinhas (${fmt(a.tenho)})</h2><div class="tw3-minis" aria-hidden="true">${minis.map(c=>quadro(c,"q qm")).join("")}</div>`:""}
       <p class="tw2-rss" aria-hidden="true">Feed RSS das atualizações de ${ap}</p>
