@@ -105,6 +105,11 @@ test('memes: sem link, últimos adicionados, quem alterou, oculto fora da Memep�
   await q("INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, status, meme_id) VALUES ($1,'x',2010,'TV','https://youtu.be/ABCDEFGHIJK','yt:ABCDEFGHIJK','aprovado','lp-2')", [qa]);
   const pub = (await s.get('/api/memes?ano=2010&limite=500')).json.itens;
   assert.equal(pub.find((m) => m.id === 'lp-2').enviado_por, 'qaa');
+  // foto de gato na linha do tempo: um número só de cada pessoa, dado no primeiro meme e que não muda; sem envio, nenhum
+  const gato = async (id) => (await s.get('/api/memes?ano=2010&limite=500')).json.itens.find((m) => m.id === id).enviado_gato, g1 = await gato('lp-2');
+  assert.ok(Number.isInteger(g1) && g1 > 0); assert.equal((await s.get('/api/memes?limite=500')).json.itens.filter((m) => !m.enviado_por).every((m) => m.enviado_gato === null), true);
+  await q("INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, status, meme_id) SELECT id, 'y'||id, 2010, 'TV', 'https://youtu.be/z'||id, 'yt:z'||id, 'aprovado', 'lp-1' FROM usuarios");
+  const nums = (await q('SELECT foto_gato FROM usuarios')).map((x) => x.foto_gato); assert.ok(nums.every(Boolean)); assert.equal(new Set(nums).size, nums.length, 'ninguém repete'); assert.equal(await gato('lp-2'), g1, 'não muda');
 });
 
 test('selo de conteúdo sensível não recebe nota; o +18 recebe', { skip }, async () => {

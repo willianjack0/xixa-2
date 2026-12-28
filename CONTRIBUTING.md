@@ -29,3 +29,14 @@ Backup e restauração do banco: `docs/backup-e-restauracao.md`. Proteção do `
 
 ## Testes da api
 Arquivos `*.test.js` em `tests/` (raiz) ou dentro de `api/`, com `node:test`. Sem testes, o job passa vazio.
+
+## Boas novas e Novidades
+
+Todo PR que muda algo que o usuário percebe já traz o anúncio junto, sem ninguém precisar pedir.
+
+- **Entra:** recurso novo, mudança visual, algo que mudou de lugar, regra de jogo ou de prêmio que mudou.
+- **Não entra:** correção de bug, desempenho, segurança, testes e mudanças só do painel (as do admin levam o 6º valor `1`).
+- **Como:** uma linha em `NOVIDADES` (`common.js`) com a data em que sai e o texto em `TELAS` (`boas-novas.js`), dizendo o que a pessoa ganha e com um botão que leva até lá.
+- **Grande (`1`):** abre sozinha nas Boas novas. Só para o que muda o uso do site. O resto é pequena (`0`) e fica na lista Novidades.
+- Se o anúncio puder entrar no ar antes do recurso, use a condição `tem.<nome>` de `GET /api/novidades`.
+- Mudou o visual de uma parte que tem print em `/novidades`? Troque o print.

@@ -524,6 +524,7 @@ function memeDoServidor(m,s){
   if(s.emoji)m.e=s.emoji;if(s.descricao)m.d=s.descricao;
   if(s.autor)m.by=s.autor;else delete m.by;
   if(s.enviado_por)m.env=String(s.enviado_por);else delete m.env; // quem mandou o meme pelo site (vira o nome do perfil na linha do tempo imersiva)
+  if(m.env&&Number.isInteger(s.enviado_gato))m.envg=s.enviado_gato;else delete m.envg; // a foto de gato só dessa pessoa
   if(Number.isFinite(s.duracao))m.dur=s.duracao;
   if(s.adicionado_em)m.added=String(s.adicionado_em).slice(0,10);
   if(s.publicado_em)m.addedTs=String(s.publicado_em);else delete m.addedTs; // hora exata: ordena os "últimos adicionados" do mesmo dia

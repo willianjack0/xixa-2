@@ -103,3 +103,24 @@ test('app: dois celulares e o ícone, com imagens que existem; no computador exp
   assert.match(await p.locator('[data-bn-ir]').innerText(),/Como instalar/);await p.locator('[data-bn-ir]').click();assert.match(await p.locator('#toast').innerText(),/no navegador do celular/);await fim(p);
   const v=await abrir({robo:true});await v.locator('.ft-nov').click();await v.waitForSelector('.nv-i');await v.locator('[data-g=Celular]').click();assert.deepEqual(await v.locator('.nv-i h3').allInnerTexts(),['O Não Salvo virou app','O site ficou mais leve']);await fim(v)
 });
+
+test('28/12: o gatinho novo abre sozinho e leva para as expressões; selos e as outras ficam na lista; o que ainda não chegou não aparece',async()=>{
+  for(const chegou of [true,false]){
+    const p=await abrir({agora:'2026-12-28T15:00:00Z',logado:true,w:390,h:800,tem:{redes:true,conquistas:true,juizo3:chegou,creditos:chegou}});
+    if(chegou){await aparece(p);const L=[];while(await pop(p).count()){const t=await tit(p);L.push(t);if(/gatinho/.test(t)){assert.equal(new Set(await p.$$eval('.bn-gs span',l=>l.map(e=>e.innerHTML.replace(/g\d+_/g,'')))).size,4,'quatro expressões diferentes');await p.locator('[data-bn-ir]').click();break}await p.locator('.bn-px').click()}
+      assert.ok(L.some(t=>/gatinho/.test(t)),L.join());await p.waitForSelector('#sgTab4[aria-selected="true"]');assert.ok(await p.locator('.sg-exps .sg-o').count()>=12)}
+    else{await p.evaluate(()=>abrirNovidades());await p.waitForSelector('#nvPop.open .nv-i');const t=await p.locator('#nvPop').innerText();for(const x of ['Seu gatinho está de cara nova','Esconda o que você não quer ver','Comente nos vídeos também'])assert.ok(t.includes(x),x);assert.ok(!t.includes('Juízo Final a cada 3 dias')&&!t.includes('Quem fez e quem mandou'))}
+    assert.deepEqual(p.er,[]);await fim(p)}
+});
+
+test('duas semanas fora: até 6 telas e a última traz tudo o que não coube; tocar em uma leva até ela',async()=>{
+  for(const [w,h,logado] of [[390,700,true],[1280,800,true],[390,844,false]]){
+    const visita={ult:'2026-12-14'},p=await abrir({w,h,logado,visita,agora:'2026-12-28T15:00:00Z',tem:{redes:true,conquistas:true,juizo3:true,creditos:true},conta:{criada:'2026-12-01',ultima_visita:'2026-12-14',avisos:[]}});await aparece(p);
+    const esperado=await p.evaluate(()=>NOVIDADES.filter(x=>x[1]>='2026-12-14'&&!x[5]&&(!x[3]||novUsuario())).length),n=await p.locator('.bn-pts i').count();assert.equal(n,6);
+    let telas=0;while(!(await p.locator('.bn-ms').count())){if(await p.locator('[data-bn-ir]').count()&&!/memes? novos?/.test(await tit(p)))telas++;await p.locator('.bn-px').click()}
+    const L=await p.locator('.bn-ms button span').allInnerTexts();assert.equal(telas+L.length,esperado,'nada fica de fora');assert.equal(await tit(p),`E mais ${L.length} mudanças`);assert.equal(new Set(L).size,L.length);
+    assert.ok(await p.evaluate(()=>{const c=document.querySelector('#bnPop .bn').getBoundingClientRect(),u=document.querySelector('.bn-ms'),x=document.querySelector('.bn-px').getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth&&u.scrollWidth<=u.clientWidth&&c.bottom<=innerHeight&&x.bottom<=innerHeight}),'cabe na tela, com o botão à vista');
+    if(!logado){await p.locator('.bn-px').click();assert.equal(await tit(p),'Crie sua conta e guarde tudo')}
+    else{await p.locator('.bn-ms [data-mais="todos"]').click();await p.waitForURL('**/?ver=todos');assert.ok(guardadas(p).includes('todos'))}
+    assert.deepEqual(p.er,[]);await fim(p)}
+});

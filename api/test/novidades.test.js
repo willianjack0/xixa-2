@@ -1,4 +1,5 @@
 // "Boas novas" e "Novidades": memes por dia no fuso do Brasil, os memes de um dia, a última visita e o "não mostrar novamente" da conta.
+import { JUIZO_DIAS } from '../jogos/servico.js';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
@@ -13,6 +14,7 @@ test('memes por dia: conta no horário de Brasília, desde 1º de dezembro, só 
   const ids = (await q("SELECT id FROM memes WHERE status = 'publicado' ORDER BY id LIMIT 4")).map((x) => x.id);
   await q("UPDATE memes SET publicado_em = '2026-12-11T01:30:00Z' WHERE id = ANY($1)", [ids.slice(0, 2)]); // 22h30 do dia 10 no Brasil
   await q("UPDATE memes SET publicado_em = '2026-12-11T15:00:00Z' WHERE id = ANY($1)", [ids.slice(2)]); await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [ids[3]]);
+  assert.equal((await s.get('/api/novidades')).json.tem.juizo3, JUIZO_DIAS === 3);
   const r = (await s.get('/api/novidades')).json; assert.deepEqual(r.dias, [{ dia: '2026-12-11', n: 1 }, { dia: '2026-12-10', n: 2 }]); assert.equal(r.conta, null); assert.ok(r.memes.length <= 3); assert.equal(typeof r.tem.redes, 'boolean');
   const d = (await s.get('/api/novidades/memes?dia=2026-12-10')).json; assert.deepEqual(d.itens.map((x) => x.id).sort(), ids.slice(0, 2).sort());
   for (const x of ['', '2026-13-01', '2026-02-30', "1' OR 1=1"]) assert.equal((await s.get('/api/novidades/memes?dia=' + encodeURIComponent(x))).status, 400, x);

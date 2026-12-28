@@ -7,6 +7,7 @@ const I=n=>icon(n),E=escapeHtml,CHECK=icon("check");
 const compacto=()=>{const b=document.querySelector("header .menu-toggle");return !!(b&&b.offsetParent)}; // menu recolhido (celular e tela estreita)
 const escuro=()=>document.documentElement.dataset.theme==="dark",print=k=>`/novidades/${k}-${escuro()?"escuro":"claro"}.webp`;
 const gato=()=>{const g=SESSAO&&SESSAO.usuario&&SESSAO.usuario.avatar_gato;return catSVG(gatoValido(g)?g:{fur:1,pat:0,eye:2,acc:3,clo:0,bg:4})};
+const gatoCom=exp=>{const g=SESSAO&&SESSAO.usuario&&SESSAO.usuario.avatar_gato;return catSVG({...(gatoValido(g)?g:{fur:1,pat:0,eye:2,acc:3,clo:0,bg:4}),exp})}; // o gatinho da pessoa com outra expressão
 const nome=()=>SESSAO&&SESSAO.usuario&&SESSAO.usuario.apelido||"";
 const menu=x=>(compacto()?"Menu › ":"No menu: ")+x,vaiPara=u=>()=>{location.href=u};
 const rolar=(sel,url)=>()=>{const e=document.querySelector(sel);if(e&&e.offsetParent!==null)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});else location.href=url};
@@ -51,8 +52,21 @@ const TELAS={
   fora:{t:"Que bom que você voltou!",p:"Olha o que aconteceu com você enquanto esteve fora.",cena:d=>`<div class="bn-fo">${d.conta.avisos.map(a=>{const [c,i]=COR_AVISO[a.tipo]||["#7b2fd1","bell"];return aviso(c,I(i),E(String(a.texto).slice(0,90)))}).join("")}</div>`,ic:"bell",bt:"Abrir o sininho",cam:()=>"No alto da tela",vai:sininho},
   novos:{t:d=>`${fmt(d.total)} ${d.total===1?"meme novo":"memes novos"}`,p:"Foi isso que entrou no museu desde a sua última visita.",
     cena:d=>`${(d.memes||[]).map((m,i)=>`<span class="bn-m m${i}">${capa(m)}</span>`).join("")}<div class="bn-pp">${d.total===1?"Chegou":"Chegaram"}<b>${fmt(d.total)}</b>${d.total===1?"meme":"memes"}</div>`,ic:"home",bt:"Ver os recém-chegados",cam:()=>"Página inicial › Recém-chegados ao céu",vai:rolar(".pn-ceu","/")},
+  // tudo o que mudou e não coube nas outras telas: uma lista curta, cada linha leva até a novidade
+  mais:{t:d=>`E mais ${d.mais.length} mudanças`,p:"Toque em uma para ver onde ela fica.",lista:d=>`<ul class="bn-ms" tabindex="0" aria-label="Outras mudanças">${d.mais.filter(k=>TELAS[k]).map(k=>`<li><button type="button" data-mais="${k}"><i>${I(TELAS[k].ic)}</i><span>${val(TELAS[k].t,d)}</span><u aria-hidden="true">›</u></button></li>`).join("")}</ul>`},
   volta:{t:"Crie sua conta e guarde tudo",p:"Com ela você joga valendo XP, coleciona figurinhas e ainda ganha um pacote ao entrar.",cena:conta,ic:"login",bt:"Entrar com o Discord",vai:()=>openLogin(),fim:"Agora não"},
   // ---- novidades (as chaves são as do common.js) ----
+  "gatinho-novo":{g:"Conta",t:"Seu gatinho está de cara nova",p:"Ele foi todo redesenhado e agora tem 12 expressões: feliz, bravo, apaixonado e muito mais. Também chegaram fundos novos.",r:"Desenho novo, 12 expressões para escolher e mais cores de fundo.",
+    cena:()=>`<div class="bn-gs">${[1,8,4,5].map(e=>`<span>${gatoCom(e)}</span>`).join("")}</div>`,mini:()=>`<span class="nv-gt">${gatoCom(1)}</span>`,ic:"edit",bt:"Escolher a expressão",cam:()=>"Seu gatinho › Editar gatinho e apelido",vai:()=>{openSignup();sgTab=4;sgRender()}},
+  selos:{g:"Memes",t:"Esconda o que você não quer ver",p:"Escolha os selos, como +18, racismo ou suicídio, e os memes com eles somem para você. Dá para mudar quando quiser.",r:"Escolha os selos (+18, racismo, suicídio e outros) e os memes com eles somem para você.",
+    cena:()=>`<div class="bn-fo">${aviso("#c4122f","<b>+18</b>","Conteúdo +18","Escondido para você")}${aviso("#0f7f6c",I("care"),"Suicídio","Escondido para você")}${aviso("#0b72b0",I("eyeoff"),"Mudou de ideia?","É só desmarcar no seu perfil")}</div>`,mini:()=>I("eyeoff"),ic:"eyeoff",bt:"Escolher os selos",cam:()=>"Seu gatinho › Editar perfil / Selos",vai:vaiPara("/perfil.html#selos")},
+  "comentar-videos":{g:"Memes",t:"Comente nos vídeos também",p:"Os comentários agora aparecem em cada vídeo, com a cara da rede da época. E dá para editar o que você escreveu.",
+    cena:()=>quadro("todos"),mini:()=>I("comment"),ic:"comment",bt:"Escolher um meme",cam:()=>"Abra um vídeo › Comentários",vai:vaiPara("/?ver=todos")},
+  creditos:{g:"Memes",t:"Quem fez e quem mandou",p:"A página de cada meme mostra quem publicou o original e em qual rede. E, na linha do tempo, aparece quem mandou o meme para o museu.",r:"A página do meme credita quem publicou o original, e a linha do tempo mostra quem mandou para o museu.",
+    cena:()=>quadro("linha"),mini:()=>I("user"),ic:"timeline",bt:"Abrir a linha do tempo",cam:()=>"Na página de cada meme",vai:vaiPara("/linha-do-tempo.html")},
+  "tweet-perfil":{g:"Conta",t:"Compartilhe tweets no seu perfil",p:"Gostou de um tweet? Toque em Retweetar e ele vai para o seu perfil.",cena:tweets,mini:()=>I("reblog"),ic:"tweets",bt:"Ver os tweets",cam:()=>"No tweet › Retweetar",vai:vaiPara("/tweets")},
+  "tweets-print":{g:"Memes",t:"O print do tweet se lê sozinho",p:"Mandou a imagem de um tweet? O nome, o @, a data e o texto são preenchidos para você. É só conferir.",cena:tweets,mini:()=>I("photo"),ic:"photo",bt:"Mandar um print",cam:()=>menu("Categorias › Tweets"),vai:vaiPara("/tweets")},
+  "juizo-3":{g:"Jogos",t:"Juízo Final a cada 3 dias",p:"O veredicto sai mais rápido: agora são 10 memes novos para julgar a cada 3 dias, e não mais uma vez por semana.",cena:jogos,mini:"juizo",ic:"home",bt:"Ir para os jogos",cam:()=>"Página inicial, depois da linha do tempo",vai:jogar},
   "admin-direto":{g:"Memes",t:"Admin agora publica na hora",p:"Clicou em “Enviar meme”, em qualquer página? Ele entra direto no site, sem fila. E você ganha XP e moedas a cada meme e a cada tweet.",r:"O “Enviar meme” do admin entra direto no site. Cada meme vale 25 XP e 25 moedas; cada tweet, 15 XP e 13 moedas.",
     cena:()=>`<div class="bn-ad"><b>O que você ganha por publicação</b><div>${[["send","Meme",25,25],["tweets","Tweet",15,13]].map(([i,n,x,m])=>`<section><h3>${I(i)}${n}</h3><p><i>${I("star")}</i><b>${x}</b> XP</p><p><i class="m">${I("coin")}</i><b>${m}</b> moedas</p></section>`).join("")}</div><small>Vale uma vez por meme ou tweet.</small></div>`,
     mini:()=>I("send"),ic:"send",bt:"Enviar um meme",cam:()=>menu("Enviar meme"),vai:()=>abrirEnviarMeme()},
@@ -97,11 +111,13 @@ function abrir(o){
     ${tour?"":`<div class="bn-mais"><button type="button" class="bn-lk" data-todas>Ver todas as novidades</button><button type="button" class="bn-lk" data-off>Não mostrar novamente as novidades</button></div>`}`);
   const $=s=>m.querySelector(s),tela=$(".bn-tela"),px=$(".bn-px"),vo=$(".bn-vo");
   const pintar=()=>{const k=L[i],t=TELAS[k],ult=i===L.length-1,cam=val(t.cam);
-    tela.innerHTML=`${ceu(t.cena(d))}<div class="bn-tx"><span class="bn-selo">${tour?"Conheça o museu":"Boas novas"}</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p><button type="button" class="bn-ir" data-bn-ir>${I(t.ic)}${val(t.bt)}</button><small class="bn-cam">${cam}</small></div>`;
+    tela.classList.toggle("com-lista",!!t.lista);
+    if(t.lista){tela.innerHTML=`${ceu("")}<div class="bn-tx"><span class="bn-selo">Boas novas</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p>${t.lista(d)}</div>`;tela.querySelectorAll("[data-mais]").forEach(b=>b.onclick=()=>{nspFechar("bnPop");TELAS[b.dataset.mais].vai()})}
+    else tela.innerHTML=`${ceu(t.cena(d))}<div class="bn-tx"><span class="bn-selo">${tour?"Conheça o museu":"Boas novas"}</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p><button type="button" class="bn-ir" data-bn-ir>${I(t.ic)}${val(t.bt)}</button><small class="bn-cam">${cam}</small></div>`;
     m.querySelectorAll(".bn-pts i").forEach((e,j)=>e.classList.toggle("on",j===i));$(".bn-pts").hidden=L.length<2;
     px.textContent=ult?t.fim||"Entendi!":"Próxima";vo.textContent=i?"Voltar":"Pular";vo.style.visibility=!i&&L.length<2?"hidden":"";
     if(!tour)$("[data-todas]").hidden=!ult;
-    $("[data-bn-ir]").onclick=()=>{nspFechar("bnPop");t.vai()}};
+    if(!t.lista)$("[data-bn-ir]").onclick=()=>{nspFechar("bnPop");t.vai()}};
   const mover=s=>{if(i+s<0||i+s>=L.length)return nspFechar("bnPop");i+=s;pintar()};
   px.onclick=()=>mover(1);vo.onclick=()=>mover(-1);
   if(!tour){$("[data-todas]").onclick=()=>{nspFechar("bnPop");lista()};$("[data-off]").onclick=()=>{nspFechar("bnPop");desligarNovidades(true);combinado()}}

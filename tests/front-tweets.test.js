@@ -273,3 +273,12 @@ test("todos os memes: os tweets entram na conta", opts, async () => {
   const n = await page.evaluate(() => ALL.length + Tweets.itens.length); assert.ok((await page.textContent("#listaTopo")).replace(/\./g, "").includes(n + " memes guardados")); assert.match(await page.textContent("#listaTopo"), /5 deles são tweets/);
   await page.evaluate(() => pickCat("Todas", "video")); assert.strictEqual(await page.locator("#listaTopo a[href='/tweets']").count(), 0); assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("formulário de tweet: os títulos dos campos se leem no claro e no escuro, e a data cabe na caixa", opts, async () => {
+  for (const [tema, cor] of [["light", "rgb(51, 51, 51)"], ["dark", "rgb(238, 246, 251)"]]) {
+    const { ctx, page } = await abrir("/tweets", { largura: 390, tema });
+    const r = await page.evaluate(() => { const d = document.createElement("div"); d.className = "nt-fz"; d.innerHTML = '<div class="nt-c"><label>Data</label><div class="nt-in tr"><input type="date" value="2020-10-28" readonly></div></div><div data-img><label>Foto</label></div><div id="ntPe"><label>Pessoa</label></div>'; document.querySelector(".nt-meio").prepend(d);
+      const e = d.querySelector("input"); return { cores: [...new Set([...d.querySelectorAll("label")].map((x) => getComputedStyle(x).color))], cabe: e.getBoundingClientRect().right <= d.querySelector(".nt-in").getBoundingClientRect().right + .5, solta: getComputedStyle(e).appearance }; });
+    assert.deepStrictEqual(r, { cores: [cor], cabe: true, solta: "none" }, tema); await ctx.close();
+  }
+});

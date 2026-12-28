@@ -322,7 +322,7 @@ body.ep-thr .lt-top small{color:#333}
 .ii-iga{display:flex;gap:14px;padding:10px 12px 4px}.lt-stage.ii-on .ii-iga .ico{width:24px;height:24px;margin:0}.ii-iga span{flex:1}
 .ii-igl{padding:0 12px;font-weight:600}
 .lt-stage.ii-on .ii-ig h3{padding:2px 12px 0;font:600 14px -apple-system,sans-serif;color:#262626}
-.lt-stage.ii-on .ii-ig h3:before{content:"naosalvo ";color:#262626}
+.lt-stage.ii-on .ii-ig h3 .ii-igu{color:#262626;font-weight:700}
 .lt-stage.ii-on .ii-ig .ii-dsc{padding:0 12px}
 .ii-igv{padding:0 12px;color:#737373}.ii-ig .ii-cms{padding:2px 12px}.ii-ig .ii-cms p{margin:2px 0}
 .ii-igd{padding:4px 12px 12px;color:#737373;font-size:12px;text-transform:uppercase}

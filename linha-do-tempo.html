@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemj"></script>
-<script src="gate.js?v=20261231zzzzzzemj"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemj"></script>
+<script src="erros-site.js?v=20261231zzzzzzemk"></script>
+<script src="gate.js?v=20261231zzzzzzemk"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemk"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,10 +34,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemj">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemj">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemj">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzemj">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemk">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemk">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemk">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzemk">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -538,7 +538,7 @@ body.ep-ns .lt-marcas{display:none}
 @media(max-width:640px){.grade .lt-th:has(img[src^="data:image/svg"]) .yb{left:5px;top:5px;font-size:9.5px;padding:1px 5px;border-radius:4px}}
 .lt-lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemj">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemk">
 </head>
 <body>
 <main class="lt-wrap">
@@ -556,16 +556,16 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzzzzzemj"></script>
-<script src="patentes.js?v=20261231zzzzzzemj"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemj"></script>
-<script src="conquistas.js?v=20261231zzzzzzemj"></script>
-<script src="data.js?v=20261231zzzzzzemj"></script>
-<script src="player.js?v=20261231zzzzzzemj"></script>
-<script src="viewer.js?v=20261231zzzzzzemj"></script>
-<script src="alertas.js?v=20261231zzzzzzemj"></script>
-<script src="linha-imersiva.js?v=20261231zzzzzzemj"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemj"></script>
+<script src="common.js?v=20261231zzzzzzemk"></script>
+<script src="patentes.js?v=20261231zzzzzzemk"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemk"></script>
+<script src="conquistas.js?v=20261231zzzzzzemk"></script>
+<script src="data.js?v=20261231zzzzzzemk"></script>
+<script src="player.js?v=20261231zzzzzzemk"></script>
+<script src="viewer.js?v=20261231zzzzzzemk"></script>
+<script src="alertas.js?v=20261231zzzzzzemk"></script>
+<script src="linha-imersiva.js?v=20261231zzzzzzemk"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemk"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -652,7 +652,7 @@ const lidoHTML=m=>m.lido?`<span class="lt-lido">: ${escapeHtml(m.lido)}</span>`:
 function itemPadrao(m,e){return `<article class="lt-it">
        ${thumbHTML(m)}
        <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}${lidoHTML(m)}</button></h3>${m.d||!m.lido?`<p>${escapeHtml(m.d||"")}</p>`:""}
-        <span class="lt-meta"><span class="lt-cat">${icon(CAT_IC[m.c]||"video")}${escapeHtml(m.c)}</span>${m.by?`<span>por ${escapeHtml(m.by)}</span>`:""}${m.tw?"":m.tipo==="foto"?`<span>${fi("photo")}foto</span>`:m.vert?`<span>${fi("phone")}vídeo vertical</span>`:""}</span>
+        <span class="lt-meta"><span class="lt-cat">${icon(CAT_IC[m.c]||"video")}${escapeHtml(m.c)}</span><span>por @${escapeHtml(m.env||"naosalvo")}</span>${m.tw?"":m.tipo==="foto"?`<span>${fi("photo")}foto</span>`:m.vert?`<span>${fi("phone")}vídeo vertical</span>`:""}</span>
         <div class="lt-foot">${rodape[e](m)}</div></div></article>`}
 function anos(){
   $("yrs").innerHTML=KEYS.map(k=>{const n=doAno(k).length;return`<button class="ry ${k===ST.ano?"on":""}" data-k="${escapeHtml(k)}" style="--c:${COR[EPOCA(k)]}" title="${escapeHtml(yLab(k))} · ${n} meme${n===1?"":"s"}" ${k===ST.ano?'aria-current="true"':""}><span class="rl">${escapeHtml(yLab(k))}</span><i class="dt"></i><small>${n} meme${n===1?"":"s"}</small></button>`}).join("");
@@ -781,7 +781,7 @@ document.addEventListener("ns:acervo",()=>{ALL=tudoLT();anosAlaLT();if(ANO_PEDID
 document.addEventListener("ns:tweets",()=>{ALL=tudoLT();if(ALA)anosAlaLT();anos();palco()});
 Tweets.carregar();
 </script>
-<script src="ceu.js?v=20261231zzzzzzemj"></script>
-<script src="/nav.js?v=20261231zzzzzzemj"></script>
+<script src="ceu.js?v=20261231zzzzzzemk"></script>
+<script src="/nav.js?v=20261231zzzzzzemk"></script>
 </body>
 </html>

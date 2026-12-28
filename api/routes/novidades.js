@@ -5,6 +5,7 @@
 import { send, limited } from '../lib/http.js';
 import { diaNoFuso } from '../economia/servico.js';
 import { POR_ID } from '../conquistas/catalogo.js';
+import { JUIZO_DIAS } from '../jogos/servico.js';
 
 export const INICIO = '2026-12-01', FUSO = 'America/Sao_Paulo', TETO_DIA = 300; // antes disso o site ainda estava sendo montado
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,11 +23,13 @@ export default function registrar(r) {
       pool.query(`SELECT * FROM (SELECT ${CAPA}, m.publicado_em FROM memes m WHERE m.status = 'publicado' AND m.cuidado_tipo IS NULL ORDER BY m.publicado_em DESC NULLS LAST LIMIT 40) k
                    WHERE youtube_id IS NOT NULL OR imagem IS NOT NULL ORDER BY publicado_em DESC NULLS LAST LIMIT 3`),
       // novidades que chegam por outros PRs: só aparecem quando já estão neste ambiente
-      pool.query("SELECT count(*) FILTER (WHERE redes <> '[]'::jsonb) >= 20 AS redes FROM personalidades WHERE tipo = 'pessoa'"),
+      pool.query(`SELECT count(*) FILTER (WHERE redes <> '[]'::jsonb) >= 20 AS redes,
+                    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'usuarios' AND column_name = 'foto_gato') AS creditos
+                    FROM personalidades WHERE tipo = 'pessoa'`),
       u && !u.banido ? doUsuario(pool, u.id, hoje) : null
     ]);
     const limpo = ({ publicado_em, ...m }) => m;
-    return send(res, 200, { hoje, dias: dias.rows, memes: memes.rows.map(limpo), tem: { redes: !!tem.rows[0].redes, conquistas: POR_ID.has('tv-1') }, conta }, { 'Cache-Control': 'no-store' });
+    return send(res, 200, { hoje, dias: dias.rows, memes: memes.rows.map(limpo), tem: { redes: !!tem.rows[0].redes, conquistas: POR_ID.has('tv-1'), juizo3: JUIZO_DIAS === 3, creditos: !!tem.rows[0].creditos }, conta }, { 'Cache-Control': 'no-store' });
   });
 
   r.get('/api/novidades/memes', async ({ res, pool, url, ip }) => {

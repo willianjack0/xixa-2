@@ -70,3 +70,12 @@
 @media(max-width:360px){.bn-tw,.bn-ap,.bn-qd,.bn-4,.bn-li,.bn-vs,.bn-fo,.bn-m,.bn-3{zoom:.86}}
 @media(max-height:720px) and (min-width:601px){.bn:not(.nv) .bn-ceu{height:300px}.bn-qd,.bn-4,.bn-vs,.bn-li,.bn-tw{zoom:.88}}
 @media(prefers-reduced-motion:reduce){.bn *{animation:none!important;transition:none!important}}
+/* gatinho novo: o da própria pessoa em quatro expressões */
+.bn-gs{position:absolute;z-index:2;left:50%;top:44px;width:372px;margin-left:-186px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end}.bn-gs span{aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px var(--mold),0 12px 26px var(--sm)}.bn-gs span:nth-child(even){transform:translateY(46px)}.bn-gs svg,.nv-gt svg{display:block;width:100%;height:100%}
+.nv-gt{display:block;width:58px;height:58px;border-radius:50%;overflow:hidden}.bn-av i b{font:800 13px Inter,sans-serif}
+@media(max-width:600px){.bn-gs{width:300px;margin-left:-150px;top:30px;gap:10px}.bn-gs span:nth-child(even){transform:translateY(34px)}}
+/* "E mais N mudanças": lista curta que rola */
+.bn .com-lista .bn-ceu{height:120px}.com-lista .bn-tx{margin-top:-18px}.bn .com-lista .bn-tx p{min-height:0}
+.bn-ms{list-style:none;margin:14px 0 0;padding:2px;max-height:min(340px,calc(100dvh - 430px));min-height:156px;overflow:hidden auto;display:grid;gap:8px;align-content:start;text-align:left;overscroll-behavior:contain}
+.bn-ms button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:7px 12px 7px 8px;border:1px solid var(--line);border-radius:14px;background:var(--sunk);color:var(--txt);font:700 16px/1.25 Inter,sans-serif;text-align:left}.bn-ms button:hover{border-color:var(--brand)}
+.bn-ms i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand)}.bn-ms svg{width:20px;height:20px;margin:0}.bn-ms span{flex:1;min-width:0}.bn-ms u{text-decoration:none;font-size:22px;line-height:1;color:var(--mut-strong)}

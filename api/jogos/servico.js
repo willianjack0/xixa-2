@@ -4,7 +4,7 @@ import { ErroNegocio, transacao, travarUsuario, criarRazao, diaNoFuso } from '..
 
 // vagas de cada sorteio guardadas para os memes que acabaram de entrar no site; se faltar novo, a vaga vai para os outros
 export const JUIZO_NOVOS = 5, COPA_NOVOS = 4;
-export const FUSO = 'America/Sao_Paulo', JUIZO_MEMES = 10, JUIZO_DIAS = 7, XP = { juizo: 5, copa: 10, campeao: 25 };
+export const FUSO = 'America/Sao_Paulo', JUIZO_MEMES = 10, JUIZO_DIAS = 3, JUIZO_RECENTES = 7, XP = { juizo: 5, copa: 10, campeao: 25 };
 // Copa: uma rodada por semana. As de 3 fases (8 memes, 14 dias) são as de antes da migration 088 e terminam como começaram.
 const NOMES = ['oitavas', 'quartas', 'semifinal', 'final'];
 export const COPA_MEMES = 16, FASES = { 4: [7, 14, 21, 28], 3: [5, 9, 14] };
@@ -29,7 +29,7 @@ async function pagar(cli, usuarioId, valor, motivo, ref) {
   const razao = criarRazao(cli, usuarioId); await razao.xp(valor, motivo, ref); await razao.aplicar();
 }
 
-// ---------- Juízo Final: campanhas de 7 dias (a coluna "dia" é o dia em que a campanha começou) ----------
+// ---------- Juízo Final: campanhas de 3 dias (a coluna "dia" é o dia em que a campanha começou) ----------
 async function fecharJuizos(cli, hoje) {
   const { rows: dias } = await cli.query("SELECT DISTINCT to_char(dia, 'YYYY-MM-DD') AS dia FROM juizo_memes WHERE fechado_em IS NULL AND dia <= $1 ORDER BY 1", [somaDias(hoje, -JUIZO_DIAS)]);
   for (const { dia } of dias) {
@@ -49,7 +49,7 @@ async function fecharJuizos(cli, hoje) {
 const juizoAberto = async (db) => (await db.query("SELECT to_char(max(dia), 'YYYY-MM-DD') AS dia FROM juizo_memes WHERE fechado_em IS NULL")).rows[0].dia;
 async function abrirJuizo(cli, hoje) {
   if (await juizoAberto(cli)) return;
-  // sorteio da semana: até 5 dos que entraram nos últimos 7 dias e o resto de todo o acervo. Ninguém volta enquanto houver
+  // sorteio de cada campanha: até 5 dos que entraram nos últimos 7 dias e o resto de todo o acervo. Ninguém volta enquanto houver
   // quem nunca foi julgado; se um dia acabar, volta quem está há mais tempo sem jogar. Quem está na Copa do momento espera
   await cli.query(
     `WITH bons AS (
@@ -60,7 +60,7 @@ async function abrirJuizo(cli, hoje) {
      INSERT INTO juizo_memes (dia, ordem, meme_id)
      SELECT $1, row_number() OVER (ORDER BY random()), id FROM (
        SELECT b.id FROM bons b LEFT JOIN novos n ON n.id = b.id ORDER BY n.id IS NULL, b.ult NULLS FIRST, b.na_copa, b.sorte LIMIT $2) s`,
-    [hoje, JUIZO_MEMES, inicioDoDia(somaDias(hoje, -JUIZO_DIAS)), JUIZO_NOVOS]);
+    [hoje, JUIZO_MEMES, inicioDoDia(somaDias(hoje, -JUIZO_RECENTES)), JUIZO_NOVOS]);
 }
 
 // ---------- Copa dos Memes ----------

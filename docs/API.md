@@ -237,7 +237,7 @@ O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga 
 
 | Rota | O que faz |
 |---|---|
-| `GET /api/jogos/juizo` | Juízo Final, campanhas de 7 dias: os 10 memes da vez (sem selo de cuidado), o voto de quem pede, o resultado da última campanha em que a pessoa votou e os últimos julgados com a porcentagem. |
+| `GET /api/jogos/juizo` | Juízo Final, campanhas de 3 dias: os 10 memes da vez (sem selo de cuidado), o voto de quem pede, o resultado da última campanha em que a pessoa votou e os últimos julgados com a porcentagem. |
 | `POST /api/jogos/juizo/voto` | `{ meme_id, salvo }`. Vale sem conta (guarda só um hash do endereço que muda a cada campanha e é apagado no fechamento). Com conta exige `X-CSRF` e paga 5 XP por voto igual ao da maioria; empate vale para os dois lados. |
 | `GET /api/jogos/copa` | Copa dos Memes: 16 memes em 4 semanas, uma rodada por semana (oitavas, quartas, semifinal e final). `fases` diz quantas rodadas a copa tem e `fase`, qual está aberta (só ela recebe votos). Fases fechadas trazem `vencedor`, `pct_a` e `acertou`. |
 | `POST /api/jogos/copa/voto` 🔒 (`X-CSRF`) | `{ fase, ordem, meme_id }`. Acertar quem passa vale 10 XP; o campeão, 25 XP. Empate: passa o mais visitado. |

@@ -9,6 +9,7 @@
 #       naosalvo_db_password  naosalvo_admin_token  naosalvo_discord_client_id
 #       naosalvo_discord_client_secret  naosalvo_discord_guild_id
 #       naosalvo_s3_access_key  naosalvo_s3_secret_key   (usuário de serviço do MinIO, só no bucket naosalvo)
+#       naosalvo_seguranca_key   (chave do n8n para POST /api/seguranca/ips; 32 caracteres ou mais)
 #   - DNS naosalvo.fishlab.com.br apontando para este servidor (certificado sai pelo Traefik, desafio HTTP).
 version: '3.8'
 
@@ -48,6 +49,7 @@ services:
       DISCORD_CLIENT_ID_FILE: /run/secrets/naosalvo_discord_client_id
       DISCORD_CLIENT_SECRET_FILE: /run/secrets/naosalvo_discord_client_secret
       DISCORD_GUILD_ID_FILE: /run/secrets/naosalvo_discord_guild_id
+      SEGURANCA_KEY_FILE: /run/secrets/naosalvo_seguranca_key      # consulta de acessos por IP, só pela rede interna
       DISCORD_REDIRECT_URI: https://naosalvo.fishlab.com.br/api/auth/discord/callback
       DISCORD_EXIGIR_MEMBRO: "1"          # produção: só entra quem é membro do servidor do Discord da comunidade
       SITE_ORIGIN: https://naosalvo.fishlab.com.br
@@ -73,6 +75,7 @@ services:
       - naosalvo_discord_guild_id
       - naosalvo_s3_access_key
       - naosalvo_s3_secret_key
+      - naosalvo_seguranca_key
     deploy:
       replicas: 1
       restart_policy:
@@ -166,6 +169,8 @@ secrets:
   naosalvo_s3_access_key:
     external: true
   naosalvo_s3_secret_key:
+    external: true
+  naosalvo_seguranca_key:
     external: true
 
 networks:

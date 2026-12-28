@@ -52,15 +52,14 @@
     koo:["Kooando: {t}","alguém mais entrou no Koo por causa do nome? {t}","meu primeiro Koo: {t}","Koo do dia: {t}"]
   };
   const cms=(e,m,j,n,H,cls="ii-cms")=>`<div class="${cls}" aria-hidden="true">${pega(C[e],m,j,n).map(([q,t])=>`<p><b>${H.esc(q)}</b> ${T(t,m,H)}</p>`).join("")}</div>`;
-  // canal e duração do vídeo do YouTube (/api/yt-info): o Orkut mostra quem publicou, o ICQ e o Winamp o tempo do vídeo
+  // canal e duração do vídeo do YouTube (/api/yt-info): o ICQ e o Winamp mostram o tempo do vídeo
   const YT={};
   const dur=m=>{const x=m.yt&&YT[m.yt];return (x&&x.duracao)||m.dur||null};
   const mmss=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época (menos no Orkut, que mostra o canal do vídeo); sem envio, é o Não Salvo
+  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época; sem envio (posto direto no acervo), é o Não Salvo. Quem publicou o original aparece nos créditos da página do meme
   const dono=(m,padrao)=>m&&m.env?escapeHtml(m.env):padrao;
   const arr=(m,padrao)=>m&&m.env?"@"+escapeHtml(m.env):padrao; // com arroba
-  const av=m=>m&&m.env?`<i class="ii-av ii-gato" aria-hidden="true"${fotoGato(m.env)}></i>`:'<i class="ii-av" aria-hidden="true"></i>';
-  const canal=m=>m.yt&&YT[m.yt]&&YT[m.yt].canal||null;
+  const av=m=>m&&m.env?`<i class="ii-av ii-gato" aria-hidden="true"${fotoUsu(m)}></i>`:'<i class="ii-av" aria-hidden="true"></i>';
   const hora=(m,j)=>`${String(8+(hs(m.id)+j)%15).padStart(2,"0")}:${String((hs(m.id)>>>3)%60).padStart(2,"0")}`;
 
 
@@ -110,7 +109,7 @@
       tumb:{lema:"Reblogar é viver",txt:"No Tumblr as imagens com frase e os GIFs rodavam de reblog em reblog, com hashtags enormes e milhares de notas."},
       pin:{lema:"Salvar na pasta",txt:"No Pinterest os memes viravam pins em pastas como reações e memes BR, prontos para mandar no grupo."},
       yt:{lema:"A era dos youtubers",txt:"Vlog, react e desafio de canal: \u201cdeixa o like e ativa o sininho\u201d virou bordão e qualquer vídeo caseiro podia virar meme."}},
-    precisaYt:{icq:1,wamp:1,ork:1},
+    precisaYt:{icq:1,wamp:1},
     // canal e duração dos vídeos do ano: um pedido por ano (até 50 vídeos), redesenha quando chega
     carregarYt(L,pronto){const ids=[...new Set(L.map(m=>m.yt).filter(y=>y&&!(y in YT)))].slice(0,50);if(!ids.length||typeof apiGet!=="function")return;
       ids.forEach(y=>YT[y]=null);apiGet("/api/yt-info?ids="+ids.join(",")).then(d=>{if(!d||typeof d!=="object")return;let n=0;for(const y of ids)if(d[y]){YT[y]=d[y];n++}if(n)pronto()})},
@@ -175,9 +174,8 @@
   // ===== 2004 e 2006: Orkut =====
   LTI.topo.ork=c=>`<div class="ii-okt" aria-hidden="true"><b>orkut</b><span>Início</span><span>Scraps</span><span>Amigos</span><span>Comunidades</span></div><div class="ii-okh">Página de recados de Não Salvo (${c.L.length})</div>`;
   LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd><i class="ok2-fa"></i><i class="ok2-fa"></i><i class="ok2-fa"></i></dd><dt>confiável</dt><dd><i class="ok2-sm"></i><i class="ok2-sm"></i><i class="ok2-sm"></i></dd><dt>legal</dt><dd><i class="ok2-cb"></i><i class="ok2-cb"></i><i class="ok2-cb"></i></dd><dt>sexy</dt><dd><i class="ok2-co"></i><i class="ok2-co off"></i><i class="ok2-co off"></i></dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
-  // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade); enquanto a API não responde, ou se o vídeo caiu, do autor cadastrado. Quem mandou o meme para o site não aparece como dono do vídeo
-  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=canal(m)||m.by||!m.yt&&m.env||q,foto=x&&x.foto;
-    return art("ork",m,`<i class="ii-av${foto?"":" ii-gato"}" aria-hidden="true"${foto?"":fotoGato(quem)}>${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
+  LTI.item.ork=(m,j,c)=>{const H=c.H,t=um(C.ork,m,j)[1];
+    return art("ork",m,`${av(m)}<div><div class="ii-de" aria-hidden="true"><b>${dono(m,"Não Salvo")}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
 
   // ===== 2005: Fotolog =====
   LTI.topo.flog=()=>`<div class="ii-flh" aria-hidden="true"><b>fotolog.net/naosalvo</b><span>membro grátis · 1 foto por dia</span></div>`;
@@ -229,7 +227,7 @@
   LTI.topo.ig=c=>{const H=c.H;return`<div class="ii-sts">${mesmos(c,12).map(m=>`<button class="ii-st" data-ver="${H.esc(m.id)}" title="${H.esc(m.t)}"><i style="background-image:url('${H.esc(m.img||(m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:""))}')"></i><span>${H.esc(m.t)}</span></button>`).join("")}</div>`};
   LTI.item.ig=(m,j,c)=>{const H=c.H,lk=LK(m);return art("ig",m,`<div class="ii-igh" aria-hidden="true">${av(m)}<b>${dono(m,"naosalvo")}</b><span>Brasil</span></div>${H.th(m)}
     <div class="ii-iga" aria-hidden="true">${H.icon("heart")}${H.icon("comment")}${H.icon("send")}<span></span>${H.icon("bookmark")}</div><div class="ii-igl" aria-hidden="true">${H.fmt(lk)} curtidas</div>
-    <h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-igv" aria-hidden="true">Ver todos os ${num(m,12,300)} comentários</div>${cms("ig",m,j,2,H)}<div class="ii-igd">${H.esc(H.data(m))}</div>`)};
+    <h3><b class="ii-igu" aria-hidden="true">${dono(m,"naosalvo")}</b> ${ab(m,H)}</h3>${ds(m,H)}<div class="ii-igv" aria-hidden="true">Ver todos os ${num(m,12,300)} comentários</div>${cms("ig",m,j,2,H)}<div class="ii-igd">${H.esc(H.data(m))}</div>`)};
 
   // ===== 2018: YouTube (a era dos youtubers) =====
   // o logo é o desenhado do player do site (TV com antena), não o do YouTube
@@ -281,10 +279,12 @@
 
   // seguidores do blog: fotos de gatos de verdade (domínio público / CC0, créditos em gatos/creditos.json), umas normais e outras engraçadas
   const GATOS_SEG=["rajado","voando","azul","nao-curti","poltrona","aspirador","desconfiado","bocejo","laranja","notebook","grito","de-boa"];
-  // foto de perfil de quem comenta, deixa scrap, pede ajuda na fazenda...: um gato de verdade, sempre o mesmo para a mesma pessoa
-  const GATOS=GATOS_SEG.concat(["retrato","olhos-verdes","preto","cara-de-tedio","siames","tigrado-janela","laranja-claro","olhos-grandes","filhote-tigrado","no-escuro","abissinio","branco-malhado","filhote-siames","cinza-curioso","olhos-azuis","peludo-cinza","tigrado-marrom"]);
-  const gatoDe=quem=>`/gatos/${GATOS[hs(String(quem))%GATOS.length]}.webp`;
-  const fotoGato=quem=>` style="background-image:url('${gatoDe(quem)}')"`;
+  // cenário (quem comenta, pede ajuda na fazenda...): um gato de verdade, sempre o mesmo para o mesmo nome. Nunca é a foto de um usuário
+  const fotoGato=quem=>` style="background-image:url('/gatos/${GATOS_SEG[hs(String(quem))%GATOS_SEG.length]}.webp')"`;
+  // usuários do site: cada um tem a sua foto, que não se repete (o número vem do servidor: usuarios.foto_gato). Só acrescente no fim: a ordem é de quem já tem
+  const GATOS_USU=["retrato","olhos-verdes","preto","cara-de-tedio","siames","tigrado-janela","laranja-claro","olhos-grandes","filhote-tigrado","no-escuro","abissinio","branco-malhado","filhote-siames","cinza-curioso","olhos-azuis","peludo-cinza","tigrado-marrom","olhos-de-ceu","cinza-na-grama","savannah","nariz-rosa","persa-preto","sem-pelo","de-olho-na-rua","em-pe","bocejao","espiando","prateado","por-do-sol","olhos-de-gelo","juba-loira","grandao","espantado","olhando-para-cima","ragdoll","creme","ruivo","mal-humorado","laranja-e-branco","de-ponta-cabeca","siames-bebe","cabeca-torta","no-tronco","preto-e-branco","domingo","deitadao","bravo","dourado","pirata","de-chipre","na-janela","sonolento","manga","orelhinha"];
+  // passou do fim da lista: as mesmas fotos espelhadas, até entrarem fotos novas
+  const fotoUsu=m=>{const n=(m.envg||1+hs(m.env)%GATOS_USU.length)-1,N=GATOS_USU.length;return` style="background-image:url('/gatos/${GATOS_USU[n%N]}.webp')${Math.floor(n/N)%2?";transform:scaleX(-1)":""}"`};
   // ===== 2010: blogs (o modelo clássico de blog, com marcadores e arquivo) =====
   LTI.topo.blog=()=>`<div class="ii-bgn" aria-hidden="true"><span class="ii-bgb">${icon("edit")}</span><span class="ii-in">Pesquisar blog</span><span>Próximo blog »</span><span class="ii-r">Criar um blog · Entrar</span></div>
     <div class="ii-bgt" aria-hidden="true"><b>Não Salvo</b><span>memes, vídeos e afins · atualizado quase todo dia</span></div>`;
@@ -299,7 +299,7 @@
   // ===== 2011: Tumblr (painel com reblog, notas e tags) =====
   // (os tipos de post coloridos do painel viraram os filtros do ano: ver .th-tumb .lt-chips no CSS)
   LTI.lado.tumb=c=>{const H=c.H,m=c.L[0];return`<div class="ii-tbr"><b aria-hidden="true">Radar</b>${m?`<button class="ii-tbri" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`:""}<b aria-hidden="true">Blogs recomendados</b><div aria-hidden="true">${["memesbr","gifsdobrasil","internetnostalgia","reblogsdaquarta"].map(n=>`<p><i></i>${n}<span>Seguir</span></p>`).join("")}</div></div>`};
-  LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=LK(m);return art("tumb",m,`<i class="ii-tba" aria-hidden="true"></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>${dono(m,"naosalvo")}</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
+  LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=LK(m);return art("tumb",m,`<i class="ii-tba${m.env?" ii-gato":""}" aria-hidden="true"${m.env?fotoUsu(m):""}></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>${dono(m,"naosalvo")}</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
     <div class="ii-tbx"><h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-tbt" aria-hidden="true">${pega(C.tumb,m,j,4).map(t=>`#${H.esc(t)}`).join(" ")}</div></div>
     <div class="ii-tbf" aria-hidden="true"><span>${H.fmt(nt)} notas</span><span>${H.icon("share")}${H.icon("comment")}${H.icon("reblog")}${H.icon("heart")}</span></div></div>`)};
 

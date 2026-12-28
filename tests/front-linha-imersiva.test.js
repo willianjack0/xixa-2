@@ -195,11 +195,10 @@ test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal r
   const tot = await page.$eval(".ii-pf .ii-tot", (e) => e.textContent);
   const s = n * 100; assert.strictEqual(tot, `tempo total: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, "soma dos vídeos do ano");
   await page.evaluate(() => ir("2006"));
-  await page.waitForFunction(() => /Canal /.test(document.querySelector(".ii-ork .ii-de").textContent));
-  // Orkut: o canal que publicou vale mais que quem mandou o meme; sem resposta do YouTube, o autor cadastrado
+  // Orkut: quem mandou o meme para o site; posto direto no acervo, o Não Salvo. O canal fica nos créditos da página do meme
   const ork = await page.evaluate(() => { const d = document.createElement("div"), H = { esc: escapeHtml, data: () => "2006", th: () => "", ab: () => "" }, c = { H, L: [], k: "2006" }, nome = (m) => { d.innerHTML = LTI.item.ork({ id: "x", t: "X", y: 2006, tipo: "video", ...m }, 0, c); return d.querySelector(".ii-de b").textContent; };
-    LTI.yt.AAAAAAAAAAA = { canal: "Canal do vídeo", foto: null }; return [nome({ yt: "AAAAAAAAAAA", env: "Quem mandou", by: "Autor" }), nome({ yt: "BBBBBBBBBBB", env: "Quem mandou", by: "Autor" }), nome({ yt: "BBBBBBBBBBB", env: "Quem mandou" })]; });
-  assert.deepStrictEqual(ork.slice(0, 2), ["Canal do vídeo", "Autor"]); assert.notStrictEqual(ork[2], "Quem mandou");
+    return [nome({ yt: "AAAAAAAAAAA", env: "Quem mandou", by: "Autor" }), nome({ yt: "BBBBBBBBBBB", by: "Autor" })]; });
+  assert.deepStrictEqual(ork, ["Quem mandou", "Não Salvo"]); assert.ok(!(await page.textContent("#stage")).includes("Canal "));
   await page.evaluate(() => ir("2007"));
   assert.match(await page.textContent(".lt-deco"), /Cid acabou de entrar/);
   await page.evaluate(() => ir("2012"));
@@ -339,4 +338,24 @@ test('"i" da Imersão: explica que a rede da época não segue o claro/noturno; 
     assert.deepStrictEqual(erros, []);
     await ctx.close();
   }
+});
+
+test("imersivo: em todo ano o dono é quem mandou o meme, nunca o canal; cada pessoa com a sua foto real de gato, sem repetir", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_imersiva", "1"); } catch (e) { /* */ } });
+  const page = await ctx.newPage(); await page.goto(`${base}/linha-do-tempo.html#2000`); await page.waitForSelector(".ii-uol");
+  const r = await page.evaluate(() => {
+    const out = {}; MEMES.forEach((m, i) => { if (i % 2) { m.env = "pessoa" + (i % 50); m.envg = (i % 50) + 1; } else { delete m.env; delete m.envg; } m.by = "CANAL-ORIGINAL"; });
+    for (const a of [2000, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2014, 2015, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026]) { ir(String(a)); const t = document.getElementById("stage"), L = ALL.filter((m) => +m.y === a && m.env);
+      out[a] = { canal: t.textContent.includes("CANAL-ORIGINAL"), falta: L.filter((m) => !t.textContent.includes(m.env)).length, tem: L.length }; }
+    const foto = new Map(), H = { esc: escapeHtml, data: () => "", th: () => "", short: String, fmt: String, icon: () => "" };
+    for (let g = 1; g <= 108; g++) { const d = document.createElement("div"); d.innerHTML = LTI.item.ork({ id: "x", t: "X", y: 2006, env: "p" + g, envg: g }, 0, { H, L: [] }); foto.set(g, d.querySelector(".ii-gato").getAttribute("style")); }
+    return { out, unicas: new Set(foto.values()).size, arquivos: [...new Set([...foto.values()].map((x) => /gatos\/([\w-]+\.webp)/.exec(x)[1]))] };
+  });
+  for (const [a, x] of Object.entries(r.out)) { assert.strictEqual(x.canal, false, a + " mostra o canal"); assert.strictEqual(x.falta, 0, a + " sem quem mandou"); }
+  assert.strictEqual(r.unicas, 108); assert.strictEqual(r.arquivos.length, 54);
+  const cred = JSON.parse(fs.readFileSync(path.join(RAIZ, "gatos/creditos.json"), "utf8")); // toda foto existe, tem crédito e licença livre
+  for (const f of r.arquivos) { assert.ok(fs.existsSync(path.join(RAIZ, "gatos", f)), f); const c = cred.find((x) => x.arquivo === "gatos/" + f); assert.ok(c && /CC0|PDM|domínio público/.test(c.licenca), f); }
+  await ctx.close();
 });

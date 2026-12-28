@@ -106,5 +106,5 @@ test("página do meme sem duração guardada: ela entra na ficha quando o vídeo
   await page.waitForSelector("#mm .mm-meta"); const ficha = () => page.$$eval("#mm .mm-meta dt", (l) => l.map((e) => e.textContent + "=" + e.nextElementSibling.textContent));
   assert.ok(!(await ficha()).some((x) => /Duração/.test(x)));
   await page.click("#mmVer"); await page.click(".vp .vp-big"); await page.waitForFunction(() => /Duração/.test(document.querySelector("#mm .mm-meta").textContent));
-  assert.deepStrictEqual((await ficha()).slice(-2), ["Duração=5:00", "Créditos=Fulano"]); assert.deepStrictEqual(erros, []); await ctx.close();
+  assert.deepStrictEqual((await ficha()).slice(-1), ["Duração=5:00"]); assert.match(await page.textContent("#mmCred"), /Fulano/); assert.deepStrictEqual(erros, []); await ctx.close();
 });

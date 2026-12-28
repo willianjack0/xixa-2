@@ -15,8 +15,8 @@ before(async () => { if (skip) return; db = await bancoDeTeste({ seed: true }); 
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 const eu = (u, agora) => ({ quem: 'u:' + U[u], usuarioId: U[u], agora });
 
-test('Juízo: 10 memes sem selo por semana, voto único, parcial escondida, visitante conta e o XP sai quando a semana fecha', { skip }, async () => {
-  const j = await verJuizo(db.pool, eu('ana', D0)); assert.equal(j.inicio, '2027-03-01'); assert.equal(j.memes.length, 10); assert.equal(new Date(j.fecha_em).toISOString(), '2027-03-08T03:00:00.000Z');
+test('Juízo: 10 memes sem selo a cada 3 dias, voto único, parcial escondida, visitante conta e o XP sai quando a campanha fecha', { skip }, async () => {
+  const j = await verJuizo(db.pool, eu('ana', D0)); assert.equal(j.inicio, '2027-03-01'); assert.equal(j.memes.length, 10); assert.equal(new Date(j.fecha_em).toISOString(), '2027-03-04T03:00:00.000Z');
   assert.equal((await q('SELECT count(*)::int AS n FROM juizo_memes j JOIN memes m ON m.id = j.meme_id WHERE m.cuidado_tipo IS NOT NULL'))[0].n, 0);
   const [a, b, c] = j.memes.map((m) => m.id), votar = (u, memeId, salvo) => votarJuizo(db.pool, { ...eu(u, D0), memeId, salvo });
   await votar('ana', a, true); await votar('bia', a, true); await votar('caio', a, false);          // a: salvo 2 x 1
@@ -26,12 +26,12 @@ test('Juízo: 10 memes sem selo por semana, voto único, parcial escondida, visi
   const meio = await verJuizo(db.pool, eu('ana', D0)); assert.equal(meio.memes[0].voto, true); assert.ok(!JSON.stringify(meio).includes('pct_salvo'), 'sem parcial antes de fechar');
   await assert.rejects(votarJuizo(db.pool, { ...eu('ana', D0), memeId: 'nao-esta', salvo: true }), /julgamento/);
   assert.equal(await xp('ana', 'juizo'), 0);
-  const d6 = await verJuizo(db.pool, eu('ana', mais(6))); assert.equal(d6.inicio, '2027-03-01', 'a mesma campanha a semana toda'); assert.equal(await xp('ana', 'juizo'), 0);
-  const d1 = await verJuizo(db.pool, eu('ana', mais(7))); await virarDia(db.pool, mais(7)); assert.equal(d1.inicio, '2027-03-08');
+  const d6 = await verJuizo(db.pool, eu('ana', mais(2))); assert.equal(d6.inicio, '2027-03-01', 'a mesma campanha nos 3 dias'); assert.equal(await xp('ana', 'juizo'), 0);
+  const d1 = await verJuizo(db.pool, eu('ana', mais(3))); await virarDia(db.pool, mais(3)); assert.equal(d1.inicio, '2027-03-04');
   assert.deepEqual([await xp('ana', 'juizo'), await xp('bia', 'juizo'), await xp('caio', 'juizo')], [10, 10, 0]);
   assert.deepEqual(d1.ultimo, { inicio: '2027-03-01', votos: 2, acertos: 2, xp: 10 });
   assert.deepEqual(d1.julgados.find((x) => x.id === a), { id: a, titulo: d1.julgados.find((x) => x.id === a).titulo, pct_salvo: 67, voto: true });
-  assert.ok(d1.memes.every((m) => !j.memes.some((x) => x.id === m.id)), 'não repete na semana seguinte'); assert.equal((await q("SELECT count(*)::int AS n FROM juizo_votos WHERE usuario_id IS NULL"))[0].n, 0, 'apaga o rastro do visitante');
+  assert.ok(d1.memes.every((m) => !j.memes.some((x) => x.id === m.id)), 'não repete na campanha seguinte'); assert.equal((await q("SELECT count(*)::int AS n FROM juizo_votos WHERE usuario_id IS NULL"))[0].n, 0, 'apaga o rastro do visitante');
   const lista = (await s.get('/api/memes?limite=500')).json.itens; const e = (id) => lista.find((m) => m.id === id).etiquetas;
   assert.deepEqual(e(a), ['juizo:2027']); assert.deepEqual(e(b), [], 'empate não ganha etiqueta'); assert.deepEqual(e(c), ['juizo:2027']);
 });
@@ -71,7 +71,7 @@ test('memes novos têm vaga: 5 no Juízo e 4 estreantes na Copa, sempre contra u
   assert.ok(c1.filter((id) => novos.includes(id)).length >= 4, 'quatro estreantes'); assert.ok(!c1.some((id) => um.includes(id)), 'quem está no Juízo não está na Copa');
   // semana sem meme novo: continua com 10; e nada se repete até todo mundo ter jogado
   const total = (await q("SELECT count(*)::int AS n FROM memes m WHERE status = 'publicado' AND cuidado_tipo IS NULL AND (youtube_id IS NOT NULL OR EXISTS (SELECT 1 FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem')) AND NOT EXISTS (SELECT 1 FROM videos_bloqueados v WHERE v.meme_id = m.id AND v.youtube_id = m.youtube_id)"))[0].n;
-  const passou = new Set(um); for (let w = 1; w < Math.floor(total / 10); w++) { const l = await jz(w * 7); assert.equal(l.length, 10); for (const id of l) { assert.ok(!passou.has(id), 'repetiu ' + id); passou.add(id); } }
+  const passou = new Set(um); for (let w = 1; w < Math.floor(total / 10); w++) { const l = await jz(w * 3); assert.equal(l.length, 10); for (const id of l) { assert.ok(!passou.has(id), 'repetiu ' + id); passou.add(id); } }
   await q('DELETE FROM copas'); const copas = new Set(); let n = 0; await q('DELETE FROM juizo_memes');
   for (let k = 0; k < Math.min(8, Math.floor(total / 16) - 1); k++) { const c = await verCopa(db.pool, { agora: dia(4000 + k * 28) }); for (const g of c.jogos.filter((x) => x.fase === 1)) for (const id of [g.a.id, g.b.id]) { assert.ok(!copas.has(id), 'copa repetiu ' + id); copas.add(id); n++; } }
   assert.ok(n >= 32);
