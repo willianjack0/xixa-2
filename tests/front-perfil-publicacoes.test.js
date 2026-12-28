@@ -168,3 +168,15 @@ test("apagar publicação: 2 cliques confirmam, chama DELETE e some do perfil", 
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+const TW = (id, o) => ({ id: "t" + id, tipo: "tweet", em: "2026-12-2" + id + "T12:00:00Z", legenda: null, tweet: { id, usuario: "fulano", nome: "Fulano de Tal", texto: "Oi <img src=x onerror=alert(1)> #meme", data: "2011-02-27", precisao: "dia", foto: null, imagem: null, citado: null, so_print: false, apagado: false, nao_oficial: false, adulto: false, ...o } });
+for (const vp of VPS) for (const tema of ["light", "dark"]) test(`tweet retweetado nos 18 visuais ${vp.width}px (${tema}): cartão da rede, link, contraste e nada vazando`, opts, async () => {
+  const pubs = [TW(1, { citado: { usuario: "beltrano", texto: "pergunta" } }), TW(2, { adulto: true, texto: "" }), TW(3, { so_print: true })]; pubs[0].legenda = "esse é <b>clássico</b>";
+  for (const layout of TODOS) { const { ctx, page, erros } = await abrir(layout, vp, { tema, pubs }); await mostrarTudo(page);
+    const l = await page.$$eval("#pf .ptw", (x) => x.map((e) => [e.getAttribute("href"), e.className, e.innerText])); assert.deepStrictEqual(l.map((x) => x[0]), ["/tweet/1", "/tweet/2", "/tweet/3"], layout); assert.ok(l.every((x) => x[1].includes("ptw-" + layout)), layout);
+    assert.match(l[0][2], /pergunta/); assert.match(l[1][2], /\+18/); assert.match(l[2][2], /print/); assert.strictEqual(await page.locator("#pf img[src=x], #pf .ptx b b").count(), 0, "texto escapado");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), layout + ": vaza");
+    assert.deepStrictEqual(await page.$$eval("#pf .ptw *", (x) => x.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.className)), [], layout + ": letra >= 12px");
+    assert.deepStrictEqual(await contrastes(page, "#pf .pf-rt"), [], layout + ": contraste");
+    assert.deepStrictEqual(erros, [], layout); await ctx.close(); }
+});

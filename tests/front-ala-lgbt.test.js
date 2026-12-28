@@ -69,11 +69,10 @@ test("menu Categorias: LGBTQIAPN+ logo depois de Todas (e das subopções de for
   const { ctx, page, erros } = await abrir("/index.html", { espera: "#tl .decs button" });
   assert.strictEqual(await page.evaluate(() => document.body.classList.contains("ala")), false);
   await page.click(".sub button:has-text('Categorias'), .sub a:has-text('Categorias')");
-  const itens = await page.$$eval("#pop button", (l) => l.map((b) => ({ t: b.textContent.trim(), ala: b.classList.contains("pop-ala"), flag: !!b.querySelector("svg.flag") })));
+  const itens = await page.$$eval("#pop .pop-l button[data-i]", (l) => l.map((b) => ({ t: b.textContent.trim(), ala: b.classList.contains("pop-ala"), flag: !!b.querySelector("svg.flag") })));
   assert.match(itens[0].t, /^Todos memes/);
-  // depois de "Todas" vêm as subopções de formato (Vídeos, Imagens) e, em seguida, a ala
-  assert.deepStrictEqual(itens.slice(1, 3).map((i) => i.t.replace(/\d+$/, "")), ["Vídeos", "Imagens"]);
-  assert.ok(itens[3].ala && itens[3].flag && itens[3].t.startsWith(CAT), JSON.stringify(itens.slice(0, 4)));
+  // Vídeos e Imagens ficam guardados dentro de "Todos memes"; logo depois vem a ala
+  assert.ok(itens[1].ala && itens[1].flag && itens[1].t.startsWith(CAT), JSON.stringify(itens.slice(0, 4)));
   assert.strictEqual(itens.filter((i) => i.t.startsWith(CAT)).length, 1, "a categoria aparece uma vez só");
   await Promise.all([page.waitForURL(/ala=lgbt/), page.click("#pop .pop-ala")]);
   await page.waitForSelector(".ala-faixa");

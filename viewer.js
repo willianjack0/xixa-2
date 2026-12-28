@@ -119,6 +119,12 @@ function carregarRecorteX(){if(window.RecorteX)return Promise.resolve();
   return recorteXPronto=recorteXPronto||new Promise((ok,erro)=>{const eu=document.querySelector('script[src*="viewer.js"]'),q=eu&&eu.src.includes("?")?"?"+eu.src.split("?")[1]:"";
     const l=document.createElement("link");l.rel="stylesheet";l.href="/recorte-x.css"+q;document.head.append(l);
     const s=document.createElement("script");s.src="/recorte-x.js"+q;s.onload=ok;s.onerror=()=>{recorteXPronto=null;s.remove();erro(new Error("não carregou"))};document.head.append(s)})}
+// comentários dos vídeos (comentarios-video.js + .css): baixados quando um vídeo abre
+let cvPronto=null;
+function carregarComentariosVideo(){if(window.ComentariosVideo)return Promise.resolve();
+  return cvPronto=cvPronto||new Promise((ok,erro)=>{const eu=document.querySelector('script[src*="viewer.js"]'),q=eu&&eu.src.includes("?")?"?"+eu.src.split("?")[1]:"",falhou=x=>()=>{cvPronto=null;x.remove();erro(new Error("não carregou"))};
+    const l=document.createElement("link");l.rel="stylesheet";l.href="/comentarios-video.css"+q;l.onerror=falhou(l);
+    l.onload=()=>{const s=document.createElement("script");s.src="/comentarios-video.js"+q;s.onload=ok;s.onerror=falhou(s);document.head.append(s)};document.head.append(l)})}
 // texto do meme em qualquer player: o que cabe em 3 linhas no celular (no computador, 2 linhas largas mostram o mesmo tanto; coluna estreita, 3), com "ver mais" e "ver menos" (o botão só aparece quando sobra texto: ajustarTexto).
 // antes = o que vem na mesma linha, antes do texto (o nome e o título, no Nãostagram)
 const descTxt=(m,antes="")=>`<span class="dsc">${antes}${escapeHtml(m.d||"")}</span><button type="button" class="dsc-b" aria-expanded="false" hidden>ver mais</button>`;
@@ -212,7 +218,7 @@ function shortPage(m){
   return`<div class="tkp tk-${ak}"><header class="tkh">${A.top}<div class="lk">${snd}${x}</div></header>
     <div class="tkw"><div class="tkv">${pl}
       <div class="tko"><b>${escapeHtml(h)}</b><p>${T}</p><small>♫ som original · ${c}</small></div>
-      <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><span class="tki">${icon("comment")}<small>${short(Math.round((m.saves||100)*1.3))}</small></span><span class="tki" data-act="share" role="button" tabindex="0">${icon("share")}<small>Compartilhar</small></span></div></div>
+      <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><button type="button" class="tki tkc-b" data-act="coment" aria-label="Comentários">${icon("comment")}<small></small></button><span class="tki" data-act="share" role="button" tabindex="0">${icon("share")}<small>Compartilhar</small></span></div></div>
       <div class="tkd"><div class="tkc"><img src="${avSrc(m)}" alt=""><div><b>${c}</b><small>${escapeHtml(h)} · ${dNum(m)}</small></div><span class="tkf">${A.seguir}</span></div>
         <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${btns(m.y)}${naoAbre(m)}</div></div></div>`;
 }
@@ -291,13 +297,17 @@ async function loadCmts(id){const d=await apiGet("/api/comentarios?id="+encodeUR
 async function apagarCmt(id){
   const r=await fetch("/api/comentarios/"+encodeURIComponent(id),{method:"DELETE",credentials:"same-origin",headers:{"X-CSRF":(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.csrf)||""}});
   const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign({},j||{},{status:r.status});return j}
+// editar: só quem escreveu (o servidor manda pode_editar e confere de novo)
+async function editarCmt(id,texto){
+  const r=await fetch("/api/comentarios/"+encodeURIComponent(id),{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json","X-CSRF":(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.csrf)||""},body:JSON.stringify({texto})});
+  const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign({},j||{},{status:r.status});return j}
 function initComments(el,m){
   const box=el.querySelector("[data-cmts]");if(!box)return;
   if(semVoto(m)){box.innerHTML=`<div class="ce cdo-off-txt">${icon("care","in")}Comentários desativados neste meme (selo de cuidado).</div>`;return}
   const k0=redeFoto(m),k=k0==="ig15"?"ig":k0,T=CMT_TXT[k];let list=localCmts(m.id).slice(),online=false;
   const render=()=>{const ncm=el.querySelector("[data-ncm]");if(ncm)ncm.textContent=list.length?`(${list.length})`:"";
     const me=meuApelido(),f0=box.querySelector(".cf [name=t]"),foco=f0&&document.activeElement===f0,txt=f0?f0.value:""; // a lista chegou do servidor: não perde o que a pessoa já escrevia
-    box.innerHTML=`<div class="cl">${list.length?list.map((c,i)=>`<div class="ci"><span class="cmt-t">${T.li(c)}</span>${c.pode_apagar&&c.id!=null?`<button type="button" class="cx" data-cx="${i}" aria-label="Excluir o comentário de ${escapeHtml(c.autor)}">excluir</button>`:""}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
+    box.innerHTML=`<div class="cl">${list.length?list.map((c,i)=>`<div class="ci"><span class="cmt-t">${T.li(c)}${c.editado?" <small>(editado)</small>":""}</span>${c.pode_editar&&c.id!=null?`<button type="button" class="cx" data-ce="${i}" aria-label="Editar o seu comentário">editar</button>`:""}${c.pode_apagar&&c.id!=null?`<button type="button" class="cx" data-cx="${i}" aria-label="Excluir o comentário de ${escapeHtml(c.autor)}">excluir</button>`:""}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
       <form class="cf" autocomplete="off"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true">
        ${k==="fotolog"||k==="orkut"||k==="flogao"?`<textarea name="t" rows="2" maxlength="300" placeholder="${T.ph}"></textarea>`:`<input name="t" maxlength="300" placeholder="${T.ph}">`}
        <button type="submit">${T.bt}</button></form>
@@ -324,6 +334,14 @@ function initComments(el,m){
       const cl=box.querySelector(".cl");cl.scrollTop=cl.scrollHeight;
       if(!r)toast("Comentário salvo neste navegador. Ele vai para todos quando o site estiver no ar.",3200);};
     const lg=box.querySelector('[data-act="login"]');if(lg)lg.onclick=e=>{e.stopPropagation();openSignup()};
+    // editar: o texto vira um campo na própria lista; Esc ou "cancelar" desfaz
+    box.querySelectorAll("[data-ce]").forEach(b=>b.onclick=e=>{e.stopPropagation();const c=list[+b.dataset.ce],i=b.closest(".ci");if(!c)return;
+      i.classList.add("mexe");i.innerHTML=`<form class="cmt-ed"><input name="t" maxlength="300" aria-label="Editar o comentário"><button type="submit">salvar</button><button type="button">cancelar</button></form>`;
+      const g=i.firstElementChild;g.t.value=c.texto;g.t.focus({preventScroll:true});g.lastElementChild.onclick=ev=>{ev.stopPropagation();render()};
+      g.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.stopPropagation();render()}});
+      g.onsubmit=async ev=>{ev.preventDefault();const t=g.t.value.trim();if(!t)return;const bt=g.querySelector("[type=submit]");bt.disabled=true;
+        try{const r=await editarCmt(c.id,t);c.texto=r.texto;c.editado=r.editado;render()}
+        catch(er){bt.disabled=false;toast(er&&er.status===401?"Entre na sua conta para editar.":(er&&er.erro)||"Não foi possível salvar o comentário.",3200)}}});
     // 1º clique arma ("confirmar?") por 4 s; o 2º exclui. Sem confirm() do navegador, que trava a página.
     box.querySelectorAll("[data-cx]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=list[+b.dataset.cx];if(!c)return;
       if(!b.dataset.armado){b.dataset.armado="1";b.textContent="confirmar?";b.classList.add("armado");clearTimeout(b._t);
@@ -700,6 +718,7 @@ function openViewer(m,opt={}){
     else if(act==="wiki")window.open("memepedia.html#"+encodeURIComponent(m.id),"_blank","noopener");
     else if(act==="perf")abrirMeuPerfil();
     else if(act==="env")abrirEnviarMeme();
+    else if(act==="coment"&&!isPhoto){if(semVoto(m))avisoCuidadoOff();else if(VW&&VW.cv)VW.cv.alternar()}
     else if(act==="coment"){const b=el.querySelector("[data-cmts]"),f=b&&b.querySelector(".cf [name=t]");if(!b)return;
       if(f&&!temConta()){needAccount("comentar");return}
       b.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(f)f.focus({preventScroll:true});else avisoCuidadoOff()}
@@ -725,7 +744,7 @@ function openViewer(m,opt={}){
   paint();
   loadVotes(m.id).then(d=>{if(d&&VW&&VW.m===m){tot=d;paint()}});
   loadMeuVoto(m.id).then(d=>{if(d&&VW&&VW.m===m)paint()});
-  if(isPhoto)initComments(el,m);
+  if(isPhoto)initComments(el,m);else if(!semVoto(m))carregarComentariosVideo().then(()=>{if(VW&&VW.el===el)VW.cv=ComentariosVideo.montar(el,m)}).catch(()=>{});
   if(isPhoto)VW.toastT=setTimeout(()=>{if(VW&&VW.m===m&&typeof alertaDaEpoca==="function")alertaDaEpoca(el,m,true)},2500);
   // votar: exige conta. Otimista (pinta na hora) e volta atrás se o servidor recusar.
   async function votar(patch,aplicar){
@@ -778,9 +797,10 @@ function encaixarJanela(el){
   const abertos=[...el.querySelectorAll(".dsc.tudo")];abertos.forEach(t=>t.classList.remove("tudo"));
   try{encaixarSemTexto(el,w)}finally{abertos.forEach(t=>t.classList.add("tudo"))}}
 function encaixarSemTexto(el,w){
-  if(!el.querySelector(".vv,.vs-bar")){encaixarMidia(el);return}
+  if(!el.querySelector(".vv,.vs-bar,.cv")){encaixarMidia(el);return}
+  const rolou=w.scrollTop,rolouFora=el.scrollTop; // medir esconde partes da janela: a rolagem volta para onde a pessoa estava
   ["width","max-width","flex"].forEach(k=>w.style.removeProperty(k));el.classList.add("vs-mede");
-  let larg=0;try{encaixarMidia(el);larg=w.getBoundingClientRect().width}finally{el.classList.remove("vs-mede")}
+  let larg=0;try{encaixarMidia(el);larg=w.getBoundingClientRect().width}finally{el.classList.remove("vs-mede");w.scrollTop=rolou;el.scrollTop=rolouFora}
   if(Math.abs(w.getBoundingClientRect().width-larg)>.5)[["width",larg+"px"],["max-width","none"],["flex","none"]].forEach(([k,v])=>w.style.setProperty(k,v,"important"))}
 function encaixarMidia(el){
   const w=el.querySelector(".vw-win");if(!w)return;
@@ -828,7 +848,7 @@ const CUIDADO={
     orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]},
   // +18 não é preconceito: é conteúdo adulto (sexo, nudez, violência forte, drogas). Só abre para quem diz ter 18 anos ou mais
   adulto:{nome:"conteúdo +18",selo:"+18",contem:"conteúdo para maiores de 18 anos",
-    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória, mas tem conteúdo adulto (sexo, nudez, palavrão pesado, violência forte ou drogas) e não é indicado para menores de 18 anos.",
+    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória, mas tem conteúdo adulto (sexo, nudez, violência forte, drogas ou linguagem sexual explícita) e não é indicado para menores de 18 anos.",
     rotLei:"Classificação indicativa.",
     lei:"Pelo Estatuto da Criança e do Adolescente (Lei 8.069/1990, arts. 74 a 76) e pela classificação indicativa do Ministério da Justiça, conteúdo assim não é recomendado para menores de 18 anos. Desde março de 2026, o ECA Digital (Lei 15.211/2025) diz que só declarar a idade não basta: quem oferece conteúdo assim precisa verificar a idade de verdade.",
     rotOrgs:"Para saber mais:",ver:"Tenho 18 anos ou mais, quero ver",
@@ -853,7 +873,7 @@ function plataformaDoMeme(m){if(m.yt)return"YouTube";if(m.fb)return"Facebook";if
 // aviso completo (tela por cima do meme): topo com ícone e título, blocos curtos, a lei recolhida e as organizações em botões
 function cuidadoAvisoHTML(m){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo,adulto=!!c.selo,apoio=!!c.apoio,pl=plataformaDoMeme(m);
   const titulo=adulto?"Conteúdo para maiores de 18 anos":apoio?"Este meme fala de suicídio":"Este meme tem conteúdo preconceituoso";
-  const sub=adulto?"Pode ter sexo, nudez, palavrão pesado, violência forte ou drogas.":apoio?"Ele está escondido até você decidir ver. Se o assunto for pesado para você agora, tudo bem voltar.":"Ele está escondido até você decidir ver. Leia antes por que ele continua no museu.";
+  const sub=adulto?"Pode ter sexo, nudez, violência forte, drogas ou linguagem sexual explícita.":apoio?"Ele está escondido até você decidir ver. Se o assunto for pesado para você agora, tudo bem voltar.":"Ele está escondido até você decidir ver. Leia antes por que ele continua no museu.";
   const bloco=(ic,t,x)=>`<div class="cdn-blk"><i aria-hidden="true">${icon(ic)}</i><div><b>${t}</b><p>${x}</p></div></div>`;
   return`<div class="cdn-top"><span class="cdn-ic" aria-hidden="true">${adulto?`<i class="cdo-18b">${c.selo}</i>`:icon("care")}</span>
     <span class="cdn-k">${adulto?"Proibido para menores de 18":"Selo de cuidado · "+(c.contem||"contém "+c.nome)}</span>

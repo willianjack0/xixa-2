@@ -509,7 +509,14 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 .hd .srch{position:absolute;inset:calc(100% + 5px) 12px auto auto;width:min(340px,calc(100% - 24px))}
 .hd .srch input,.hd .srch input:focus{width:100%;height:44px;background:var(--panel);box-shadow:var(--shadow);font-size:16px}
 .hd .sub{position:static;align-items:center;gap:2px;padding:0;border:0;overflow:visible;background:transparent}
-.hd .sub .pop{position:absolute;top:100%;max-height:65vh;overflow-y:auto}
+.hd .sub .pop{position:absolute;top:100%}.pop-l{max-height:65vh;overflow-y:auto;margin:-8px;padding:8px}
+.pop-tm{position:relative;display:flex}.pop-tm>button:first-child{padding-right:48px}.pop .pop-mais{position:absolute;right:0;top:0;bottom:0;width:44px;padding:0;justify-content:center;color:var(--mut)}.pop-mais svg{width:16px;height:16px;transition:transform .15s}
+.pop-tm.on>button:first-child{background:var(--brand-soft);color:var(--brand-ink)}.pop-fora[hidden]{display:none}
+/* computador: as opções saem para o lado. A ponte invisível (::after) segura o mouse no caminho entre os dois quadros */
+.pop:not(.pop-p) .pop-fora{position:absolute;left:calc(100% + 10px);top:-1px;min-width:190px;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);animation:popin .12s ease}
+.pop:not(.pop-p) .pop-fora::before{content:"";position:absolute;left:-6px;top:22px;width:10px;height:10px;background:var(--panel);border:solid var(--line2);border-width:0 0 1px 1px;transform:rotate(45deg)}
+.pop:not(.pop-p) .pop-fora::after{content:"";position:absolute;right:100%;top:0;bottom:0;width:14px}
+.pop-p .pop-tm>button:first-child{padding-right:62px}.pop-p .pop-mais{width:54px;border-left:1px solid var(--line2);border-radius:0 9px 9px 0}.pop-p .pop-tm.on .pop-mais svg{transform:rotate(180deg)}.pop-p .pop-fora{padding-left:18px}
 .sub>:is(button,a){padding:8px;gap:5px;transition-property:color,background-color,border-color}
 /* PC largo (a partir de 1850px aparece o cargo/XP na carteira): o menu nunca fica menor que o próprio conteúdo, para o
    "Enviar meme" não encostar na busca; quem cede espaço é o cargo/XP, que fica mais estreito e corta com reticências
@@ -558,7 +565,7 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
   .menu-toggle[aria-expanded="true"] + .header-menu{display:block}
   .hd .sub{flex-direction:column;align-items:stretch}.sub .sp{display:none}
   .sub>:is(button,a){min-height:44px;border-radius:9px;padding:8px 12px;font-size:14px;gap:10px}
-  .hd .sub .pop{position:static;box-shadow:none;max-height:none;margin-inline:8px}
+  .hd .sub .pop{position:static;box-shadow:none;margin-inline:8px}.pop-l{max-height:none}
   .account-tools{flex-wrap:wrap;border-top:1px solid var(--line);margin-top:8px;padding:8px 4px 0;justify-content:space-between}
   .wl-r{display:none}
 }
@@ -633,6 +640,13 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 /* selo de cuidado: miniatura borrada, estilo spoiler */
 img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 .cdo-t{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;background:rgba(15,18,30,.35);text-align:center;padding:6px;pointer-events:none}
+/* pergunta ao marcar +18 no envio */
+.cf18{box-sizing:border-box;margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border:1px solid var(--line2);border-radius:20px;background:var(--panel);color:var(--txt);box-shadow:0 24px 60px #0006;font:15px/1.5 Inter,sans-serif;text-align:left}
+.cf18::backdrop{background:rgba(8,14,30,.6)}.cf18 h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:800 20px/1.25 Inter,sans-serif;color:inherit}.cf18 h3 .cdo-18b{min-width:38px;height:32px;font-size:15px;border-radius:8px}
+.cf18 p{margin:0 0 8px;color:inherit}.cf18 .cf18-n{margin-bottom:14px;padding:12px 14px;border-radius:12px;border:2px solid #e0a100;background:#fff3cd;color:#4a3300}.cf18-n b:first-child{display:block;font-size:18px;line-height:1.3;margin-bottom:3px}
+.cf18 ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:0 0 14px;padding:0 0 0 20px;list-style:disc}.cf18 li{margin:0;font-weight:600}.cf18 .cf18-p{font-weight:800;font-size:16px;margin-bottom:12px}
+.cf18 div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cf18-b{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #0b6aa2;background:#0b6aa2;color:#fff;font:700 15px/1.2 Inter,sans-serif;cursor:pointer}.cf18-b.sim{background:transparent;color:inherit;border-color:currentColor}.cf18-b:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+@media(max-width:420px){.cf18{padding:18px 16px}.cf18 ul{grid-template-columns:1fr}.cf18 div{grid-template-columns:1fr}}
 /* +18: selo vermelho com o número (miniaturas, busca, player) */
 .cdo-18b{display:inline-grid;place-items:center;flex:none;min-width:26px;height:22px;padding:0 4px;border-radius:6px;background:#c8102e;color:#fff;font:800 11.5px/1 Inter,Arial,sans-serif;font-style:normal;letter-spacing:.2px;box-shadow:inset 0 0 0 2px #fff6}
 .cdo-t .ico.in{width:20px;height:20px;margin:0;color:#ffd23f}
@@ -742,6 +756,9 @@ body.ala.home::before{background:radial-gradient(1200px 620px at 50% -20%,#fff7f
 @media(max-width:600px){.ala-faixa{flex-wrap:wrap;gap:10px 12px;padding:14px}.ala-faixa .flag{width:48px;height:32px}.ala-faixa b{font-size:18px}.ala-bts{width:100%}.ala-link{flex:0 0 auto;justify-content:center}.ala-volta{flex:1;justify-content:center}}
 /* item especial no menu Categorias */
 .pop button.pop-ala{position:relative;font-weight:800;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--pp1),var(--pp2),var(--pp3),var(--pp4),var(--pp5),var(--pp6)) border-box;border:2px solid transparent;border-radius:10px;margin:4px 0}
+.pop button.pop-tw{font-weight:700;background:#e3f8fc;border:2px solid #5fcfe6;border-radius:10px;margin:4px 0;color:#0a5e86}.pop button.pop-tw .tw-pb{margin-right:8px}
+:root[data-theme="dark"] .pop button.pop-tw{background:#12344a;border-color:#2f7f9b;color:#c8f0fb}
+.pop .tw-pb{width:24px;height:20px;flex:none}
 .pop button.pop-ala .flag{width:24px;height:16px;border-radius:3px;margin-right:8px;flex:none;box-shadow:0 0 0 1px #0000001a}
 /* botões da marca na ala: sem mudar contraste, só um detalhe colorido */
 body.ala .btn{box-shadow:0 6px 22px #73298233,inset 0 1px 0 #ffffff44}

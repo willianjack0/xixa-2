@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { lerLink, lerOembed, diaDoPost, validarTweet, usarBuscaTweet, consultarX } from '../lib/tweets.js';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { htmlDoTweet, xmlDoMapa } from '../routes/og.js';
 
 const skip = semBanco();
@@ -15,9 +15,10 @@ const ADM = { headers: { authorization: 'Bearer ' + 'token-de-teste' } };
 const POST = (c, corpo, u) => s.post(c, corpo, como(u));
 const img = () => `midias/envio-${String(++n).padStart(12, '0')}.webp`;
 const oembed = (o = {}) => ({ author_name: 'Fulano &amp; Cia', author_url: 'https://twitter.com/fulano', html: `<blockquote class="twitter-tweet"><p lang="pt" dir="ltr">${o.p ?? 'Oi <a href="https://twitter.com/x">@amigo</a><br>tudo &quot;bem&quot;?'}</p>&mdash; Fulano (@fulano) <a href="https://twitter.com/fulano/status/1?ref_src=x">June 25, 2010</a></blockquote>\n` });
+const CURTOS = {}; // link curto -> para onde aponta
 const X = {}; // post_id -> resposta de mentira
 before(async () => {
-  usarBuscaTweet(async (u) => { const id = /status%2F(\d+)/.exec(u)[1], r = X[id]; if (!r) return { ok: false, status: 404 }; if (r === 'fora') throw new Error('sem rede'); return { ok: true, status: 200, json: async () => r }; });
+  usarBuscaTweet(async (u, o) => { const c = /^https:\/\/t\.co\/(\w+)$/.exec(u); if (c) { assert.equal(o.redirect, 'manual', 'não segue o link'); if (CURTOS[c[1]] === 'fora') throw new Error('sem rede'); return { status: 301, headers: new Headers(CURTOS[c[1]] ? { location: CURTOS[c[1]] } : {}) }; } const id = /status%2F(\d+)/.exec(u)[1], r = X[id]; if (!r) return { ok: false, status: 404 }; if (r === 'fora') throw new Error('sem rede'); return { ok: true, status: 200, json: async () => r }; });
   if (skip) return; db = await bancoDeTeste({ seed: true }); s = await servidor(db.pool, { adminToken: 'token-de-teste', autenticar: criarAutenticadorStub({ AUTH_STUB: '1', DB_NAME: 'naosalvo_test' }) });
 });
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
@@ -40,6 +41,15 @@ test('resposta do X: texto limpo, data certa e aviso de imagem', () => {
   assert.equal(lerOembed(oembed({ p: '&lt;script&gt;' }), '1').texto, '<script>', 'vira texto; quem mostra escapa');
   assert.equal(lerOembed({ html: 'outra coisa' }, '1'), null); assert.equal(lerOembed(null, '1'), null);
   assert.equal(diaDoPost('1342622242329526277'), '2020-12-25', 'dia no horário do Brasil'); assert.equal(diaDoPost('17029418162'), null);
+});
+
+test('tweet que comenta outro: acha o citado pelo link curto; se o X não libera, avisa de quem era', async () => {
+  const com = (t, c) => oembed({ p: `${t} <a href="https://t.co/${c}">https://t.co/${c}</a>` }), ver = (id) => consultarX(lerLink('https://x.com/a/status/' + id));
+  Object.assign(CURTOS, { cit: 'https://twitter.com/beltrano/status/602', sumiu: 'https://twitter.com/Anitta/status/699', site: 'https://exemplo.com/x', eu: 'https://twitter.com/a/status/605/video/1', caiu: 'fora' });
+  X[602] = { author_name: 'Beltrano', author_url: 'https://twitter.com/beltrano', html: '<blockquote><p>a pergunta <a href="https://t.co/z">https://t.co/z</a></p>x</blockquote>' };
+  X[601] = com('resposta', 'cit'); let r = await ver(601); assert.deepEqual([r.texto, r.citado, r.citado_faltou], ['resposta', { nome: 'Beltrano', usuario: 'beltrano', texto: 'a pergunta' }, undefined]);
+  X[603] = com('jogo cancelado', 'sumiu'); r = await ver(603); assert.deepEqual([r.texto, r.citado, r.citado_faltou], ['jogo cancelado', undefined, 'Anitta']);
+  for (const [id, c] of [[604, 'site'], [605, 'eu'], [606, 'caiu'], [607, 'nada']]) { X[id] = com('leia', c); r = await ver(id); assert.deepEqual([r.texto, r.citado, r.citado_faltou], ['leia https://t.co/' + c, undefined, undefined], c); }
 });
 
 test('campos: o que veio do X não se troca; a equipe corrige nome e texto, nunca o @ e a data', () => {
@@ -78,6 +88,17 @@ test('X fora do ar ou tweet apagado: nunca quebra', async () => {
   assert.deepEqual(await consultarX(lerLink('https://x.com/a/status/502')), { achou: false, motivo: 'nao_existe' });
 });
 
+test('menu Categorias: os números do servidor batem com a conta da página inicial (acervo + tweets), no site e na ala', { skip }, async () => {
+  const [{ id }] = await q("SELECT id FROM memes WHERE status = 'publicado' AND categoria = 'TV' ORDER BY id LIMIT 1"), tw = await q("SELECT id FROM tweets WHERE status = 'publicado' AND lugar_de IS NULL ORDER BY id LIMIT 3");
+  await q("UPDATE tweets SET categorias = '{TV}' WHERE id = ANY($1)", [tw.map((t) => t.id)]); await q('UPDATE tweets SET lugar_de = $1 WHERE id = $2', [id, tw[0].id]); await q('UPDATE tweets SET adulto = true WHERE id = $1', [tw[1].id]);
+  const todos = []; for (let o = 0; ; o += 500) { const r = (await s.get('/api/memes?limite=500&offset=' + o)).json; todos.push(...r.itens); if (todos.length >= r.total) break; }
+  const T = (await s.get('/api/tweets')).json.itens, A = 'LGBTQIAPN+', cats = (m) => [m.categoria, ...(m.categorias || [])], naAla = (m) => cats(m).includes(A) && !m.cuidado && !m.cuidado_tipo;
+  for (const ala of [false, true]) { const L = ala ? todos.filter(naAla) : todos, r = (await s.get('/api/categorias/menu' + (ala ? '?ala=1' : ''))).json, nomes = [...new Set(L.flatMap(cats))].sort();
+    assert.deepEqual([r.imagens, r.videos, r.ala, r.tweets], [L.filter((m) => m.tipo === 'foto').length, L.filter((m) => m.tipo !== 'foto').length, todos.filter(naAla).length, T.length], 'ala ' + ala);
+    assert.deepEqual(Object.fromEntries(r.itens.map((x) => [x.nome, x.total])), Object.fromEntries(nomes.map((c) => [c, L.filter((m) => cats(m).includes(c)).length + T.filter((t) => t.categorias.includes(c) && !L.some((m) => m.tweet === t.id) && !(ala && t.adulto)).length]))); }
+  await q('UPDATE tweets SET lugar_de = NULL, adulto = false, categorias = $1 WHERE id = ANY($2)', [[], tw.map((t) => t.id)]);
+});
+
 test('envio pelo link: consulta, fila com o tweet, 2 votos e vai para o museu com o aviso', { skip }, async () => {
   await pessoa('t_autor', { xp: 200 }); await pessoa('t_novato'); await pessoa('t_m1', { xp: 200, papel: 'moderador' }); await pessoa('t_m2', { papel: 'moderador' }); await pessoa('t_adm', { papel: 'admin' });
   await q("INSERT INTO personalidades (id, nome, tipo) VALUES ('fulano','Fulano','pessoa') ON CONFLICT DO NOTHING"); await q("INSERT INTO memes (id, titulo, ano, categoria, tipo, status) VALUES ('meme-print','Meme print',2010,'TV','foto','publicado'),('meme-18','Adulto',2010,'TV','foto','publicado')"); await q("UPDATE memes SET cuidado_tipo = 'adulto' WHERE id = 'meme-18'");
@@ -96,6 +117,11 @@ test('envio pelo link: consulta, fila com o tweet, 2 votos e vai para o museu co
   assert.match((await q("SELECT texto FROM notificacoes WHERE tipo = 'envio_aprovado' ORDER BY id DESC LIMIT 1"))[0].texto, /já está no nãotwitter/); assert.equal((await s.get('/api/envios/meus', como('t_autor'))).json.itens[0].tweet_id, fim.tweet_id);
   assert.equal((await s.get('/api/memes/meme-print')).json.tweet ?? (await s.get('/api/memes/meme-print')).json.meme?.tweet ?? null, null, 'quem envia não troca o meme de lugar');
   assert.equal((await POST('/api/tweets/consultar', { url }, 't_autor')).json.ja, fim.tweet_id); X[601] = oembed(); const p = (await POST('/api/tweets/consultar', { url: 'https://x.com/Fulano/status/601' }, 't_autor')).json.perfil; assert.deepEqual([p.foto, p.personalidade_id], [corpo.foto, 'fulano'], 'foto e página lembradas');
+});
+
+test('migration 103: os três tweets saem, o contexto dos sorvetes entra e não passa por cima do que foi escrito no painel', { skip }, async () => {
+  assert.equal((await q("SELECT 1 FROM tweets WHERE usuario IN ('AecioNeves','EduardoHanzo','AbrahamWeint')")).length, 0); const c = async () => (await q("SELECT contexto FROM tweets WHERE post_id = '1510793215707734019'"))[0].contexto, era = await c(); assert.match(era, /cinco potes/); assert.ok(era.length <= 1500);
+  const sql = readFileSync(new URL('../migrations/103_tweets_ajustes.sql', import.meta.url), 'utf8').replace(/^SET LOCAL.*$/m, ''); await q("UPDATE tweets SET contexto = 'do painel' WHERE post_id = '1510793215707734019'"); await db.pool.query(sql); assert.equal(await c(), 'do painel'); await q("UPDATE tweets SET contexto = $1 WHERE post_id = '1510793215707734019'", [era]);
 });
 
 test('print: precisa da aprovação de um admin; recusa não', { skip }, async () => {

@@ -120,6 +120,24 @@ export default function registrar(r) {
     return send(res, 200, { itens: rows }, CACHE);
   });
 
+  // números do menu Categorias, iguais aos da página inicial (common.js: itensCategorias). ?ala=1: só os memes da ala LGBTQIAPN+
+  r.get('/api/categorias/menu', async ({ req, res, url, pool, ip }) => {
+    if (!dentroDoLimite(leitura, ip, res)) return;
+    const ala = url.searchParams.get('ala') === '1', ALA = 'LGBTQIAPN+';
+    const { rows: [n] } = await pool.query(
+      `WITH todos AS (SELECT m.id, m.tipo, m.categoria, m.cuidado_tipo IS NULL AND (m.categoria = $1 OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $1)) AS na_ala
+                        FROM memes m WHERE m.status = 'publicado'),
+            me AS (SELECT * FROM todos WHERE na_ala OR NOT $2::boolean),
+            cats AS (SELECT categoria AS nome, id FROM me UNION SELECT x.categoria, x.meme_id FROM meme_categorias x JOIN me ON me.id = x.meme_id),
+            tw AS (SELECT t.categorias, t.adulto OR EXISTS (SELECT 1 FROM memes m WHERE m.id = ANY(t.memes) AND m.cuidado_tipo = 'adulto') AS adulto, EXISTS (SELECT 1 FROM me WHERE me.id = t.lugar_de) AS ja_e_meme
+                     FROM tweets t WHERE t.status = 'publicado')
+       SELECT (SELECT count(*)::int FROM me WHERE tipo = 'foto') AS imagens, (SELECT count(*)::int FROM me WHERE tipo IS DISTINCT FROM 'foto') AS videos,
+              (SELECT count(*)::int FROM todos WHERE na_ala) AS ala, (SELECT count(*)::int FROM tw) AS tweets,
+              (SELECT coalesce(json_agg(json_build_object('nome', c.nome, 'total', c.n + (SELECT count(*) FROM tw WHERE c.nome = ANY(tw.categorias) AND NOT ja_e_meme AND NOT ($2::boolean AND adulto)))), '[]'::json)
+                 FROM (SELECT nome, count(*) AS n FROM cats GROUP BY nome) c) AS itens`, [ALA, ala]);
+    return sendCacheavel(req, res, n, CACHE);
+  });
+
   r.get('/api/categorias', async ({ res, pool, ip }) => {
     if (!dentroDoLimite(leitura, ip, res)) return;
     const { rows } = await pool.query(

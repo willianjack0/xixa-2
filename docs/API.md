@@ -319,6 +319,8 @@ Regras: só a **aprovação** tira a carta da lista; vários envios pendentes po
 
 `/api/contribuidores`, `/api/votos` (agregado anônimo, tabela `votos_legado`), `/api/feedback`, `/api/comentarios`, `/api/links`, `/api/links/aprovados`, `/api/yt-stats` e `/api/admin/*` (token `Bearer`).
 
+**Comentários** (fotos e vídeos): `GET /api/comentarios?id=<meme>` → `{ total, itens: [{ id, autor, texto, em, editado, gato, pode_apagar, pode_editar }] }`; 🔒 `POST` `{ id, texto }`; 🔒 `PATCH /api/comentarios/:id` `{ texto }` (só quem escreveu; marca `editado`, migração 106; não paga de novo); 🔒 `DELETE /api/comentarios/:id` (autor, moderação ou admin). `GET /api/comentarios/totais` → `{ totais: { <meme>: n } }`, só os memes com algum (números da linha do tempo).
+
 **Sobe.Desce** (migração 009): `POST /api/eventos` `{id, tipo: "visita"|"clique"}` conta 1 por meme, IP (HMAC) e dia; `GET /api/sobedesce?tipo=visitados|clicados&periodo=hoje|sempre` devolve `{sobe, desce}` (hoje: compara com ontem; sempre: mais e menos acessados).
 
 **Memepédia** (migração 010): `GET /api/memepedia[?id=]` (último texto aprovado de cada parte), `POST /api/memepedia` `{id, campo, texto, fonte?, autor}` entra como pendente; moderação em `GET /api/admin/memepedia` e `POST /api/admin/memepedia/:id {status}`. Campos: origem, porque, hoje, curiosidades ("usos" e "rede" saíram: textos antigos ficam no banco, mas não aparecem nem aceitam texto novo). Limites de uso por IP seguem em memória.

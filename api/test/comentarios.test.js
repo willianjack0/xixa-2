@@ -28,6 +28,20 @@ test('POST /api/comentarios: sem login retorna 401', { skip }, async () => {
   assert.equal(r.json.erro, 'login necessário');
 });
 
+test('PATCH /api/comentarios/:id: só quem escreveu edita; marca como editado; nem admin muda o texto dos outros', { skip }, async () => {
+  const c = (a) => ({ headers: { 'X-Test-User': a } }), id = 'canarinho-pistola';
+  const r = await s.post('/api/comentarios', { id, texto: 'primeira versão' }, c('edu')); assert.equal(r.status, 201); assert.deepEqual([r.json.pode_editar, r.json.pode_apagar, r.json.editado], [true, true, false]);
+  await s.get('/api/eu', c('chefona')); await db.pool.query("UPDATE usuarios SET papel = 'admin' WHERE apelido = 'chefona'");
+  const url = '/api/comentarios/' + r.json.id, ver = async (a) => (await s.get('/api/comentarios?id=' + id, a ? c(a) : {})).json;
+  assert.equal((await s.patch(url, { texto: 'x' })).status, 401); assert.equal((await s.patch(url, { texto: 'mudei' }, c('outra_pessoa'))).status, 403); assert.equal((await s.patch(url, { texto: 'mudei' }, c('chefona'))).status, 403);
+  assert.equal((await s.patch(url, { texto: '   ' }, c('edu'))).status, 422); assert.equal((await s.patch('/api/comentarios/999999', { texto: 'oi' }, c('edu'))).status, 404);
+  assert.equal((await s.patch(url, { texto: 'primeira versão' }, c('edu'))).json.editado, false, 'salvar igual não marca');
+  assert.deepEqual((await s.patch(url, { texto: 'segunda versão' }, c('edu'))).json, { ok: true, texto: 'segunda versão', editado: true });
+  const eu = await ver('edu'), adm = await ver('chefona'), fora = await ver(); assert.equal(eu.total, 1);
+  assert.deepEqual([eu, adm, fora].map((d) => [d.itens[0].texto, d.itens[0].editado, d.itens[0].pode_editar, d.itens[0].pode_apagar]), [['segunda versão', true, true, true], ['segunda versão', true, false, true], ['segunda versão', true, false, false]]);
+  assert.equal((await s.get('/api/comentarios/totais')).json.totais[id], 1);
+});
+
 test('POST /api/comentarios: autor no corpo é recusado com 422', { skip }, async () => {
   const r = await s.post('/api/comentarios', {
     id: 'havaianas-de-pau',

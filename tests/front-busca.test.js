@@ -133,11 +133,11 @@ test("anos 2010 da linha do tempo: sem a barra de busca falsa", opts, async () =
 test("formato: Vídeos e Imagens viram subopções de Todas; categoria ganha o seletor Os dois / Só vídeos / Só imagens", opts, async () => {
   const { ctx, page } = await abrirHome();
   await page.keyboard.press("Escape");
-  const itens = await page.evaluate(() => menuCategorias().map((x) => [x.label, x.cls || ""]));
-  assert.deepStrictEqual(itens.slice(0, 3), [["Todos memes", ""], ["Vídeos", "pop-sub"], ["Imagens", "pop-sub"]]);
+  const itens = await page.evaluate(() => menuCategorias().flatMap((x) => [[x.label, x.cls || ""], ...(x.sub || []).map((y) => [y.label, "dentro"])]));
+  assert.deepStrictEqual(itens.slice(0, 3), [["Todos memes", ""], ["Vídeos", "dentro"], ["Imagens", "dentro"]]);
   assert.ok(!itens.slice(3).some(([l]) => /^(Vídeos|Imagens|Fotos)$/.test(l)), "não aparecem como categoria");
   // Todas › Imagens: só memes de imagem
-  await page.evaluate(() => menuCategorias()[2].fn());
+  await page.evaluate(() => menuCategorias()[0].sub[1].fn());
   await page.waitForURL(/\?formato=imagem&ver=todos$/); await page.waitForFunction(() => /só imagens$/.test(document.getElementById("browseTitle").textContent));
   assert.match(await page.textContent("#browseTitle"), /só imagens$/);
   assert.ok(await page.evaluate(() => [...document.querySelectorAll("#grid .card")].length > 0 && ALL.filter((a) => ehImagem(a)).length === document.querySelectorAll("#grid > *").length));

@@ -755,6 +755,11 @@ test("memes: selo de cuidado no cadastro (tema + porquê), pergunta quando o tex
   assert.match(await page.textContent('dialog:has-text("Este meme precisa do selo de cuidado?")'), /Xenofobia/);
   await page.click('dialog:has-text("Este meme precisa do selo de cuidado?") button:has-text("Cancelar")');
   assert.strictEqual(api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").length, 0, "cancelar não salva");
+  // +18 também pergunta no painel: "Não" tira o selo, "Sim" mantém; o formulário continua aberto
+  const selo = 'dialog select[id^="f-cuidado_tipo-"]'; await page.focus(selo); await page.selectOption(selo, "adulto"); await page.waitForSelector(".cf18[open]"); assert.match(await page.textContent(".cf18"), /Palavrão não é \+18/);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.click(".cf18 [data-nao]"); await page.waitForFunction(() => !document.querySelector(".cf18")); assert.strictEqual(await page.inputValue(selo), "");
+  await page.selectOption(selo, "adulto"); await page.click(".cf18 [data-sim]"); await page.waitForFunction(() => !document.querySelector(".cf18")); assert.strictEqual(await page.inputValue(selo), "adulto");
   await page.selectOption('dialog select[id^="f-cuidado_tipo-"]', "xenofobia");
   await page.fill('dialog textarea[id^="f-cuidado_nota-"]', "A piada é sobre o sotaque nordestino.");
   await page.click('dialog button:has-text("Criar meme")');

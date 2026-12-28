@@ -48,6 +48,15 @@ test("lista: todos os tweets, ano, busca, apagados e +18 coberto até a pessoa e
     await page.click("[data-ap]"); assert.strictEqual(await n(), 1); assert.strictEqual(await page.locator(".nt-car").count(), 1); assert.deepStrictEqual(erros, []); await ctx.close(); }
 });
 
+test("retweetar no meu perfil: legenda opcional, publica e leva ao perfil; sem conta pede para entrar", opts, async () => {
+  for (const largura of [1280, 390]) { const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, largura }); await page.waitForSelector("#ntL ol li"); await page.waitForFunction(() => SESSAO && SESSAO.usuario);
+    await page.route("**/api/publicacoes", (r) => { feitos.push(["PUB", r.request().postDataJSON()]); return r.fulfill({ status: 201, contentType: "application/json", body: '{"id":"t1","tipo":"tweet"}' }); });
+    await page.locator('#ntL [data-comp="1"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.locator('#ntL [data-comp="1"]').click(); await page.click('.nt-comp [data-c="perfil"]'); await page.fill("#ntLeg", " clássico "); assert.strictEqual(await page.locator('.nt-comp [data-c="link"]').isVisible(), false);
+    assert.ok(await page.$eval(".nt-comp", (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), "menu cabe na tela");
+    await page.click(".nt-cf [type=submit]"); await page.waitForSelector(".nt-ok"); assert.deepStrictEqual(feitos.filter((x) => x[0] === "PUB"), [["PUB", { tweet_id: 1, legenda: "clássico" }]]); assert.strictEqual(await page.getAttribute(".nt-cf a", "href"), "/perfil.html?u=Ana#publicacoes"); assert.deepStrictEqual(erros, []); await ctx.close(); }
+  const { ctx, page } = await abrir("/tweets"); await page.waitForSelector("#ntL ol li"); await page.evaluate(() => { window.openLogin = (t) => { window.PEDIU = t; }; }); await page.locator('#ntL [data-comp="1"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.locator('#ntL [data-comp="1"]').click(); await page.click('.nt-comp [data-c="perfil"]'); assert.match(await page.evaluate(() => window.PEDIU), /Entre/); await ctx.close();
+});
+
 test("página do tweet: cada ano com o seu visual, sem vazar no celular; endereço que não existe avisa", opts, async () => {
   for (const [id, cls, arroba] of [[1, "antigo", "gretchen_real"], [4, "estrela", "@fulano"], [5, "coracao", "@fulano"]]) { const { ctx, page, erros } = await abrir("/tweet/" + id, { largura: 390 }); await page.waitForSelector(".nt-tw");
     assert.ok(await page.locator(".nt-tw." + cls).count(), cls); assert.ok((await page.textContent(".qm")).includes(arroba)); assert.strictEqual((await page.textContent(".qm")).includes("@"), cls !== "antigo"); assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []); await ctx.close(); }
@@ -77,6 +86,15 @@ test("no resto do site: busca, menu, Hoje na história, meme e Memepédia", opts
   a = await abrir("/memepedia.html#gretchen", { largura: 390 }); await a.page.waitForSelector("#s-tweets .tw-card"); assert.ok(!(await vaza(a.page))); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
 });
 
+test("tweet que comenta outro: o citado já vem preenchido e vai junto; se o X não libera, avisa de quem é", opts, async () => {
+  const base2 = { achou: true, nome: "N", usuario: "u", texto: "t", data: "2020-10-28", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp" } };
+  const abre = async (consulta) => { const a = await abrir("/tweets", { logado: true, consulta, largura: 390 }); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.fill("#ntU", "x.com/u/status/9"); await a.page.click("#ntCx [type=submit]"); await a.page.waitForSelector("#ntF"); return a; };
+  let a = await abre({ ...base2, citado: { nome: "Beltrano", usuario: "beltrano", texto: "a <b>pergunta</b>" } }); assert.ok(await a.page.locator("#ntF-qtexto").isVisible()); assert.strictEqual(await a.page.inputValue("#ntF-qtexto"), "a <b>pergunta</b>");
+  await a.page.click("#ntF .nt-env .nt-bt"); await a.page.waitForSelector(".nt-fim"); assert.deepStrictEqual(a.feitos.find((x) => x[1] === "/api/envios/tweet")[2].citado, { nome: "Beltrano", usuario: "beltrano", texto: "a <b>pergunta</b>" }); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+  a = await abre({ ...base2, citado_faltou: "Anitta" }); assert.match(await a.page.textContent(".nt-citf"), /tweet de @Anitta.*não deixa/s); assert.ok(await a.page.locator("#ntF-qtexto").isVisible()); assert.ok(!(await vaza(a.page)));
+  await a.page.click("#ntF .nt-env .nt-bt"); await a.page.waitForSelector(".nt-fim"); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+});
+
 test("vídeo ou imagem que só está no X: vem sozinho na página do tweet; sem resposta, a nossa versão fica; na lista também vem sozinho", opts, async () => {
   const msg = (m, p = {}) => `parent.postMessage({"twttr.embed":{jsonrpc:"2.0",method:"twttr.private.${m}",id:"embed-0",params:[${JSON.stringify(p)}]}},"*");`; // as mensagens que o quadro oficial manda
   const quadro = (ctx, corpo) => ctx.route("https://platform.twitter.com/**", (r) => r.fulfill({ contentType: "text/html", body: `<p>do X</p><script>${corpo}</script>` }));
@@ -103,6 +121,13 @@ test("linha do tempo: tweet no formato dos outros memes, +18 coberto, e o clique
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("Memepédia: o botão de ver todos os tweets fica abaixo dos cartões, sem cobrir", opts, async () => {
+  for (const largura of [1280, 390]) { const { ctx, page, erros } = await abrir("/memepedia.html#gretchen", { largura });
+    await page.route("**/api/tweets", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: [1, 2, 3, 4, 5].map((id) => tw(id, { pessoa: "gretchen" })) }) })); await page.reload();
+    await page.waitForSelector("#s-tweets a.wk-mais"); const r = await page.evaluate(() => { const c = (q) => document.querySelector(q).getBoundingClientRect(), b = c("#s-tweets a.wk-mais"); return { folga: b.top - c("#s-tweets .tw-cards").bottom, alto: b.height }; });
+    assert.ok(r.folga >= 12, `${largura}px: folga ${r.folga}`); assert.ok(r.alto >= 44); assert.match(await page.textContent("#s-tweets a.wk-mais"), /Ver os 5 tweets/); assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
+
 test("na página do tweet: curtir vale como voto, retweetar abre o compartilhar, e o antigo tem os links escritos", opts, async () => {
   const { ctx, page, erros, feitos } = await abrir("/tweet/1", { largura: 390, logado: true });
   assert.match(await page.locator(".bts").innerText(), /Favoritar\s*Retweetar\s*Responder/);
@@ -111,7 +136,7 @@ test("na página do tweet: curtir vale como voto, retweetar abre o compartilhar,
   await page.click(".fav"); await page.waitForSelector('.fav[aria-pressed="true"] .n');
   assert.deepStrictEqual(feitos.find((f) => f[0] === "VOTO")[1], { id: "tweet-1", v: 1 }); await page.waitForFunction(() => /Favorito\s*7/.test(document.querySelector(".fav").innerText)); // mostra 1 na hora e o total quando o servidor responde
   await page.click(".bts [data-comp]");
-  const L = await page.locator(".nt-comp [role=menuitem]").allInnerTexts(); assert.deepStrictEqual(L.slice(0, 3), ["Copiar o link", "WhatsApp", "Postar no X"]);
+  const L = await page.locator(".nt-comp [role=menuitem]").allInnerTexts(); assert.deepStrictEqual(L.slice(0, 4), ["No meu perfil\nVira uma publicação sua", "Copiar o link", "WhatsApp", "Postar no X"]);
   assert.ok(decodeURIComponent(await page.locator(".nt-comp a").first().getAttribute("href")).includes("/tweet/1"));
   await page.keyboard.press("Escape"); assert.strictEqual(await page.locator(".nt-comp").count(), 0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close();

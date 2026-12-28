@@ -42,6 +42,7 @@ for (const [nome, o] of [["computador", {}], ["celular", { w: 390, h: 844, toque
     });
     assert.strictEqual(r.n, 80, url); assert.deepStrictEqual(r.ruins, [], url); assert.ok(r.espalha > .4, `${url}: ${r.espalha}`); assert.ok(r.rola, url);
     await page.locator(".jjb").scrollIntoViewIfNeeded(); const b = await page.locator(".jjb").boundingBox(); assert.ok(b.width >= 28 && b.height >= 28);
+    await page.addStyleTag({ content: "#ecooff{display:none}" }); // API simulada: o aviso de sem conexão não pode tapar o clique
     await page.locator(".jjb").click(); await page.waitForFunction(() => !document.querySelector(".jjb")); assert.deepStrictEqual(erros, [], url); await ctx.close();
   }
 });

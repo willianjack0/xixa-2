@@ -13,6 +13,10 @@
   const ds=(m,H)=>m.d?`<p class="ii-dsc">${H.esc(m.d)}</p>`:"";
   const num=(m,a,b)=>a+hs(m.id)%b;
   const vid=m=>m.tipo!=="foto";
+  // quantos comentários o meme tem de verdade: um pedido só para a página inteira; os cartões já desenhados são preenchidos quando ele chega
+  let NC=null,ncPed=null;
+  const nc=(m,H)=>{ncPed=ncPed||fetch("/api/comentarios/totais",{headers:{accept:"application/json"}}).then(r=>r.ok?r.json():null).then(d=>{NC=d&&d.totais||{};document.querySelectorAll("[data-nc]").forEach(e=>{e.textContent=H.short(NC[e.dataset.nc]||0)})}).catch(()=>{});
+    return`<b data-nc="${H.esc(m.id)}" style="font:inherit">${NC?H.short(NC[m.id]||0):""}</b>`};
   const art=(e,m,html,extra="")=>`<article class="lt-it ii ii-${e}${extra}">${html}</article>`;
   const mesmos=(c,n)=>c.todos.slice(0,n);
   // números reais: curtidas = votos "curti" do site; visualizações = visitas registradas (1 por pessoa e dia); visitantes = soma das visitas
@@ -52,7 +56,7 @@
   const YT={};
   const dur=m=>{const x=m.yt&&YT[m.yt];return (x&&x.duracao)||m.dur||null};
   const mmss=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época; sem envio, é o Não Salvo
+  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época (menos no Orkut, que mostra o canal do vídeo); sem envio, é o Não Salvo
   const dono=(m,padrao)=>m&&m.env?escapeHtml(m.env):padrao;
   const arr=(m,padrao)=>m&&m.env?"@"+escapeHtml(m.env):padrao; // com arroba
   const av=m=>m&&m.env?`<i class="ii-av ii-gato" aria-hidden="true"${fotoGato(m.env)}></i>`:'<i class="ii-av" aria-hidden="true"></i>';
@@ -90,7 +94,7 @@
     return art(e,m,`${av(m)}<div class="ii-pb"><div class="ii-nm" aria-hidden="true"><b>${dono(m,"Não Salvo")}</b> <span>${m.env?(e==="thr"?"":"@")+dono(m)+(e==="bsky"?".bsky.social":""):o.arroba} · ${num(m,1,23)}h</span></div>
       ${o.pill&&j%5===0?`<span class="ii-pill" aria-hidden="true">${o.pill}</span>`:""}<p class="ii-txt" aria-hidden="true">${T(um(C[e],m,j),m,H).replace(/\n/g,"<br>")}</p>
       <div class="ii-card">${H.th(m)}<div class="ii-cx"><h3>${ab(m,H)}</h3>${ds(m,H)}</div></div>
-      <div class="ii-acs" aria-hidden="true"><span>${H.icon("comment")}${H.short(Math.round(lk/7))}</span><span class="rt">${H.icon("reblog")}${H.short(Math.round(lk/2))}</span><span class="lk">${H.icon("heart")}${H.short(lk)}</span><span>${H.icon("share")}</span></div></div>`)};
+      <div class="ii-acs" aria-hidden="true"><span>${H.icon("comment")}${nc(m,H)}</span><span class="rt">${H.icon("reblog")}${H.short(Math.round(lk/2))}</span><span class="lk">${H.icon("heart")}${H.short(lk)}</span><span>${H.icon("share")}</span></div></div>`)};
 
   const LTI={
     // anos que só existem no imersivo (desligado, continuam como estão)
@@ -171,8 +175,8 @@
   // ===== 2004 e 2006: Orkut =====
   LTI.topo.ork=c=>`<div class="ii-okt" aria-hidden="true"><b>orkut</b><span>Início</span><span>Scraps</span><span>Amigos</span><span>Comunidades</span></div><div class="ii-okh">Página de recados de Não Salvo (${c.L.length})</div>`;
   LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd><i class="ok2-fa"></i><i class="ok2-fa"></i><i class="ok2-fa"></i></dd><dt>confiável</dt><dd><i class="ok2-sm"></i><i class="ok2-sm"></i><i class="ok2-sm"></i></dd><dt>legal</dt><dd><i class="ok2-cb"></i><i class="ok2-cb"></i><i class="ok2-cb"></i></dd><dt>sexy</dt><dd><i class="ok2-co"></i><i class="ok2-co off"></i><i class="ok2-co off"></i></dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
-  // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade, quando a API responde)
-  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=m.env||canal(m)||q,foto=!m.env&&x&&x.foto;
+  // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade); enquanto a API não responde, ou se o vídeo caiu, do autor cadastrado. Quem mandou o meme para o site não aparece como dono do vídeo
+  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=canal(m)||m.by||!m.yt&&m.env||q,foto=x&&x.foto;
     return art("ork",m,`<i class="ii-av${foto?"":" ii-gato"}" aria-hidden="true"${foto?"":fotoGato(quem)}>${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
 
   // ===== 2005: Fotolog =====
@@ -250,7 +254,7 @@
     <div class="ii-lch" aria-hidden="true"><b>Chat ao vivo</b><div class="ii-lr">${[...ch,...ch].map(([q,t])=>`<p><b>${q}</b> ${H.esc(t)}</p>`).join("")}</div></div><div class="ii-lx"><h3>${ab(m,H)}</h3>${ds(m,H)}</div>`)};
 
   // ===== 2021: Kwai e 2025/2026: vídeo curto (TikTok) =====
-  const curto=(e,m,j,c,extra)=>{const H=c.H,lk=LK(m);return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true">${av(m)}<span>${H.icon("heart")}${H.short(LK(m))}</span><span>${H.icon("comment")}${H.short(lk)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
+  const curto=(e,m,j,c,extra)=>{const H=c.H,lk=LK(m);return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true">${av(m)}<span>${H.icon("heart")}${H.short(LK(m))}</span><span>${H.icon("comment")}${nc(m,H)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
     <div class="ii-cap"><b aria-hidden="true">${arr(m,"@naosalvo")}</b><h3>${ab(m,H)}</h3>${ds(m,H)}<span class="ii-som" aria-hidden="true">${H.icon("music")}${extra}</span></div>`)};
   // moedas: as da conta de quem está vendo (convidado não tem)
   LTI.topo.kwai=()=>{const eco=typeof ECO!=="undefined"&&ECO.pronto&&!ECO.convidado?ECO:null;

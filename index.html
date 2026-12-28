@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemg"></script>
-<script src="gate.js?v=20261231zzzzzzemg"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
+<script src="erros-site.js?v=20261231zzzzzzemh"></script>
+<script src="gate.js?v=20261231zzzzzzemh"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemh"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,13 +34,14 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta name="twitter:description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
 <meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/inicio.jpg">
 <meta name="theme-color" content="#0a6a9a">
+<script src="/aviso-18.js?v=20261231zzzzzzemh" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemh">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -276,10 +277,10 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemh">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -372,14 +373,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemg"></script>
-<script src="patentes.js?v=20261231zzzzzzemg"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
-<script src="conquistas.js?v=20261231zzzzzzemg"></script>
-<script src="data.js?v=20261231zzzzzzemg"></script>
-<script src="player.js?v=20261231zzzzzzemg"></script>
-<script src="viewer.js?v=20261231zzzzzzemg"></script>
-<script src="alertas.js?v=20261231zzzzzzemg"></script>
+<script src="common.js?v=20261231zzzzzzemh"></script>
+<script src="patentes.js?v=20261231zzzzzzemh"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemh"></script>
+<script src="conquistas.js?v=20261231zzzzzzemh"></script>
+<script src="data.js?v=20261231zzzzzzemh"></script>
+<script src="player.js?v=20261231zzzzzzemh"></script>
+<script src="viewer.js?v=20261231zzzzzzemh"></script>
+<script src="alertas.js?v=20261231zzzzzzemh"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -434,20 +435,10 @@ const SUB_ITEMS=[
   {k:"send",ic:"send",label:"Enviar meme",cta:1,fn:()=>openSubmit()}
 ];
 function renderNav(){setSubOn(view==="todos"?"cat":view)}
-// menu Categorias: "LGBTQIAPN+" vem logo depois de "Todos memes", com a bandeira, e leva para a ala (o site temático)
-// "Todos memes" (por dentro, a categoria "Todas") tem duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto)
-function menuCategorias(){
-  const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>c!==ALA_CAT&&ehCategoria(c));
-  const nImg=ALL.filter(ehImagem).length,nVid=ALL.length-nImg;
-  const itens=[{ic:"all",label:"Todos memes",fn:()=>pickCat("Todas")},
-    {cls:"pop-sub",ic:"video",label:"Vídeos",note:nVid+"",fn:()=>pickCat("Todas","video")},
-    {cls:"pop-sub",ic:"photo",label:"Imagens",note:nImg+"",fn:()=>pickCat("Todas","imagem")}];
-  const nAla=ALL.filter(naAla).length;
-  if(!ALA&&nAla)itens.push({cls:"pop-ala",pre:ALA_BANDEIRA,label:ALA_CAT,note:nAla+"",fn:entrarNaAla});
-  if(!ALA&&typeof Tweets!=="undefined"&&Tweets.itens.length)itens.push({cls:"pop-tw",pre:Tweets.POMBA,label:"Tweets",note:Tweets.itens.length+"",fn:()=>{location.href="/tweets"}});
-  return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+tweetsDaCat(c).length+"",fn:()=>pickCat(c)})));
-}
-const slugCat=c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+// menu Categorias: os itens são montados em common.js (itensCategorias), iguais em todo o site; aqui os números saem do acervo já carregado
+function menuCategorias(){const nImg=ALL.filter(ehImagem).length;
+  return itensCategorias({imagens:nImg,videos:ALL.length-nImg,ala:ALL.filter(naAla).length,tweets:typeof Tweets!=="undefined"?Tweets.itens.length:0,
+    itens:[...new Set(ALL.flatMap(catsDo))].map(c=>({nome:c,total:ALL.filter(a=>temCat(a,c)).length+tweetsDaCat(c).length}))},pickCat)}
 // endereço da lista com o que está na tela agora (serve para mandar o link e para o "voltar" do navegador)
 function urlLista(o){const q=new URLSearchParams();if(o.pessoa)q.set("pessoa",slugCat(o.pessoa));else if(o.busca)q.set("busca",o.busca);
   if(o.categoria&&o.categoria!=="Todas")q.set("categoria",slugCat(o.categoria));if(o.formato&&o.formato!=="todos")q.set("formato",o.formato);if(o.decada)q.set("decada",o.decada);
@@ -829,8 +820,8 @@ async function openSubmit(y,de,vde){
     <label for="sD">Conta pra quem não viveu (contexto)</label><textarea id="sD" rows="3" maxlength="2000" placeholder="O que aconteceu, onde passou, por que viralizou…" aria-describedby="sDsh sDe"></textarea><p class="env-hint" id="sDsh">Opcional.</p><p class="env-err" id="sDe"></p>
    </fieldset>
    <fieldset class="env-s"><legend><span class="env-n">3</span>Selo de cuidado</legend>
-    <label for="sS">O meme tem conteúdo preconceituoso ou sensível?</label><select id="sS" aria-describedby="sSh">${[["","Não tem"],...Object.entries(CUIDADO).map(([k,v])=>[k,v.nome.charAt(0).toUpperCase()+v.nome.slice(1)])].map(([k,n])=>`<option value="${k}">${escapeHtml(n)}</option>`).join("")}</select>
-    <p class="env-hint" id="sSh">Opcional. Inclui piada ou menção a suicídio e conteúdo +18 (sexo, nudez, violência forte ou drogas). Com o selo, o meme fica borrado até a pessoa escolher ver, e aparecem a lei e onde denunciar ou pedir ajuda.</p>
+    <label for="sS">O meme tem conteúdo preconceituoso ou sensível?</label><select id="sS" data-cf18 aria-describedby="sSh">${[["","Não tem"],...Object.entries(CUIDADO).map(([k,v])=>[k,v.nome.charAt(0).toUpperCase()+v.nome.slice(1)])].map(([k,n])=>`<option value="${k}">${escapeHtml(n)}</option>`).join("")}</select>
+    <p class="env-hint" id="sSh">Opcional. Inclui piada ou menção a suicídio e conteúdo +18 (sexo, nudez, violência forte ou drogas). <b>Palavrão e duplo sentido não são +18.</b> Com o selo, o meme fica borrado até a pessoa escolher ver, e aparecem a lei e onde denunciar ou pedir ajuda.</p>
    </fieldset>
    <div id="conf" aria-live="polite"></div>
    <div id="dup" aria-live="polite"></div>
@@ -1173,6 +1164,9 @@ const timerTick=setInterval(()=>{
 let h=decodeURIComponent(location.hash.slice(1)).replace("mais","+");h=ANO_LEGADO[h]||h;if(Object.hasOwn(YEAR_INFO,h))cur=h;else if(/^\d{4}$/.test(h))cur=yKey(h);
 if(ALA&&KEYS.length&&!KEYS.includes(cur))cur=KEYS[0]; // ano sem meme da ala no link
 renderWallet();renderAll();scheduleApprovals();
+// na ala não há página de lista: a categoria escolhida no menu de outra página abre aqui mesmo, quando o acervo chega
+if(ALA&&/[?&](categoria|formato|ver)=/.test(location.search))document.addEventListener("ns:acervo",()=>{const q=new URLSearchParams(location.search),sl=q.get("categoria"),f=q.get("formato");
+  history.replaceState(null,"",location.pathname);pickCat(sl&&[...new Set(ALL.flatMap(catsDo))].find(c=>ehCategoria(c)&&slugCat(c)===sl)||"Todas",f==="video"||f==="imagem"?f:"")},{once:true});
 if(LISTA){addEventListener("popstate",lerLista);document.addEventListener("ns:acervo",lerLista)}
 if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h);history.replaceState(null,"",location.pathname)},300);
 // "Enviar meme" na página de uma personalidade ou programa da Memepédia: o formulário já abre com ela escolhida
@@ -1182,11 +1176,11 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemg"></script>
-<script src="personalidades.js?v=20261231zzzzzzemg"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemg"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemg"></script>
-<script src="busca.js?v=20261231zzzzzzemg"></script>
+<script src="ceu.js?v=20261231zzzzzzemh"></script>
+<script src="personalidades.js?v=20261231zzzzzzemh"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemh"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemh"></script>
+<script src="busca.js?v=20261231zzzzzzemh"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
 document.addEventListener("ns:tweets",()=>{if(cat!=="Todas")renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
@@ -1201,6 +1195,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemg"></script>
+<script src="/nav.js?v=20261231zzzzzzemh"></script>
 </body>
 </html>

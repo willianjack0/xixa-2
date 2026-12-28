@@ -119,7 +119,7 @@ const cartaDe = (r) => ({ id: r.carta_id, colecao_id: r.colecao_id, numero: r.nu
 /** Publicações do perfil, mais recentes primeiro: figurinhas que a pessoa compartilhou do álbum
  *  e memes que ela enviou e a moderação aprovou (envios.status = 'aprovado'). */
 export async function listarPublicacoes(pool, usuarioId, ehMeu) {
-  const [{ rows: figs }, { rows: envs }, { rows: cqs }, { rows: mms }] = await Promise.all([
+  const [{ rows: figs }, { rows: envs }, { rows: cqs }, { rows: mms }, { rows: tws }] = await Promise.all([
     pool.query(
       `SELECT p.id, p.legenda, p.criado_em, p.carta_id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id AS carta_meme, c.imagem AS carta_imagem
          FROM publicacoes p JOIN cartas c ON c.id = p.carta_id
@@ -139,6 +139,11 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
       `SELECT p.id, p.legenda, p.criado_em, m.id AS meme_id, m.titulo, m.ano, m.youtube_id, m.emoji, m.cuidado_tipo,
               (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
          FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado'
+        WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
+    // tweets do nãotwitter que a pessoa retweetou no perfil (só os que continuam publicados)
+    pool.query(
+      `SELECT p.id, p.legenda, p.criado_em, ${COLUNAS_PUB_TWEET}
+         FROM publicacoes_tweets p JOIN tweets t ON t.id = p.tweet_id AND t.status = 'publicado'
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
   ]);
   const l = [
@@ -146,7 +151,8 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
     ...envs.map((r) => ({ id: 'm' + r.id, tipo: 'meme', em: r.em, legenda: null, pode_apagar: false,
       meme: { id: r.meme_id || null, titulo: r.meme_titulo || r.titulo, ano: r.meme_ano || r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } })),
     ...cqs.filter((r) => CONQUISTA_POR_ID.has(r.conquista_id)).map((r) => pubConquista(r, ehMeu)),
-    ...mms.map((r) => pubMeme(r, ehMeu))
+    ...mms.map((r) => pubMeme(r, ehMeu)),
+    ...tws.map((r) => pubTweet(r, ehMeu))
   ];
   l.sort((a, b) => new Date(b.em) - new Date(a.em));
   return l.slice(0, LIMITE_PUBLICACOES);
@@ -157,6 +163,15 @@ const pubConquista = (r, ehMeu) => ({ id: 'c' + r.id, tipo: 'conquista', em: r.c
 
 const pubMeme = (r, ehMeu) => ({ id: 's' + r.id, tipo: 'meme', compartilhado: true, em: r.criado_em, legenda: r.legenda || null, pode_apagar: !!ehMeu,
   meme: { id: r.meme_id, titulo: r.titulo, ano: r.ano || null, youtube_id: r.cuidado_tipo ? null : r.youtube_id || null, imagem: r.cuidado_tipo ? null : r.meme_imagem || null, emoji: r.cuidado_tipo ? (r.cuidado_tipo === 'adulto' ? '🔞' : '⚠️') : r.emoji || null, adulto: r.cuidado_tipo === 'adulto' } });
+
+// foto do perfil no Twitter: a do tweet ou a de outro tweet do mesmo @ (como em routes/tweets.js)
+const COLUNAS_PUB_TWEET = `t.id::int AS tweet_id, t.usuario, t.nome, t.texto, to_char(t.data, 'YYYY-MM-DD') AS data, t.precisao, t.citado, t.imagem, t.so_print, t.apagado, t.nao_oficial,
+  coalesce(t.foto, (SELECT o.foto FROM tweets o WHERE lower(o.usuario) = lower(t.usuario) AND o.foto IS NOT NULL AND o.status = 'publicado' ORDER BY o.id DESC LIMIT 1)) AS foto,
+  (t.adulto OR EXISTS (SELECT 1 FROM memes m WHERE m.id = ANY(t.memes) AND m.cuidado_tipo = 'adulto')) AS adulto`;
+// +18: vai sem o texto e sem a imagem; o aviso fica na página do tweet
+const pubTweet = (r, ehMeu) => ({ id: 't' + r.id, tipo: 'tweet', em: r.criado_em, legenda: r.legenda || null, pode_apagar: !!ehMeu,
+  tweet: { id: r.tweet_id, usuario: r.usuario, nome: r.nome, data: r.data, precisao: r.precisao, foto: r.foto || null, so_print: r.so_print, apagado: r.apagado, nao_oficial: r.nao_oficial, adulto: r.adulto,
+    texto: r.adulto ? '' : r.texto, citado: r.adulto ? null : r.citado || null, imagem: r.adulto ? null : r.imagem || null } });
 
 /** Legenda opcional: mesma limpeza do recado, 1 a 140 caracteres; vazia = sem legenda. */
 function limparLegenda(v) {
@@ -216,11 +231,24 @@ export async function publicarMeme(pool, usuario, memeId, legenda) {
   return pubMeme({ ...m, ...r, meme_id: m.id }, true);
 }
 
-/** Apaga publicação (figurinha "f…", conquista "c…" ou meme compartilhado "s…"): só o dono. Qualquer outro caso = 404. */
+/** Retweetar no próprio perfil um tweet do nãotwitter. Só tweet publicado; retweetar de novo sobe a publicação. */
+export async function publicarTweet(pool, usuario, tweetId, legenda) {
+  if (!Number.isSafeInteger(tweetId) || tweetId < 1) throw new ErroNegocio(422, 'tweet inválido');
+  const leg = limparLegenda(legenda);
+  const { rows: [t] } = await pool.query(`SELECT ${COLUNAS_PUB_TWEET} FROM tweets t WHERE t.id = $1 AND t.status = 'publicado'`, [tweetId]);
+  if (!t) throw new ErroNegocio(422, 'este tweet não está no museu');
+  const { rows: [r] } = await pool.query(
+    `INSERT INTO publicacoes_tweets (usuario_id, tweet_id, legenda) VALUES ($1, $2, $3)
+     ON CONFLICT (usuario_id, tweet_id) DO UPDATE SET criado_em = now(), legenda = EXCLUDED.legenda
+     RETURNING id, legenda, criado_em`, [usuario.id, tweetId, leg]);
+  return pubTweet({ ...t, ...r }, true);
+}
+
+/** Apaga publicação (figurinha "f…", conquista "c…", meme compartilhado "s…" ou tweet "t…"): só o dono. Qualquer outro caso = 404. */
 export async function apagarPublicacao(pool, id, usuario) {
-  const m = /^([fcs]?)([0-9]{1,18})$/.exec(String(id));
+  const m = /^([fcst]?)([0-9]{1,18})$/.exec(String(id));
   if (!m) throw new ErroNegocio(404, 'publicação não encontrada');
-  const tabela = m[1] === 'c' ? 'publicacoes_conquistas' : m[1] === 's' ? 'publicacoes_memes' : 'publicacoes';
+  const tabela = m[1] === 'c' ? 'publicacoes_conquistas' : m[1] === 's' ? 'publicacoes_memes' : m[1] === 't' ? 'publicacoes_tweets' : 'publicacoes';
   const { rowCount } = await pool.query(`DELETE FROM ${tabela} WHERE id = $1 AND usuario_id = $2`, [m[2], usuario.id]);
   if (!rowCount) throw new ErroNegocio(404, 'publicação não encontrada');
   return { ok: true };

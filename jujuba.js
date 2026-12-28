@@ -20,7 +20,7 @@ function ocupados(){
       if(n.nodeType!==1||n.matches(ENFEITE))continue;
       const s=getComputedStyle(n);if(s.display==="none"||s.position==="fixed")continue;
       const visto=s.visibility!=="hidden";
-      if(visto&&(MIDIA.test(n.tagName)||s.cursor==="pointer"||n.hasAttribute("onclick")||n.hasAttribute("tabindex")||n.isContentEditable)){for(const r of n.getClientRects())por(r,c,4);if(s.position!=="static"||n.tagName!=="A")continue}
+      if(visto&&(MIDIA.test(n.tagName)||s.cursor==="pointer"||n.hasAttribute("onclick")||n.hasAttribute("tabindex")||n.isContentEditable)){for(const r of n.getClientRects())por(r,c,4)} // desce nos filhos: o "N memes" do ano sai para fora do botão
       const r=n.getBoundingClientRect();
       // desenho de fundo também conta (papiro, selo…), menos o que cobre a página toda
       if(visto&&s.backgroundImage.includes("url(")&&!(r.width>W*.9&&r.height>innerHeight*.6))por(r,c,2);

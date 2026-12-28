@@ -622,7 +622,6 @@ body:has(main .facts) .nsft2{margin-top:22px}
 :root[data-theme="dark"] #tl[data-dec="2010"] .imv{background:#3a3b3c;color:#e4e6eb;border-color:#3e4042}
 :root[data-theme="dark"] #tl[data-dec="2010"] .imv .tg{background:#2d88ff!important}
 /* formato: "Todas" no menu ganha as subopções só vídeos / só imagens; a lista ganha o seletor de formato */
-.pop button.pop-sub{padding-left:34px;font-size:13px;color:var(--mut-strong)}.pop button.pop-sub .ico{width:15px;height:15px;opacity:.85}
 .fmt-seg{display:inline-flex;gap:4px;padding:4px;margin:-6px 0 16px;border-radius:14px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
 .fmt-seg[hidden]{display:none}
 .fmt-seg button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:0;background:none;color:var(--mut-strong);font:700 12.5px Inter,sans-serif;cursor:pointer}

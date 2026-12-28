@@ -194,7 +194,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       const desc = [dicaEl ? id + "-d" : null, id + "-e"].filter(Boolean).join(" ");
       const v0 = valores[c.n];
       if (c.t === "area") { entrada = h("textarea", { id, maxLength: c.max, value: norm(v0), "aria-describedby": desc, rows: c.rows || 5 }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
-      else if (c.t === "sel") { entrada = h("select", { id, value: norm(v0), "aria-describedby": desc }, (c.ops || []).map((o) => { const [v, r] = Array.isArray(o) ? o : [o, o]; return h("option", { value: v }, r); })); ler = () => entrada.value; }
+      else if (c.t === "sel") { entrada = h("select", { id, value: norm(v0), "aria-describedby": desc, "data-cf18": c.n === "cuidado_tipo" || c.n === "adulto" ? "" : null }, (c.ops || []).map((o) => { const [v, r] = Array.isArray(o) ? o : [o, o]; return h("option", { value: v }, r); })); ler = () => entrada.value; }
       else if (c.t === "num") { entrada = h("input", { id, type: "number", inputmode: "numeric", value: norm(v0), "aria-describedby": desc }); ler = () => (entrada.value.trim() === "" ? (c.nulo ? null : undefined) : Number(entrada.value)); }
       else if (c.t === "data") { entrada = h("input", { id, type: "date", value: norm(v0), "aria-describedby": desc }); ler = () => entrada.value || null; }
       else if (c.t === "diames") { const ed = campoDiaMes(norm(v0), id, desc, () => refs[c.ano || "ano"] && refs[c.ano || "ano"].entrada); entrada = ed.el; ler = ed.ler; }
@@ -1757,7 +1757,7 @@ function camposMeme(criando, tipo) {
     { n: "versao_tipo", r: "Tipo de versão", t: "sel", ops: TIPOS_VERSAO },
     { n: "_s4", t: "secao", r: "4. Selo de cuidado" },
     { n: "cuidado_tipo", r: "Conteúdo preconceituoso ou sensível?", t: "sel", ops: TEMAS_CUIDADO,
-      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia, etarismo, se fala de suicídio ou se é +18. No site ele fica borrado até a pessoa escolher ver." },
+      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia, etarismo, se fala de suicídio ou se é +18 (nudez, sexo, drogas ou violência forte; palavrão não conta). No site ele fica borrado até a pessoa escolher ver." },
     { n: "cuidado_nota", r: "Por que este meme tem o selo (opcional)", t: "area", nulo: true, max: 600,
       dica: "Uma ou duas frases sobre este meme. Ex.: \"A piada do vídeo é sobre a cor da pele de uma pessoa negra.\"" },
     { n: "_s5", t: "secao", r: "5. Acervo", dica: "Como o meme aparece no site." },

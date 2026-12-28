@@ -50,15 +50,32 @@ let busca = (...a) => globalThis.fetch(...a);
 export function usarBuscaTweet(f) { busca = f; cache.clear(); }
 const cache = new Map(); // post_id -> { ate, r }
 
+const CURTO = /\s*https:\/\/t\.co\/([A-Za-z0-9]{1,20})\s*$/;
+const CABECALHOS = { accept: 'application/json', 'user-agent': 'naosalvo (+https://naosalvo.fishlab.com.br)' };
+const pedirOembed = (link) => busca(`https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=${encodeURIComponent(`https://twitter.com/${link.usuario}/status/${link.post_id}`)}`, { headers: CABECALHOS, signal: AbortSignal.timeout(7000) });
+/** Tweet que comenta outro: o X só manda o link curto do outro no fim do texto. Descobre para onde ele aponta (sem seguir) e busca o tweet citado.
+ *  Devolve o que muda nos dados: { texto, citado } ou { texto, citado_faltou: '@' } quando o X não libera o citado. Link de outra coisa: nada muda. */
+async function acharCitado(d, link) {
+  const m = CURTO.exec(d.texto); if (!m) return {};
+  try {
+    const r = await busca('https://t.co/' + m[1], { method: 'HEAD', redirect: 'manual', headers: { 'user-agent': CABECALHOS['user-agent'] }, signal: AbortSignal.timeout(5000) });
+    const alvo = lerLink(r.headers && r.headers.get('location')); if (!alvo || alvo.post_id === link.post_id) return {};
+    const texto = d.texto.slice(0, m.index).trim() || d.texto; let c = null;
+    try { const x = await pedirOembed(alvo); c = x.ok ? lerOembed(await x.json(), alvo.post_id) : null; } catch { /* fica para a pessoa escrever */ }
+    if (!c) return { texto, citado_faltou: alvo.usuario };
+    const doCitado = c.texto.replace(CURTO, '').trim() || c.texto;
+    return doCitado ? { texto, citado: { nome: c.nome, usuario: c.usuario, texto: doCitado } } : { texto, citado_faltou: c.usuario };
+  } catch { return {}; }
+}
+
 /** Pergunta ao X. { achou: true, ...dados } | { achou: false, motivo: 'nao_existe' | 'fora_do_ar' }. Nunca lança. */
 export async function consultarX(link) {
   const c = cache.get(link.post_id); if (c && c.ate > Date.now()) return c.r;
   let r = { achou: false, motivo: 'fora_do_ar' };
   try {
-    const resp = await busca(`https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=${encodeURIComponent(`https://twitter.com/${link.usuario}/status/${link.post_id}`)}`,
-      { headers: { accept: 'application/json', 'user-agent': 'naosalvo (+https://naosalvo.fishlab.com.br)' }, signal: AbortSignal.timeout(7000) });
+    const resp = await pedirOembed(link);
     if (resp.status === 404 || resp.status === 403) r = { achou: false, motivo: 'nao_existe' };
-    else if (resp.ok) { const d = lerOembed(await resp.json(), link.post_id); if (d) r = { achou: true, ...d }; }
+    else if (resp.ok) { const d = lerOembed(await resp.json(), link.post_id); if (d) r = { achou: true, ...d, ...await acharCitado(d, link) }; }
   } catch { /* sem rede, demorou ou veio outra coisa: preenche à mão */ }
   cache.set(link.post_id, { ate: Date.now() + (r.achou ? 3600e3 : r.motivo === 'nao_existe' ? 300e3 : 20e3), r });
   if (cache.size > 1000) cache.delete(cache.keys().next().value);

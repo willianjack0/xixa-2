@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemg"></script>
-<script src="gate.js?v=20261231zzzzzzemg"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
+<script src="erros-site.js?v=20261231zzzzzzemh"></script>
+<script src="gate.js?v=20261231zzzzzzemh"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemh"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -35,14 +35,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="perfil.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzzzzemh">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="perfil-tweet.css?v=20261231zzzzzzemh">
 </head>
 <body>
 <main class="pf-wrap">
@@ -80,20 +82,23 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzzzzzemg"></script>
-<script src="patentes.js?v=20261231zzzzzzemg"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
-<script src="conquistas.js?v=20261231zzzzzzemg"></script>
-<script src="data.js?v=20261231zzzzzzemg"></script>
-<script src="player.js?v=20261231zzzzzzemg"></script>
-<script src="viewer.js?v=20261231zzzzzzemg"></script>
-<script src="alertas.js?v=20261231zzzzzzemg"></script>
-<script src="trocas.js?v=20261231zzzzzzemg"></script>
-<script src="perfil-classicos.js?v=20261231zzzzzzemg"></script>
+<script src="common.js?v=20261231zzzzzzemh"></script>
+<script src="patentes.js?v=20261231zzzzzzemh"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemh"></script>
+<script src="conquistas.js?v=20261231zzzzzzemh"></script>
+<script src="data.js?v=20261231zzzzzzemh"></script>
+<script src="player.js?v=20261231zzzzzzemh"></script>
+<script src="viewer.js?v=20261231zzzzzzemh"></script>
+<script src="alertas.js?v=20261231zzzzzzemh"></script>
+<script src="trocas.js?v=20261231zzzzzzemh"></script>
+<script src="perfil-classicos.js?v=20261231zzzzzzemh"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
 
+</script>
+<script src="tweets-dados.js?v=20261231zzzzzzemh"></script>
+<script>
 // ---- visuais do perfil: nomes e textos de cada rede (a interação é sempre um recado; o nome muda) ----
 const LAYOUTS={
   homepage:{nome:"Home page anos 90",dica:"livro de visitas",cor:"linear-gradient(90deg,#008080,#ff00ff,#ffff00)",recados:"Livro de visitas",acao:"Assinar!!!",ph:()=>"Assine meu livro de visitas!!!",vazio:"Ninguém assinou ainda. Seja o primeiro!!!",ok:"Livro de visitas assinado!"},
@@ -402,12 +407,24 @@ const RODPUB={orkut:"comentários (0)",fotolog:"0 comentários · livro de visit
 function postHTML(x,lay){
   const ap=esc(P.perfil.apelido),q=esc(quando(x.em)),fig=x.tipo==="figurinha",c=fig?x.carta:null,m=x.meme||{};
   if(x.tipo==="conquista")return postConquistaHTML(x,lay,ap,q);
+  if(x.tipo==="tweet")return postTweetHTML(x,lay,ap,q);
   // meme enviado e aprovado: aparece como uma publicação normal da pessoa (o meme dela), não como aviso de aprovação
   const txt=x.legenda?esc(x.legenda):fig?`Consegui a figurinha <b>${esc(c.nome)}</b> (${esc(c.raridade)}) no álbum!`:x.compartilhado?`Olha esse meme: <b>${esc(m.titulo||"Meme")}</b>${m.ano?` (${esc(m.ano)})`:""}`:`${esc(m.titulo||"Meme")}${m.ano?` (${esc(m.ano)})`:""}`;
   const mid=fig?`<div class="pmid">${carta(c)}</div>`:`<${m.id?`a href="/meme/${encodeURIComponent(m.id)}"`:"div"} class="pmid pmeme">${midia(m)||`<span class="em" aria-hidden="true">${esc(m.emoji||"🎬")}</span>`}<span><b>${esc(m.titulo||"Meme")}</b>${m.id?"<small>Assistir</small>":""}</span></${m.id?"a":"div"}>`;
   return `<article class="pf-post"><header class="ph">${gato(P.perfil.avatar_gato,P.perfil.apelido,"pf-mini")}<div><b>${ap}</b>${lay==="twitter"?` <span class="ar">@${ap}</span>`:""}<time datetime="${esc(x.em)}">${q}</time></div>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</header>
    <p class="ptx">${txt}</p>${mid}<footer class="prod" aria-hidden="true">${esc(RODPUB[lay]||RODPUB_NOVAS[lay]||"")}</footer></article>`;
 }
+// tweet que a pessoa retweetou no perfil: o cartão muda de cara conforme a rede (perfil-tweet.css).
+// Cada rede: [frase quando não há legenda, o que vai escrito na faixa do cartão, o convite para abrir]
+const RT_REDE={homepage:["» Olha o que eu achei na Internet!!! «","tweet.htm","CLIQUE AQUI!!!"],icq:["mandou um tweet","Mensagem recebida","Ler mensagem"],orkut:["compartilhou um tweet","tweet","ver tweet"],fotolog:["tweet do dia","twitter","ver o tweet"],
+  msn:["Olha esse tweet","Tweet compartilhado","Abrir"],twitter:["","","Ver tweet"],facebook:["compartilhou um link.","Twitter","Ver no nãotwitter"],ask:["compartilhou um tweet","Tweet","Ver tweet"],vine:["revinou um tweet","tweet em loop","Ver tweet"],
+  instagram:["#tweet #tbt","","Ver tweet"],batepapo:["fala para TODOS: olhem esse tweet","mensagem","abrir"],winamp:["adicionou à playlist","TWEET.MP3","PLAY"],kazaa:["compartilhou um arquivo","tweet_original.txt","Abrir arquivo"],flogao:["tweet do dia!!!","twitter","ver o tweet"],
+  myspace:["postou um boletim","Boletim","Ver tweet"],blog:["Direto do Twitter:","","Leia no original"],tumblr:["","","Fonte"],pinterest:["pinou um tweet","","Ver tweet"]};
+function postTweetHTML(x,lay,ap,q){const t=x.tweet||{},[frase,faixa,abrir]=RT_REDE[lay]||RT_REDE.orkut,ci=t.citado;
+  const fala=t.adulto?"Conteúdo +18. Abra o tweet para ver o aviso.":t.texto&&!t.so_print?Tweets.texto(t):t.so_print?"Uma conversa inteira, em print. Abra para ler.":"Tweet com imagem";
+  return `<article class="pf-post pf-rt"><header class="ph">${gato(P.perfil.avatar_gato,P.perfil.apelido,"pf-mini")}<div><b>${ap}</b>${lay==="twitter"?` <span class="ar">@${ap}</span> <span class="rt-por"><i aria-hidden="true">⟲</i> retweetou</span>`:""}<time datetime="${esc(x.em)}">${q}</time></div>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</header>
+   ${x.legenda||frase?`<p class="ptx">${x.legenda?esc(x.legenda):esc(frase)}</p>`:""}<a class="ptw ptw-${lay}" href="/tweet/${esc(t.id)}" aria-label="Tweet de @${esc(t.usuario)}">${faixa?`<span class="ptw-f">${esc(faixa)}</span>`:""}<span class="ptw-c"><span class="ptw-q">${Tweets.foto(t)}<span><b>${esc(t.nome)}</b><small>@${esc(t.usuario)}</small></span>${Tweets.POMBA}</span>
+    <span class="ptw-t">${fala}</span>${ci&&ci.texto?`<span class="ptw-ci"><b>@${esc(ci.usuario)}</b> ${esc(ci.texto)}</span>`:""}${t.imagem?`<img class="ptw-im" src="/${esc(t.imagem)}" alt="Imagem do tweet" loading="lazy" decoding="async" onerror="this.remove()">`:""}<span class="ptw-d"><span>${esc(Tweets.quando(t))}${t.apagado?" · apagado":""}${t.nao_oficial?" · perfil não oficial":""}</span><u>${esc(abrir)}</u></span></span></a><footer class="prod" aria-hidden="true">${esc(RODPUB[lay]||(lay==="blog"?"Marcadores: tweets · 0 comentários":RODPUB_NOVAS[lay])||"")}</footer></article>`}
 // conquista que a pessoa compartilhou no perfil (pelo detalhe da conquista): o emblema, o nome e a legenda dela
 const RAR_CQ={comum:"Comum",rara:"Rara",epica:"Épica",lendaria:"Lendária",mitica:"Mítica"};
 function postConquistaHTML(x,lay,ap,q){const k=x.conquista||{},r=RAR_CQ[k.raridade]?k.raridade:"comum";
@@ -423,10 +440,12 @@ const TIT_FOTOS={homepage:"Minhas fotos",icq:"Fotos enviadas",orkut:"fotos",foto
   batepapo:"Fotos na sala",winamp:"Capas de álbum",kazaa:"Imagens compartilhadas",flogao:"fotos postadas",myspace:"Fotos",blog:"Fotos",tumblr:"Fotos",pinterest:"Pins"};
 const TIT_POSTS={homepage:"Novidades!!!",icq:"Mensagens enviadas",orkut:"vídeos",fotolog:"vídeos",msn:"Compartilhados",twitter:"Tweets",facebook:"Publicações",ask:"Vídeos",vine:"Vines",instagram:"Vídeos",
   batepapo:"Vídeos na sala",winamp:"Faixas adicionadas",kazaa:"Vídeos compartilhados",flogao:"vídeos",myspace:"Blog",blog:"Postagens",tumblr:"Posts",pinterest:"Pins de vídeo"};
+// com um tweet no meio, "vídeos" não serve de título
+const TIT_MISTO={orkut:"compartilhados",fotolog:"compartilhados",ask:"Compartilhados",vine:"Posts",instagram:"Compartilhados",batepapo:"Compartilhados na sala",winamp:"Adicionados",kazaa:"Compartilhados",flogao:"compartilhados",pinterest:"Pins"};
 const pubsDe=tipo=>PUBS().filter(x=>tipo==="figurinha"?x.tipo==="figurinha":x.tipo!=="figurinha");
 function postsHTML(lay,tipo){
-  const fotos=tipo==="figurinha",l=pubsDe(fotos?"figurinha":"meme"),eu=P.perfil.eh_meu,tit=(fotos?TIT_FOTOS:TIT_POSTS)[lay]||(fotos?"Fotos":"Publicações");
-  if(!l.length)return eu?`<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)}</h2><p class="pf-vazio">${fotos?`Compartilhe uma figurinha no <a href="album.html">álbum</a> e ela aparece aqui.`:`Quando um meme que você enviou entrar no acervo, ele aparece aqui como uma publicação sua. Os memes e as conquistas que você compartilhar no perfil também.`}</p></div>`:"";
+  const fotos=tipo==="figurinha",l=pubsDe(fotos?"figurinha":"meme"),eu=P.perfil.eh_meu,tit=(fotos?TIT_FOTOS:l.some(x=>x.tipo==="tweet")&&TIT_MISTO[lay]?TIT_MISTO:TIT_POSTS)[lay]||(fotos?"Fotos":"Publicações");
+  if(!l.length)return eu?`<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)}</h2><p class="pf-vazio">${fotos?`Compartilhe uma figurinha no <a href="album.html">álbum</a> e ela aparece aqui.`:`Quando um meme que você enviou entrar no acervo, ele aparece aqui como uma publicação sua. Os memes, os tweets e as conquistas que você compartilhar no perfil também.`}</p></div>`:"";
   return `<div class="pf-box pf-posts"><h2 class="pf-h">${esc(tit)} (${l.length})</h2><div class="pf-feed">${l.map(x=>postHTML(x,lay)).join("")}</div></div>`;
 }
 // coleções como "destaques" redondos (Instagram, TikTok etc.)
@@ -706,7 +725,7 @@ function contaLgpd(){
 }
 
 // vindo do sininho ("deixou um recado no seu perfil"): rola até os recados
-function irParaRecados(){setTimeout(()=>{const r=document.querySelector('#pf [data-parte="recados"]');if(r)irParaParte(r.id)},350)}
+function irParaRecados(k="recados"){setTimeout(()=>{const r=document.querySelector(`#pf [data-parte="${k}"]`);if(r)irParaParte(r.id)},350)}
 // endereço completo do perfil (funciona em qualquer pasta do site)
 const urlPerfil=ap=>new URL(linkPerfil(ap),location.href).href;
 // imagem do perfil para o Discord (compartilhar.js): no visual da rede escolhida, com gatinho, patente, números,
@@ -829,12 +848,12 @@ function avisarPrevia(){try{if(parent!==window)parent.postMessage({tipo:"previa-
 if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.tipo!=="previa"||!P||!LAYOUTS[e.data.layout])return;
   P.perfil.layout=e.data.layout;montar();scrollTo(0,0);avisarPrevia()});
 (async()=>{
-  if(pedido){if(!/^[A-Za-z0-9_.\-]{3,20}$/.test(pedido))return estado("Perfil não encontrado","Esse nome não existe por aqui.","");await carregar(pedido);abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados();return}
+  if(pedido){if(!/^[A-Za-z0-9_.\-]{3,20}$/.test(pedido))return estado("Perfil não encontrado","Esse nome não existe por aqui.","");await carregar(pedido);abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados();if(location.hash==="#publicacoes")irParaRecados("posts");return}
   // sem ?u= : o próprio perfil
   try{const eu=await Api.eu({silencioso:true});if(eu&&eu.usuario){history.replaceState(null,"","perfil.html?u="+encodeURIComponent(eu.usuario.apelido)+location.hash);await carregar(eu.usuario.apelido);if(location.hash==="#editar"&&P&&P.perfil.eh_meu)abrirEdicao();abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados()}}
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzzzzzemg"></script>
+<script src="/nav.js?v=20261231zzzzzzemh"></script>
 </body>
 </html>

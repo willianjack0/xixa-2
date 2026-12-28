@@ -196,6 +196,10 @@ test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal r
   const s = n * 100; assert.strictEqual(tot, `tempo total: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, "soma dos vídeos do ano");
   await page.evaluate(() => ir("2006"));
   await page.waitForFunction(() => /Canal /.test(document.querySelector(".ii-ork .ii-de").textContent));
+  // Orkut: o canal que publicou vale mais que quem mandou o meme; sem resposta do YouTube, o autor cadastrado
+  const ork = await page.evaluate(() => { const d = document.createElement("div"), H = { esc: escapeHtml, data: () => "2006", th: () => "", ab: () => "" }, c = { H, L: [], k: "2006" }, nome = (m) => { d.innerHTML = LTI.item.ork({ id: "x", t: "X", y: 2006, tipo: "video", ...m }, 0, c); return d.querySelector(".ii-de b").textContent; };
+    LTI.yt.AAAAAAAAAAA = { canal: "Canal do vídeo", foto: null }; return [nome({ yt: "AAAAAAAAAAA", env: "Quem mandou", by: "Autor" }), nome({ yt: "BBBBBBBBBBB", env: "Quem mandou", by: "Autor" }), nome({ yt: "BBBBBBBBBBB", env: "Quem mandou" })]; });
+  assert.deepStrictEqual(ork.slice(0, 2), ["Canal do vídeo", "Autor"]); assert.notStrictEqual(ork[2], "Quem mandou");
   await page.evaluate(() => ir("2007"));
   assert.match(await page.textContent(".lt-deco"), /Cid acabou de entrar/);
   await page.evaluate(() => ir("2012"));

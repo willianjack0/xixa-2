@@ -1,0 +1,50 @@
+/* tweet retweetado no perfil: um cartão só, com a cara de cada rede (perfil.html, postTweetHTML) */
+.pf .ptw{--f:#fff;--t:#222;--s:#4d5a63;--l:#0a6385;--b:#c9dbe4;--ff:#ddeef6;--ft:#24424f;display:block;max-width:520px;box-sizing:border-box;margin:2px 0 0;overflow:hidden;border:1px solid var(--b);border-radius:8px;background:var(--f);color:var(--t);text-decoration:none;text-align:left;font-family:inherit}
+.pf .ptw:is(:hover,:focus-visible) u{text-decoration-thickness:2px}.pf .ptw:focus-visible{outline:3px solid #0a6a9a;outline-offset:2px}
+.ptw-f{display:block;padding:6px 12px;background:var(--ff);color:var(--ft);font-size:12.5px;font-weight:700;line-height:1.35}
+.ptw-c{display:flex;flex-direction:column;gap:9px;padding:12px}
+.ptw-d{color:var(--s);font-size:12.5px}
+.ptw .ptw-q{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.25}.ptw-q>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.ptw-q b{display:block;font-weight:700}.ptw-q small{display:block;font-size:12.5px;color:var(--s)}.ptw-q .tw-av{width:42px;height:42px}.ptw-q .tw-pb{width:27px;height:23px}
+.ptw-t{font-size:16px;line-height:1.45;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}.ptw .tw-l{color:var(--l)}
+.ptw-ci{display:block;padding:8px 10px;border:1px solid var(--b);border-radius:6px;font-size:13.5px;line-height:1.4;overflow-wrap:break-word}
+.ptw-im{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:6px}
+.ptw-d{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.ptw-d u{color:var(--l);font-weight:700;text-underline-offset:2px}
+
+/* Twitter de 2009: sem caixa dentro de caixa, o tweet é a própria linha, com quem retweetou em cima */
+.pf .ptw-twitter{--b:transparent;--s:#5a5a5a;max-width:none;border:0;border-radius:0;background:none}.ptw-twitter .ptw-c{padding:4px 0 2px 58px;position:relative}.ptw-twitter .ptw-q{gap:0}.ptw-twitter .tw-av{position:absolute;left:0;top:4px;width:48px;height:48px;border-radius:4px}.ptw-twitter .ptw-q b,.ptw-twitter .ptw-q small{display:inline}.ptw-twitter .ptw-q b{color:var(--l);margin-right:6px}.ptw-twitter .ptw-t{font-size:17px}.ptw-twitter .ptw-ci{border-color:#cfe3ea}.ptw-twitter .ptw-d{font-family:Georgia,serif;font-style:italic}
+.pf-rt .rt-por{font-size:13px;color:#4e6b1f}.pf-rt .rt-por i{font-style:normal;font-weight:700}
+/* Facebook antigo: anexo com a barra cinza do lado, como os links do mural */
+.pf .ptw-facebook{--s:#5b5b5b;--l:#3b5998;--b:#dfe3ee;--f:#f7f8fb;--ff:#edeff4;--ft:#3b5998;border-width:1px 1px 1px 4px;border-left-color:#c3cbdf;border-radius:0}
+/* Orkut: azulzinho, cantos leves e link azul-marinho */
+.pf .ptw-orkut{--f:#f4f8fe;--b:#bfd0ea;--ff:#d4e1f4;--ft:#2a4a7b;--l:#1f4fa3;--s:#4c5a70;border-radius:5px}
+/* home page dos anos 90: tabela em alto-relevo, amarelo no azul e Comic Sans */
+.pf .ptw-homepage{--f:#000080;--t:#ffff66;--s:#c8ffff;--l:#7fffff;--b:#c0c0c0;--ff:#ff00c8;--ft:#000;border:4px ridge #c0c0c0;border-radius:0;font-family:"Comic Sans MS","Comic Sans",cursive}.ptw-homepage .ptw-f{text-align:center;letter-spacing:.08em}.ptw-homepage .ptw-t{text-align:center;font-size:18px}.ptw-homepage .ptw-d u{color:#ffff66;animation:ptw-pisca 1.2s steps(2,jump-none) infinite}
+@keyframes ptw-pisca{to{color:#ff9dee}}@media(prefers-reduced-motion:reduce){.ptw-homepage .ptw-d u{animation:none}}
+/* ICQ: janela do Windows com barra azul */
+.pf .ptw-icq{--f:#fff;--b:#7f9db9;--ff:linear-gradient(90deg,#0a246a,#3a6ea5);--ft:#fff;--l:#0a3fa8;border:2px outset #dfdfdf;border-radius:0}.ptw-icq .ptw-c{background:#fff}.ptw-icq .ptw-t{padding:8px;border:2px inset #dfdfdf;background:#fffff0}
+/* MSN: janela azul arredondada, fala no estilo da conversa */
+.pf .ptw-msn{--f:#fff;--b:#9cc3ea;--ff:linear-gradient(#e3f0fd,#bcdaf7);--ft:#173f6b;--l:#0f5cad;border-radius:9px 9px 4px 4px;font-family:"Segoe UI",Tahoma,sans-serif}.ptw-msn .ptw-t{padding-left:12px;border-left:3px solid #6fb43f;color:#143a66}
+/* bate-papo: linha de sala, sem firula */
+.pf .ptw-batepapo{--f:#fffbe6;--b:#e2cf82;--ff:#1d3c78;--ft:#fff;--l:#1d3c78;border-radius:0}.ptw-batepapo .ptw-t::before{content:"» ";color:#a3122b;font-weight:700}
+/* Winamp: visor verde sobre preto */
+.pf .ptw-winamp{--f:#000;--t:#00e600;--s:#a9b4a9;--l:#ffd34d;--b:#555;--ff:linear-gradient(90deg,#23233a,#4a4a6a,#23233a);--ft:#f2f2ff;border:2px solid;border-color:#5a5a6e #15151d #15151d #5a5a6e;border-radius:0}.ptw-winamp .ptw-t{font-family:"Courier New",monospace;font-weight:700}.ptw-winamp .ptw-c::after{content:"";height:5px;background:linear-gradient(90deg,#00e600 38%,#26331f 0)}
+/* Kazaa: arquivo da pasta compartilhada, com a barrinha cheia */
+.pf .ptw-kazaa{--f:#fff;--b:#8aa9d6;--ff:#dce8f8;--ft:#123a7a;--l:#0a45b0;border-radius:3px}.ptw-kazaa .ptw-f::before{content:"📄 "}.ptw-kazaa .ptw-c::after{content:"";height:8px;border:1px solid #7f9d6a;background:repeating-linear-gradient(90deg,#4caf2a 0 8px,#d8f0cf 8px 10px)}
+/* Fotolog e Flogão: a foto do dia, com moldura branca de papel */
+.pf :is(.ptw-fotolog,.ptw-flogao){--b:#d5d5d5;--ff:#262626;--ft:#c6ef8f;--l:#456f12;border-radius:0;border-width:1px;box-shadow:0 0 0 6px #fff,0 2px 7px 5px #0002;margin:8px}.ptw-fotolog .ptw-t,.ptw-flogao .ptw-t{text-align:center;font-size:18px;padding:12px 4px}
+.pf .ptw-flogao{--ff:linear-gradient(90deg,#c9105f,#b34700);--ft:#fff;--l:#b01055;--f:#fffdf5}
+/* MySpace: caixa laranja e azul */
+.pf .ptw-myspace{--b:#6699cc;--ff:#6699cc;--ft:#04152e;--l:#003399;border-width:2px;border-radius:0}.ptw-myspace .ptw-d{margin:0 -12px -12px;padding:7px 12px;background:#ffcc99;color:#4a2a08}
+/* blog: citação no meio do post */
+.pf .ptw-blog{--f:#fdf6ec;--b:#eadbc4;--l:#a34700;border-width:0 0 0 4px;border-left-color:#f57d00;border-radius:0}.ptw-blog .ptw-t{font:italic 18px/1.5 Georgia,serif}
+/* Tumblr: post de citação, letra grande e a fonte embaixo */
+.pf .ptw-tumblr{--b:transparent;--l:#2c6a94;max-width:none;border:0;background:none}.ptw-tumblr .ptw-c{padding:4px 0;flex-direction:column}.ptw-tumblr .ptw-t{order:-1;font:22px/1.35 Georgia,serif;color:#333}.ptw-tumblr .ptw-t::before{content:"“";color:#7d8b98;font-size:30px;line-height:0;margin-right:3px}.ptw-tumblr .ptw-q::before{content:"—";color:var(--s)}
+/* Instagram antigo: a "foto" quadrada com o texto por cima do degradê */
+.pf .ptw-instagram{--t:#fff;--s:#fff;--l:#fff;--b:transparent;max-width:420px;border:0;border-radius:0;background:linear-gradient(145deg,#4a3390,#a3245f 58%,#a34a08)}.ptw-instagram .ptw-c{min-height:min(420px,76vw);box-sizing:border-box;padding:18px}.ptw-instagram .ptw-t{margin:auto 0;text-align:center;font-size:21px;font-weight:700}.ptw-instagram .ptw-ci{border-color:#ffffff80}
+/* Vine: cartão com a barra verde do loop */
+.pf .ptw-vine{--b:#cfe9df;--ff:#00704f;--ft:#fff;--l:#00704f;border-radius:6px}.ptw-vine .ptw-f::before{content:"↻ "}.ptw-vine .ptw-t{font-size:18px}.ptw-vine .ptw-c::after{content:"";height:4px;margin:0 -12px -12px;background:linear-gradient(90deg,#00b488 62%,#dcefe8 0)}
+/* Ask.fm: a pergunta em cima, o tweet como resposta */
+.pf .ptw-ask{--b:#d5dee3;--f:#f7fafb;--ff:#b8242c;--ft:#fff;--l:#0d5f7e;border-radius:6px}.pf-ask .pf-rt .ptx{font-weight:700}
+/* Pinterest: pin branco, cantos redondos e o alfinete */
+.pf .ptw-pinterest{--b:#e1dddd;--l:#b3161d;max-width:320px;border-radius:8px;box-shadow:0 1px 3px #0003;background:#fff}.ptw-pinterest .ptw-c{flex-direction:column}.ptw-pinterest .ptw-t{order:-1;margin:-12px -12px 2px;padding:26px 18px;background:#e3f6fb;color:#0b2a3a;font:700 19px/1.35 Georgia,serif}.ptw-pinterest .ptw-im{order:-2;border-radius:0;margin:-12px -12px 0;width:calc(100% + 24px);max-width:none}.ptw-pinterest .ptw-im+.ptw-d{margin-top:0}
+@media(max-width:480px){.ptw-twitter .ptw-c{padding-left:54px}.ptw-twitter .tw-av{width:44px;height:44px}.ptw-twitter .ptw-t{font-size:16px}}

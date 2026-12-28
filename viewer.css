@@ -392,6 +392,7 @@ body.vw-open{overflow:hidden}
 .cmt .ci .cmt-t{flex:1;min-width:0}
 /* excluir: discreto (herda a cor da rede), mas com alvo de 44px sem esticar a linha */
 .cmt .cx{flex:none;min-height:48px;min-width:48px;margin:-14px -4px -14px 0;padding:0 6px;border:0;background:none;color:inherit;font:inherit;font-size:12px;opacity:.7;text-decoration:underline;cursor:pointer}
+.cmt-ed{display:flex;flex:1;flex-wrap:wrap;gap:6px;min-width:0}.cmt-ed input{flex:1 1 150px;min-width:0;min-height:36px;padding:0 8px;border:1px solid #8888;font:inherit;color:inherit;background:none}.cmt-ed button{min-height:36px;padding:0 10px;border:1px solid #8888;border-radius:3px;background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer}.cmt .cx+.cx{margin-left:-8px}
 .cmt .cx:hover,.cmt .cx:focus-visible{opacity:1}
 .cmt .cx:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:4px}
 .cmt .cx.armado{opacity:1;font-weight:700;text-decoration:none}
@@ -1175,8 +1176,8 @@ i.psh:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-rad
 
 /* ---------- versões que são memes próprios (viewer.js, montarFamilia). Não entram na conta do tamanho do player ---------- */
 .vv{box-sizing:border-box;width:100%;min-width:0;margin:12px 0;color:inherit;font-family:Arial,Helvetica,sans-serif;text-align:left}
-.vw .vw-win:is(:has(.vv),:has(.vs-bar)){transition:none!important}
-.vs-mede :is(.vv,.vs-bar,.vs-mais,.vs-mos,.vs-pts,.vs-mini){display:none!important}
+.vw .vw-win:is(:has(.vv),:has(.vs-bar),:has(.cv)){transition:none!important}
+.vs-mede :is(.cv,.vv,.vs-bar,.vs-mais,.vs-mos,.vs-pts,.vs-mini){display:none!important}
 .vv-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 8px}.vv-h h5{margin:0;padding:0;background:none;font:700 15px/1.3 inherit;font-family:inherit;color:inherit}
 .vv-nova{min-height:36px;padding:5px 13px;border:1px solid currentColor;border-radius:99px;background:none;color:inherit;font:700 12.5px Arial,sans-serif;cursor:pointer}
 .vv-l{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 3px 6px;scrollbar-width:thin}
@@ -1207,3 +1208,6 @@ a.vv-i{color:inherit!important;text-decoration:none}.vv-todas .vv-c{display:grid
 .vw button.dsc-b{display:inline-flex;align-items:center;position:relative;min-height:28px;margin:0;padding:2px 0;border:0;border-radius:4px;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0;cursor:pointer}
 .vw button.dsc-b[hidden]{display:none}.vw button.dsc-b::after{content:"";position:absolute;inset:-6px -14px}
 .vw .fx .fxi{display:block}
+
+/* balãozinho dos vídeos em pé: abre os comentários (comentarios-video.js) */
+.tkc-b{padding:0;font-family:inherit}.tkc-b:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}.tkc-b small:empty::before{content:"\00a0"}
