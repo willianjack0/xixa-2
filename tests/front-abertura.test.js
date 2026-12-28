@@ -85,7 +85,7 @@ test("servidor não responde: abre assim mesmo em 4 segundos", opts, async () =>
 test("enquanto a auréola se mexe nada é montado; a página aparece montada depois do pouso", opts, async () => {
   const { ctx, page, erros } = await nova();
   await ctx.addInitScript(() => { window.__mexeu = []; new MutationObserver((l) => { const a = document.getElementById("abre"); if (a && a.classList.contains("vai") && document.documentElement.classList.contains("movendo")) for (const m of l) { const e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (e && e.closest("main") && m.type === "childList") window.__mexeu.push(e.id || e.className); } }).observe(document, { subtree: true, childList: true }); });
-  await abrir(page); await aparece(page); await page.waitForSelector("#abre.vai", { state: "attached" });
+  await abrir(page); await aparece(page); await page.waitForSelector("#abre.vai", { state: "attached" }); await page.evaluate(() => document.dispatchEvent(new Event("ns:prefs"))); // a conta chegou no meio
   // só transform e opacity: é o que o celular anima sem refazer a página
   const props = await page.evaluate(() => [...new Set(document.getElementById("abre").getAnimations({ subtree: true }).filter((x) => x instanceof CSSAnimation).flatMap((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k))))].filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)).sort());
   assert.deepStrictEqual(props, ["opacity", "transform", "translate"]); assert.strictEqual(await page.locator("#latest .row").count(), 0);

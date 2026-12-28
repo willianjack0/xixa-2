@@ -107,3 +107,13 @@ test("tela baixa de notebook: o começo do pop-up e o X ficam ao alcance", opts,
     await ctx.close();
   }
 });
+
+test("uma janela automática por dia: o aviso de cargo adia as Boas novas; a visita automática não reclama", opts, async () => {
+  const { ctx, pg } = await pagina({ papel: "moderador", aviso: "moderador" });
+  await pg.waitForSelector("#cargoPop.open .cg-box", { timeout: 8000 });
+  assert.ok(await pg.evaluate(() => NOVV.pop === hojeBR() && JSON.parse(localStorage.getItem(NOV_ESTADO)).pop === hojeBR()));
+  await ctx.route("**/api/visita", (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  const avisos = await pg.evaluate(async () => { const v = []; const o = new MutationObserver(() => { if (/indisponível|Calma/.test(document.body.innerText)) v.push(1); }); o.observe(document.body, { childList: true, subtree: true, characterData: true }); await Api.visita({ silencioso: true }).catch(() => {}); await new Promise((r) => setTimeout(r, 400)); return v.length; });
+  assert.equal(avisos, 0);
+  await ctx.close();
+});

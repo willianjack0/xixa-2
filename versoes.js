@@ -12,7 +12,7 @@
     let b=await new Promise(ok=>c.toBlob(ok,"image/webp",.9));if(!b||b.type!=="image/webp")b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.9));
     if(!b)throw new Error("Não consegui preparar a imagem.");return b}
   window.formNovaVersao=m=>{
-    if(nivelPatente()<1){nspAbrir("vfPop","nsp-vf",nspCab("vfPop","lock","Mandar outra versão","Enviar é a partir da patente Banda larga.")+`<div class="nsp-bd"><p>Você precisa de <b>${fmt(RANKS[1].xp)} XP</b> (tem ${fmt(ECO.xp||0)}). Ganhe XP visitando todo dia, abrindo pacotes e completando o álbum.</p></div>`);return}
+    if(nivelPatente()<1&&!nsEhAdmin()){nspAbrir("vfPop","nsp-vf",nspCab("vfPop","lock","Mandar outra versão","Enviar é a partir da patente Banda larga.")+`<div class="nsp-bd"><p>Você precisa de <b>${fmt(RANKS[1].xp)} XP</b> (tem ${fmt(ECO.xp||0)}). Ganhe XP visitando todo dia, abrindo pacotes e completando o álbum.</p></div>`);return}
     const V=m.vs||[{src:/^(https?:|\/)/.test(m.img)?m.img:"/"+m.img,nome:m.t}],itens=[];let ocupado=0,seq=0;
     const p=nspAbrir("vfPop","nsp-vf",nspCab("vfPop","photo","Mandar outra versão",(nsEhAdmin()?"Você é admin: ela entra no site na hora.":"A moderação revisa antes de entrar.")+" A sua versão aparece junto com as outras deste meme.")+`<div class="nsp-bd"><form class="vf" novalidate>
       <div class="vf-o"><img src="${escapeHtml(V[0].src)}" alt="" referrerpolicy="no-referrer"><div><small>Versão de</small><b>${escapeHtml(m.t)}</b><small>${escapeHtml(String(m.y))}${V.length>1?` · ${V.length-1} ${V.length===2?"versão":"versões"} no site`:""}</small></div></div>

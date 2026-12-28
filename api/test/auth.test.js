@@ -296,6 +296,9 @@ test('exigePatente: 401 sem login, 403 abaixo da patente, 200 com XP suficiente 
   assert.equal(negado.status, 403); assert.match(negado.json.erro, /Moderador/); assert.equal(negado.json.patente_atual, 'Discado');
 
   const uid = (await eu(r.cookie)).json.usuario.id;
+  // admin não precisa juntar XP
+  await q("UPDATE usuarios SET papel = 'admin' WHERE id = $1", [uid]); assert.equal((await s.get('/api/teste/por-nome', { headers: { Cookie: r.cookie } })).status, 200);
+  await q("UPDATE usuarios SET papel = 'usuario' WHERE id = $1", [uid]); assert.equal((await s.get('/api/teste/por-nome', { headers: { Cookie: r.cookie } })).status, 403);
   await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 2499, 'teste', 'a')", [uid]);
   assert.equal((await s.get('/api/teste/moderacao', { headers: { Cookie: r.cookie } })).status, 403);   // 2499 < 2500
   await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 1, 'teste', 'b')", [uid]);

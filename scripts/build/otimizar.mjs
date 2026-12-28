@@ -1,6 +1,7 @@
 // Otimiza a cópia do site que vai para a imagem do nginx (roda no Dockerfile, nunca no repositório):
 // - minifica todo .js e .css do site no próprio lugar (mesmos nomes: o HTML e o ?v= continuam valendo).
 //   Os scripts do site não são módulos: o esbuild não renomeia nomes globais (funções chamadas pelo HTML ficam iguais).
+// - carimba o ?v= dos .js e .css com um código do conteúdo (versao.mjs), para ninguém ficar com arquivo velho no cache.
 // - gera miniaturas WebP das imagens de memes/ em memes/p/<nome>.webp (480px de largura). O site pede a miniatura nas
 //   grades e listas; se ela não existir (rodando local, sem build), cai sozinho na imagem original.
 // Uso: node otimizar.mjs <pasta-do-site>
@@ -8,6 +9,7 @@ import { readdir, readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { transform } from 'esbuild';
 import sharp from 'sharp';
+import { carimbar } from './versao.mjs';
 
 const RAIZ = path.resolve(process.argv[2] || '.');
 const FORA = new Set(['node_modules', 'api', 'scripts', 'tests', 'docs', 'deploy', '.git', '.github', 'memes', 'sons', 'gatos', 'leitor-print']);
@@ -33,6 +35,9 @@ for (const f of await arquivos(RAIZ, /\.(js|css)$/)) {
   antes += Buffer.byteLength(src); depois += Buffer.byteLength(code);
 }
 console.log(`JS e CSS: ${(antes / 1024).toFixed(0)} KB → ${(depois / 1024).toFixed(0)} KB`);
+
+const v = await carimbar(RAIZ);
+console.log(`Versão dos arquivos: ${v.codigo} (${v.mudou} arquivos carimbados)`);
 
 const MEMES = path.join(RAIZ, 'memes'), MINI = path.join(MEMES, 'p');
 await mkdir(MINI, { recursive: true });

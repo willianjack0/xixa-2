@@ -39,7 +39,8 @@ export const exigePatente = (nome) => async (ctx) => {
   }
   const pedida = patentes.find((p) => norm(p.id) === norm(nome) || norm(p.nome) === norm(nome));
   if (!pedida) throw new Error(`exigePatente: patente desconhecida "${nome}"`);
-  if (atual.xp_minimo < pedida.xp_minimo) { // patente fixa da equipe conta (comPatenteFixa)
+  // patente fixa da equipe conta (comPatenteFixa); admin não precisa juntar XP (o papel vem do banco)
+  if (atual.xp_minimo < pedida.xp_minimo && !(await ctx.pool.query("SELECT 1 FROM usuarios WHERE id = $1 AND papel = 'admin'", [ctx.usuario.id])).rowCount) {
     send(ctx.res, 403, { erro: `exige a patente ${pedida.nome}`, patente_atual: atual.nome });
     return false;
   }

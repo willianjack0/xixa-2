@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemi"></script>
-<script src="gate.js?v=20261231zzzzzzemi"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemi"></script>
+<script src="erros-site.js?v=20261231zzzzzzemj"></script>
+<script src="gate.js?v=20261231zzzzzzemj"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemj"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,9 +34,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemi">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemi">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemj">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemj">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemj">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -167,8 +167,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:1fr;padding:12px}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231zzzzzzemi">
-<link rel="stylesheet" href="trocas.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="album.css?v=20261231zzzzzzemj">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzzzzemj">
 </head>
 <body>
 
@@ -230,15 +230,15 @@
 <button class="pfab" id="pfab" onclick="packFab()"><span class="sr-only">Abrir pacotes</span></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemi"></script>
-<script src="patentes.js?v=20261231zzzzzzemi"></script>
-<script src="conquistas.js?v=20261231zzzzzzemi"></script>
-<script src="data.js?v=20261231zzzzzzemi"></script>
-<script src="player.js?v=20261231zzzzzzemi"></script>
-<script src="viewer.js?v=20261231zzzzzzemi"></script>
-<script src="alertas.js?v=20261231zzzzzzemi"></script>
-<script src="trocas.js?v=20261231zzzzzzemi"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemi"></script>
+<script src="common.js?v=20261231zzzzzzemj"></script>
+<script src="patentes.js?v=20261231zzzzzzemj"></script>
+<script src="conquistas.js?v=20261231zzzzzzemj"></script>
+<script src="data.js?v=20261231zzzzzzemj"></script>
+<script src="player.js?v=20261231zzzzzzemj"></script>
+<script src="viewer.js?v=20261231zzzzzzemj"></script>
+<script src="alertas.js?v=20261231zzzzzzemj"></script>
+<script src="trocas.js?v=20261231zzzzzzemj"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemj"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -528,7 +528,7 @@ function detHTML(c,opt={}){
   // identidade da coleção: faixa com ícone e progresso + palco na cor da coleção atrás da carta
   const faixa=`<div class="det-col" style="--cc:${col.c}"><span class="ic" aria-hidden="true">${icon(COL_IC[col.id]||"album")}</span><span class="tx"><b>${escapeHtml(col.n)}</b><small>${tenho} de ${daCol.length} na coleção${COLOK[col.id]?" · completa":""}</small></span><span class="pc" aria-hidden="true"><i style="width:${pc}%"></i></span></div>`;
   const palco=`<div class="det-palco t-${col.id}${has?"":" vazio"}" style="--cc:${col.c};--b0:${col.bg[0]};--b1:${col.bg[1]};--rc:var(--${c.r})"><div class="h"><b>Nº ${c.num}</b><span class="chipR" style="--rc:var(--${c.r})">⬢ ${c.r}</span></div>${cardHTML(c,{semTopo:true})}</div>`;
-  const kv=`<div class="det-kv"><div style="--rc:var(--${c.r})"><small>Raridade</small><b class="r" data-r="${c.r}">${c.r}</b></div>${chance==null?"":`<div><small>Chance por carta</small><b>${chance<.1?chance.toFixed(3):chance.toFixed(2)}%</b></div>`}<div><small>${has?"Suas cópias":"Você tem"}</small><b>${has?owned(c):"nenhuma"}</b></div></div>`;
+  const kv=`<div class="det-kv"><div style="--rc:var(--${c.r})"><small>Raridade</small><b class="r" data-r="${c.r}">${c.r}</b></div>${chance==null?"":`<div><small>Chance por carta</small><b>${chance<.1?chance.toFixed(3):chance.toFixed(2)}%</b></div>`}<div><small>${has?"Suas cópias":"Você tem"}</small><b>${has?owned(c):0}</b></div></div>`;
   if(!has)return `${faixa}${palco}<h2${opt.mesa?' id="mzDetT"':""}>???</h2><p>Você ainda não tem esta carta. Abra pacotes para descobrir quem é.</p>${kv}`;
   const n=owned(c);
   return `${faixa}${palco}
@@ -806,7 +806,7 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="album-mesa.js?v=20261231zzzzzzemi"></script>
-<script src="/nav.js?v=20261231zzzzzzemi"></script>
+<script src="album-mesa.js?v=20261231zzzzzzemj"></script>
+<script src="/nav.js?v=20261231zzzzzzemj"></script>
 </body>
 </html>

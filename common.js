@@ -358,7 +358,7 @@ async function iniciarEconomia(){
     if(!SESSAO)throw {status:0};
     renderSub();
     let visita=null;
-    try{visita=await Api.visita()}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
+    try{visita=await Api.visita({silencioso:true})}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
     await atualizarCarteira();
     ECO.indisponivel=false;avisoEconomiaOff(false);
     renderWallet();avisoLoginDiario(visita);
@@ -453,7 +453,7 @@ function novidadesAuto(){
     const para=()=>{clearInterval(novEspera);["pointerdown","keydown"].forEach(k=>removeEventListener(k,mexeu,true))};
     novEspera=setInterval(()=>{if(++vezes>240||RETRO.janela){para();novEspera=0;return}
       livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
-      para();carregarBoasNovas().then(b=>{if(ocupado()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
+      para();carregarBoasNovas().then(b=>{if(ocupado()||NOVV.pop===hojeBR()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
 
 
 // ---- retrospectiva do ano (retrospectiva.js + retro-arte.js, docs/retrospectiva.md): só para quem está logado, de 20/12/2027 em diante ----
@@ -1878,7 +1878,9 @@ function avisoCargoAuto(){
   if(!SESSAO||!SESSAO.usuario||SESSAO.usuario.cadastro_completo===false)return;
   const pelaNotif=location.hash==="#cargo";
   if(!pelaNotif&&(_cargoAuto||!SESSAO.aviso_cargo))return;
-  _cargoAuto=true;setTimeout(()=>{window.__cgVolta=document.activeElement;abrirAvisoCargo()},pelaNotif?150:900);
+  _cargoAuto=true;setTimeout(()=>{window.__cgVolta=document.activeElement;
+    if(!pelaNotif){NOVV.pop=hojeBR();novvSave()} // uma janela automática por dia: as Boas novas ficam para amanhã
+    abrirAvisoCargo()},pelaNotif?150:900);
 }
 window.addEventListener("hashchange",()=>{if(location.hash==="#cargo")avisoCargoAuto()});
 

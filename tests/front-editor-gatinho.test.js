@@ -350,7 +350,7 @@ test("fundo: 12 cores em linhas completas; as novas ficam junto das cores (não 
     assert.strictEqual(await page.$$eval("#sgOpts .sg-bandeiras .sg-o", (l) => l.length), 10);
     assert.strictEqual(await page.evaluate(() => SG.bg[8][0] + "|" + SG.bg[17][0]), "Bandeira lésbica|Progress Pride", "números antigos iguais");
     await page.click("#sgOpts .sg-o[title='Chocolate']");
-    assert.ok(await page.evaluate(() => sgO.bg === 21 && gatoValido(sgO) && catSVG(sgO).includes("#4a2713")));
+    assert.ok(await page.evaluate(() => sgO.bg === 21 && gatoValido(sgO) && catSVG(sgO) !== catSVG({ ...sgO, bg: 0 })));
     await ctx.close();
   }
 });

@@ -235,6 +235,6 @@ for (const largura of [1280, 390]) test(`moderação: Duplicado pergunta de qual
     await d.getByLabel("Procurar no site e na fila").fill("havaianas"); await d.locator(".dup-op", { hasText: "Havaianas" }).click(); assert.strictEqual(await d.locator(".dup-op b b").count(), 0, "título é texto"); assert.match(await d.locator(".dup-pv").textContent(), /já está no site.*Havaianas/); assert.deepStrictEqual(buscas, ["havaianas"]);
     assert.ok(await page.evaluate(() => { const x = document.querySelector("dialog[open]").getBoundingClientRect(); return x.left >= 0 && x.right <= innerWidth && x.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth; }));
 
-    await Promise.all([page.waitForResponse(/\/voto$/), ok.click()]); assert.deepStrictEqual(votos, [{ voto: "duplicado", duplicado_de: { tipo: "meme", id: "havaianas-de-pau" } }]);
+    await ok.click(); await page.waitForFunction(() => !document.querySelector("dialog[open]")); for (let i = 0; i < 40 && !votos.length; i++) await page.waitForTimeout(50); /* o voto sai logo depois de a janela fechar */ assert.deepStrictEqual(votos, [{ voto: "duplicado", duplicado_de: { tipo: "meme", id: "havaianas-de-pau" } }]);
   } finally { DADOS.fila = antes; await ctx.close(); }
 });
