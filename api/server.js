@@ -13,6 +13,7 @@ import { agendarLimpezaEventosIp } from './lib/limpeza.js';
 import { agendarLimpezaArtes } from './lib/limpeza-arte.js';
 import { criarColetor } from './lib/acessos.js';
 import { configDoAmbiente, criarS3 } from './mcp/s3.js';
+import { completarInstagram } from './lib/autor-meme.js';
 import { semearMemepedia } from './lib/memepedia-acervo.js';
 
 // falha ANTES de tocar no banco se o stub estiver ligado fora da allowlist (ver auth-stub.js)
@@ -47,6 +48,11 @@ setInterval(virar, 600_000).unref();
 const revisao = () => avisarRevisao(pool).catch((e) => console.error('aviso da retrospectiva falhou:', e.message));
 await revisao();
 setInterval(revisao, 3_600_000).unref();
+
+// memes do Instagram sem o @ de quem publicou: completa aos poucos, sem segurar a subida
+const arrobas = () => completarInstagram(pool).then((n) => n && console.log(`@ do Instagram preenchidos: ${n}`)).catch((e) => console.error('@ do Instagram falhou:', e.message));
+setTimeout(arrobas, 60_000).unref();
+setInterval(arrobas, 6 * 3_600_000).unref();
 
 const { server } = criarApp({
   pool,

@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemk"></script>
-<script src="gate.js?v=20261231zzzzzzemk"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemk"></script>
+<script src="erros-site.js?v=20261231zzzzzzemm"></script>
+<script src="gate.js?v=20261231zzzzzzemm"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemm"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,14 +34,14 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta name="twitter:description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
 <meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/inicio.jpg">
 <meta name="theme-color" content="#0a6a9a">
-<script src="/aviso-18.js?v=20261231zzzzzzemk" defer></script>
+<script src="/aviso-18.js?v=20261231zzzzzzemm" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemk">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemk">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemk">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemm">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemm">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemm">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -284,10 +284,10 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemk">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemk">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemk">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemk">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemm">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemm">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemm">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemm">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -387,14 +387,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemk"></script>
-<script src="patentes.js?v=20261231zzzzzzemk"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemk"></script>
-<script src="conquistas.js?v=20261231zzzzzzemk"></script>
-<script src="data.js?v=20261231zzzzzzemk"></script>
-<script src="player.js?v=20261231zzzzzzemk"></script>
-<script src="viewer.js?v=20261231zzzzzzemk"></script>
-<script src="alertas.js?v=20261231zzzzzzemk"></script>
+<script src="common.js?v=20261231zzzzzzemm"></script>
+<script src="patentes.js?v=20261231zzzzzzemm"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemm"></script>
+<script src="conquistas.js?v=20261231zzzzzzemm"></script>
+<script src="data.js?v=20261231zzzzzzemm"></script>
+<script src="player.js?v=20261231zzzzzzemm"></script>
+<script src="viewer.js?v=20261231zzzzzzemm"></script>
+<script src="alertas.js?v=20261231zzzzzzemm"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -809,6 +809,7 @@ async function openSubmit(y,de,vde){
     <div class="env-link"><input id="sU" type="url" inputmode="url" autocomplete="off" aria-required="true" aria-describedby="sUh sUe" placeholder="Cole o link do vídeo"><span class="env-rede" id="sUr" aria-live="polite"></span></div>
     <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p>
     <div id="sMi" hidden></div>
+    <div class="env-ig" id="sIg" hidden><label for="sIp">@ de quem publicou no Instagram</label><input id="sIp" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="@perfil" aria-describedby="sIph sIpe"><p class="env-hint" id="sIph" role="status"></p><p class="env-err" id="sIpe"></p></div>
     <div id="sXr"></div>
     <div class="two"><div><span class="env-lb" id="sIl0">Começar em</span><div class="env-ms" id="sI" role="group" aria-labelledby="sIl0" aria-describedby="sIh sIe">
       <span><input id="sIm" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="8" aria-label="Minutos"><small aria-hidden="true">min</small></span>
@@ -920,8 +921,15 @@ function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
   const yt=!u||(r&&r.rede==="youtube");["sI","sK"].forEach(k=>{$(k+"m").disabled=$(k+"s").disabled=!yt;if(!yt){inicioPor("",k);envErro(k,"")}});
   if(yt&&!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
-  envMini(r&&r.rede==="x"?u:"");envRecorteX(r&&r.rede==="x"?u:"");
+  envInsta(r&&r.rede==="instagram"?u:"");envMini(r&&r.rede==="x"?u:"");envRecorteX(r&&r.rede==="x"?u:"");
   $("sVh").textContent=r&&r.curto?"Automático: abre em pé, como no app.":"O site descobre sozinho."}
+// vídeo do Instagram: o site descobre de quem é o post e preenche o @ dos créditos; se o Instagram não disser, a pessoa escreve
+let ENV_IG={id:null};
+async function envInsta(u){const box=$("sIg");if(!box)return;const m=/\/(?:p|reels?|tv)\/([\w-]+)/i.exec(u||""),id=m?m[1]:null;box.hidden=!id;if(ENV_IG.id===id)return;
+  const eu=ENV_IG={id},c=$("sIp"),diz=t=>{$("sIph").textContent=t};if(c.dataset.auto||!id)c.value="";delete c.dataset.auto;envErro("sIp","");if(!id)return;
+  diz("Procurando quem publicou…");let p=null;try{const r=await fetch("/api/perfil-do-post?u="+encodeURIComponent(u),{headers:{accept:"application/json"}});if(r.ok)p=(await r.json()).perfil}catch(e){}
+  if(ENV_IG!==eu||!$("sIp"))return;if(p&&!c.value.trim()){c.value=p;c.dataset.auto="1";diz("Achamos quem publicou. Vai para os créditos do meme.")}
+  else diz(p||c.value.trim()?"Vai para os créditos do meme.":"O Instagram não disse de quem é este post. Se souber, escreva o @ para os créditos.")}
 // vídeo do X: a miniatura não vem sozinha (o X não entrega mais). A pessoa pode colocar um print: arquivo, arrastar ou Ctrl+V. É opcional.
 let ENV_MINI={id:null,img:null,vez:0,indo:null};
 function envMini(u){const box=$("sMi");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;box.hidden=!id;
@@ -1079,7 +1087,7 @@ async function sendSub(){
   const base={versao_de:ENV_VO&&ENV_VO.id||undefined,versao_tipo:ENV_VO&&ENV_VO.id&&ENV_VO.tipo||undefined,personalidades:donos.length?donos:undefined,programa_novo:ENV_PR&&ENV_PR.novo()||undefined,titulo:t,ano:+y,descricao:d||undefined,categorias:cats.length?cats:undefined,data:mes?`${y}-${mes}-${dia||"01"}`:undefined,cuidado_tipo:$("sS").value||undefined};
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
       credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
-    :{...base,url,inicio:ini||undefined,fim:ate||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
+    :{...base,url,credito_por:r.rede==="instagram"&&$("sIp").value.trim()||undefined,inicio:ini||undefined,fim:ate||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
   const mini=!img&&r.rede==="x"&&ENV_MINI.img;if(mini)Object.assign(corpo,{imagem:mini.caminho,imagem_largura:mini.largura,imagem_altura:mini.altura});
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
@@ -1088,7 +1096,7 @@ async function sendSub(){
     const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
-    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:img?"sIfe":"sMb"};
+    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",credito_por:img?"sCp":"sIp",origem_url:"sIfe",imagem:img?"sIfe":"sMb"};
     const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};if(c.versao_de&&$("sVoe"))$("sVoe").textContent=c.versao_de;ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
     campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
@@ -1203,11 +1211,11 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){if(window.ABERTURA&&ABERTURA.movendo)return;const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemk"></script>
-<script src="personalidades.js?v=20261231zzzzzzemk"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemk"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemk"></script>
-<script src="busca.js?v=20261231zzzzzzemk"></script>
+<script src="ceu.js?v=20261231zzzzzzemm"></script>
+<script src="personalidades.js?v=20261231zzzzzzemm"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemm"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemm"></script>
+<script src="busca.js?v=20261231zzzzzzemm"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
 document.addEventListener("ns:tweets",()=>{if(cat!=="Todas"||LISTA_OK)renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
@@ -1217,12 +1225,12 @@ Tweets.carregar();
 // na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
 if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
 if(LISTA){lerLista();if(typeof Pers!=="undefined"&&!Pers.chegou)Pers.carregar().then(lerLista).catch(()=>{})}
-// jogos da página inicial (Juízo Final, Que ano foi isso?, Zapeando e Copa dos Memes): só carregam quando estão chegando na tela
+// jogos da página inicial (Juízo Final, Que ano foi isso?, Copa dos Memes e Zapeando): só carregam quando estão chegando na tela
 else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[src^="common.js"]').src.match(/v=([^&]+)/)||[])[1]||"1";let foi=0;
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if(window.ABERTURA)ABERTURA.vai(); // tudo lido: a auréola pode andar
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemk"></script>
+<script src="/nav.js?v=20261231zzzzzzemm"></script>
 </body>
 </html>

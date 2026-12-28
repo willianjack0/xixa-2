@@ -28,6 +28,7 @@ import { xpMemeAdmin, premioTweet } from '../economia/equipe.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { completarAutor, perfilDoLink, fonteComoAutor } from '../lib/autor-meme.js';
+import { arrobaDigitada } from '../lib/perfil-do-link.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 import { notificar } from '../lib/notificacoes.js';
@@ -105,7 +106,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por, { avisar = true } 
     if (envio.tipo !== 'imagem') await cli.query(
       `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, youtube_id, inicio, vertical, video_url, video_corte, cuidado_tipo, fim, status)
        VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,$13,$14,'publicado')`,
-      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, perfilDoLink(envio.url), yt,
+      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, perfilDoLink(envio.url) || (rede && rede.rede === 'instagram' ? arrobaDigitada(envio.credito_por) : null), yt,
         yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, rede && rede.rede === 'x' ? envio.video_corte || null : null, envio.cuidado_tipo || null, yt ? envio.fim || null : null]);
     // vídeo do X com a miniatura que a pessoa mandou (o X não entrega mais a dele): vira a imagem do cartão
     if (envio.tipo !== 'imagem' && envio.imagem && rede && rede.rede === 'x') await cli.query(
@@ -187,6 +188,8 @@ function validarCampos(b, { versao = false } = {}) {
     if (!url) erros.url = 'link http(s) válido, até 500 caracteres';
     else if (!yt && (!rede || rede.rede === 'facebook')) erros.url = 'link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram';
   }
+  // Instagram: o link quase nunca diz de quem é o post; o formulário manda o @ que o site achou ou que a pessoa escreveu
+  if (rede && rede.rede === 'instagram' && b.credito_por != null && b.credito_por !== '') { credPor = arrobaDigitada(b.credito_por); if (!credPor) erros.credito_por = '@ do Instagram, como @fulano'; }
   // miniatura do vídeo do X: opcional; nas outras redes a capa vem sozinha e o campo é ignorado
   if (rede && rede.rede === 'x' && b.imagem != null && b.imagem !== '') { imagem = imagemEnviada(b.imagem); if (!imagem) erros.imagem = 'envie a miniatura de novo'; }
   if (!titulo) erros.titulo = `de ${min} a ${max} caracteres`;
@@ -531,11 +534,11 @@ export default function registrar(r) {
         const atual = { tipo: e.tipo, titulo: e.titulo, ano: e.ano, data: e.data_txt, categorias: [e.categoria, ...(e.categorias || [])].filter(Boolean),
           descricao: e.descricao, cuidado_tipo: e.cuidado_tipo, personalidades: e.personalidades, programa_novo: e.programa_novo,
           ...(ehImagem ? { imagem: e.imagem, origem_url: /^https?:\/\//.test(e.url || '') ? e.url : null, credito_por: e.credito_por, credito_url: e.credito_url }
-            : { url: e.url, inicio: e.inicio, fim: e.fim, vertical: e.vertical, video_corte: e.video_corte }) };
+            : { url: e.url, credito_por: e.credito_por, inicio: e.inicio, fim: e.fim, vertical: e.vertical, video_corte: e.video_corte }) };
         const novo = { ...atual, ...b };
         if (b.url !== undefined && b.url !== e.url && b.video_corte === undefined) novo.video_corte = null; // outro post: o recorte antigo não serve
         if (b.categoria != null && b.categorias === undefined) novo.categorias = (atual.categorias || []).slice(1);
-        if (ehImagem) { delete novo.url; delete novo.inicio; delete novo.fim; delete novo.vertical; delete novo.video_corte; } else { delete novo.origem_url; delete novo.credito_por; delete novo.credito_url; }
+        if (ehImagem) { delete novo.url; delete novo.inicio; delete novo.fim; delete novo.vertical; delete novo.video_corte; } else { delete novo.origem_url; delete novo.credito_url; if (b.url !== undefined && b.url !== e.url && !b.credito_por) delete novo.credito_por; }
         // ano trocado e data antiga de outro ano: a data cai (fica só o ano), em vez de travar a edição
         if (b.ano !== undefined && b.data === undefined && novo.data && +String(novo.data).slice(0, 4) !== novo.ano) novo.data = null;
         const v = validarCampos(novo, { versao: !!e.versao_de });
@@ -559,7 +562,7 @@ export default function registrar(r) {
             WHERE id = $1
             RETURNING id, titulo, ano, categoria, categorias, descricao, to_char(data, 'YYYY-MM-DD') AS data, inicio, fim, vertical, video_corte, cuidado_tipo, url, credito_por, credito_url, editado_em, personalidades, programa_novo`,
           [e.id, v.titulo, novo.ano, v.categoria, v.extras, v.descricao, v.data, v.ehImagem ? null : v.inicio, v.ehImagem ? null : v.vertical, v.cuidado,
-            url, norm, v.ehImagem ? v.credPor : null, v.ehImagem ? v.credUrl : null, usuario.id, v.corte, donos.lista, prog.nome, v.fim, !v.ehImagem && norm !== e.url_normalizada]); // outro vídeo: a miniatura antiga não serve
+            url, norm, v.credPor, v.ehImagem ? v.credUrl : null, usuario.id, v.corte, donos.lista, prog.nome, v.fim, !v.ehImagem && norm !== e.url_normalizada]); // outro vídeo: a miniatura antiga não serve
         const { rowCount: ajustes } = await cli.query("DELETE FROM votos_moderacao WHERE envio_id = $1 AND voto = 'ajuste'", [e.id]);
         const mudou = EDITAVEIS.filter((k) => b[k] !== undefined && JSON.stringify(b[k]) !== JSON.stringify(atual[k] ?? null));
         await auditar({ ...ctx, pool: cli }, 'envio.editar', 'envios:' + e.id, { campos: mudou, votos_ajuste_removidos: ajustes });

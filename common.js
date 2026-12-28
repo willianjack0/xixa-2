@@ -381,10 +381,12 @@ const NOVIDADES=[
   ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
   ["admin-direto","2026-12-27",1,1,null,1],
   ["tweets","2026-12-27",1,0],["tweets-enviar","2026-12-27",1,0],
+  ["jogos-ordem","2026-12-28",0,0],
   ["app","2026-12-24",1,0],["leve","2026-12-24",0,0],
   ["conquistas-19","2026-12-24",1,1,"conquistas"],["redes","2026-12-24",0,0,"redes"],
-  ["versoes","2026-12-23",1,0],["pessoas","2026-12-23",1,0],
+  ["tv-cheia","2026-12-28",0,0],["versoes","2026-12-23",1,0],["pessoas","2026-12-23",1,0],
   ["jogos","2026-12-22",1,0],["todos","2026-12-22",1,0],["ceu","2026-12-22",0,0],["envios","2026-12-22",0,1],["progresso","2026-12-22",0,1],["sininho","2026-12-22",0,1],
+  ["insta-arroba","2026-12-28",0,1],
   ["apagar","2026-12-20",0,1],["perfis","2026-12-17",1,1],["conquistas","2026-12-12",1,1],["trocas","2026-12-02",1,1],["moedas","2026-12-02",0,1]];
 const NOV_TOUR=["bem","linha","wiki","busca","jogos0","conta"],NOV_TOUR_CONTA=["beml","linha","wiki","jogos0","album","premios","perfil"]; // primeira visita, sem e com conta
 const NOV_CHAVE="ns_novidades",NOV_ESTADO="ns_nov_visita",NOV_VOLTA=5,NOV_MAX=6; // volta: dias fora; máximo de telas
@@ -539,7 +541,7 @@ function abrirConviteApp(sozinho){
 function telaInteira(on,deitado){
   const m=document.querySelector('meta[name="viewport"]'),d=document,h=d.documentElement;
   if(m){if(m._c===undefined)m._c=m.content;m.content=m._c+(on?", viewport-fit=cover":"")}
-  if(!APP.dentro)return;
+  if(!APP.dentro&&!(on?deitado:d.fullscreenElement))return; // fora do app, só a TV no computador
   try{if(on&&h.requestFullscreen&&!d.fullscreenElement)h.requestFullscreen({navigationUI:"hide"}).then(()=>deitado&&screen.orientation.lock("landscape")).catch(()=>{});
     else if(!on&&d.fullscreenElement){try{screen.orientation.unlock()}catch(e){}d.exitFullscreen().catch(()=>{})}}catch(e){}}
 

@@ -11,6 +11,7 @@ async function abrir(papel,{w=1280,h=900,url='/',novas=false,tema}={}){
     if(p==='/api/eu')return j({usuario:u,papel,csrf:'x',moedas:40,xp:200,patente:{id:'banda_larga',nome:'Banda larga',xp_minimo:150,cor:'#22aa55'}});
     if(p==='/api/novidades')return j({hoje:'2026-12-27',dias:[],memes:[],tem:{},conta:{criada:'2026-12-01',ultima_visita:'2026-12-26',avisos:[]}});
     if(p==='/api/carteira')return j({moedas:40,xp:200,patente:{id:'banda_larga',nome:'Banda larga',xp_minimo:150,cor:'#22aa55'},proxima_patente:{nome:'Colaborador',xp_minimo:500,faltam:300}});
+    if(p==='/api/perfil-do-post')return j({perfil:/IGACHOU/.test(q.url())?'@quem.postou':null});
     if(p==='/api/envios/conferir')return j({nivel:'ok',semelhantes:[],maior_pct:0,na_fila:false});
     if(p==='/api/envios'&&q.method()==='POST'){env.push(q.postDataJSON());return j({ok:true,envio:{id:9,status:papel==='admin'?'aprovado':'aberto'},...(papel==='admin'?{publicado:{meme_id:'meme-novo',xp:25,moedas:25}}:{})},201)}
     return j({erro:'x'},404)});
@@ -37,4 +38,14 @@ test('Boas novas: a tela do admin é a primeira e diz os valores; os outros não
   assert.match((await p.locator('.bn-ad').innerText()).replace(/\s+/g,' '),/Meme 25 XP 25 moedas Tweet 15 XP 13 moedas/);assert.ok(await p.evaluate(()=>{const c=document.querySelector('.bn-ceu').getBoundingClientRect(),a=document.querySelector('.bn-ad').getBoundingClientRect();return a.left>=c.left&&a.right<=c.right&&a.bottom<=c.bottom}),'cabe no céu');
   assert.deepEqual(p.er,[]);await p.context().close();
   for(const papel of ['moderador','usuario']){const o=await abrir(papel,{novas:true});await o.locator('#bnPop.open').waitFor({timeout:15000});assert.notEqual(await o.locator('#bnPop-t').innerText(),'Admin agora publica na hora');await o.evaluate(()=>{nspFechar('bnPop');abrirNovidades()});await o.waitForSelector('#nvPop.open .nv-i');assert.doesNotMatch(await o.locator('.nv-l').innerText(),/Admin agora/);await o.context().close()}
+});
+
+test('Instagram: o @ de quem publicou se preenche sozinho; se não achar, a pessoa escreve; em outra rede o campo some',async()=>{
+  for(const w of [1280,390]){const p=await abrir('usuario',{w});await p.waitForFunction(()=>typeof SESSAO!=='undefined'&&SESSAO&&SESSAO.usuario);await p.evaluate(()=>abrirEnviarMeme());await p.waitForSelector('#envF');assert.equal(await p.locator('#sIg').isVisible(),false);
+    await p.locator('#sU').fill('https://www.instagram.com/reel/IGACHOU/?igsh=x');await p.waitForFunction(()=>document.querySelector('#sIp').value==='@quem.postou');assert.match(await p.locator('#sIph').innerText(),/Achamos quem publicou/);
+    if(process.env.FOTO)await p.locator('#envV').screenshot({path:process.env.FOTO+w+'.png'});
+    await p.locator('#sU').fill('https://www.instagram.com/reel/IGFECHADO/');await p.waitForFunction(()=>/não disse/.test(document.querySelector('#sIph').textContent));assert.equal(await p.locator('#sIp').inputValue(),'','o @ do outro post não fica');
+    if(process.env.FOTO)await p.locator('#envV').screenshot({path:process.env.FOTO+w+'-nao.png'});
+    await p.locator('#sIp').fill('@dono');await p.locator('#sN').fill('Meme bem inédito do teste');await p.locator('#sY').selectOption('2012');await p.locator('#sGo').click();await p.waitForFunction(()=>!document.querySelector('.modal.open'));assert.equal(p.env[0].credito_por,'@dono');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.evaluate(()=>abrirEnviarMeme());await p.locator('#sU').fill('https://youtu.be/aaaaaaaaaaZ');assert.equal(await p.locator('#sIg').isVisible(),false);assert.deepEqual(p.er,[]);await p.context().close()}
 });

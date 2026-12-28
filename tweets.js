@@ -278,7 +278,7 @@ async function abrirForm(o){
   const poe=(k,v)=>{const i=f.elements[k];if(!i||i.readOnly||i.value.trim()&&i.value!==AUTO[k])return;if(!v&&!AUTO[k])return;i.value=v||"";AUTO[k]=i.value;i.dispatchEvent(new Event("input",{bubbles:true}))};
   const avisaLeitura=(cls,h)=>{const e=document.getElementById("ntLeu");if(e){e.hidden=false;e.className="nt-av "+cls;e.innerHTML=/^<i/.test(h)?h:`<span>${h}</span>`}};
   async function lerPrint(arq,quer){const eu=++lendo,ok=()=>eu===lendo&&f.isConnected,c=navigator.connection;
-    try{if(!window.LerPrint)await new Promise((sim,nao)=>{const s=document.createElement("script");s.src="/ler-print.js?v=20261231zzzzzzemk";s.onload=sim;s.onerror=nao;document.head.append(s)})}catch(e){return ok()&&avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.")}
+    try{if(!window.LerPrint)await new Promise((sim,nao)=>{const s=document.createElement("script");s.src="/ler-print.js?v=20261231zzzzzzemm";s.onload=sim;s.onerror=nao;document.head.append(s)})}catch(e){return ok()&&avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.")}
     if(!ok()||!LerPrint.da())return;
     if(!quer&&c&&(c.saveData||/2g/.test(c.effectiveType||""))){avisaLeitura("ind",'O site pode ler o print e preencher os campos. Baixa uns 3 MB na primeira vez. <button type="button">Ler o print</button>');document.querySelector("#ntLeu button").onclick=()=>lerPrint(arq,true);return}
     avisaLeitura("ind",'<i class="nt-gira"></i>Lendo o print…');const t=setTimeout(()=>ok()&&avisaLeitura("ind",'<i class="nt-gira"></i>Lendo o print… Na primeira vez demora um pouco mais. Se quiser, já pode ir preenchendo.'),5000);let r=null;

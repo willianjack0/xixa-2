@@ -111,32 +111,35 @@ test("Android: o botão usa a instalação do navegador e, instalado, o item som
   });
 });
 
-test("Zapeando: tela cheia só no app; cobre a tela, não recarrega o vídeo e, ao sair, volta para a TV", opts, async () => {
+test("Zapeando: tela cheia no app e no computador; cobre a tela, não recarrega o vídeo e, ao sair, volta para a TV", opts, async () => {
   const zap = async (p) => {
     await p.evaluate(() => { document.querySelector("#ecooff")?.remove(); document.querySelector("#jogos").scrollIntoView({ behavior: "instant" }); });
     await p.waitForSelector("#jogos [role=tab]");
     await p.evaluate(() => [...document.querySelectorAll("#jogos [role=tab]")].find((x) => /Zapeando/.test(x.textContent + x.ariaLabel)).click());
     await p.waitForSelector(".jg-tv .jg-rc");
   };
-  await abrir({}, async (p) => { await zap(p); assert.strictEqual(!!(await p.$(".jg-exp")), false, "no navegador não tem o botão"); });
-  for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 667, height: 375 }]) await abrir({ app: true, vp }, async (p) => {
+  await abrir({}, async (p) => { await zap(p); assert.strictEqual(!!(await p.$(".jg-exp")), false, "no navegador do celular não tem o botão"); });
+  for (const [vp, app] of [[{ width: 390, height: 844 }, true], [{ width: 844, height: 390 }, true], [{ width: 667, height: 375 }, true], [{ width: 1366, height: 768 }, false], [{ width: 1920, height: 1080 }, false], [{ width: 1024, height: 620 }, false]]) await abrir({ app, vp, celular: app }, async (p) => {
     await zap(p);
     await p.evaluate(() => { const f = document.createElement("iframe"); f.className = "prova"; document.querySelector(".jg-tela").prepend(f); });
     await p.waitForTimeout(300);
-    await p.evaluate(() => { window.__c = 0; document.querySelector(".prova").onload = () => window.__c++; document.querySelector(".jg-exp").click(); });
+    await p.evaluate(() => { window.__c = 0; document.querySelector(".prova").onload = () => window.__c++; });
+    const antes = await p.evaluate(() => Math.round(document.querySelector(".jg-tv").getBoundingClientRect().left));
+    await p.click(".jg-exp");
     await p.waitForTimeout(500);
     const m = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r(".jg-tv"), dentro = (s) => { const q = r(s); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight; };
       return { cobre: [t.left, t.top, t.width, t.height].map(Math.round).join() === [0, 0, innerWidth, innerHeight].join(), rc: dentro(".jg-rc"), tela: dentro(".jg-mold"), bts: Math.min(...[...document.querySelectorAll(".jg-rc button")].map((b) => { const q = b.getBoundingClientRect(); return Math.min(q.width, q.height); })), foco: document.activeElement.className }; });
     assert.ok(m.cobre && m.rc && m.tela, JSON.stringify([vp, m]));
     assert.ok(m.bts >= 34, "botões do controle no tamanho do dedo: " + m.bts);
     assert.strictEqual(m.foco, "jg-sai");
-    await p.click(".jg-sai");
+    if (!app) assert.ok(await p.evaluate(() => !!document.fullscreenElement), "tela cheia do navegador");
+    if (vp.width === 1920) await p.keyboard.press("Escape"); else await p.click(".jg-sai");
     await p.waitForTimeout(500);
     const d = await p.evaluate(() => ({ c: window.__c, cheia: document.querySelector(".jg-tv").classList.contains("cheia"), aba: document.querySelector("#jogos [role=tab][aria-selected=true]").textContent, x: Math.round(document.querySelector(".jg-tv").getBoundingClientRect().left) }));
     assert.strictEqual(d.c, 0, "o vídeo não recarrega");
     assert.strictEqual(d.cheia, false);
     assert.match(d.aba, /Zapeando/);
-    assert.ok(d.x >= 0 && d.x < 60, "a TV continua no lugar: " + d.x);
+    assert.ok(Math.abs(d.x - antes) <= 2, `a TV continua no lugar: ${antes} e ${d.x}`);
   });
 });
 
