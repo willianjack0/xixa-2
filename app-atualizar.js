@@ -32,7 +32,8 @@ html.app-ns{overscroll-behavior-y:none}
   const veio=ss.ler();if(veio&&Date.now()-veio.em<60e3&&veio.url===location.pathname+location.search){
     if(veio.y>0){let n=0,tocou=false;const para=()=>{tocou=true};addEventListener("touchstart",para,{once:true,passive:true});
       const t=setInterval(()=>{if(tocou||++n>40)return clearInterval(t);if(h.scrollHeight-innerHeight>=veio.y){if(Math.abs(scrollY-veio.y)>4)scrollTo({top:veio.y,behavior:"instant"});else if(n>12)clearInterval(t)}},120)}
-    const fala=()=>setTimeout(()=>avisa(veio.como==="puxou"?"Tudo atualizado":"Atualizado agora"),350);d.readyState==="complete"?fala():addEventListener("load",fala,{once:true})}
+    // só diz que atualizou quando os memes novos chegaram de verdade
+    const fala=()=>setTimeout(async()=>{const ok=typeof ACERVO_PRONTO==="undefined"||await ACERVO_PRONTO||ACERVO_ESTADO==="sem";avisa(!ok?"Não deu para atualizar agora":veio.como==="puxou"?"Tudo atualizado":"Atualizado agora")},350);d.readyState==="complete"?fala():addEventListener("load",fala,{once:true})}
 
   // ---- voltou depois de um tempo fora ----
   let saiu=0;const some=()=>{if(!saiu)saiu=Date.now()},volta=()=>{const t=saiu;saiu=0;if(!t||Date.now()-t<FORA||navigator.onLine===false)return;ocupado()?avisa("Tem novidade no site",true):recarrega("volta")};

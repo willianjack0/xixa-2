@@ -126,3 +126,18 @@ test("barra de formatação: negrito, itálico, lista e link no texto do formul�
   assert.strictEqual(await page.inputValue(ta), "[veja](https://exemplo.com)");
   await ctx.close();
 });
+
+test("texto do verbete: enquanto vem, esqueleto (nunca \"Ninguém escreveu\" nem a descrição curta); o do verbete aberto não espera os outros e apontar o link já pede", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), ped = []; await ctx.addInitScript(() => localStorage.setItem("ns_convidado", "1")); await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  let solta, soltaTodos; const um = new Promise((k) => { solta = k; }), todos = new Promise((k) => { soltaTodos = k; });
+  const T = (id) => ({ origem: { texto: "Origem de " + id, autor: "ana" }, porque: { texto: "Porque de " + id, autor: "ana" } });
+  await ctx.route("**/api/**", async (r) => { const u = new URL(r.request().url()), j = (o) => r.fulfill({ contentType: "application/json", body: JSON.stringify(o) }).catch(() => {}); if (u.pathname !== "/api/memepedia") return r.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+    const id = u.searchParams.get("id"); ped.push(id || "todos"); if (!id) { await todos; return j({ [A]: T(A), [B]: T(B), [C]: T(C) }); } if (id === A) await um; return j({ [id]: T(id) }); });
+  const [A, B, C] = ["tapa-na-pantera", "ja-acabou-jessica", "havaianas-de-pau"], page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.goto(base + "/memepedia.html#" + A); await page.waitForSelector("#s-origem .wk-esq");
+  const tx = () => page.innerText("#wm"); assert.ok(!/Ninguém escreveu|acervo do Não Salvo/.test(await tx())); solta(); await page.waitForFunction((A) => document.querySelector("#s-porque").innerText.includes("Porque de " + A), A); assert.match(await page.innerText("#s-hoje"), /Ninguém escreveu/);
+  // apontar para um link pede antes do clique; ao abrir, o texto já está lá
+  await page.evaluate((B) => { const a = document.createElement("a"); a.href = "#" + B; a.textContent = "x"; a.id = "lk"; document.getElementById("wl").append(a); a.dispatchEvent(new Event("touchstart", { bubbles: true })); }, B); await page.waitForFunction((B) => WK.lidos.has(B), B);
+  assert.strictEqual(await page.evaluate((B) => { location.hash = B; return new Promise((k) => requestAnimationFrame(() => setTimeout(() => k(document.querySelector("#s-origem").innerText.includes("Origem de " + B)), 0))); }, B), true, "abre com o texto");
+  soltaTodos(); await page.waitForFunction(() => WK.tudo); const n = ped.length; await page.evaluate((C) => { location.hash = C; }, C); await page.waitForFunction((C) => document.querySelector("#s-origem")?.innerText.includes("Origem de " + C), C); assert.strictEqual(ped.length, n, "com todos na mão, não pede mais nada");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});

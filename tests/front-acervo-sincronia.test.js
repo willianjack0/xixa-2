@@ -43,10 +43,29 @@ for (const [w, tema] of [[1280, "dark"], [390, "light"]]) test(`servidor lento $
 test("servidor fora do ar: tenta 4 vezes, avisa em vez de mostrar memes antigos, e o botão carrega quando volta", opts, async () => {
   let fora = true; const ok = certo(20), { ctx, page, vezes } = await abrir((off) => (fora ? [503, { erro: "x" }] : ok(off)));
   await page.waitForSelector(".lt-falhou", { timeout: 15000 }); assert.strictEqual(vezes[0], 4); assert.match(await page.innerText("#latest"), /Não deu para carregar/); assert.strictEqual(await page.evaluate(() => VISTOS.size), 0);
-  assert.match(await page.innerText("#hot"), /Não deu para carregar agora/); assert.ok(await page.$("#today .folha b"), "o carrossel do topo não fica vazio");
-  fora = false; await page.click(".lt-falhou button"); await page.waitForFunction(() => /Servidor 0/.test(document.getElementById("latest").innerText)); await page.waitForSelector("#hot .sd-i"); await ctx.close();
+  assert.match(await page.innerText("#hot"), /Não deu para carregar agora/); assert.match(await page.innerText("#today"), /Não deu para carregar os memes de hoje/); assert.ok(!/Nenhum meme do acervo caiu/.test(await page.innerText("#today"))); assert.match(await page.innerText(".ac-falhou"), /pode estar desatualizado/); assert.ok(await page.isVisible("#cur > *"));
+  fora = false; await page.click("#latest .lt-falhou button"); await page.waitForFunction(() => /Servidor 0/.test(document.getElementById("latest").innerText)); await page.waitForSelector("#hot .sd-i"); assert.strictEqual(await page.$(".ac-falhou"), null); await ctx.close();
 });
 
 test("sem a API (site aberto como arquivos): continua usando o data.js", opts, async () => {
   const { ctx, page, vezes } = await abrir(() => [404, {}]); await page.waitForSelector("#latest .row.lt:not(.lt-esq)"); assert.strictEqual(vezes[0], 1); await ctx.close();
+});
+
+// caso real de 28/12/2026: no celular, "Hoje na história" passou 5 segundos com memes do data.js e "Nenhum meme caiu em 28 de dezembro"
+test("servidor MUITO lento: em nenhuma página aparece meme do data.js enquanto o acervo não chega", opts, async () => {
+  const ctxVm = require("node:vm").createContext({}); require("node:vm").runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.M=MEMES", ctxVm); const velhos = ctxVm.M.map((m) => m.t).filter((t) => t.length > 7);
+  const novos = ctxVm.M.map((m, i) => ({ ...meme(i), id: m.id, titulo: "Servidor " + i, ano: m.y, data: m.date || null, categoria: m.c }));
+  for (const url of ["/", "/linha-do-tempo.html", "/?categoria=zoeira", "/?ver=todos", "/meme.html?id=" + ctxVm.M[0].id, "/memepedia.html"]) {
+    const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }); let pedidos = 0, solta; const vem = new Promise((k) => { solta = k; });
+    await ctx.addInitScript(() => localStorage.setItem("ns_convidado", "1")); await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    await ctx.route("**/api/**", async (r) => { const u = new URL(r.request().url()); if (u.pathname !== "/api/memes") return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); pedidos++; await vem; const o = +u.searchParams.get("offset"); return r.fulfill({ contentType: "application/json", body: JSON.stringify({ total: novos.length, itens: novos.slice(o, o + 500) }) }).catch(() => {}); });
+    const page = await ctx.newPage(); await page.goto(base + url); await page.waitForFunction(() => typeof ACERVO_ESTADO !== "undefined"); await page.waitForTimeout(3600); // o limite de antes era 3 s
+    const vistos = () => page.evaluate((T) => { const S = new Set(T), L = [], w = document.createTreeWalker(document.body, 4); let n; while ((n = w.nextNode())) if (S.has(n.data.trim()) && n.parentElement.checkVisibility({ visibilityProperty: true })) L.push(n.data.trim()); return L.concat(/Nenhum meme do acervo caiu/.test(document.body.innerText) ? ["nota falsa"] : []); }, velhos);
+    assert.deepStrictEqual(await vistos(), [], url); assert.strictEqual(pedidos, 3, "as partes saem juntas, sem esperar a primeira: " + url);
+    solta(); await page.waitForFunction(() => !document.documentElement.classList.contains("acervo-vindo") && /Servidor \d+/.test(document.body.innerText)); assert.deepStrictEqual((await vistos()).filter((t) => t !== "nota falsa"), [], url + ", depois"); await ctx.close();
+  }
+});
+
+test("o tema é escolhido antes de a página aparecer: a Cloudflare não pode adiar esse script", opts, () => {
+  for (const f of fs.readdirSync(RAIZ).filter((x) => x.endsWith(".html"))) { const s = fs.readFileSync(path.join(RAIZ, f), "utf8"), i = s.indexOf('localStorage.getItem("ns_theme")'); if (i > 0) assert.match(s.slice(s.lastIndexOf("<script", i), i), /data-cfasync="false"/, f); }
 });

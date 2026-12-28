@@ -81,6 +81,7 @@ test("enviar: tweet não achado abre os campos com o @ travado; sem patente avis
 test("no resto do site: busca, menu, Hoje na história, meme e Memepédia", opts, async () => {
   let a = await abrir("/index.html"); await a.page.waitForFunction(() => Tweets.chegou && HJ.L.some((x) => x.tw)); assert.ok(!(await a.page.evaluate(() => HJ.L.some((x) => x.tw && x.tw.adulto))));
   await a.page.waitForFunction(() => performance.now() > 3100); // até 3 s o quadro espera o acervo do servidor
+  await a.page.waitForFunction(() => ACERVO_ESTADO !== "carregando"); // o carrossel espera o acervo
   await a.page.evaluate(() => { HJ.i = HJ.L.findIndex((x) => x.tw); pintarHoje(); pintarSugestoes("acabo completar"); }); assert.ok(await a.page.locator("#today a.hj-tw").count()); assert.strictEqual(await a.page.locator("#today img[src=x]").count(), 0);
   assert.match(await a.page.textContent("#qSug"), /Tweets.*Acabo de completar o teste/s); await a.page.evaluate(() => pintarSugestoes("segredo")); assert.ok(!/Tweets/.test(await a.page.textContent("#qSug")), "o texto +18 não entra na busca"); assert.ok((await a.page.evaluate(() => menuCategorias().map((x) => x.label))).includes("Tweets")); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
   a = await abrir("/memepedia.html#gretchen", { largura: 390 }); await a.page.waitForSelector("#s-tweets .tw-card"); assert.ok(!(await vaza(a.page))); assert.deepStrictEqual(a.erros, []); await a.ctx.close();

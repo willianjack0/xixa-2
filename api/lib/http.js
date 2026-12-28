@@ -1,5 +1,6 @@
 // Utilidades HTTP compartilhadas pelas rotas: resposta JSON, corpo, limpeza de texto, rate limit.
 import { timingSafeEqual, createHash } from 'node:crypto';
+import { BlockList, isIP } from 'node:net';
 import { saltosDeProxy } from './config.js';
 
 export const send = (res, code, body, headers = {}) => {
@@ -74,6 +75,17 @@ setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.so
 const PARECE_IP = /^[0-9a-fA-F:.]{2,45}$/;
 const limpaIp = (v) => String(v || '').trim().replace(/^::ffff:/i, '');
 
+// Faixas publicadas pelo Cloudflare (https://www.cloudflare.com/ips/), conferidas em 2026-12-28.
+const cloudflare = new BlockList();
+for (const faixa of ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+  '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14',
+  '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+  '2a06:98c0::/29', '2c0f:f248::/32']) {
+  const [rede, bits] = faixa.split('/');
+  cloudflare.addSubnet(rede, Number(bits), rede.includes(':') ? 'ipv6' : 'ipv4');
+}
+const ehCloudflare = (ip) => { const v = isIP(ip); return v !== 0 && cloudflare.check(ip, v === 4 ? 'ipv4' : 'ipv6'); };
+
 /**
  * IP do cliente. O X-Forwarded-For é uma lista que CADA proxy acrescenta à direita; o que está à esquerda
  * pode ser forjado pelo cliente. Na cadeia cliente -> Cloudflare -> Traefik -> API, o Cloudflare acrescenta o IP real
@@ -81,6 +93,8 @@ const limpaIp = (v) => String(v || '').trim().replace(/^::ffff:/i, '');
  * contando a partir da DIREITA (saltos = 2 => penúltimo). Itens à esquerda são ignorados.
  * Cadeia com menos itens que o esperado: usa o último (o mais próximo de nós). Sem cabeçalho, item inválido
  * ou saltos = 0: IP do socket.
+ * Traefik que não confia no Cloudflare descarta o X-Forwarded-For recebido e sobra só a borda. Por isso, quando o
+ * escolhido é uma borda do Cloudflare, vale o CF-Connecting-IP. Quem chega direto no servidor não é borda: o cabeçalho é ignorado.
  */
 export function extrairIp(req, saltos = 2) {
   const socket = limpaIp(req.socket?.remoteAddress);
@@ -88,7 +102,10 @@ export function extrairIp(req, saltos = 2) {
   const itens = String(req.headers['x-forwarded-for'] || '').split(',').map(limpaIp).filter(Boolean);
   if (!itens.length) return socket;
   const escolhido = itens.length >= saltos ? itens[itens.length - saltos] : itens[itens.length - 1];
-  return PARECE_IP.test(escolhido) ? escolhido : socket;
+  if (!PARECE_IP.test(escolhido)) return socket;
+  if (!ehCloudflare(escolhido)) return escolhido;
+  const visitante = limpaIp(req.headers['cf-connecting-ip']);
+  return isIP(visitante) ? visitante : escolhido;
 }
 
 const SALTOS = saltosDeProxy(); // lido uma vez, na subida

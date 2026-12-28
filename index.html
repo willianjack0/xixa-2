@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemm"></script>
-<script src="gate.js?v=20261231zzzzzzemm"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemm"></script>
+<script src="erros-site.js?v=20261231zzzzzzemn"></script>
+<script src="gate.js?v=20261231zzzzzzemn"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemn"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,15 +34,19 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta name="twitter:description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
 <meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/inicio.jpg">
 <meta name="theme-color" content="#0a6a9a">
-<script src="/aviso-18.js?v=20261231zzzzzzemm" defer></script>
+<script src="/aviso-18.js?v=20261231zzzzzzemn" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemm">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemm">
-<script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemn">
+<script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
+document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
+for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
+setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentElement.classList.remove("acervo-vindo")},20000)})()</script>
+<script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
 // Navegador controlado por robô (testes) abre direto, sem esperar a animação.
@@ -284,10 +288,10 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemm">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemm">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemm">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemm">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemn">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -387,14 +391,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemm"></script>
-<script src="patentes.js?v=20261231zzzzzzemm"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemm"></script>
-<script src="conquistas.js?v=20261231zzzzzzemm"></script>
-<script src="data.js?v=20261231zzzzzzemm"></script>
-<script src="player.js?v=20261231zzzzzzemm"></script>
-<script src="viewer.js?v=20261231zzzzzzemm"></script>
-<script src="alertas.js?v=20261231zzzzzzemm"></script>
+<script src="common.js?v=20261231zzzzzzemn"></script>
+<script src="patentes.js?v=20261231zzzzzzemn"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
+<script src="conquistas.js?v=20261231zzzzzzemn"></script>
+<script src="data.js?v=20261231zzzzzzemn"></script>
+<script src="player.js?v=20261231zzzzzzemn"></script>
+<script src="viewer.js?v=20261231zzzzzzemn"></script>
+<script src="alertas.js?v=20261231zzzzzzemn"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -494,7 +498,7 @@ function pintarListaTopo(tit,base,versoes){
   const tws=cat==="Todas"&&!query&&formato==="todos"&&!DEC_F&&!ALA?tweetsDaCat("Tweets"):[],nTw=tws.length;base=base.concat(tws); // o tweet também conta como meme
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p data-do-acervo>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -537,9 +541,9 @@ const acervoVindo=()=>typeof ACERVO_ESTADO==="undefined"||ACERVO_ESTADO==="carre
 function pintarHoje(foco){if(window.ABERTURA&&ABERTURA.movendo)return; // depois do pouso a página toda é pintada
  
   const box=$("today"),L=HJ.L;clearTimeout(HJ.timer);
-  // espera só até 3 s: se o servidor demora, os memes do data.js servem (aqui o ano está certo de qualquer jeito)
-  if(acervoVindo()&&performance.now()<3000){if(!box.querySelector(".hj-esq"))box.innerHTML=`<div class="today2 hj hj-esq" aria-hidden="true"><div class="hj-slide"><div class="folha livre"></div><div class="hj-corpo"><span class="tthumb esq"></span>${ESQ_LINHA}${ESQ_LINHA}</div></div></div>`;
-    HJ.timer=setTimeout(()=>pintarHoje(),Math.max(50,3050-performance.now()));return}
+  // espera o acervo o tempo que for: os do data.js não são os de hoje, e "nenhum meme caiu neste dia" pode não ser verdade
+  if(acervoVindo()){if(!box.querySelector(".hj-esq"))box.innerHTML=`<div class="today2 hj hj-esq" aria-hidden="true"><div class="hj-slide"><div class="folha livre"></div><div class="hj-corpo"><span class="tthumb esq"></span>${ESQ_LINHA}${ESQ_LINHA}</div></div></div>`;return}
+  if(ACERVO_ESTADO==="falhou"&&HJ.livre){box.innerHTML=`<div class="lt-falhou"><p>Não deu para carregar os memes de hoje agora.</p><button type="button" class="btn ghost" onclick="tentarAcervo()">Tentar de novo</button></div>`;return}
   if(!L.length){box.innerHTML="";return}
   const a=L[HJ.i];
   const dd=new Date(hojeLocal()+"T12:00:00"),diaTxt=`${dd.getDate()} de ${MESES_HJ[dd.getMonth()]}`;
@@ -1211,11 +1215,11 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){if(window.ABERTURA&&ABERTURA.movendo)return;const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemm"></script>
-<script src="personalidades.js?v=20261231zzzzzzemm"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemm"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemm"></script>
-<script src="busca.js?v=20261231zzzzzzemm"></script>
+<script src="ceu.js?v=20261231zzzzzzemn"></script>
+<script src="personalidades.js?v=20261231zzzzzzemn"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemn"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemn"></script>
+<script src="busca.js?v=20261231zzzzzzemn"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
 document.addEventListener("ns:tweets",()=>{if(cat!=="Todas"||LISTA_OK)renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
@@ -1231,6 +1235,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   if(window.ABERTURA)ABERTURA.vai(); // tudo lido: a auréola pode andar
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemm"></script>
+<script src="/nav.js?v=20261231zzzzzzemn"></script>
 </body>
 </html>

@@ -304,6 +304,17 @@ test('extrairIp: cadeia mais curta que o esperado usa o último; sem cabeçalho 
   assert.equal(extrairIp(reqIp(undefined, '::ffff:172.18.0.5'), 2), '172.18.0.5'); // IPv4 mapeado
 });
 
+test('extrairIp: borda do Cloudflare entrega o visitante no CF-Connecting-IP; fora dela o cabeçalho é ignorado', () => {
+  const req = (xff, cf) => ({ headers: { 'x-forwarded-for': xff, 'cf-connecting-ip': cf }, socket: { remoteAddress: '172.18.0.5' } });
+  for (const borda of ['172.71.238.79', '104.22.184.64', '162.158.1.1', '2606:4700::1']) assert.equal(extrairIp(req(borda, '203.0.113.7'), 2), '203.0.113.7', borda);
+  assert.equal(extrairIp(req('172.70.1.1', '2001:db8::7'), 2), '2001:db8::7');
+  assert.equal(extrairIp(req('198.51.100.9', '203.0.113.7'), 2), '198.51.100.9');               // direto no servidor: forjado
+  assert.equal(extrairIp(req('203.0.113.7, 172.70.1.1', '6.6.6.6'), 2), '203.0.113.7');          // cadeia completa: não muda
+  assert.equal(extrairIp(req('172.70.1.1', 'lixo'), 2), '172.70.1.1');
+  assert.equal(extrairIp(req('172.70.1.1', undefined), 2), '172.70.1.1');
+  assert.equal(extrairIp(req('172.70.1.1', '203.0.113.7'), 0), '172.18.0.5');
+});
+
 test('extrairIp: item que não parece IP cai no socket; saltos configuráveis; 0 ignora o cabeçalho', () => {
   assert.equal(extrairIp(reqIp('<script>, 172.70.1.1'), 2), '172.18.0.5');
   assert.equal(extrairIp(reqIp('x'.repeat(100) + ', 172.70.1.1'), 2), '172.18.0.5');

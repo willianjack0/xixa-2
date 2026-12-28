@@ -565,7 +565,9 @@ function memeDoServidor(m,s){
 }
 // uma página do acervo. "no-cache": pergunta sempre se mudou (o servidor responde 304 quando não); sem isso o navegador misturava uma
 // página nova com outra guardada de minutos antes, a conta não fechava e o acervo inteiro era jogado fora
-async function paginaAcervo(off,modo){let r;try{r=await fetch(`/api/memes?limite=500&offset=${off}`,{headers:{accept:"application/json"},cache:modo})}catch(e){return null}
+async function paginaAcervo(off,modo){let r=null;const cedo=window.ACERVO_CEDO&&ACERVO_CEDO[off]; // a página já pediu, no <head>
+  if(cedo){delete ACERVO_CEDO[off];r=await cedo}
+  if(!r)try{r=await fetch(`/api/memes?limite=500&offset=${off}`,{headers:{accept:"application/json"},cache:modo})}catch(e){return null}
   if(r.status===404||(r.ok&&!(r.headers.get("content-type")||"").includes("json")))return{sem:true}; // site aberto sem a API (desenvolvimento)
   if(!r.ok)return null;const d=await r.json().catch(()=>null);return d&&Array.isArray(d.itens)&&Number.isFinite(d.total)?d:null}
 // "pronto", "sem" (não há API) ou null (falhou ou veio pela metade: vale tentar de novo)
@@ -576,7 +578,7 @@ async function sincronizarAcervo(modo="no-cache"){
   const total=p0.total,paginas=[p0.itens],offs=[];if(!total)return"sem"; // banco vazio: fica o data.js
   if(p0.itens.length)for(let off=TAM;off<total&&off<20000;off+=TAM)offs.push(off);
   for(const d of await Promise.all(offs.map(off=>paginaAcervo(off,modo)))){if(!d||d.sem||d.total!==total)return null;paginas.push(d.itens)}
-  const itens=paginas.flat();
+  const itens=paginas.flat();try{localStorage.setItem("ns_ac_partes",Math.ceil(total/TAM))}catch(e){} // quantas partes pedir de cara na próxima
   if(new Set(itens.map(x=>x&&x.id)).size<total)return null; // publicaram ou tiraram um meme bem no meio da leitura
   if(window.ABERTURA)await ABERTURA.pousou; // página inicial abrindo: mexer em mais de mil memes travava a auréola
   const porId=new Map(MEMES.map(m=>[m.id,m])),vistos=new Set();
@@ -592,7 +594,11 @@ async function buscarAcervo(){
     const r=await sincronizarAcervo(espera?"reload":"no-cache").catch(()=>null);if(r)return r}
   return"falhou";
 }
-function acervoMudouEstado(e){ACERVO_ESTADO=e;try{document.dispatchEvent(new CustomEvent("ns:acervo-estado",{detail:e}))}catch(x){}}
+// enquanto vem, as listas ficam em esqueleto (.acervo-vindo, no theme.css); se falhar, aparece o data.js com o aviso de que é só uma parte
+function avisoAcervo(e){const h=document.documentElement;if(e!=="carregando"&&h.classList.contains("acervo-vindo")){if(window.ESPERA_MAIS&&!window.ESPERA_MAIS.ok){ESPERA_MAIS.then(()=>{ESPERA_MAIS.ok=1;avisoAcervo(ACERVO_ESTADO);document.dispatchEvent(new Event("ns:acervo-visivel"))});return}h.classList.remove("acervo-vindo")}document.querySelectorAll(".ac-falhou").forEach(x=>x.remove());
+  if(e!=="falhou")return;const c=["#cur","#stage","#grid","#wm","#mm"].map(s=>document.querySelector(s)).find(x=>x&&x.getClientRects().length);if(!c)return;
+  const p=document.createElement("div");p.className="ac-falhou";p.setAttribute("role","status");p.innerHTML='<span>Não deu para carregar o acervo inteiro agora. O que aparece aqui pode estar desatualizado.</span><button type="button" class="btn ghost">Tentar de novo</button>';p.lastChild.onclick=()=>tentarAcervo();(/grid|flex/.test(getComputedStyle(c.parentNode).display)?c.parentNode:c).before(p)}
+function acervoMudouEstado(e){ACERVO_ESTADO=e;avisoAcervo(e);try{document.dispatchEvent(new CustomEvent("ns:acervo-estado",{detail:e}))}catch(x){}}
 // falhou de vez: tenta de novo quando a internet volta, quando a pessoa volta para a aba ou no botão "Tentar de novo"
 let acervoDeNovo=null;
 function tentarAcervo(){if(ACERVO_ESTADO!=="falhou"||acervoDeNovo)return acervoDeNovo;acervoMudouEstado("carregando");
