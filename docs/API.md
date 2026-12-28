@@ -364,3 +364,16 @@ Todas exigem login. Explicação completa em `docs/retrospectiva.md`.
 - `GET /api/retrospectiva` → `{ pronta: false, abre | faltam }` ou `{ pronta: true, ano, dados, avisada, vista, fechada, desde }`. `?previa=1` (só admin) → como está hoje, ou `{ exemplo: true }`.
 - `POST /api/retrospectiva/marca` `{ oque: "aviso"|"vista"|"fechada" }`.
 - `POST /api/retrospectiva/publicar` `{ ano, tela, visual }` → 201 com a publicação. `visual` só vale quando `tela` é `resumo`.
+
+## Consulta de acessos por IP (segurança)
+
+`POST /api/seguranca/ips`, **só pela rede interna do Docker** (requisição que passou pelo Traefik ou Cloudflare recebe 404). Fica desligada enquanto não houver o segredo `SEGURANCA_KEY_FILE` (ou `SEGURANCA_KEY`), com 32 caracteres ou mais.
+
+```
+Authorization: Bearer <chave>
+{ "ips": ["203.0.113.10"], "janela_min": 30 }
+```
+
+Até 50 IPs; `janela_min` de 1 a 10080 (padrão 30). IPv6 é consultado pelo `/64`. A resposta traz, por IP, `requisicoes`, `limitadas` (429), `erros` (outros 4xx), `anonimas`, `primeiro_em`, `ultimo_em` e `contas` (`id`, `apelido`, `papel`, `criada_em`, `banida`, `requisicoes`). Cada consulta entra na auditoria, sem os IPs. Limite de 100 chamadas a cada 10 min.
+
+Só contam as rotas `/api/*` (arquivos do site e o cache do Cloudflare não passam por aqui). A API grava o acumulado a cada 60 s, então os últimos segundos podem faltar. A conta só aparece quando a requisição precisou identificar o login.

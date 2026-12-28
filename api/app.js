@@ -42,11 +42,12 @@ import jogos from './routes/jogos.js';
 import novidades from './routes/novidades.js';
 import retrospectiva from './routes/retrospectiva.js';
 import tweets from './routes/tweets.js';
+import seguranca from './routes/seguranca.js';
 
 // auth = { discord: config | null, fetch, cookieSecure, origemSite }  (ver routes/auth.js e auth/discord.js)
-export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {} } = {}) {
+export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {}, acessos = null, segurancaChave = '' } = {}) {
   const cfgAuth = { discord: null, fetch: globalThis.fetch, cookieSecure: true, origemSite: '', ...auth };
-  const router = criarRouter({ pool, adminToken, autenticar, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken } });
-  for (const modulo of [saude, personalidades, textos, discordRotas, jogos, novidades, retrospectiva, tweets, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp]) modulo(router);
+  const router = criarRouter({ pool, adminToken, autenticar, acessos, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken, segurancaChave } });
+  for (const modulo of [saude, personalidades, textos, discordRotas, jogos, novidades, retrospectiva, tweets, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp, seguranca]) modulo(router);
   return { router, server: http.createServer((req, res) => router.tratar(req, res)) };
 }

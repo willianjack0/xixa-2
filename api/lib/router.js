@@ -17,7 +17,9 @@ const ehSobrecarga = (e) => e instanceof FilaCheia || /timeout exceeded when try
 //                   { moderacao: true } equipe OU patente Moderador+ pelo XP (lib/moderacao.js); a rota limita pelo ctx.mod.teto.
 // /api/admin/*: vale o token de emergência OU sessão de um usuário com papel admin.
 // Sessão por cookie + método que altera dados => CSRF obrigatório (header X-CSRF + Origin). Ver lib/csrf.js.
-export function criarRouter({ pool, adminToken = '', autenticar = null, extras = {} }) {
+export function criarRouter({ pool, adminToken = '', autenticar: autenticarSessao = null, acessos = null, extras = {} }) {
+  // guarda na requisição quem se autenticou, para a contagem de acessos por IP
+  const autenticar = autenticarSessao && (async (req, p) => { const u = await autenticarSessao(req, p); if (u) req.nsUsuarioId = u.id; return u; });
   const rotas = [];
   const add = (metodo, caminho, tratador, opcoes = {}) => rotas.push({ metodo, caminho, tratador, ...opcoes });
   const r = {
@@ -31,6 +33,7 @@ export function criarRouter({ pool, adminToken = '', autenticar = null, extras =
   r.tratar = async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const ip = ipDe(req);
+    if (acessos && url.pathname.startsWith('/api/')) res.once('finish', () => acessos.anotar(ip, req.nsUsuarioId, res.statusCode));
     try {
       let adminPorSessao = null;
       if (url.pathname.startsWith('/api/admin/') && !ehAdmin(req, adminToken)) {

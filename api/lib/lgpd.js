@@ -46,6 +46,7 @@ export async function excluirConta(ctx, confirmar) {
     }
     await cli.query('DELETE FROM contas_oauth WHERE usuario_id = $1', [id]);
     await cli.query('DELETE FROM sessoes WHERE usuario_id = $1', [id]);
+    await cli.query('DELETE FROM acessos_ip WHERE usuario_id = $1', [id]); // contagem de acessos ligada à conta
     await cli.query('UPDATE chaves_api SET revogada_em = COALESCE(revogada_em, now()), ultimo_ip = NULL WHERE usuario_id = $1', [id]);
 
     // conteúdo do perfil e contatos

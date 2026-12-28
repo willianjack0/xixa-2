@@ -11,6 +11,7 @@ import { virarDia } from './jogos/servico.js';
 import { limparExpiradas } from './auth/sessao.js';
 import { agendarLimpezaEventosIp } from './lib/limpeza.js';
 import { agendarLimpezaArtes } from './lib/limpeza-arte.js';
+import { criarColetor } from './lib/acessos.js';
 import { configDoAmbiente, criarS3 } from './mcp/s3.js';
 import { semearMemepedia } from './lib/memepedia-acervo.js';
 
@@ -53,6 +54,8 @@ const { server } = criarApp({
   chaveHmac: segredo('HMAC_KEY'),       // chave dos hashes (ip, visitante, banimento); sem ela cai no ADMIN_TOKEN
   ytKey: segredo('YT_API_KEY'), // opcional: sem chave, /api/yt-stats devolve {}
   autenticar: criarAutenticador({ stub, cookieSecure }), // sessão do login Discord; o stub só existe em dev/teste (allowlist)
+  acessos: criarColetor({ pool }), // contagem por IP e conta (7 dias), para cruzar com o Cloudflare
+  segurancaChave: segredo('SEGURANCA_KEY'), // opcional: sem ela a consulta por IP fica desligada
   auth: { discord, cookieSecure, origemSite, bot }
 });
 agendarLimpezaEventosIp(pool); // apaga eventos_meme_ip antigos: já no boot e a cada 6h

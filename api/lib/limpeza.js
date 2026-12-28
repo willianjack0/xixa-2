@@ -60,6 +60,22 @@ export async function limparVisitas(pool, { lote = LOTE, maxLotes = MAX_LOTES, d
   return total;
 }
 
+// ---- contagem de acessos por IP e conta: a política promete 7 dias ----
+export const ACESSOS_DIAS = 7;
+
+/** Apaga de acessos_ip o que passou de 7 dias, em lotes. Devolve o total apagado. */
+export async function limparAcessos(pool, { lote = LOTE, maxLotes = MAX_LOTES } = {}) {
+  let total = 0;
+  for (let i = 0; i < maxLotes; i++) {
+    const r = await pool.query(
+      `DELETE FROM acessos_ip WHERE ctid = ANY (ARRAY(
+         SELECT ctid FROM acessos_ip WHERE hora < now() - make_interval(days => $2) LIMIT $1))`, [lote, ACESSOS_DIAS]);
+    total += r.rowCount;
+    if (r.rowCount < lote) break;
+  }
+  return total;
+}
+
 /** Roda já e depois a cada 6h. Nunca lança: erro vai para o log. Devolve o timer (unref: não segura o processo). */
 export function agendarLimpezaEventosIp(pool, { log = console, intervaloMs = A_CADA_MS } = {}) {
   const rodar = async () => {
@@ -81,6 +97,12 @@ export function agendarLimpezaEventosIp(pool, { log = console, intervaloMs = A_C
       if (n) log.log(`limpeza: ${n} visitas de perfil com mais de ${VISITAS_DIAS} dias removidas`);
     } catch (e) {
       log.error('limpeza de perfil_visitas falhou: ' + (e && e.message));
+    }
+    try {
+      const n = await limparAcessos(pool);
+      if (n) log.log(`limpeza: ${n} linhas de acessos por IP com mais de ${ACESSOS_DIAS} dias removidas`);
+    } catch (e) {
+      log.error('limpeza de acessos_ip falhou: ' + (e && e.message));
     }
     try { await limparNotificacoes(pool); } catch (e) { log.error('limpeza de notificacoes falhou: ' + (e && e.message)); }
   };

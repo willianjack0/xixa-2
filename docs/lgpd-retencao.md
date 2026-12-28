@@ -9,6 +9,7 @@ Prazos marcados como **proposta** ainda esperam a decisão do dono do projeto (p
 | Código do IP do anti-spam de links sugeridos | `links_sugeridos.ip_hash` | 3 dias | `UPDATE ... SET ip_hash = NULL` em lotes, a cada 6 h (`limparIpHash`); a linha fica |
 | Código do IP do anti-spam da Memepédia | `memepedia_edicoes.ip_hash` | 3 dias | idem |
 | Visitante único por dia (analytics) | `analytics_visitante_dia` | dia atual + 2 anteriores | `DELETE` oportunista em `routes/analytics.js` |
+| Acessos por IP e conta, por hora (segurança) | `acessos_ip` | 7 dias | `DELETE` em lotes, a cada 6 h (`limparAcessos`); apagada também na exclusão da conta. **Guarda IP em claro** |
 | Sessão (hash do cookie, IP e navegador) | `sessoes` | expira em 30 dias sem uso, máximo 90 dias; no máximo 10 por conta | `limparExpiradas` na subida e a cada hora; apagada ao sair, ao banir e ao excluir a conta |
 | Conta e evolução (XP, moedas, cartas, votos, comentários, envios) | `usuarios` e tabelas ligadas | enquanto a conta existir | exclusão pelo próprio usuário = **anonimização** (`lib/lgpd.js`): some o que é pessoal, o resto fica como `removida-<id>` |
 | Vínculo com o Discord (ID, nome de exibição, foto) | `contas_oauth` | enquanto a conta existir | apagado na exclusão da conta |
