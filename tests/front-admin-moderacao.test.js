@@ -123,7 +123,7 @@ test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de du
   await page.click(bloco + " .mod-sem-it:first-child button");
   await page.waitForFunction(() => true);
   for (let t = 0; t < 40 && !voto; t++) await page.waitForTimeout(50);
-  assert.deepStrictEqual(voto, { voto: "duplicado", motivo: "Duplicado de meme para-nossa-alegria: Para nossa alegria" });
+  assert.deepStrictEqual(voto, { voto: "duplicado", duplicado_de: { tipo: "meme", id: "para-nossa-alegria" } });
   assert.deepStrictEqual(erros, []);
   DADOS.fila[0].semelhantes = antes; delete DADOS.fila[2].semelhantes; delete DADOS.fila[0].conferencia; delete DADOS.fila[1].conferencia;
   await ctx.close();
@@ -221,4 +221,20 @@ test("moderação: recusados só são buscados no clique; sugestão de link é d
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-mod-${largura}.png`, fullPage: true });
     assert.deepStrictEqual(erros, []); await ctx.close();
   }
+});
+
+for (const largura of [1280, 390]) test(`moderação: Duplicado pergunta de qual, procura no site e na fila e mostra o que a pessoa vai ler (${largura}px)`, opts, async () => {
+  const antes = DADOS.fila; const b = { ...antes[2], id: 30, titulo: "Chinelo de madeira", semelhantes: [
+    { tipo: "envio", id: "12", titulo: "Chinelo voador", ano: 2004, imagem: null, youtube_id: null, pct: 72, nivel: "parecido", motivos: [], status: "aberto" }, { tipo: "envio", id: "31", titulo: "Chegou depois", ano: 2004, pct: 70, nivel: "parecido", motivos: [], status: "aberto" }, { tipo: "meme", id: "oculto", titulo: "Escondido", ano: 2004, pct: 66, nivel: "parecido", motivos: [], status: "oculto" }] };
+  DADOS.fila = [b]; const { page, ctx } = await abrir({ largura }), votos = [], buscas = [];
+  try {
+    await page.route("**/api/mod/fila/30/**", (r) => { const u = new URL(r.request().url()); if (/duplicados$/.test(u.pathname)) { buscas.push(u.searchParams.get("busca")); return json(r, 200, { itens: [{ tipo: "meme", id: "havaianas-de-pau", titulo: "Havaianas <b>de Pau</b>", ano: 2004, imagem: "avatar-ns.png", youtube_id: null }] }); } votos.push(r.request().postDataJSON()); return json(r, 200, { ok: true, decidido: null, votos: 1 }); });
+    await page.goto(base + "/seppzone/#moderacao"); await page.reload(); const bt = page.locator(".mod-item .acts .b", { hasText: "Duplicado" }); await bt.click();
+    const d = page.locator("dialog[open]"), ok = d.getByRole("button", { name: "Marcar como duplicado" }); assert.ok(await ok.isDisabled()); assert.deepStrictEqual(await d.locator(".dup-op b").allTextContents(), ["Chinelo voador"], "nem o que chegou depois, nem o oculto");
+    await d.getByText("Chinelo voador").click(); assert.match(await d.locator(".dup-pv").textContent(), /Outra pessoa já havia enviado este mesmo meme primeiro, e ele está na fila de aprovação/); assert.ok(!(await d.locator(".dup-pv").textContent()).includes("voador"));
+    await d.getByLabel("Procurar no site e na fila").fill("havaianas"); await d.locator(".dup-op", { hasText: "Havaianas" }).click(); assert.strictEqual(await d.locator(".dup-op b b").count(), 0, "título é texto"); assert.match(await d.locator(".dup-pv").textContent(), /já está no site.*Havaianas/); assert.deepStrictEqual(buscas, ["havaianas"]);
+    assert.ok(await page.evaluate(() => { const x = document.querySelector("dialog[open]").getBoundingClientRect(); return x.left >= 0 && x.right <= innerWidth && x.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth; }));
+
+    await Promise.all([page.waitForResponse(/\/voto$/), ok.click()]); assert.deepStrictEqual(votos, [{ voto: "duplicado", duplicado_de: { tipo: "meme", id: "havaianas-de-pau" } }]);
+  } finally { DADOS.fila = antes; await ctx.close(); }
 });

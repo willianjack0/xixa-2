@@ -7,6 +7,7 @@ import { ErroNegocio } from '../economia/servico.js';
 import { perfilPublico, listarRecados, criarRecado, apagarRecado, publicarFigurinha, publicarConquista, publicarMeme, publicarTweet, apagarPublicacao } from '../perfil/publico.js';
 import { darNota, marcar, tocar } from '../perfil/interacoes.js';
 
+import { apagar as apagarRetro } from '../retrospectiva/servico.js';
 const A = { autenticada: true };
 const PERFIL = /^\/api\/perfil\/([^/]{1,60})$/;
 const RECADOS = /^\/api\/perfil\/([^/]{1,60})\/recados$/;
@@ -65,5 +66,5 @@ export default function registrar(r) {
   }), A);
 
   r.delete(PUBLICACAO, ({ res, pool, params, usuario }) => ouErro(res, async () =>
-    send(res, 200, await apagarPublicacao(pool, dec(params[0]), usuario))), A);
+    send(res, 200, await (/^r\d{1,18}$/.test(dec(params[0])) ? apagarRetro : apagarPublicacao)(pool, dec(params[0]), usuario))), A);
 }

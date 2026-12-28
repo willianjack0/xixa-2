@@ -168,6 +168,7 @@ for (const tema of ["light", "dark"]) {
     assert.deepStrictEqual(l, [{ cargo: "Admin", aoLado: true, embaixo: true }, { cargo: "Moderador", aoLado: true, embaixo: true }, { cargo: null, aoLado: true, embaixo: true }]);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem overflow horizontal");
     const url = page.url();
+    await page.locator("#rkHome .cargo").nth(1).scrollIntoViewIfNeeded(); await page.waitForTimeout(200); // o scroll atrasado fecharia o balão
     await page.locator("#rkHome .cargo").nth(1).tap();
     assert.strictEqual(await page.textContent(".cargo-dica"), "Moderador");
     await page.waitForTimeout(300); assert.strictEqual(page.url(), url, "não abriu o perfil");

@@ -8,6 +8,8 @@ export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusad
   'feedback_aceito', 'feedback_implementado',
   // virou moderador(a) ou admin (routes/admin-usuarios.js e lib/equipe.js): o link abre o pop-up que explica onde fica a área
   'cargo',
+  // a retrospectiva do ano saiu (retrospectiva/servico.js)
+  'retrospectiva',
   // vídeo que parou de tocar, só para admin (lib/videos-caidos.js)
   'video_caido'];
 

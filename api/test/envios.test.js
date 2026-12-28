@@ -315,3 +315,26 @@ test('mensagem de recusa aparece para toda a equipe: na fila (sem revelar os out
   assert.deepEqual(r.recusas.map((x) => x.motivo), ['Não é brasileiro', 'Já existe parecido']);
   assert.equal((await s.get('/api/mod/recusados', H('recautor'))).status, 403);
 });
+
+test('duplicado de qual: meme do site, envio da fila que chegou antes; quem enviou vê o repetido e nada da outra pessoa', { skip }, async () => {
+  for (const u of ['dupa', 'dupb']) await pessoa(u, { xp: 200 }); for (const u of ['dupm1', 'dupm2']) await pessoa(u, { papel: 'moderador' });
+  let n = 0; const manda = async (u, titulo) => { ++n; const r = await POST('/api/envios', envio({ url: `https://www.youtube.com/watch?v=DUPDUPDUP${n}${n}`, titulo }), u); assert.equal(r.status, 201, JSON.stringify(r.json)); return r.json.envio.id; };
+  const vota = (id, u, b) => POST(`/api/mod/fila/${id}/voto`, b, u), meu = async (u, id) => (await GET('/api/envios/meus', u)).json.itens.find((x) => String(x.id) === String(id)), sino = async (u) => (await q('SELECT texto FROM notificacoes WHERE usuario_id = $1 ORDER BY id DESC LIMIT 1', [await uid(u)]))[0].texto;
+  const [{ id: meme, titulo }] = await q("SELECT id, titulo FROM memes WHERE id = 'havaianas-de-pau'");
+  const a = await manda('dupa', 'Pão de queijo voador'), b = await manda('dupb', 'O pão de queijo que voa'), c = await manda('dupb', 'Chinelo de madeira');
+  // busca: sem acento, só o que chegou antes; por título e por link do meme
+  const busca = async (id, t) => (await GET(`/api/mod/fila/${id}/duplicados?busca=${encodeURIComponent(t)}`, 'dupm1')).json.itens;
+  assert.deepEqual((await busca(b, 'pao queijo')).filter((x) => x.tipo === 'envio').map((x) => x.id), [String(a)]); assert.ok(!(await busca(a, 'pao queijo')).some((x) => x.tipo === 'envio'), 'o que chegou depois não aparece');
+  assert.ok((await busca(c, 'havaianas')).some((x) => x.tipo === 'meme' && x.id === meme)); assert.deepEqual((await busca(c, 'https://naosalvo.fishlab.com.br/meme/' + meme + '?x=1')).map((x) => x.id), [meme]);
+  assert.equal((await GET(`/api/mod/fila/${b}/duplicados?busca=pao`, 'dupa')).status, 403);
+  for (const ruim of [{ tipo: 'meme', id: 'nao-existe-x' }, { tipo: 'envio', id: b }, { tipo: 'envio', id: 99999999 }, { tipo: 'outro', id: 1 }, 'x', []]) assert.equal((await vota(b, 'dupm1', { voto: 'duplicado', duplicado_de: ruim })).status, 422, JSON.stringify(ruim));
+  assert.equal((await vota(a, 'dupm1', { voto: 'duplicado', duplicado_de: { tipo: 'envio', id: b } })).status, 422, 'o primeiro não é repetido do segundo');
+  // meme do site: um aponta, o outro só vota
+  await vota(c, 'dupm1', { voto: 'duplicado', duplicado_de: { tipo: 'meme', id: meme } }); assert.equal((await vota(c, 'dupm2', { voto: 'duplicado' })).json.decidido, 'duplicado');
+  const mc = await meu('dupb', c); assert.deepEqual([mc.status, mc.duplicado_de.tipo, mc.duplicado_de.id, mc.duplicado_de.titulo, mc.motivo], ['duplicado', 'meme', meme, titulo, null]); assert.match(await sino('dupb'), /já está no site \(“/);
+  assert.equal((await GET('/api/mod/recusados', 'dupm1')).json.itens.find((x) => String(x.id) === String(c)).recusas[0].duplicado_de, titulo);
+  // envio da fila: só a situação; quando ele entra no site, vira o link
+  for (const u of ['dupm1', 'dupm2']) await vota(b, u, { voto: 'duplicado', duplicado_de: { tipo: 'envio', id: String(a) } });
+  assert.deepEqual((await meu('dupb', b)).duplicado_de, { tipo: 'envio', na_fila: true, meu: false }); assert.match(await sino('dupb'), /outra pessoa já havia enviado o mesmo meme primeiro, e ele está na fila de aprovação/); assert.ok(!(await sino('dupb')).includes('voador'));
+  for (const u of ['dupm1', 'dupm2']) await vota(a, u, { voto: 'aprovado' }); const fim = (await meu('dupb', b)).duplicado_de; assert.deepEqual([fim.tipo, fim.titulo], ['meme', 'Pão de queijo voador']); assert.equal((await meu('dupa', a)).duplicado_de, null);
+});

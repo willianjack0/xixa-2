@@ -138,6 +138,11 @@
     arteReservas: function (o) { return pedir('GET', '/api/arte/reservas', undefined, o); },
     arteReservaCancelar: function (id, o) { return pedir('DELETE', '/api/arte/reservas/' + encodeURIComponent(id), undefined, o); },
     // moderação das artes (seppzone): fila, aprovar e rejeitar
+    // retrospectiva do ano: conta um meme, verbete ou tweet aberto; a de quem está logado; marca aviso, vista ou fechada; publica no perfil
+    retroConta: function (tipo, ref, o) { return pedir('POST', '/api/retrospectiva/conta', { tipo: tipo, ref: ref }, o); },
+    retrospectiva: function (previa, o) { return pedir('GET', '/api/retrospectiva' + (previa ? '?previa=1' : ''), undefined, o); },
+    retroMarca: function (oque, o) { return pedir('POST', '/api/retrospectiva/marca', { oque: oque }, o); },
+    retroPublicar: function (p, o) { return pedir('POST', '/api/retrospectiva/publicar', p, o); },
     arteFila: function (status, o) { return pedir('GET', '/api/mod/arte/envios?status=' + encodeURIComponent(status || 'pendente'), undefined, o); },
     arteAprovar: function (id, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/aprovar', {}, o); },
     arteRejeitar: function (id, motivo, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/rejeitar', { motivo: motivo }, o); },

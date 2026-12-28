@@ -213,6 +213,7 @@ html.nsp-trava{overflow:hidden}
 .me-inf{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--txt)}
 .me-mot{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--st);font-size:13.5px;line-height:1.45}
 .me-mot b{font-size:12.5px;color:var(--st)}.me-mot p{margin:2px 0 0;color:var(--txt);overflow-wrap:anywhere}
+.me-dup{display:grid;grid-template-columns:92px minmax(0,1fr);gap:11px;align-items:center;margin-top:8px;padding:7px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--txt);text-decoration:none}.me-dup:is(:hover,:focus-visible){border-color:var(--brand)}.me-dup .me-capa{border-radius:7px}.me-mot .me-dup b{display:block;color:var(--txt);font-size:14px;overflow-wrap:anywhere}.me-dup small{color:var(--brand-text);font-size:12.5px}.me-mot .me-extra{margin-top:8px}
 .me-tx .tp-bt{flex:none;margin-top:10px}
 .me-vazio{padding:28px 10px;text-align:center;color:var(--mut-strong);font-size:14px;line-height:1.5}
 .me-vazio>.ico{width:34px;height:34px;margin:0 auto 8px;color:var(--brand-text)}.me-vazio p{margin:0 0 6px}.me-vazio .tp-bt{margin-top:10px}
@@ -309,8 +310,21 @@ html.nsp-trava{overflow:hidden}
 .sg-grade .sg-o.sq{width:100%;min-width:0;height:88px;padding:6px 6px;align-content:center;gap:2px;overflow:hidden}
 .sg-grade .sg-o.sq{display:grid;grid-template-rows:34px auto;place-items:center}
 .sg-grade .sg-o.sq .sg-ic,.sg-grade .sg-o.sq i{margin:0 auto}
+/* gatinho novo: roupa sozinha (mais larga que alta), carinhas das expressões e a quinta aba */
+.sg-grade .sg-o.sq{height:114px;padding-top:9px;align-content:start;grid-template-rows:68px auto}.sg-grade .sg-o.sq .sg-ic{width:68px;height:68px;padding:6px;border-radius:13px;background:linear-gradient(#a9ddf6,#e3f4fc);filter:none!important}
+@media(max-width:430px){.sg-tabs button{padding:9px 2px;letter-spacing:0;text-transform:none;font-size:13px}}
+.sg-exps .sg-rosto{display:block;width:68px;height:68px;border-radius:13px}
+/* computador: coluna do apelido mais estreita e 5 itens por linha (4 nas expressões, com a carinha maior); "Nenhum" vira uma faixa, para as linhas fecharem */
+@media(min-width:981px){.sg-box:not(.p2){max-width:1140px;grid-template-columns:300px 1fr}.sg-form{padding:28px 24px 0}.sg-bar{padding:6px 24px 24px}
+  .sg-studio{grid-template-columns:272px 1fr}.sg-pv .big{width:228px;height:228px}.sg-opts{min-height:min(500px,calc(100dvh - 130px));max-height:min(680px,calc(100dvh - 130px))}
+  .sg-row.sg-grade{grid-template-columns:repeat(5,minmax(0,1fr))}.sg-row.sg-exps{grid-template-columns:repeat(4,minmax(0,1fr))}.sg-exps .sg-o.sq{height:122px;grid-template-rows:86px auto}.sg-exps .sg-rosto{width:86px;height:86px}
+  [aria-labelledby=sgTab1] .sg-grade .sg-o:first-child{grid-column:1/-1;height:48px;padding:6px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}[aria-labelledby=sgTab1] .sg-grade .sg-o:first-child .sg-ic{width:26px;height:26px;margin:0;padding:0;background:none}}
 .sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:break-word;hyphens:manual}
 /* bandeiras do orgulho: cada uma com o nome embaixo (legenda), todos os quadros do mesmo tamanho */
+/* 12 cores: linhas sempre completas (6 e 6; em tela bem estreita, 4 por linha) */
+.sg-row.sg-fundos{display:grid;grid-template-columns:repeat(6,minmax(0,50px));gap:8px 6px}
+.sg-fundos .sg-o{min-width:0;min-height:0;width:100%;aspect-ratio:1}
+@media(max-width:355px){.sg-row.sg-fundos{grid-template-columns:repeat(4,50px)}}
 .sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 4px;justify-items:center}
 .sg-band{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
 .sg-band .sg-band-n{display:block;max-width:76px;font-size:12px;line-height:1.2;font-weight:600;text-align:center;color:var(--txt);cursor:pointer;overflow-wrap:normal;word-break:normal;hyphens:manual}
@@ -652,6 +666,8 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 .cdo-t .ico.in{width:20px;height:20px;margin:0;color:#ffd23f}
 .cdo-t b{font:700 12px/1.1 Inter,system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase}
 .cdo-t small{font-size:12px}
+/* embaixo das listas: memes que a pessoa escolheu não ver (common.js, notaSelos) */
+.selos-nota{display:flex;align-items:center;gap:12px;max-width:640px;margin:16px auto;padding:12px 16px;border:1px dashed var(--line2);border-radius:14px;background:var(--panel);color:var(--mut-strong);font:600 14px/1.4 Inter,sans-serif}.selos-nota .ico{width:21px;height:21px;flex:none;margin:0}.selos-nota span{flex:1}.selos-nota a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;padding:0 4px;color:var(--brand-text);font-weight:800}
 .em .cdo-t small,.em .cdo-t b{display:none}
 
 .account-actions .sg-av{display:grid;place-items:center;font-weight:800;background:var(--brand-soft);color:var(--brand-ink)}
@@ -1184,3 +1200,6 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .env-pop p{color:#fff;font:700 16px Inter,sans-serif}
 .env-popx{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1420;border:0;cursor:pointer;box-shadow:0 4px 14px #0006}
 .env-popx .ico{width:20px;height:20px}
+
+/* menu da conta: a retrospectiva do ano */
+.account-actions .acct-menu button.rm{background:linear-gradient(90deg,#d5eefc,#ffe9c4);color:#07304a;font-weight:700}.acct-menu .rm em{margin-left:auto;padding:3px 9px;border-radius:99px;background:#c62839;color:#fff;font:700 12px/1.3 Inter,sans-serif}

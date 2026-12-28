@@ -23,9 +23,9 @@ export const LIMITES = Object.freeze({
 // busca sem acento e sem caixa, sem extensão no Postgres (unaccent): troca as letras acentuadas na consulta
 const COM_ACENTO = 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑáàâãäéèêëíìîïóòôõöúùûüçñ';
 const SEM_ACENTO = 'aaaaaeeeeiiiiooooouuuucnaaaaaeeeeiiiiooooouuuucn';
-const normalizadoSql = (col) => `lower(translate(${col}, '${COM_ACENTO}', '${SEM_ACENTO}'))`;
+export const normalizadoSql = (col) => `lower(translate(${col}, '${COM_ACENTO}', '${SEM_ACENTO}'))`;
 export const normalizarBusca = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const escaparLike = (t) => t.replace(/[\\%_]/g, (c) => '\\' + c);
+export const escaparLike = (t) => t.replace(/[\\%_]/g, (c) => '\\' + c);
 /** Palavras da busca (cada uma precisa aparecer no título, na descrição ou no autor). Vazia = busca inválida. */
 export function palavrasDaBusca(q) {
   const limpa = normalizarBusca(q).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, LIMITES.Q_MAX);

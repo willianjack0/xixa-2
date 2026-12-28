@@ -59,6 +59,31 @@ test('pela fila: envio aprovado de admin também vale 25 XP', { skip }, async ()
   assert.equal(xp, 25);
 });
 
+const temXp = async (id) => { if (!(await q("SELECT 1 FROM eventos_xp WHERE usuario_id = $1 AND motivo = 'teste' AND ref = 'patente'", [id])).length) { await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 200, 'teste', 'patente')", [id]); await q('UPDATE usuarios SET xp = xp + 200 WHERE id = $1', [id]); } };
+test('admin envia pelo formulário do site: o meme entra na hora, com 25 XP e 25 moedas, sem fila e sem aviso; quem não é admin continua na fila', { skip }, async () => {
+  await temXp(dona); let r; const url = 'https://youtu.be/EEEEEEEEEE1', c = { url, titulo: 'Meme do formulário', ano: 2012, categorias: ['TV'] };
+  assert.deepEqual(await ganho(dona, async () => { r = await POST('/api/envios', c, 'dona'); }), [25, 25]);
+  assert.equal(r.status, 201, JSON.stringify(r.json)); assert.deepEqual([r.json.envio.status, r.json.publicado.xp, r.json.publicado.moedas], ['aprovado', 25, 25]);
+  const [m] = await q('SELECT status, youtube_id FROM memes WHERE id = $1', [r.json.publicado.meme_id]); assert.deepEqual([m.status, m.youtube_id], ['publicado', 'EEEEEEEEEE1']);
+  assert.equal((await q("SELECT 1 FROM notificacoes WHERE usuario_id = $1 AND tipo = 'envio_aprovado' AND texto LIKE '%formulário%'", [dona])).length, 0);
+  assert.deepEqual(await ganho(dona, async () => assert.equal((await POST('/api/envios', c, 'dona')).status, 409)), [0, 0], 'repetido não entra nem paga');
+  await q("INSERT INTO memes (id, titulo, ano, categoria, tipo, status) VALUES ('xe-foto','Foto base',2010,'TV','foto','publicado')"); let v; // outra versão de um meme de imagem: também entra na hora
+  assert.deepEqual(await ganho(dona, async () => { v = await POST('/api/envios/versoes', { meme_id: 'xe-foto', versoes: [{ imagem: 'midias/envio-0000000000b1.webp', nome: 'Mano' }] }, 'dona'); }), [25, 25], JSON.stringify(v?.json));
+  assert.deepEqual([v.json.publicado.meme_id, (await q("SELECT nome FROM midias WHERE meme_id = 'xe-foto'")).map((x) => x.nome)], ['xe-foto', ['Mano']]);
+  await temXp(await pessoa('modz', 'moderador')); const f = await POST('/api/envios', { ...c, url: 'https://youtu.be/EEEEEEEEEE2', titulo: 'Do moderador' }, 'modz'); assert.equal(f.status, 201, JSON.stringify(f.json)); assert.deepEqual([f.json.envio.status, f.json.publicado], ['aberto', undefined]);
+});
+
+test('tweet: 25 XP e 13 moedas para quem envia; admin 15 XP e 13 moedas, na fila ou direto', { skip }, async () => {
+  const autor = await pessoa('autortw'); await temXp(autor); await pessoa('modt1', 'moderador'); await pessoa('modt2', 'moderador'); await temXp(dona); let n = 0;
+  const naFila = async (quem) => {
+    const r = await POST('/api/envios/tweet', { modo: 'print', print: `midias/envio-${String(900 + ++n).padStart(12, '0')}.webp`, nome: 'Alguém', usuario: 'alguem', texto: 'tweet ' + n, data: '2013-05-06' }, quem);
+    assert.equal(r.status, 201, JSON.stringify(r.json)); const id = r.json.envio.id;
+    await q("UPDATE envios SET tweet = jsonb_set(tweet::jsonb, '{conferido}', 'true') WHERE id = $1", [id]); // conferido: basta a equipe, sem voto de admin
+    return async () => { for (const u of ['modt1', 'modt2']) { const v = await POST(`/api/mod/fila/${id}/voto`, { voto: 'aprovado' }, u); assert.equal(v.status, 200, JSON.stringify(v.json)); } }; };
+  assert.deepEqual(await ganho(autor, await naFila('autortw')), [25, 13]); assert.deepEqual(await ganho(dona, await naFila('dona')), [15, 13]);
+  assert.deepEqual(await ganho(dona, async () => { const r = await POST('/api/admin/tweets', { modo: 'print', print: 'midias/envio-0000000009aa.webp', nome: 'Alguém', usuario: 'alguem', texto: 'direto', data: '2013-05-07' }, 'dona'); assert.equal(r.status, 201, JSON.stringify(r.json)); }), [15, 13]);
+});
+
 test('moderar: admin e quem chegou pela patente ganham os mesmos 15 XP; quem enviou ganha 50', { skip }, async () => {
   const autor = await pessoa('autorx'), pat = await pessoa('patx');
   await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 2600, 'teste', 'x')", [pat]); await q('UPDATE usuarios SET xp = (SELECT sum(valor) FROM eventos_xp WHERE usuario_id = $1) WHERE id = $1', [pat]);

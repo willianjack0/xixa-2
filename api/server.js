@@ -1,5 +1,6 @@
 // API do Não Salvo — Node puro + pg. Segredos via *_FILE (Docker secrets).
 // Rotas por assunto em routes/, roteador em lib/router.js, montagem em app.js.
+import { avisarRevisao } from './retrospectiva/servico.js';
 import { migrar, segredo, criarPoolDoAmbiente } from './migrate.js';
 import { criarApp } from './app.js';
 import { criarAutenticadorStub } from './auth-stub.js';
@@ -40,6 +41,11 @@ setInterval(limpar, 3_600_000).unref();
 const virar = () => virarDia(pool).catch((e) => console.error('virada dos jogos falhou:', e.message));
 await virar();
 setInterval(virar, 600_000).unref();
+
+// retrospectiva: em 20/11 avisa quem cuida dela para revisar
+const revisao = () => avisarRevisao(pool).catch((e) => console.error('aviso da retrospectiva falhou:', e.message));
+await revisao();
+setInterval(revisao, 3_600_000).unref();
 
 const { server } = criarApp({
   pool,

@@ -501,6 +501,10 @@
     Promise.resolve(typeof Api!=="undefined"&&Api.discordCanais?Api.discordCanais({silencioso:true}):null).then(r=>{if(!j.isConnected)return;if(r&&r.servidor&&r.servidor.id)serv=r.servidor.id;
       if(!r||!r.ativo)semBot("");else if(!r.membro)semBot("A sua conta não está no servidor do Discord.");else if(!r.canais.length)semBot("Nenhum canal do servidor aceita imagens suas agora.");else montar(r)},
       e=>{if(j.isConnected&&!(e&&e.status===401))semBot("")})}
+  /** Manda uma imagem pronta para o canal escolhido. k = { dlg (janela aberta, com um [data-acao="discord"]), nome (do arquivo, sem .png), enviou }. */
+  function discord(blob,texto,k){return escolherCanal({blob,tipo:"png"},{texto},{},{dlg:k.dlg,nomeArq:()=>k.nome+".png",
+    baixarArq:(bl,nome)=>{const u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download=nome;k.dlg.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},
+    marcou:()=>{try{if(window.Conquistas)Conquistas.evento("compartilhou")}catch(e){}k.enviou&&k.enviou()}})}
   let dlg=null;
   function abrir(d){
     dlg?.remove();const o=Object.assign(pref(),{legenda:""}),anima=d.tipo!=="perfil";if(!anima)o.arquivo="png";
@@ -587,5 +591,5 @@
     return abrir({tipo:"perfil",id:p.apelido,titulo:p.apelido,apelido:p.apelido,gato:g,gatoHTML:g||"",rede:p.rede,patente:p.patente,corPatente:p.corPatente,
       figurinhas:p.figurinhas,conquistas:p.conquistas,colecoes:p.colecoes,desde:p.desde?"No Não Salvo desde "+p.desde:"",emblemas:p.emblemas||[],meme:p.meme||null,cor:(REDE[p.rede]||REDE.orkut).acc,
       origem:o.origem,texto:`Vem ver o meu perfil no Não Salvo! ${p.figurinhas} figurinhas e ${p.conquistas} conquistas.`,link:linkPerfil(p.apelido)})}
-  window.Compartilhar={conquista,figurinha,perfil,desenhar,LAYOUTS,FUNDOS,REDE};
+  window.Compartilhar={conquista,figurinha,perfil,discord,desenhar,LAYOUTS,FUNDOS,REDE};
 })();

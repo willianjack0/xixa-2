@@ -148,7 +148,7 @@ test("404: o gatinho é o avatar de quem está logado e já aparece atualizado n
   ({ page, erros } = await abrir({ width: 1280, height: 900 }, { logado: true, gato: g2, ctxPronto: ctx }));
   await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true);
   assert.strictEqual(await atual(), await svg(g2));
-  assert.deepStrictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("ns_gato404"))), g2);
+  assert.deepStrictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("ns_gato404"))), { ...g2, exp: 0 });
   await page.close();
   // sem login: gatinho padrão e o guardado é esquecido
   ({ page } = await abrir({ width: 1280, height: 900 }, { ctxPronto: ctx }));

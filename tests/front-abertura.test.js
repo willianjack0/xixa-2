@@ -82,6 +82,16 @@ test("servidor não responde: abre assim mesmo em 4 segundos", opts, async () =>
   assert.ok(ms > 3500 && ms < 7000, "durou " + ms); assert.strictEqual(await page.isVisible(".hero"), true); await ctx.close();
 });
 
+test("enquanto a auréola se mexe nada é montado; a página aparece montada depois do pouso", opts, async () => {
+  const { ctx, page, erros } = await nova();
+  await ctx.addInitScript(() => { window.__mexeu = []; new MutationObserver((l) => { const a = document.getElementById("abre"); if (a && a.classList.contains("vai") && document.documentElement.classList.contains("movendo")) for (const m of l) { const e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (e && e.closest("main") && m.type === "childList") window.__mexeu.push(e.id || e.className); } }).observe(document, { subtree: true, childList: true }); });
+  await abrir(page); await aparece(page); await page.waitForSelector("#abre.vai", { state: "attached" });
+  // só transform e opacity: é o que o celular anima sem refazer a página
+  const props = await page.evaluate(() => [...new Set(document.getElementById("abre").getAnimations({ subtree: true }).filter((x) => x instanceof CSSAnimation).flatMap((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k))))].filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)).sort());
+  assert.deepStrictEqual(props, ["opacity", "transform", "translate"]); assert.strictEqual(await page.locator("#latest .row").count(), 0);
+  await some(page); assert.deepStrictEqual(await page.evaluate(() => window.__mexeu), []); assert.ok(await page.locator("#latest .row").count() > 0); assert.ok(await page.locator("#years .y").count() > 0); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
 test("clique e teclado pulam, sem acionar nada da página que está atrás", opts, async () => {
   for (const pular of [(p) => p.mouse.click(300, 500), (p) => p.keyboard.press("Escape")]) {
     const { ctx, page } = await nova({ acervo: Infinity }); await abrir(page); await aparece(page); const url = page.url();

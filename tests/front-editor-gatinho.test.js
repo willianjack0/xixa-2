@@ -109,7 +109,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
       document.querySelectorAll(".sg-opts h5,.sg-tabs button,.sg-o,.sg-steps,.sg-breed,.sg-pv-h").forEach((e) => { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 12) fontes.push(e.className || e.tagName); });
       return { peq, fontes };
     });
-    for (let aba = 0; aba < 4; aba++) {
+    for (let aba = 0; aba < 5; aba++) {
       await page.click(`#sgTabs [role=tab]:nth-child(${aba + 1})`);
       const m = await medidas();
       assert.deepStrictEqual(m.peq, [], `aba ${aba}`);
@@ -185,10 +185,10 @@ test("a11y: opções com aria-pressed, abas com role=tab/aria-selected e foco pr
   assert.strictEqual(r.semPressed, 0); assert.strictEqual(r.semNome, 0);
   assert.ok(r.pressedPorLinha.every((n) => n <= 1) && r.pressedPorLinha[0] === 1, "no máximo uma opção marcada por linha: " + r.pressedPorLinha);
   assert.strictEqual(r.lista, "tablist"); assert.strictEqual(r.painel, "tabpanel");
-  assert.deepStrictEqual(r.abas, ["true", "false", "false", "false"]);
+  assert.deepStrictEqual(r.abas, ["true", "false", "false", "false", "false"]);
   await page.focus("#sgTabs [role=tab]:nth-child(2)");
   await page.keyboard.press("Enter");
-  assert.deepStrictEqual(await page.$$eval("#sgTabs [role=tab]", (l) => l.map((b) => b.getAttribute("aria-selected"))), ["false", "true", "false", "false"]);
+  assert.deepStrictEqual(await page.$$eval("#sgTabs [role=tab]", (l) => l.map((b) => b.getAttribute("aria-selected"))), ["false", "true", "false", "false", "false"]);
   assert.strictEqual(await page.evaluate(() => document.activeElement.id), "sgTab1", "foco continua na aba");
   await page.focus("#sgOpts .sg-o:nth-child(3)");
   await page.keyboard.press("Enter");
@@ -197,7 +197,7 @@ test("a11y: opções com aria-pressed, abas com role=tab/aria-selected e foco pr
   await ctx.close();
 });
 
-test("desktop 1280: tudo cabe sem rolar, prévia 210px, Salvar na coluna do formulário (sem regressão)", opts, async () => {
+test("desktop 1280: tudo cabe sem rolar, prévia 228px, Salvar na coluna do formulário (sem regressão)", opts, async () => {
   const { ctx, page, erros } = await abrir({ w: 1280, h: 900 });
   await abrirEditor(page);
   const g = await page.evaluate(() => {
@@ -206,7 +206,7 @@ test("desktop 1280: tudo cabe sem rolar, prévia 210px, Salvar na coluna do form
   });
   assert.strictEqual(g.rolavel, false, "cabe sem rolar");
   assert.ok(g.boxH <= 900, "altura " + g.boxH);
-  assert.strictEqual(g.big, 210);
+  assert.strictEqual(g.big, 228);
   assert.ok(g.goR <= g.studioX, "Salvar na coluna da esquerda");
   assert.ok(g.goB < 900);
   assert.strictEqual(g.pos, "static"); assert.strictEqual(g.pvPos, "relative");
@@ -247,9 +247,9 @@ test("abas do editor: setas ←/→, Home e End trocam de aba e o foco acompanha
   await page.focus("#sgTabs [role=tab]:nth-child(1)");
   await page.keyboard.press("ArrowRight"); assert.strictEqual(await sel(), 1);
   assert.strictEqual(await page.evaluate(() => document.activeElement.id), "sgTab1");
-  await page.keyboard.press("End"); assert.strictEqual(await sel(), 3);
+  await page.keyboard.press("End"); assert.strictEqual(await sel(), 4);
   await page.keyboard.press("ArrowRight"); assert.strictEqual(await sel(), 0, "dá a volta");
-  await page.keyboard.press("ArrowLeft"); assert.strictEqual(await sel(), 3, "dá a volta para trás");
+  await page.keyboard.press("ArrowLeft"); assert.strictEqual(await sel(), 4, "dá a volta para trás");
   await page.keyboard.press("Home"); assert.strictEqual(await sel(), 0);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
@@ -294,23 +294,23 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
   for (const [w, h, toque] of [[1280, 900, false], [390, 844, true]]) {
     const { ctx, page } = await abrir({ w, h, toque });
     await abrirEditor(page);
-    for (const aba of [1, 2]) {
+    for (const aba of [1, 2, 4]) {
       await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
-      const t = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }));
+      const t = await page.$$eval("#sgOpts .sg-o", (l, faixa) => l.slice(faixa ? 1 : 0).map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }), aba === 1 && w > 980); // no computador, "Nenhum" é uma faixa
       assert.ok(t.length > 5, "opções na aba " + aba);
       assert.strictEqual(new Set(t.map((x) => x.join("x"))).size, 1, `${w}px aba ${aba}: todos os quadros do mesmo tamanho (${[...new Set(t.map((x) => x.join("x")))].join(" ")})`);
     }
     await page.evaluate(() => { sgTab = 1; sgRender(); });
     const nomes = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()));
     assert.ok(nomes.includes("Chupeta"), "acessório Chupeta");
-    // ícones: o maior lado de cada desenho ocupa o quadro do ícone (viewBox ajustado ao desenho)
-    const ic = await page.$$eval("#sgOpts svg.sg-ic", (l) => l.map((s) => { const b = s.getBBox(), v = s.viewBox.baseVal; return Math.max(b.width, b.height) / v.width; }));
-    assert.ok(ic.every((x) => x > 0.85), "ícones do mesmo tamanho: " + ic.map((x) => x.toFixed(2)).join(","));
+    // ícones: todos do mesmo tamanho (o quanto cada desenho ocupa do quadro é conferido em front-gatinho.test.js)
+    const ic = await page.$$eval("#sgOpts svg.sg-ic", (l) => l.map((s) => s.getBoundingClientRect().width));
+    assert.ok(ic.slice(1).every((x) => x === ic[1] && x >= 40), "ícones do mesmo tamanho: " + ic.map((x) => x.toFixed(2)).join(","));
     // escolher a chupeta desenha a chupeta na boca do gatinho da prévia
     const i = nomes.indexOf("Chupeta");
     await page.locator("#sgOpts .sg-o").nth(i).click();
     assert.strictEqual(await page.evaluate(() => sgO.acc), i);
-    assert.ok(await page.evaluate(() => /#f48fb1/.test(document.getElementById("sgBig").innerHTML)), "a prévia mostra a chupeta");
+    assert.ok(await page.evaluate(() => /#ee3d78/.test(document.getElementById("sgBig").innerHTML)), "a prévia mostra a chupeta");
     await ctx.close();
   }
 });
@@ -320,8 +320,8 @@ test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acess�
     const { ctx, page } = await abrir({ w, h, toque });
     await abrirEditor(page);
     const linhas = async (aba) => { await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
-      return page.$$eval("#sgOpts .sg-grade .sg-o", (l) => { const r = {}; l.forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }); };
-    for (const aba of [1, 2]) { const l = await linhas(aba); assert.ok(l.every((n) => n === l[0]), `${w}px aba ${aba}: linhas completas (${l.join(",")})`); }
+      return page.$$eval("#sgOpts .sg-grade .sg-o", (l, faixa) => { const r = {}; l.slice(faixa ? 1 : 0).forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }, aba === 1 && w > 980); };
+    for (const aba of [1, 2, 4]) { const l = await linhas(aba); assert.ok(l.every((n) => n === l[0]), `${w}px aba ${aba}: linhas completas (${l.join(",")})`); }
     await page.evaluate(() => { sgTab = 1; sgRender(); });
     const nomes = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()));
     for (const n of ["Óculos de coração", "Flor na orelha"]) assert.ok(nomes.includes(n), n);
@@ -335,6 +335,22 @@ test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acess�
     // nenhuma palavra da legenda é quebrada no meio (ex.: "bissexua / l")
     const quebra = await page.$$eval("#sgOpts .sg-band-n", (l) => l.filter((e) => { const fs = parseFloat(getComputedStyle(e).fontSize); return e.getBoundingClientRect().height > fs * 1.3 * (e.textContent.split(" ").length) || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent));
     assert.deepStrictEqual(quebra, [], `${w}px: legendas sem palavra cortada`);
+    await ctx.close();
+  }
+});
+
+test("fundo: 12 cores em linhas completas; as novas ficam junto das cores (não nas bandeiras) e o gato já salvo não muda", opts, async () => {
+  for (const [w, h, toque] of [[1280, 900, false], [390, 844, true], [360, 740, true], [320, 640, true]]) {
+    const { ctx, page } = await abrir({ w, h, toque });
+    await abrirEditor(page); await page.evaluate(() => { sgTab = 3; sgRender(); });
+    const r = await page.$$eval("#sgOpts .sg-fundos .sg-o", (l) => { const t = {}; l.forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); t[k] = (t[k] || 0) + 1; }); return { nomes: l.map((b) => b.title), linhas: Object.values(t) }; });
+    assert.deepStrictEqual(r.nomes, ["Azul", "Roxo", "Rosa", "Verde", "Sol", "Noite", "Menta", "Vermelho", "Amarelo", "Céu", "Prata", "Chocolate"]);
+    assert.ok(r.linhas.every((n) => n === r.linhas[0]), `${w}px: linhas completas (${r.linhas.join(",")})`);
+    assert.ok(await page.evaluate(() => { const o = document.getElementById("sgOpts"); return o.scrollWidth <= o.clientWidth + 1; }), `${w}px: sem rolar para o lado`);
+    assert.strictEqual(await page.$$eval("#sgOpts .sg-bandeiras .sg-o", (l) => l.length), 10);
+    assert.strictEqual(await page.evaluate(() => SG.bg[8][0] + "|" + SG.bg[17][0]), "Bandeira lésbica|Progress Pride", "números antigos iguais");
+    await page.click("#sgOpts .sg-o[title='Chocolate']");
+    assert.ok(await page.evaluate(() => sgO.bg === 21 && gatoValido(sgO) && catSVG(sgO).includes("#4a2713")));
     await ctx.close();
   }
 });

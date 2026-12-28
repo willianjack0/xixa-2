@@ -158,8 +158,25 @@ test('foto: tweet sem foto usa a de outro tweet do mesmo @; a da Memepédia nunc
   assert.equal(f('novo do mesmo perfil'), 'tweets/foto-neymarjr.webp'); assert.equal(f('com pagina na memepedia'), null);
 });
 
+test('admin apaga o tweet de vez: some do site, leva as curtidas, fica no registro; só a equipe', { skip }, async () => {
+  const [{ id }] = await q("INSERT INTO tweets (modo, usuario, nome, texto, data) VALUES ('print', 'apagavel', 'Apagável', 'vou sumir', '2012-01-02') RETURNING id::int AS id"), url = '/api/admin/tweets/' + id;
+  await pessoa('fa_do_tweet'); const [{ id: u }] = await q("SELECT id FROM usuarios WHERE apelido = 'fa_do_tweet'"); await q('INSERT INTO votos_usuario (usuario_id, meme_id, voto) VALUES ($1, $2, 1)', [u, 'tweet-' + id]);
+  assert.equal((await s.del(url)).status, 401); assert.equal((await s.del(url, como('fa_do_tweet'))).status >= 401, true);
+  assert.equal((await s.del(url, ADM)).status, 200); assert.equal((await s.del(url, ADM)).status, 404);
+  assert.ok(!(await s.get('/api/tweets')).json.itens.some((t) => t.id === id)); assert.equal((await q('SELECT 1 FROM votos_usuario WHERE meme_id = $1', ['tweet-' + id])).length, 0);
+  const [log] = await q("SELECT detalhe FROM log_auditoria WHERE acao = 'tweet.apagar' AND alvo = $1", ['tweets:' + id]); assert.equal(log.detalhe.texto, 'vou sumir');
+});
+
 test('prévia: escapa o texto, não mostra o +18, e o mapa do site ganha os tweets', () => {
   const t = { id: 3, nome: '<b>Oi', usuario: 'oi', texto: 'a "b" <script>', data: '2012-01-02', imagem: 'midias/a.webp', adulto: false };
   const h = htmlDoTweet(t, 'https://ns.test'); assert.ok(!/<script>|<b>Oi/.test(h)); assert.match(h, /og:url" content="https:\/\/ns\.test\/tweet\/3"/); assert.match(h, /midias\/a\.webp/);
   const a = htmlDoTweet({ ...t, adulto: true }, 'https://ns.test'); assert.ok(!/midias\/a\.webp|a &quot;b/.test(a)); assert.match(xmlDoMapa([], 'https://ns.test', [{ id: 3 }]), /ns\.test\/tweet\/3</);
+});
+
+test('total para o painel: tweet no lugar de um meme publicado não conta duas vezes; só a equipe vê', { skip }, async () => {
+  const t = async () => (await s.get('/api/admin/tweets/total', ADM)).json, a = await t(); assert.ok(a.publicados > 0); assert.equal((await s.get('/api/admin/tweets/total')).status, 401);
+  const [{ id }] = await q("SELECT id FROM tweets WHERE status = 'publicado' AND lugar_de IS NULL ORDER BY id LIMIT 1"), [m] = await q("SELECT id FROM memes WHERE status = 'publicado' AND id NOT IN (SELECT lugar_de FROM tweets WHERE lugar_de IS NOT NULL) LIMIT 1");
+  await q('UPDATE tweets SET lugar_de = $1 WHERE id = $2', [m.id, id]); assert.deepEqual(await t(), { ...a, a_mais: a.a_mais - 1 });
+  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [m.id]); assert.deepEqual(await t(), a); await q("UPDATE memes SET status = 'publicado' WHERE id = $1", [m.id]);
+  await q("UPDATE tweets SET lugar_de = NULL, status = 'oculto' WHERE id = $1", [id]); assert.deepEqual(await t(), { publicados: a.publicados - 1, ocultos: a.ocultos + 1, a_mais: a.a_mais - 1 }); await q("UPDATE tweets SET status = 'publicado' WHERE id = $1", [id]);
 });

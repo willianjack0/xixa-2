@@ -70,6 +70,11 @@
 .mod .mod-sem-top .chip{flex:none}
 .mod .mod-sem[open] .mod-sem-top>span:last-child{white-space:normal}
 .mod .mod-sem-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+/* "Repetido de qual?" */
+.dup-l{display:grid;gap:6px;margin:8px 0 12px;max-height:min(300px,38vh);overflow:auto;padding:1px}.dup-op{display:grid;grid-template-columns:auto 72px minmax(0,1fr);gap:10px;align-items:center;padding:7px 10px;min-height:56px;border:1px solid var(--line2);border-radius:10px;cursor:pointer}
+.dup-op:hover{border-color:var(--brand)}.dup-op:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 1px var(--brand)}.dup-op input{width:18px;height:18px;margin:0}.dup-op :is(img,.dup-si){width:72px;height:41px;object-fit:cover;border-radius:6px;background:var(--line2)}
+.dup-tx{display:grid;gap:3px;font-size:13px}.dup-tx b{font-size:14px;overflow-wrap:anywhere}.dup-pv{padding:9px 12px;border-left:4px solid var(--brand);border-radius:8px;background:var(--brand-soft);font-size:13.5px;line-height:1.45}
+.dup-op .chip{min-height:0}.dup-op :is(input,.chip){min-width:0}.dup-dlg footer{flex-wrap:wrap}
 .mod .mod-sem-it{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 10px;align-items:start}
 .mod .mod-sem-img{width:64px;height:36px;object-fit:cover;border-radius:6px;background:var(--line2);display:block}
 .mod .mod-sem-txt{min-width:0}
@@ -90,3 +95,6 @@
 .mod .mod-edicao .txt{margin:0;overflow-wrap:anywhere;white-space:pre-line}
 .mod .mod-edicao .mini{overflow-wrap:anywhere}
 .mod .mod-edicao details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 13px/1.35 Inter,sans-serif;color:var(--brand-ink)}
+/* tweets na aba Memes */
+.tw-lin{display:flex;gap:10px;align-items:flex-start;margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}.tw-lin img{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:none}
+.mem-filtros [hidden]{display:none!important}

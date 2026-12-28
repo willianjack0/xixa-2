@@ -3,28 +3,35 @@
 // O servidor valida tudo: nada do que vem do cliente entra no banco sem passar por lista fechada ou regra.
 import { ErroNegocio, MSG_INDISPONIVEL, transacao } from '../economia/servico.js';
 import { ehReservado, ESPERA_TROCA_HORAS } from './apelidos.js';
+import { TEMAS_CUIDADO } from '../lib/acervo-validacao.js';
 
 export class ErroPerfil extends ErroNegocio {
   constructor(status, mensagem, campo = null, extra = null) { super(status, mensagem); this.campo = campo; this.extra = extra; } // extra: campos a mais no corpo (ex.: tente_em_segundos)
 }
 
 // ---- lista fechada do gato: as opções do criador de gato (common.js: SG.fur/pat/eye/acc/clo/bg), tamanho de cada lista ----
-//  fur 15 (9 = Sphynx) · pat 9 · eye 8 · acc 21 · clo 15 · bg 8. Opções novas entram sempre no fim (o gato salvo guarda o índice). Se o criador ganhar opções, atualize aqui (e os testes).
-export const OPCOES_GATO = Object.freeze({ fur: 15, pat: 9, eye: 8, acc: 21, clo: 15, bg: 18 });
+//  fur 15 (9 = Sphynx) · pat 9 · eye 8 · acc 21 · clo 15 · bg 22 (12 cores e 10 bandeiras). Opções novas entram sempre no fim (o gato salvo guarda o índice). Se o criador ganhar opções, atualize aqui (e os testes).
+export const OPCOES_GATO = Object.freeze({ fur: 15, pat: 9, eye: 8, acc: 21, clo: 15, bg: 22 });
 const CHAVES_GATO = Object.keys(OPCOES_GATO);
+// expressão (GATINHO.EXP, no common.js): opcional, porque os gatos salvos antes dela não têm a chave; sem ela vale 0, "Tranquilo"
+export const EXPRESSOES_GATO = 12;
 
-/** Devolve o gato normalizado ({fur,pat,eye,acc,clo,bg}) ou lança 422. Só aceita objeto simples, todas as 6 chaves, inteiros na faixa. */
+/** Devolve o gato normalizado ({fur,pat,eye,acc,clo,bg} e, se veio, exp) ou lança 422. Só aceita objeto simples, todas as 6 chaves (exp é opcional), inteiros na faixa. */
 export function validarAvatarGato(v) {
   const erro = (m) => new ErroPerfil(422, m, 'avatar_gato');
   if (v === null || typeof v !== 'object' || Array.isArray(v)) throw erro('avatar_gato deve ser um objeto');
   const chaves = Object.keys(v);
-  const extra = chaves.find((k) => !CHAVES_GATO.includes(k));
+  const extra = chaves.find((k) => k !== 'exp' && !CHAVES_GATO.includes(k));
   if (extra !== undefined) throw erro('avatar_gato tem uma opção desconhecida');
   const out = {};
   for (const k of CHAVES_GATO) {
     const x = v[k];
     if (!Number.isInteger(x) || x < 0 || x >= OPCOES_GATO[k]) throw erro(`avatar_gato.${k} fora das opções (0 a ${OPCOES_GATO[k] - 1})`);
     out[k] = x;
+  }
+  if ('exp' in v) {
+    if (!Number.isInteger(v.exp) || v.exp < 0 || v.exp >= EXPRESSOES_GATO) throw erro(`avatar_gato.exp fora das opções (0 a ${EXPRESSOES_GATO - 1})`);
+    out.exp = v.exp;
   }
   return out;
 }
@@ -44,7 +51,7 @@ const CARTA_ID = /^[a-z0-9_-]{1,60}$/i;
 const MEME_ID = /^[a-z0-9-]{1,80}$/; // mesmo formato do CHECK de memes.id
 export const MAX_DESTAQUE = 5;
 
-const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'meme_favorito', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas', 'figurinhas_destaque', 'trocas_destaque', 'novidades_vistas', 'novidades_desligadas'];
+const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'meme_favorito', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas', 'figurinhas_destaque', 'trocas_destaque', 'novidades_vistas', 'novidades_desligadas', 'selos_ocultos'];
 const NOVIDADE_ID = /^[a-z0-9-]{1,40}$/;
 // preferências do player: true/false = escolha da pessoa; null = volta ao padrão do site
 const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
@@ -52,7 +59,7 @@ const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
 /** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). */
 export async function lerPerfil(db, usuarioId) {
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas, u.figurinhas_destaque, u.trocas_destaque, u.novidades_vistas, u.novidades_desligadas
+    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.selos_ocultos, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas, u.figurinhas_destaque, u.trocas_destaque, u.novidades_vistas, u.novidades_desligadas
        FROM usuarios u WHERE u.id = $1`, [usuarioId]);
   if (!rows.length) throw new ErroNegocio(401, 'usuário não encontrado');
   const u = rows[0];
@@ -63,7 +70,8 @@ export async function lerPerfil(db, usuarioId) {
     sons_epoca: u.sons_epoca ?? null, alertas_epoca: u.alertas_epoca ?? null, linha_imersiva: u.linha_imersiva ?? null,
     mostrar_trocas: !!u.mostrar_trocas,
     figurinhas_destaque: u.figurinhas_destaque || [], trocas_destaque: u.trocas_destaque || [],
-    novidades_vistas: u.novidades_vistas || [], novidades_desligadas: !!u.novidades_desligadas
+    novidades_vistas: u.novidades_vistas || [], novidades_desligadas: !!u.novidades_desligadas,
+    selos_ocultos: u.selos_ocultos ?? null // null = ainda não respondeu; [] = quer ver tudo
   };
 }
 
@@ -121,6 +129,12 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     if (typeof corpo.novidades_desligadas !== 'boolean') throw new ErroPerfil(422, 'novidades_desligadas deve ser true ou false', 'novidades_desligadas');
     novo.novidades_desligadas = corpo.novidades_desligadas;
   }
+  // selos que a pessoa não quer ver no site: lista fechada, sem repetir; [] = ver tudo
+  if ('selos_ocultos' in corpo) {
+    const l = corpo.selos_ocultos;
+    if (!Array.isArray(l) || l.length > TEMAS_CUIDADO.length || l.some((x) => !TEMAS_CUIDADO.includes(x))) throw new ErroPerfil(422, 'selos_ocultos deve ser uma lista de selos', 'selos_ocultos');
+    novo.selos_ocultos = [...new Set(l)];
+  }
   for (const k of PREFS_PLAYER) {
     if (!(k in corpo)) continue;
     if (corpo[k] !== null && typeof corpo[k] !== 'boolean') throw new ErroPerfil(422, `${k} deve ser true, false ou null`, k);
@@ -152,6 +166,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     if (novo.novidades_vistas !== undefined) await cli.query( // guarda só as 200 mais recentes
       `UPDATE usuarios SET novidades_vistas = ARRAY(SELECT x FROM unnest(novidades_vistas || ARRAY(SELECT DISTINCT n FROM unnest($2::text[]) n WHERE n <> ALL(novidades_vistas))) WITH ORDINALITY t(x, i) ORDER BY i DESC LIMIT 200) WHERE id = $1`, [u.id, novo.novidades_vistas]);
     if (novo.novidades_desligadas !== undefined) await cli.query('UPDATE usuarios SET novidades_desligadas = $2 WHERE id = $1', [u.id, novo.novidades_desligadas]);
+    if (novo.selos_ocultos !== undefined) await cli.query('UPDATE usuarios SET selos_ocultos = $2 WHERE id = $1', [u.id, novo.selos_ocultos]);
     if (novo.perfil_layout !== undefined) await cli.query('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [u.id, novo.perfil_layout]);
     if (novo.mostrar_trocas !== undefined) await cli.query('UPDATE usuarios SET mostrar_trocas = $2 WHERE id = $1', [u.id, novo.mostrar_trocas]);
     for (const k of ['figurinhas_destaque', 'trocas_destaque']) {

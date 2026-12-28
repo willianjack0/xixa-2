@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemh"></script>
-<script src="gate.js?v=20261231zzzzzzemh"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemh"></script>
+<script src="erros-site.js?v=20261231zzzzzzemi"></script>
+<script src="gate.js?v=20261231zzzzzzemi"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemi"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,22 +34,27 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta name="twitter:description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
 <meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/inicio.jpg">
 <meta name="theme-color" content="#0a6a9a">
-<script src="/aviso-18.js?v=20261231zzzzzzemh" defer></script>
+<script src="/aviso-18.js?v=20261231zzzzzzemi" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemh">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemh">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemi">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
 // Navegador controlado por robô (testes) abre direto, sem esperar a animação.
-try{if(!navigator.webdriver&&!sessionStorage.getItem("ns_abertura")&&!sessionStorage.getItem("ns_ala")&&!/[?&](envio|ala|categoria|busca|pessoa|ver)=/.test(location.search))document.documentElement.classList.add("abrindo")}catch(e){}
+try{if(!navigator.webdriver&&!sessionStorage.getItem("ns_abertura")&&!sessionStorage.getItem("ns_ala")&&!/[?&](envio|ala|categoria|busca|pessoa|ver)=/.test(location.search))document.documentElement.classList.add("abrindo","movendo")}catch(e){}
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("calmo")
 </script>
 <style>
+/* A abertura só pode mexer transform e opacity, e nada pesado roda enquanto ela se mexe (no iPhone ela travava): os elementos ficam parados até os scripts
+   da página serem lidos (.vai), o que está atrás não é medido nem desenhado (.movendo) e a página é montada depois do pouso (ABERTURA, no script). */
+.abrindo #abre:not(.vai) .cena *{animation-play-state:paused!important}
+.movendo :is(main,footer,.rays-wrap){content-visibility:hidden}
+#abre :is(.ax,.ay,.ar,.jan,.logo,.nuv){will-change:transform}
 /* abertura do site: a auréola passa, revela o logo e pousa no "ã" enquanto o acervo chega do servidor (o script fica no começo do body) */
 #abre{position:fixed;inset:0;z-index:99999;overflow:hidden;display:none;touch-action:none;place-items:center;container-type:size;cursor:pointer;visibility:visible;}
 /* o desenho (céu, raios, auréola e logo) serve também para o "Carregando…" dos jogos: .jg-abre, em jogos.js e jogos.css */
@@ -66,18 +71,19 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 :is(#abre,.jg-abre) .cena{--u:min(.76cqw,var(--umax,3.8px),2cqh);position:relative;width:calc(var(--u)*100);height:calc(var(--u)*19.2)}
 #abre{--umax:5.2px}
 :is(#abre,.jg-abre) .cena>*{position:absolute}
-/* a nuvem do logo: aparece junto com as letras, atrás da auréola (mesma curva e mesma inclinação), e as duas afundam de leve quando a auréola pousa */
-:is(#abre,.jg-abre) .nuv{left:calc(var(--u)*-6.1);top:calc(var(--u)*-6.7);width:calc(var(--u)*111.3);height:calc(var(--u)*40);overflow:visible;animation:abNuv 1.05s var(--cur) backwards .12s,abPula .5s ease-out 1.74s}
+/* a nuvem do logo: aparece junto com as letras, atrás da auréola, por uma janela igual à delas, e as duas afundam de leve quando a auréola pousa */
+:is(#abre,.jg-abre) .nuv{position:absolute;left:calc(var(--u)*123.9);top:0;width:calc(var(--u)*111.3);height:calc(var(--u)*40);overflow:visible}
 :is(#abre,.jg-abre) .nuv .n1{stop-color:var(--nv1)}:is(#abre,.jg-abre) .nuv .n2{stop-color:var(--nv2)}
-@keyframes abNuv{from{clip-path:polygon(0 0,-5% 0,-11% 100%,0 100%)}to{clip-path:polygon(0 0,110% 0,104% 100%,0 100%)}}
 @keyframes abPula{35%{translate:0 calc(var(--u)*2.4)}70%{translate:0 calc(var(--u)*-.6)}}
 /* a janela anda junto com a auréola e termina na mesma curva da borda da frente do anel: meia elipse de 5.1 x 17.1, com a mesma inclinação.
    Inclinada com skewX (e não rotate) para o resto do logo não subir nem descer; dentro dela o logo desfaz a inclinação e o movimento. */
-:is(#abre,.jg-abre) .jan,:is(#abre,.jg-abre) .jan .logo{animation:abVai 1.05s var(--cur) both .12s}
+:is(#abre,.jg-abre) .jan,:is(#abre,.jg-abre) .jan :is(.logo,.nuv){animation:abVai 1.05s var(--cur) both .12s}
 :is(#abre,.jg-abre) .jan{animation:abVai 1.05s var(--cur) both .12s,abPula .5s ease-out 1.74s;left:0;top:50%;width:0;height:0;transform:translateX(calc(var(--u)*108))}
-:is(#abre,.jg-abre) .jan .logo{animation-name:abFica;transform:translateX(calc(var(--u)*-108))}
+:is(#abre,.jg-abre) .jan :is(.logo,.nuv){animation-name:abFica;transform:translateX(calc(var(--u)*-108))}
+:is(#abre,.jg-abre) .jan.nv{top:0}
 :is(#abre,.jg-abre) .corte,:is(#abre,.jg-abre) .reto{position:absolute;transform-origin:calc(var(--u)*130) 50%}
 :is(#abre,.jg-abre) .corte{left:calc(var(--u)*-130);top:calc(var(--u)*-17.1);width:calc(var(--u)*135.1);height:calc(var(--u)*34.2);overflow:hidden;border-radius:0 calc(var(--u)*5.1) calc(var(--u)*5.1) 0/0 50% 50% 0;transform:skewX(-9deg)}
+:is(#abre,.jg-abre) .nv .corte{top:calc(var(--u)*-6.7);width:calc(var(--u)*134);height:calc(var(--u)*41);border-radius:0}
 /* com o logo já revelado a inclinação sai: sem ela o navegador desenha as letras sem serrilha */
 :is(#abre,.jg-abre) .corte,:is(#abre,.jg-abre) .reto{animation:abReto .01s linear forwards 1.17s}
 :is(#abre,.jg-abre) .reto{inset:0;transform:skewX(9deg)}
@@ -85,7 +91,7 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 :is(#abre,.jg-abre){--cur:cubic-bezier(.45,.05,.35,1)}
 .abrindo #abre{display:grid}
 :is(#abre,.jg-abre) .ax,:is(#abre,.jg-abre) .ay,:is(#abre,.jg-abre) .ar{position:absolute;left:0;top:0;width:0;height:0}
-:is(#abre,.jg-abre) .ax{top:50%;animation:abVai 1.05s var(--cur) both .12s,abVolta .75s cubic-bezier(.5,0,.2,1) forwards 1.17s}
+:is(#abre,.jg-abre) .ax{top:50%;animation:abVolta 1.8s both .12s}
 :is(#abre,.jg-abre) .ay{animation:abSobe .75s cubic-bezier(.3,1.35,.5,1) both 1.17s}
 :is(#abre,.jg-abre) .ar{animation:abDeita .75s cubic-bezier(.5,0,.2,1) both 1.17s}
 :is(#abre,.jg-abre) .ab{position:absolute;left:0;top:0;animation:abBoia 2.4s ease-in-out infinite alternate 1.95s}
@@ -98,7 +104,8 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 @keyframes abReto{to{transform:none}}
 @keyframes abFica{from{transform:translateX(calc(var(--u)*16))}to{transform:translateX(calc(var(--u)*-108))}}
 @keyframes abVai{from{transform:translateX(calc(var(--u)*-16))}to{transform:translateX(calc(var(--u)*108))}}
-@keyframes abVolta{from{transform:translateX(calc(var(--u)*108))}to{transform:translateX(calc(var(--u)*31.6))}}
+/* ida (1,05 s) e volta (0,75 s) numa animação só: duas no mesmo elemento o Safari pode tirar da placa de vídeo */
+@keyframes abVolta{from{transform:translateX(calc(var(--u)*-16));animation-timing-function:cubic-bezier(.45,.05,.35,1)}58.333%{transform:translateX(calc(var(--u)*108));animation-timing-function:cubic-bezier(.5,0,.2,1)}to{transform:translateX(calc(var(--u)*31.6))}}
 @keyframes abSobe{from{transform:none}to{transform:translateY(calc(var(--u)*-16))}}
 @keyframes abDeita{from{transform:rotate(9deg) scale(1)}to{transform:rotate(-276deg) scale(.64)}}
 @keyframes abBoia{to{transform:translateX(calc(var(--u)*1.6))}}
@@ -277,10 +284,10 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemh">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemh">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemh">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemi">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemi">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -288,7 +295,7 @@ main{display:flex;flex-direction:column}
 <div class="clarao"></div>
 <i class="chao tras"></i><i class="chao"></i>
 <div class="cena">
-<svg class="nuv" viewBox="0 300 640 230"><defs><linearGradient id="abNv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="425" y2="525"><stop class="n1"/><stop class="n2" offset="1"/></linearGradient></defs><path fill="url(#abNv)" d="M2 394a75 78 0 1 1 150 0a75 78 0 1 1 -150 0ZM126 374a78 68 0 1 1 156 0a78 68 0 1 1 -156 0ZM241 388a84 69 0 1 1 168 0a84 69 0 1 1 -168 0ZM370 382a80 72 0 1 1 160 0a80 72 0 1 1 -160 0ZM485 400a76 76 0 1 1 152 0a76 76 0 1 1 -152 0ZM86 452a52 53 0 1 1 104 0a52 53 0 1 1 -104 0ZM172 462a56 59 0 1 1 112 0a56 59 0 1 1 -112 0ZM252 436a98 89 0 1 1 196 0a98 89 0 1 1 -196 0ZM436 440a62 58 0 1 1 124 0a62 58 0 1 1 -124 0ZM77 380H561V430H77Z"/></svg>
+<div class="jan nv"><div class="corte"><div class="reto"><svg class="nuv" viewBox="0 300 640 230"><defs><linearGradient id="abNv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="425" y2="525"><stop class="n1"/><stop class="n2" offset="1"/></linearGradient></defs><path fill="url(#abNv)" d="M2 394a75 78 0 1 1 150 0a75 78 0 1 1 -150 0ZM126 374a78 68 0 1 1 156 0a78 68 0 1 1 -156 0ZM241 388a84 69 0 1 1 168 0a84 69 0 1 1 -168 0ZM370 382a80 72 0 1 1 160 0a80 72 0 1 1 -160 0ZM485 400a76 76 0 1 1 152 0a76 76 0 1 1 -152 0ZM86 452a52 53 0 1 1 104 0a52 53 0 1 1 -104 0ZM172 462a56 59 0 1 1 112 0a56 59 0 1 1 -112 0ZM252 436a98 89 0 1 1 196 0a98 89 0 1 1 -196 0ZM436 440a62 58 0 1 1 124 0a62 58 0 1 1 -124 0ZM77 380H561V430H77Z"/></svg></div></div></div>
 <div class="ax"><div class="ay"><div class="ar"><div class="ab"><div class="clar2"></div><svg class="anel" viewBox="-30 -30 60 60"><defs><linearGradient id="abOuro" gradientUnits="userSpaceOnUse" x1="-6.6" x2="6.6" y1="0" y2="0"><stop stop-color="#d48a0c"/><stop offset=".5" stop-color="#f2b022"/><stop offset="1" stop-color="#ffd047"/></linearGradient><linearGradient id="abBri" gradientUnits="userSpaceOnUse" x1="-6" x2="6" y1="0" y2="0"><stop stop-color="#fff6c9" stop-opacity=".25"/><stop offset="1" stop-color="#fffbe0"/></linearGradient><clipPath id="abFrente"><rect x="0" y="-30" width="30" height="60"/></clipPath><g id="abAnel"><path fill-rule="evenodd" fill="url(#abOuro)" stroke="#8f5200" stroke-width=".55" d="M0-18.3A6.6 18.3 0 0 1 0 18.3A6.6 18.3 0 0 1 0-18.3ZM-.35-15.9A3.9 15.9 0 0 1-.35 15.9A3.9 15.9 0 0 1-.35-15.9Z"/><ellipse cx="-.1" rx="5.5" ry="17.3" fill="none" stroke="url(#abBri)" stroke-width=".75"/></g></defs><use href="#abAnel"/></svg></div></div></div></div>
 <div class="jan"><div class="corte"><div class="reto"><svg class="logo" viewBox="0 0 380 73" width="380" height="73"><defs><linearGradient id="nsLogo" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="68"><stop offset="0.11" stop-color="#d2e6f2"/><stop offset="0.18" stop-color="#d2e6f2"/><stop offset="0.31" stop-color="#abd6f0"/><stop offset="0.44" stop-color="#97d2f0"/><stop offset="0.56" stop-color="#73c4eb"/><stop offset="0.69" stop-color="#4fb7e7"/><stop offset="0.82" stop-color="#38b1e7"/><stop offset="0.95" stop-color="#19a7e3"/></linearGradient><g id="nsLetras"><path d="M5.88 6.19L39.56 39.75L39.56 7.4L50.95 7.4L50.95 66.2L16.95 33.31L16.95 66.2L5.88 66.2Z"/><path d="M77.64 17.49C78.36 16.82 79.18 15.95 79.8 15.46C80.42 14.97 80.92 14.65 81.34 14.54C81.77 14.44 81.83 14.55 82.36 14.82C82.88 15.09 83.67 15.7 84.51 16.17C85.35 16.64 86.29 17.38 87.4 17.65C88.51 17.92 90.02 18.11 91.18 17.79C92.34 17.47 93.41 16.57 94.38 15.75C95.35 14.94 96.12 13.84 96.99 12.88L93.01 10.32C92.39 10.99 91.69 11.84 91.15 12.34C90.62 12.84 90.18 13.15 89.81 13.29C89.44 13.44 89.37 13.38 88.91 13.2C88.45 13.02 87.8 12.64 87.05 12.21C86.31 11.78 85.53 10.99 84.45 10.61C83.36 10.23 81.8 9.71 80.53 9.91C79.26 10.11 78 10.98 76.84 11.81C75.68 12.64 74.67 13.88 73.58 14.91Z"/><path d="M62.82 47.88A19.55 19.17 0 0 1 101.92 47.88A19.55 19.17 0 0 1 62.82 47.88ZM72.93 47.95A10.03 10.72 0 0 0 92.98 47.95A10.03 10.72 0 0 0 72.93 47.95Z"/><path d="M94.33 34.26L102.53 30.16L102.53 65.62L85.37 65.62L94.4 57.53L93.9 42.52Z"/><path d="M112.69 47.95A20.72 18.96 0 0 1 154.13 47.95A20.72 18.96 0 0 1 112.69 47.95ZM122.64 47.95A10.78 10.14 0 0 0 144.19 47.95A10.78 10.14 0 0 0 122.64 47.95Z"/><path d="M202.17 12.57C200.58 11.49 199.23 10.27 197.38 9.33C195.54 8.39 193.44 7.37 191.11 6.93C188.78 6.49 186.01 6.26 183.4 6.67C180.8 7.08 177.8 7.93 175.48 9.39C173.16 10.86 170.81 13.06 169.46 15.46C168.12 17.87 167.12 21.13 167.41 23.82C167.7 26.5 169.4 29.46 171.21 31.56C173.01 33.67 175.78 35.12 178.25 36.47C180.71 37.81 183.77 38.59 186 39.63C188.23 40.66 190.25 41.53 191.63 42.69C193 43.85 193.8 45.25 194.25 46.6C194.7 47.94 194.78 49.38 194.32 50.74C193.87 52.1 192.75 53.67 191.5 54.77C190.24 55.87 188.38 56.92 186.79 57.34C185.2 57.76 183.54 57.63 181.95 57.31C180.37 56.99 178.62 56.18 177.28 55.42C175.94 54.66 174.97 53.8 173.89 52.77C172.81 51.75 171.84 50.43 170.82 49.26L163.68 55.62C164.84 56.93 165.7 58.21 167.16 59.55C168.62 60.89 170.3 62.46 172.42 63.64C174.54 64.82 177.09 66.14 179.88 66.63C182.66 67.12 186.13 67.38 189.12 66.6C192.11 65.82 195.43 64.1 197.82 61.93C200.2 59.77 202.5 56.68 203.43 53.64C204.35 50.59 204.28 46.71 203.35 43.68C202.42 40.65 200.13 37.59 197.84 35.44C195.55 33.29 192.18 32.05 189.61 30.78C187.03 29.52 184.32 28.84 182.4 27.87C180.48 26.9 179.02 25.79 178.1 24.96C177.19 24.13 176.99 23.64 176.91 22.87C176.84 22.1 177.08 21.24 177.67 20.35C178.26 19.46 179.3 18.24 180.47 17.54C181.63 16.83 183.21 16.35 184.66 16.14C186.11 15.93 187.83 16.03 189.17 16.28C190.51 16.53 191.54 17.04 192.69 17.65C193.84 18.26 194.94 19.17 196.07 19.93Z"/><path d="M214.84 47.88A19.55 19.17 0 0 1 253.94 47.88A19.55 19.17 0 0 1 214.84 47.88ZM224.94 47.95A10.03 10.72 0 0 0 245 47.95A10.03 10.72 0 0 0 224.94 47.95Z"/><path d="M246.35 34.26L254.55 30.16L254.55 65.62L237.39 65.62L246.41 57.53L245.91 42.52Z"/><path d="M266.2 8.4L275.75 8.4L275.75 65.8L266.2 65.8Z"/><path d="M284.81 30L295.62 30L305.25 47.94L314.88 30L325.69 30L305.25 66.81Z"/><path d="M332.83 47.95A20.72 18.96 0 0 1 374.27 47.95A20.72 18.96 0 0 1 332.83 47.95ZM342.78 47.95A10.78 10.14 0 0 0 364.32 47.95A10.78 10.14 0 0 0 342.78 47.95Z"/></g></defs><use href="#nsLetras" fill="#096375" stroke="#096375" stroke-width="9.8" stroke-linejoin="round"/><use href="#nsLetras" fill="url(#nsLogo)"/></svg></div></div></div>
 <div class="pulso"></div>
@@ -303,16 +310,23 @@ main{display:flex;flex-direction:column}
   // as nuvens do chão entram juntas, já baixadas, para não aparecerem aos pedaços
   a.classList.add("semchao");Promise.all(["--ch1","--ch2"].map(v=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=getComputedStyle(a).getPropertyValue(v).replace(/^\s*url\(["']?|["']?\)\s*$/g,"")}))).then(()=>a.classList.remove("semchao"));
   const espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=h.classList.contains("calmo");
+  // ABERTURA: vai() põe a auréola para andar (o fim da página chama, com os scripts já lidos; nunca espera mais de 0,7 s); movendo = não montar nada
+  // agora; pousou = pode montar; monta = o que está sendo montado, aos poucos, entre o pouso e o fim
+  let pousar;const A=window.ABERTURA={movendo:!calmo,monta:null,pousou:new Promise(r=>pousar=r),vai(){if(A.foi)return;A.foi=true;requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add("vai")))}};
+  const pousou=()=>{A.movendo=false;h.classList.remove("movendo");pousar()};if(calmo)pousou();
+  // a unidade em px, já calculada: com unidades que dependem da tela o Safari pode refazer a conta a cada quadro
+  const c=a.querySelector(".cena"),u=()=>{c.style.removeProperty("--u");c.style.setProperty("--u",c.getBoundingClientRect().width/100+"px")};u();addEventListener("resize",u);
+  setTimeout(A.vai,700);
   const pular=e=>{if(!e||!/^(Shift|Control|Alt|Meta)$/.test(e.key))fechar()};
-  function fechar(){if(a.classList.contains("sai"))return;clearTimeout(limite);removeEventListener("keydown",pular,true);try{sessionStorage.setItem("ns_abertura","1")}catch(e){}
+  function fechar(){if(a.classList.contains("sai"))return;clearTimeout(limite);removeEventListener("resize",u);pousou();removeEventListener("keydown",pular,true);try{sessionStorage.setItem("ns_abertura","1")}catch(e){}
     a.classList.add("sai");setTimeout(()=>{a.remove();h.classList.remove("abrindo")},360)}
   const limite=setTimeout(fechar,4000);
   a.addEventListener("click",()=>fechar());a.addEventListener("wheel",e=>e.preventDefault(),{passive:false});addEventListener("keydown",pular,true);
-  const animou=calmo?espera(500):new Promise(r=>a.addEventListener("animationend",e=>{if(e.animationName==="abVolta")espera(230).then(r)}));
+  const animou=calmo?espera(500):new Promise(r=>a.addEventListener("animationend",e=>{if(e.animationName!=="abVolta")return;espera(230).then(()=>{pousou();r()})}));
   // o viewer.js pode rodar bem depois desta página montar (a Cloudflare adia os scripts): espera ele aparecer. As fotos são conferidas
   // de novo a cada volta, porque o acervo novo troca as que estavam na tela
   const faltaFoto=()=>[...document.images].some(i=>{const b=i.getBoundingClientRect();return !i.complete&&b.width&&b.top<innerHeight&&b.bottom>0&&b.left<innerWidth&&b.right>0}),aberta=()=>!a.classList.contains("sai");
-  const carregou=(async()=>{while(typeof ACERVO_PRONTO==="undefined"&&aberta())await espera(50);if(aberta())await ACERVO_PRONTO;await espera(50);while(faltaFoto()&&aberta())await espera(80)})().catch(()=>0);
+  const carregou=(async()=>{while(typeof ACERVO_PRONTO==="undefined"&&aberta())await espera(50);if(aberta())await ACERVO_PRONTO;await espera(50);for(let x=0;x!==A.monta;){x=A.monta;await x}while(faltaFoto()&&aberta())await espera(80)})().catch(()=>0);
   Promise.all([animou,carregou]).then(fechar)})();
 </script>
 <div class="rays-wrap" aria-hidden="true"><svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg></div>
@@ -373,14 +387,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemh"></script>
-<script src="patentes.js?v=20261231zzzzzzemh"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemh"></script>
-<script src="conquistas.js?v=20261231zzzzzzemh"></script>
-<script src="data.js?v=20261231zzzzzzemh"></script>
-<script src="player.js?v=20261231zzzzzzemh"></script>
-<script src="viewer.js?v=20261231zzzzzzemh"></script>
-<script src="alertas.js?v=20261231zzzzzzemh"></script>
+<script src="common.js?v=20261231zzzzzzemi"></script>
+<script src="patentes.js?v=20261231zzzzzzemi"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemi"></script>
+<script src="conquistas.js?v=20261231zzzzzzemi"></script>
+<script src="data.js?v=20261231zzzzzzemi"></script>
+<script src="player.js?v=20261231zzzzzzemi"></script>
+<script src="viewer.js?v=20261231zzzzzzemi"></script>
+<script src="alertas.js?v=20261231zzzzzzemi"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -477,9 +491,10 @@ function lerLista(){
 // o topo da página de lista: ícone, nome e quantos memes
 function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
+  const tws=cat==="Todas"&&!query&&formato==="todos"&&!DEC_F&&!ALA?tweetsDaCat("Tweets"):[],nTw=tws.length;base=base.concat(tws); // o tweet também conta como meme
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}</div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -519,7 +534,8 @@ function slideHoje(a){
 }
 // o acervo do servidor ainda não chegou (o viewer.js pode até nem ter rodado): nada de mostrar o data.js como se fosse de hoje
 const acervoVindo=()=>typeof ACERVO_ESTADO==="undefined"||ACERVO_ESTADO==="carregando",ESQ_LINHA='<span class="esq"></span>';
-function pintarHoje(foco){
+function pintarHoje(foco){if(window.ABERTURA&&ABERTURA.movendo)return; // depois do pouso a página toda é pintada
+ 
   const box=$("today"),L=HJ.L;clearTimeout(HJ.timer);
   // espera só até 3 s: se o servidor demora, os memes do data.js servem (aqui o ano está certo de qualquer jeito)
   if(acervoVindo()&&performance.now()<3000){if(!box.querySelector(".hj-esq"))box.innerHTML=`<div class="today2 hj hj-esq" aria-hidden="true"><div class="hj-slide"><div class="folha livre"></div><div class="hj-corpo"><span class="tthumb esq"></span>${ESQ_LINHA}${ESQ_LINHA}</div></div></div>`;
@@ -556,7 +572,7 @@ function renderPulse(){
   else $("latest").innerHTML=lat.map(x=>{const days=Math.max(0,Math.round((new Date(t)-new Date(x.added))/864e5));return`<button class="row lt" onclick="openM('${x.id}')"><span class="em" style="background:${grad(x.t)}">${art(x)}</span><span>${escapeHtml(x.t)}<small>${x.y} · ${x.mine?"enviado por você":x.by?"por "+x.by:"acervo"}</small></span><em class="nw">${days===0?"hoje":days===1?"ontem":"há "+days+"d"}</em></button>`}).join("");
 }
 
-document.addEventListener("ns:acervo-estado",e=>{if(e.detail!=="pronto")renderPulse()}); // "pronto" já refaz a página inteira (avisarAcervo)
+document.addEventListener("ns:acervo-estado",e=>{if(e.detail!=="pronto"&&!(window.ABERTURA&&ABERTURA.movendo))renderPulse()}); // "pronto" já refaz a página inteira (avisarAcervo)
 
 // ---- Sobe.Desce: ranking real de visitados (abriu) e clicados (deu play), hoje ou de todos os tempos ----
 const SD={tipo:"visitados",periodo:"hoje",cache:{}};
@@ -679,6 +695,7 @@ function renderGrid(doEndereco){
   if(ds){ds.hidden=!mostraD&&!DEC_F;ds.innerHTML=(mostraD||DEC_F)?[["","Todas as décadas",dAntes.length],...decs].map(([d,l,n])=>`<button type="button" class="${DEC_F===d?"on":""}" aria-pressed="${DEC_F===d}"${n?"":" disabled"} onclick="DEC_F='${d}';renderGrid()">${l} <small>${n}</small></button>`).join(""):""}
   const pc=$("pessoaCard");if(pc){const on=view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA;pc.hidden=!on;pc.innerHTML=on?cabecalhoPessoa(list):""}
   $("chips").style.display=view==="pessoa"?"none":"";
+  notaSelos($("grid"),m=>(view==="ano"&&!query?yKey(m.y)===cur:view!=="pessoa")&&(cat==="Todas"||temCat(m,cat))&&doFormato(m,formato)&&(!DEC_F||view==="ano"||decada(yKey(m.y))===DEC_F)&&(!query||typeof buscarMemes==="function"&&buscarMemes(query,[m]).some(x=>!x.parecido)));
   $("grid").innerHTML=list.length?list.map(a=>card(a,true)).join(""):`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`;
 }
 (function swipe(){let x0=null,y0=0;const c=()=>document.getElementById("cur");
@@ -717,6 +734,11 @@ function sairM(){if(!envAberto()||envPreenchido()===ENV_INI)return closeM();if(s
   const volta=document.activeElement;d.addEventListener("close",()=>{d.remove();if(envAberto()&&volta&&volta.isConnected)volta.focus({preventScroll:true})});
   d.querySelector("[data-fica]").onclick=()=>d.close();d.querySelector("[data-sai]").onclick=()=>{closeM();d.close()};
   document.body.append(d);d.showModal()}
+// admin: o meme já está no site. A janela diz isso, quanto ele ganhou e leva para o meme
+function envPublicado(p,t){
+  $("box").innerHTML=`<div class="body lock env-no-ar"><div class="big">${icon("check","big")}</div><h3 tabindex="-1">Meme publicado!</h3><p><b>${escapeHtml(t)}</b> já está no site.<br>Você ganhou <b>${fmt(p.xp)} XP</b> e <b>${fmt(p.moedas)} moedas</b>.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="/meme/${encodeURIComponent(p.meme_id)}" target="_top" style="text-decoration:none">VER O MEME</a><button class="btn ghost" type="button" data-outro>Enviar outro</button><button class="btn ghost" type="button" data-fecha>Fechar</button></div></div>`;
+  $("box").querySelector("[data-outro]").onclick=()=>openSubmit();$("box").querySelector("[data-fecha]").onclick=closeM;$("box").querySelector("h3").focus();atualizarCarteira().catch(()=>{})}
 // ?envio=1: só a janela de enviar meme, aberta por cima do player em outra página (viewer.js, abrirEnvioAqui)
 var SO_ENVIO=document.documentElement.classList.contains("so-envio");
 if(SO_ENVIO)addEventListener("message",e=>{if(e.source===parent&&e.origin===location.origin&&e.data&&e.data.ns==="envio-sair")sairM()}); // X e Esc de fora do quadro
@@ -777,7 +799,7 @@ async function openSubmit(y,de,vde){
   ENV_IMG=null;
   $("box").innerHTML=`<form class="body f env" id="envF" novalidate>
    <h2 class="disp">${icon("cloud","h")}Salvar viral no acervo</h2>
-   <p class="env-intro">A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo. Campos com ${req} são obrigatórios. <strong class="env-br">Só serão aceitos memes brasileiros, ou que tenham ligação direta com o Brasil.</strong></p>
+   <p class="env-intro">${nsEhAdmin()?"<b>Você é admin: o meme entra no site na hora</b>, sem passar pela moderação, e vale 25 XP e 25 moedas.":"A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo."} Campos com ${req} são obrigatórios. <strong class="env-br">Só serão aceitos memes brasileiros, ou que tenham ligação direta com o Brasil.</strong></p>
    <div class="env-tipo" role="radiogroup" aria-label="O meme é um vídeo ou uma imagem?">
     <label class="env-tp"><input type="radio" name="sT" value="video" checked><span>${icon("video","in")}<b>Vídeo</b><small>YouTube, TikTok, X ou Instagram</small></span></label>
     <label class="env-tp"><input type="radio" name="sT" value="imagem"><span>${icon("photo","in")}<b>Imagem</b><small>Foto, print ou montagem</small></span></label>
@@ -825,7 +847,7 @@ async function openSubmit(y,de,vde){
    </fieldset>
    <div id="conf" aria-live="polite"></div>
    <div id="dup" aria-live="polite"></div>
-   <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="sairM()">Cancelar</button></div></form>`;
+   <div class="env-acts"><button class="btn" id="sGo" type="submit">${nsEhAdmin()?"PUBLICAR NO SITE":"ENVIAR PARA MODERAÇÃO"}</button><button class="btn ghost" type="button" onclick="sairM()">Cancelar</button></div></form>`;
   envCats();envDias();envVersao(vde);await envDonos(de);
   ENV_RX=null;ENV_MINI={id:null,img:null,vez:0,indo:null};CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
@@ -1062,7 +1084,7 @@ async function sendSub(){
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
-    await Api.enviar(corpo,{silencioso:true});
+    const r=await Api.enviar(corpo,{silencioso:true});if(r&&r.publicado)return envPublicado(r.publicado,t);
     const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
@@ -1100,7 +1122,12 @@ function openMod(){
 // ---- Ranking da galera ----
 function openRank(metrica){abrirRanking(metrica)} // o pop-up é o mesmo em todas as páginas (common.js)
 
-function renderAll(){SUB=SUB_ITEMS;renderNav();renderPulse();renderYears();renderCur();renderGrid();renderRankHome()}
+const PARTES=[()=>{SUB=SUB_ITEMS;renderNav()},()=>renderPulse(),()=>renderYears(),()=>renderCur(),()=>renderGrid(),()=>renderRankHome()];
+// com a abertura na tela: nada enquanto ela se mexe; depois do pouso, uma parte de cada vez, para não segurar o celular
+let MONTA_VEZ=0;
+function renderAll(){const A=window.ABERTURA,vez=++MONTA_VEZ;if(!A||!document.documentElement.classList.contains("abrindo"))return PARTES.forEach(f=>f());
+  if(!A.movendo)A.monta=(async()=>{for(const f of PARTES){if(vez!==MONTA_VEZ)return;f();await new Promise(r=>setTimeout(r))}})()}
+if(window.ABERTURA&&ABERTURA.movendo)ABERTURA.pousou.then(async()=>{const vez=MONTA_VEZ;placeRays();if(typeof ACERVO_PRONTO!=="undefined")await Promise.race([ACERVO_PRONTO,new Promise(r=>setTimeout(r,400))]);if(vez===MONTA_VEZ)renderAll()});
 // Ranking de XP na página inicial: os 5 primeiros (cabe na altura dos outros cards) e, para quem entrou, a própria posição
 // abas XP e Figurinhas (o ranking do álbum); cada uma busca uma vez e guarda
 const RKH={m:"xp",xp:{itens:null,erro:false,pedindo:false},cartas:{itens:null,erro:false,pedindo:false}};
@@ -1123,7 +1150,7 @@ function rkhEuHTML(L,meu,m,uni){
   return `<div class="rkh-eu">${av}<b>Você ainda não está no ranking</b>${bar(4)}<small>${m==="cartas"?'Abra pacotes no <a href="album.html">álbum</a> para entrar no ranking de figurinhas.':"Abra pacotes e complete coleções para ganhar XP."}</small></div>`;
 }
 function renderRankHome(){
-  const el=$("rkHome");if(!el)return;const m=RKH.m,E=RKH[m],uni=m==="xp"?"XP":"figurinhas";
+  const el=$("rkHome");if(!el||window.ABERTURA&&ABERTURA.movendo)return; const m=RKH.m,E=RKH[m],uni=m==="xp"?"XP":"figurinhas";
   const abas=`<div class="rkh-tabs" role="tablist" aria-label="Ranking por">${[["xp","XP"],["cartas","Figurinhas"]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===m}" class="${k===m?"on":""}" onclick="rkhAba('${k}')">${l}</button>`).join("")}</div>`;
   if(E.itens===null&&!E.erro){el.innerHTML=abas+`<p class="rkh-st" role="status">Carregando o ranking…</p>`;
     if(!E.pedindo&&typeof Api!=="undefined"&&Api.ranking){E.pedindo=true;Api.ranking(m,100,{silencioso:true}).then(r=>{E.itens=(r&&r.itens)||[]}).catch(()=>{E.erro=true}).finally(()=>{E.pedindo=false;renderRankHome()})}
@@ -1173,17 +1200,17 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 {const vd=/^#versao\/([a-z0-9-]{1,80})$/.exec(location.hash);if(vd)setTimeout(()=>{openSubmit(null,"",vd[1]);history.replaceState(null,"",location.pathname)},300)}
 {const de=/^#send\/([a-z0-9-]{1,80})$/.exec(location.hash);if(de)setTimeout(()=>{openSubmit(null,de[1]);history.replaceState(null,"",location.pathname)},300)}
 // centraliza os raios do fundo no logo
-function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
+function placeRays(){if(window.ABERTURA&&ABERTURA.movendo)return;const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemh"></script>
-<script src="personalidades.js?v=20261231zzzzzzemh"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemh"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemh"></script>
-<script src="busca.js?v=20261231zzzzzzemh"></script>
+<script src="ceu.js?v=20261231zzzzzzemi"></script>
+<script src="personalidades.js?v=20261231zzzzzzemi"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemi"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemi"></script>
+<script src="busca.js?v=20261231zzzzzzemi"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
-document.addEventListener("ns:tweets",()=>{if(cat!=="Todas")renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
+document.addEventListener("ns:tweets",()=>{if(cat!=="Todas"||LISTA_OK)renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
 Tweets.carregar();
 </script>
 <script>
@@ -1193,8 +1220,9 @@ if(LISTA){lerLista();if(typeof Pers!=="undefined"&&!Pers.chegou)Pers.carregar().
 // jogos da página inicial (Juízo Final, Que ano foi isso?, Zapeando e Copa dos Memes): só carregam quando estão chegando na tela
 else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[src^="common.js"]').src.match(/v=([^&]+)/)||[])[1]||"1";let foi=0;
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
+  if(window.ABERTURA)ABERTURA.vai(); // tudo lido: a auréola pode andar
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemh"></script>
+<script src="/nav.js?v=20261231zzzzzzemi"></script>
 </body>
 </html>

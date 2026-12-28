@@ -9,16 +9,24 @@ const XP_MEME_ADMIN_PADRAO = 25; // se regras_economia.xp_ganho não tiver "meme
 /** XP do admin por meme no acervo, direto ou pela fila. */
 export const xpMemeAdmin = (regras) => (Number.isInteger(regras.xp_ganho.meme_direto) ? regras.xp_ganho.meme_direto : XP_MEME_ADMIN_PADRAO);
 
+// tweet vale menos que meme: metade para quem envia (25 XP e 13 moedas); admin ganha 15 XP e as mesmas moedas
+const TWEET_PADRAO = { xp: 25, xp_admin: 15, moedas: 13 };
+/** XP e moedas de um tweet que entrou no nãotwitter. regras_economia pode mudar: xp_ganho.tweet_aprovado, xp_ganho.tweet_admin e recompensa_moedas.tweet_aprovado. */
+export const premioTweet = (regras, admin) => {
+  const n = (v, padrao) => (Number.isInteger(v) ? v : padrao);
+  return { xp: admin ? n(regras.xp_ganho.tweet_admin, TWEET_PADRAO.xp_admin) : n(regras.xp_ganho.tweet_aprovado, TWEET_PADRAO.xp), moedas: n(regras.recompensa_moedas.tweet_aprovado, TWEET_PADRAO.moedas) };
+};
+
 /** Quem pôs o meme direto no acervo (painel ou chave MCP), pelo log de auditoria; null se veio de envio ou de antes do log. */
 async function criadorDo(db, memeId) {
   const { rows: [l] } = await db.query("SELECT usuario_id FROM log_auditoria WHERE acao = 'meme.criar' AND alvo = $1 AND usuario_id IS NOT NULL ORDER BY id LIMIT 1", ['memes:' + memeId]);
   return l ? Number(l.usuario_id) : null;
 }
 
-async function pagarUmaVez(pool, usuarioId, motivo, memeId, valores) {
+async function pagarUmaVez(pool, usuarioId, motivo, memeId, valores, tipo = 'meme:') {
   return transacao(pool, async (cli) => {
     await travarUsuario(cli, usuarioId); // a trava serializa: dois pedidos juntos não pagam duas vezes
-    const ref = 'meme:' + memeId;
+    const ref = tipo + memeId;
     if ((await cli.query('SELECT 1 FROM eventos_xp WHERE usuario_id = $1 AND motivo = $2 AND ref = $3', [usuarioId, motivo, ref])).rowCount) return false;
     const { xp, moedas } = valores(await carregarRegras(cli));
     const razao = criarRazao(cli, usuarioId);
@@ -37,6 +45,10 @@ export const premiarMemeDireto = (pool, memeId) => semDerrubar('premiarMemeDiret
   if (dono && (await pool.query('SELECT 1 FROM memes_diretos_sem_premio WHERE usuario_id = $1 AND ref = $2', [dono, 'meme:' + memeId])).rowCount) return false;
   return dono ? pagarUmaVez(pool, dono, 'meme_direto', memeId, (r) => ({ xp: xpMemeAdmin(r), moedas: r.recompensa_moedas.envio_aprovado })) : false;
 });
+
+/** Tweet que o admin pôs direto no nãotwitter: uma vez por tweet. Pelo token de emergência não há dono, então não paga. */
+export const premiarTweetDireto = (pool, usuarioId, tweetId) => semDerrubar('premiarTweetDireto', tweetId, async () =>
+  (usuarioId ? pagarUmaVez(pool, usuarioId, 'tweet_direto', tweetId, (r) => premioTweet(r, true), 'tweet:') : false));
 
 /** Chamar depois de pôr ou trocar o link de vídeo de um meme. No meme que a própria pessoa criou não paga: já está no prêmio do meme. */
 export const premiarLinkDireto = (pool, usuarioId, memeId) => semDerrubar('premiarLinkDireto', memeId, async () => {

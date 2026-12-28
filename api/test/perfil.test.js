@@ -365,6 +365,14 @@ test('sons_epoca e alertas_epoca: começam null (padrão do site), salvam true/f
   assert.equal(r.status, 200); assert.equal(r.json.usuario.sons_epoca, null); assert.equal(r.json.usuario.alertas_epoca, null);
 });
 
+test('selos_ocultos: começa sem resposta, guarda a escolha, aceita lista vazia e recusa selo que não existe', { skip }, async () => {
+  const u = 'selosocultos1', le = async () => (await GET('/api/eu', u)).json.usuario.selos_ocultos;
+  assert.equal(await le(), null);
+  const r = await PATCH('/api/eu', { selos_ocultos: ['adulto', 'racismo', 'adulto'] }, u); assert.equal(r.status, 200); assert.deepEqual(r.json.usuario.selos_ocultos, ['adulto', 'racismo']);
+  await PATCH('/api/eu', { selos_ocultos: [] }, u); assert.deepEqual(await le(), []);
+  for (const v of ['adulto', null, ['palavrao'], [1], { a: 1 }]) assert.equal((await PATCH('/api/eu', { selos_ocultos: v }, u)).status, 422);
+  assert.deepEqual(await le(), []);
+});
 test('novidades_vistas: começa vazia, soma sem repetir e recusa lista inválida', { skip }, async () => {
   const { u } = await novoUsuario();
   assert.deepEqual((await GET('/api/eu', u)).json.usuario.novidades_vistas, []);

@@ -147,7 +147,7 @@ test("trocar o visual na grade mobile atualiza o contador e salva o visual novo"
 
 test("setas no radiogroup dos visuais trocam o marcado", opts, async () => {
   const { ctx, page } = await abrir("orkut", VPS[0]);
-  await page.click("[data-ed=visual]");
+  await page.click("[data-ed=visual]"); await page.waitForSelector("#dlg[open]");
   await page.keyboard.press("ArrowRight");
   assert.notStrictEqual(await page.$eval("#lays input:checked", (i) => i.value), "orkut");
   await ctx.close();

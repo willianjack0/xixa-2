@@ -38,6 +38,7 @@ const z = { visualizacoes: 0, sessoes: 0, visitantes: 0, segundos: 0, tempo_medi
 const respostas = (p, q) => {
   if (p === "/api/eu") return { usuario: { id: 1, apelido: "Ana" }, papel: "admin", csrf: "t", moedas: 1, xp: 1 };
   if (p === "/api/admin/memes") return { total: 5, itens: [] };
+  if (p === "/api/admin/tweets/total") return { publicados: 4, ocultos: 1, a_mais: 3 };
   if (p === "/api/mod/fila") return { itens: [{ id: 1, meu_voto: null }, { id: 2, meu_voto: "ok" }] };
   if (p === "/api/mod/remocoes") return { itens: [{ id: 1, status: "aberta", atrasada: true }, { id: 2, status: "aberta", atrasada: false }] };
   if (p === "/api/admin/links") return { items: [{ id: 1, status: "pendente" }] };
@@ -77,9 +78,10 @@ test("visão geral: css próprio ligado (admin-visao.css), escopado em #p-visao 
 test("visão geral: 5 KPIs com número, atalho para a aba e alerta de remoção atrasada; 4 KPIs de navegação; informação preservada", opts, async () => {
   const { ctx, page, erros } = await abrir();
   const kpis = await page.$$eval("#p-visao .kpi", (c) => c.map((x) => (x.querySelector("h2,h3") || {}).textContent + "=" + x.querySelector(".num").textContent));
-  assert.deepStrictEqual(kpis, ["Memes=5", "Moderação=2", "Remoções=2", "Links sugeridos=1", "Feedback=2", "Visualizações=1.234", "Visitantes=210", "Sessões=300", "Tempo por sessão=2 min 00 s"]);
+  assert.deepStrictEqual(kpis, ["Memes=8", "Moderação=2", "Remoções=2", "Links sugeridos=1", "Feedback=2", "Visualizações=1.234", "Visitantes=210", "Sessões=300", "Tempo por sessão=2 min 00 s"]);
   assert.strictEqual(await page.$eval("#p-visao .kpi:nth-child(3) .num", (n) => n.classList.contains("alerta")), true);
   assert.deepStrictEqual(await page.$$eval("#p-visao .kpi .acts a", (a) => a.map((x) => x.getAttribute("href"))), ["#memes", "#moderacao", "#moderacao", "#comunidade", "#comunidade"]);
+  assert.strictEqual(await page.textContent("#p-visao .kpi:nth-child(1) .mini"), "publicados, com 4 tweets · 6 ocultos · 5 removidos");
   assert.match(await page.textContent("#p-visao .kpi:nth-child(2) .mini"), /1 esperando seu voto/);
   await page.click("#p-visao .kpi:nth-child(2) .acts a");
   await page.waitForFunction(() => location.hash === "#moderacao");

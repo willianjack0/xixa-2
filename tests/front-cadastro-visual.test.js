@@ -66,7 +66,7 @@ async function abrir(vp, tema) {
 for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) for (const tema of ["light", "dark"]) {
   test(`cadastro ${vp.width}px ${tema}: gato → visual do perfil com prévia → salva o visual escolhido`, opts, async () => {
     const { ctx, page, st, erros } = await abrir(vp, tema);
-    assert.match(await page.textContent("#sgm .sg-steps"), /Seu gatinho.*Seu perfil/);
+    assert.match(await page.textContent("#sgm .sg-steps"), /Gatinho.*Perfil.*Selos/);
     await page.click("#sgGo");
     await page.waitForSelector("#sgP2 .sg-lay");
     assert.strictEqual(await page.getAttribute("#sgm", "aria-labelledby"), "sgP2H");

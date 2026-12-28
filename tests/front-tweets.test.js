@@ -179,6 +179,19 @@ test("página inicial: no máximo um tweet entre os três do ano, sem +18, e o c
   await page.evaluate(() => openM("tweet-1")); await page.waitForURL("**/tweet/1"); assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("admin: enviar vai para a aprovação e avisa para aguardar; publicar agora pula a fila e abre o tweet mesmo com a lista antiga guardada", opts, async () => {
+  const consulta = { achou: true, nome: "N", usuario: "u", texto: "t", data: "2012-06-18", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp" } };
+  for (const largura of [1280, 390]) for (const direto of [false, true]) { const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, papel: "admin", consulta, largura }); await page.waitForSelector(".sg-acct", { state: "attached" }); let velha = true;
+    await page.route("**/api/admin/tweets", (r) => { feitos.push(["DIRETO"]); return r.fulfill({ status: 201, contentType: "application/json", body: '{"ok":true,"id":77}' }); });
+    await page.route("**/api/tweets", (r) => { const L = velha ? TWEETS : [tw(77, { usuario: "u", nome: "N", texto: "acabou de entrar" }), ...TWEETS]; velha = false; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: L }) }); });
+    await page.fill("#ntU", "https://x.com/u/status/9"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntF"); assert.ok(!(await vaza(page)));
+    assert.notStrictEqual(await page.$eval("#ntF .nt-bt[type=submit]", (b) => getComputedStyle(b).borderTopWidth), "0px", "botão principal com cara de botão");
+    await page.getByRole("button", { name: direto ? "publicar agora, sem aprovação" : "enviar para aprovação" }).click();
+    if (direto) { await page.waitForURL(/\/tweet\/77$/); await page.waitForSelector(".nt-tw"); await page.waitForFunction(() => /acabou de entrar/.test(document.querySelector(".nt-tw").textContent)); assert.ok(feitos.some((x) => x[0] === "DIRETO")); assert.ok(!feitos.some((x) => x[1] === "/api/envios/tweet")); }
+    else { await page.waitForSelector(".nt-fim"); assert.match(await page.textContent(".nt-fim"), /aguardar.*moderação confere e aprova/s); assert.ok(feitos.some((x) => x[1] === "/api/envios/tweet")); assert.ok(!feitos.some((x) => x[0] === "DIRETO")); }
+    assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
+
 test("print antigo com a fileira de quem curtiu: as fotinhos saem ao enviar, e o resto do print fica igual", opts, async () => {
   const { ctx, page } = await abrir("/tweets");
   const r = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 960; c.height = 420; const g = c.getContext("2d"), base = () => { g.fillStyle = "#fff"; g.fillRect(0, 0, 960, 420); g.fillStyle = "#222"; g.fillRect(60, 80, 90, 90); g.fillStyle = "#ddd"; };
@@ -236,4 +249,27 @@ test("contexto: só aparece em quem tem, abre e fecha dentro do tweet, escapa o 
     await page.click("#ntCxR button"); assert.match(await page.inputValue("#ntF-contexto"), /Conta tudo/); assert.strictEqual(await page.locator("#ntCxR button").count(), 0);
     await page.click("#ntF [type=submit]"); await page.waitForSelector(".nt-fim"); assert.match(feitos.find((f) => f[1] === "/api/envios/tweet")[2].contexto, /Segundo parágrafo/); assert.deepStrictEqual(erros, []); await ctx.close();
   } finally { TWEETS.length = antes; }
+});
+
+test("anos: todos à vista na lateral do computador e em faixa que desliza no celular; o topo diz o ano e quantos tweets", opts, async () => {
+  for (const largura of [1280, 390, 320]) { const { ctx, page, erros } = await abrir("/tweets", { largura }); await page.waitForSelector("#ntA button");
+    assert.deepStrictEqual(await page.$$eval("#ntA button", (l) => l.map((b) => b.textContent)), ["Todos", "2010", "2011", "2013", "2022"]); assert.strictEqual(await page.locator("#ntL select").count(), 0);
+    assert.strictEqual(await page.locator(largura > 760 ? ".nt-lado #ntA" : ".nt-meio #ntA").count(), 1); assert.strictEqual(await page.textContent(".nt-cab"), "Todos os tweets5 tweetsMais antigos");
+    assert.deepStrictEqual(await page.$$eval("#ntL ol>li", (l) => l.map((e) => +e.dataset.t)), [1, 2, 3, 4, 5], "Todos: do mais antigo para o mais novo");
+    // botão da ordem: troca, vale também dentro do ano e fica guardado
+    const ids = () => page.$$eval("#ntL ol>li", (l) => l.map((e) => +e.dataset.t)); await page.click("[data-ordem]"); assert.deepStrictEqual(await ids(), [5, 4, 3, 2, 1]); assert.match(await page.textContent("[data-ordem]"), /Mais novos/); assert.strictEqual(await page.evaluate(() => document.activeElement.hasAttribute("data-ordem")), true, "o foco fica no botão");
+    await page.reload(); await page.waitForSelector("[data-ordem]"); assert.deepStrictEqual(await ids(), [5, 4, 3, 2, 1], "guardado na próxima visita"); await page.click("[data-ordem]"); assert.deepStrictEqual(await ids(), [1, 2, 3, 4, 5]);
+    assert.strictEqual(await page.evaluate(() => { const c = document.querySelector(".nt-cab"); return c.scrollWidth > c.clientWidth || c.offsetHeight > 60; }), false, "cabe numa linha");
+    await page.click('[data-ano="2022"]'); assert.strictEqual(await page.textContent(".nt-cab"), "Tweets de 20221 tweet"); assert.strictEqual(await page.getAttribute('[data-ano="2022"]', "aria-pressed"), "true"); assert.strictEqual(await page.getAttribute('[data-ano=""]', "aria-pressed"), "false");
+    assert.ok(await page.$eval('[data-ano="2022"]', (b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), "o ano escolhido fica à vista");
+    if (largura < 760) assert.ok(await page.$$eval("#ntA button", (l) => l.every((b) => b.getBoundingClientRect().height >= 44)));
+    assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []);
+    if (largura > 760) { await page.setViewportSize({ width: 390, height: 800 }); await page.waitForSelector(".nt-meio #ntA"); assert.strictEqual(await page.locator("#ntA").count(), 1); }
+    await ctx.close(); }
+});
+
+test("todos os memes: os tweets entram na conta", opts, async () => {
+  const { ctx, page, erros } = await abrir("/?ver=todos"); await page.waitForSelector("#listaTopo .ltp-v a[href='/tweets']");
+  const n = await page.evaluate(() => ALL.length + Tweets.itens.length); assert.ok((await page.textContent("#listaTopo")).replace(/\./g, "").includes(n + " memes guardados")); assert.match(await page.textContent("#listaTopo"), /5 deles são tweets/);
+  await page.evaluate(() => pickCat("Todas", "video")); assert.strictEqual(await page.locator("#listaTopo a[href='/tweets']").count(), 0); assert.deepStrictEqual(erros, []); await ctx.close();
 });

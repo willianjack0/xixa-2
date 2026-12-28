@@ -7,7 +7,7 @@ const Tweets=(()=>{
   const dobra=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   function carregar(denovo){
     if(pedido&&!denovo)return pedido;
-    return pedido=fetch("/api/tweets",{headers:{accept:"application/json"},cache:denovo?"no-store":"default"}).then(r=>r.ok?r.json():Promise.reject(r.status))
+    return pedido=fetch("/api/tweets",{headers:{accept:"application/json"},cache:denovo?"reload":"default"}).then(r=>r.ok?r.json():Promise.reject(r.status))
       .then(d=>{if(!d||!Array.isArray(d.itens))throw 0;itens=d.itens;chegou=true;document.dispatchEvent(new Event("ns:tweets"));return itens}).catch(()=>{pedido=null;return itens})}
   const link=t=>"/tweet/"+t.id;
   const dia=(iso,curto)=>new Date(iso+"T12:00:00Z").toLocaleDateString("pt-BR",{day:"numeric",month:curto?"short":"long",year:"numeric",timeZone:"UTC"});

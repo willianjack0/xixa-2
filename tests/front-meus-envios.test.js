@@ -126,3 +126,12 @@ test("sem envios convida a mandar; com erro deixa tentar de novo", opts, async (
   assert.match(await page.textContent("#envPop .me-vazio"), /ainda não mandou nenhum meme/);
   await ctx.close();
 });
+
+test("repetido: mostra o meme do site com link, ou o aviso de que outra pessoa mandou primeiro", opts, async () => {
+  const envios = { itens: [E(24, "duplicado", { titulo: "Chinelo de madeira", duplicado_de: { tipo: "meme", id: "havaianas-de-pau", titulo: "Havaianas <b>de Pau</b>", ano: 2004, imagem: "avatar-ns.png", youtube_id: null } }), E(23, "duplicado", { duplicado_de: { tipo: "envio", na_fila: true, meu: false } }),
+    E(22, "duplicado", { duplicado_de: { tipo: "envio", na_fila: false, meu: false } }), E(21, "duplicado", { duplicado_de: { tipo: "envio", na_fila: true, meu: true }, motivo: "Olha o <i>outro</i>" }), E(20, "duplicado", { tipo: "tweet", duplicado_de: { tipo: "tweet", id: 62, titulo: "Tweet de @quasemiss", ano: 2022, imagem: null } }), E(19, "duplicado", { duplicado_de: null })], totais: { duplicado: 6 } };
+  for (const largura of [1280, 390]) { const { ctx, page, erros } = await abrir("/index.html#envios", { largura, envios }); await page.waitForSelector("#envPop .me-it"); const t = async (id) => (await page.textContent("#me-" + id + " .me-mot")).replace(/\s+/g, " ");
+    assert.match(await t(24), /Este meme já está no site:.*Havaianas <b>de Pau<\/b>.*Ver no site/); assert.strictEqual(await page.getAttribute("#me-24 .me-dup", "href"), "/meme/havaianas-de-pau"); assert.strictEqual(await page.locator("#me-24 .me-dup b b").count(), 0);
+    assert.match(await t(23), /Outra pessoa já havia enviado este mesmo meme primeiro, e ele está na fila de aprovação\./); assert.match(await t(22), /primeiro\.$/); assert.match(await t(21), /Você já tinha enviado este mesmo meme, e ele está na fila.*Mensagem da moderação: Olha o <i>outro<\/i>/); assert.strictEqual(await page.getAttribute("#me-20 .me-dup", "href"), "/tweet/62"); assert.match(await t(19), /já está no acervo ou já tinha sido enviado/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close(); }
+});

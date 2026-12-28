@@ -260,13 +260,25 @@
   const MARCADAS=new Set(),ESPERA=[];
   try{(JSON.parse(sessionStorage.getItem("ns_cq_marcas")||"[]")).forEach(x=>MARCADAS.add(x))}catch(e){}
   function guardar(){try{sessionStorage.setItem("ns_cq_marcas",JSON.stringify([...MARCADAS].slice(-600)))}catch(e){}}
-  async function evento(tipo,ref){ref=ref==null?tipo:String(ref);const ch=tipo+":"+ref;if(MARCADAS.has(ch))return;
+  // retrospectiva: conta cada abertura (não só a primeira), a partir de 01/01/2027 e só de quem está logado
+  const RETRO_CONTA=[];
+  function retroConta(tipo,ref){if(typeof hojeBR!=="function"||hojeBR()<"2027-01-01"||!window.Api||!Api.retroConta)return;
+    if(!logado()){if(RETRO_CONTA.length<60)RETRO_CONTA.push([tipo,ref]);return}Promise.resolve(Api.retroConta(tipo,ref,{silencioso:true})).catch(()=>{})}
+  setInterval(()=>{if(RETRO_CONTA.length&&logado())RETRO_CONTA.splice(0).forEach(x=>retroConta(...x))},1500);
+  // tweets lidos (nãotwitter): a página do tweet, ou 2 segundos com ele quase inteiro na tela, na lista
+  (function tweetsLidos(){const nt=document.getElementById("nt");if(!nt||!("IntersectionObserver"in window))return;const LIDOS=new Set(),T=new Map();
+    const leu=id=>{if(LIDOS.has(id))return;LIDOS.add(id);retroConta("tweet",id)},m=/^\/tweet\/(\d{1,15})\/?$/.exec(location.pathname);
+    const olho=new IntersectionObserver(es=>es.forEach(e=>{const li=e.target,id=li.dataset.t,ve=e.isIntersecting&&(e.intersectionRatio>=.6||e.intersectionRect.height>innerHeight*.5);clearTimeout(T.get(id));if(ve&&!LIDOS.has(id))T.set(id,setTimeout(()=>{if(li.isConnected&&!document.hidden&&!li.querySelector(".nt-18"))leu(id)},2000))}),{threshold:[0,.3,.6,1]});
+    const ver=()=>{if(m&&nt.querySelector(".nt-um .qm")&&!nt.querySelector(".nt-18"))leu(m[1]);nt.querySelectorAll("li[data-t]:not([data-olho])").forEach(li=>{li.dataset.olho=1;olho.observe(li)})};
+    new MutationObserver(ver).observe(nt,{childList:true,subtree:true});ver()})();
+  async function evento(tipo,ref){if((tipo==="meme"||tipo==="verbete")&&ref!=null)retroConta(tipo,String(ref));return marca(tipo,ref)}
+  async function marca(tipo,ref){ref=ref==null?tipo:String(ref);const ch=tipo+":"+ref;if(MARCADAS.has(ch))return;
     if(!window.Api||!Api.conquistaEvento)return;
     if(!logado()){if(ESPERA.length<50&&!ESPERA.includes(ch))ESPERA.push(ch);return}
     MARCADAS.add(ch);guardar();
     try{const r=await Api.conquistaEvento(tipo,ref,{silencioso:true});if(r&&r.nova)agendar(1500)}catch(e){if(!(e&&e.status===429))MARCADAS.delete(ch)}}
   // a sessão chega depois: solta as marcas que estavam esperando
-  setInterval(()=>{if(ESPERA.length&&logado())ESPERA.splice(0).forEach(ch=>{const i=ch.indexOf(":");evento(ch.slice(0,i),ch.slice(i+1))})},1500);
+  setInterval(()=>{if(ESPERA.length&&logado())ESPERA.splice(0).forEach(ch=>{const i=ch.indexOf(":");marca(ch.slice(0,i),ch.slice(i+1))})},1500);
   // secreta: 10 minutos com a página aberta na frente, sem mexer em nada (qualquer toque, tecla, rolagem ou mouse recomeça a conta)
   let quieto=Date.now(),avisou=false;["pointermove","pointerdown","keydown","wheel","scroll","touchstart","visibilitychange"].forEach(e=>document.addEventListener(e,()=>{quieto=Date.now()},{passive:true,capture:true}));
   setInterval(()=>{if(avisou||document.hidden||!logado()||Date.now()-quieto<6e5)return;avisou=true;evento("parado")},5000);

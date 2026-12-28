@@ -167,7 +167,7 @@
     ["Quantas trocas posso fazer?", "3 trocas concluídas por dia (o dia vira à meia-noite de Brasília), até 5 ofertas abertas ao mesmo tempo e, com a mesma pessoa, 1 troca por dia e 3 por semana."],
     ["O que acontece com a carta que ofereci?", "Ela fica reservada até alguém aceitar, até você cancelar ou até a oferta vencer em 48 horas. Depois volta a ficar livre no seu álbum."],
     ["Quanto ganho com uma troca?", "Nas 3 primeiras trocas do dia, cada lado ganha moedas pela raridade: Comum 2, Relevante 3, Raro 5, Relíquia 8, Lendário 12."],
-    ["De onde mais vêm as moedas?", "Login diário (5), sequência de 7 e 30 dias (+15 e +50), comentários (2, até 3 por dia), votos (1, até 5 por dia), envio aprovado (25), link antigo e coleção completa. O medidor “Moedas hoje” mostra quanto falta para o teto."],
+    ["De onde mais vêm as moedas?", "Login diário (5), sequência de 7 e 30 dias (+15 e +50), comentários (2, até 3 por dia), votos (1, até 5 por dia), meme aprovado (25), tweet aprovado (13), link antigo e coleção completa. O medidor “Moedas hoje” mostra quanto falta para o teto."],
     ["E se eu esquecer um dia de entrar?", "A sequência tem um dia de folga: perder um dia não zera. Perder dois seguidos recomeça a contagem, mas nada do que você já ganhou é tirado."],
     ["Quem pode trocar?", "Contas com 3 dias ou mais, com o gato criado e sem bloqueio."]
   ];

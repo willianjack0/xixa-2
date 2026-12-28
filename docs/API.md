@@ -136,7 +136,7 @@ Estado do perfil (todos em `usuario` de `GET /api/eu`):
 | Campo | Tipo | Significado |
 |---|---|---|
 | `apelido` | string | 3 a 20 caracteres de `A-Z a-z 0-9 _ . -`. Único sem diferenciar maiúsculas, não pode ser reservado e só muda 1 vez a cada 24 h (a 1ª troca é livre): ver **Apelido: reservados e limite de troca** |
-| `avatar_gato` | objeto | O gato (**avatar padrão**), sempre completo: `{ fur, pat, eye, acc, clo, bg }`, inteiros (lista fechada abaixo) |
+| `avatar_gato` | objeto | O gato (**avatar padrão**), sempre completo: `{ fur, pat, eye, acc, clo, bg }`, inteiros (lista fechada abaixo), e `exp`, a expressão, opcional: 0 a 11; sem ela vale 0, "Tranquilo" |
 | `cadastro_completo` | bool | `false` até o gato ser salvo pela primeira vez (fim do criador de gato) |
 
 **Lista fechada do `avatar_gato`** (as mesmas opções do criador de gato em `common.js`): `fur` 0 a 9 (10 pelos; 9 = Sphynx), `pat` 0 a 4 (5 padrões), `eye` 0 a 4 (5 olhos), `acc` 0 a 8 (9 acessórios), `clo` 0 a 7 (8 roupas), `bg` 0 a 7 (8 fundos). Todas as 6 chaves são obrigatórias, todas inteiros JSON (não strings) dentro da faixa; qualquer chave extra ou valor fora da faixa é recusado.
@@ -342,6 +342,8 @@ Ações no log: `memepedia.direto` (com `origem: "painel"`), `memepedia.moderar`
 - `patente_fixa`: patente mostrada sem o XP (vale a maior entre a do XP e a fixa) em `/api/eu`, carteira, perfil e ranking; conta para `exigePatente`. Não dá XP nem moedas.
 - `edita_direto` (ou papel moderador/admin): `POST /api/memepedia/direto` `{ id, campo, texto, fonte? }` e `POST /api/links/direto` `{ id, yt }` (🔒, `X-CSRF`) entram **publicados**, sem fila; autor = apelido da conta; `403` para os demais. O texto não dá XP; o link dá (abaixo). `GET /api/eu` devolve `edita_direto`.
 - **Prêmio de quem põe direto:** meme no ar criado pelo painel ou pela chave MCP = 25 XP (`xp_ganho.meme_direto`) e as moedas de `envio_aprovado` (25), para quem criou; admin que manda pela fila ganha os mesmos 25 XP em vez de 50 (rascunho só paga ao publicar); link de vídeo posto ou trocado em meme de outra pessoa = o mesmo de `link_antigo`. Uma vez por pessoa e meme (`api/economia/equipe.js`). Os memes postos antes disso foram pagos pela migração 093, pelo log de auditoria, com teto de 1.000 XP por pessoa (os memes seguintes não têm teto). O texto direto na Memepédia não dá XP para ninguém.
+- **Admin não entra na fila:** `POST /api/envios` de quem tem papel `admin` já publica o meme e responde `publicado: { meme_id, xp, moedas }` (log `envio.publicar`). `POST /api/envios/versoes` faz o mesmo.
+- **Tweets** valem menos que memes: aprovado na fila = 25 XP e 13 moedas; de admin (pela fila ou direto em `POST /api/admin/tweets`) = 15 XP e 13 moedas. Chaves opcionais em `regras_economia`: `xp_ganho.tweet_aprovado`, `xp_ganho.tweet_admin` e `recompensa_moedas.tweet_aprovado`.
 
 ## Testes
 
@@ -353,3 +355,12 @@ TEST_DB_PORT=54329 TEST_DB_PASSWORD=t TEST_DB_NAME=naosalvo_test npm test
 ```
 
 Sem `TEST_DB_NAME` esses testes são pulados (é o caso do CI, que não tem Postgres).
+
+## Retrospectiva do ano
+
+Todas exigem login. Explicação completa em `docs/retrospectiva.md`.
+
+- `POST /api/retrospectiva/conta` `{ tipo: "meme"|"verbete"|"tweet", ref }` → `{ contou }`. Só conta de 01/01/2027 em diante.
+- `GET /api/retrospectiva` → `{ pronta: false, abre | faltam }` ou `{ pronta: true, ano, dados, avisada, vista, fechada, desde }`. `?previa=1` (só admin) → como está hoje, ou `{ exemplo: true }`.
+- `POST /api/retrospectiva/marca` `{ oque: "aviso"|"vista"|"fechada" }`.
+- `POST /api/retrospectiva/publicar` `{ ano, tela, visual }` → 201 com a publicação. `visual` só vale quando `tela` é `resumo`.

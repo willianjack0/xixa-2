@@ -53,6 +53,9 @@ const TELAS={
     cena:d=>`${(d.memes||[]).map((m,i)=>`<span class="bn-m m${i}">${capa(m)}</span>`).join("")}<div class="bn-pp">${d.total===1?"Chegou":"Chegaram"}<b>${fmt(d.total)}</b>${d.total===1?"meme":"memes"}</div>`,ic:"home",bt:"Ver os recém-chegados",cam:()=>"Página inicial › Recém-chegados ao céu",vai:rolar(".pn-ceu","/")},
   volta:{t:"Crie sua conta e guarde tudo",p:"Com ela você joga valendo XP, coleciona figurinhas e ainda ganha um pacote ao entrar.",cena:conta,ic:"login",bt:"Entrar com o Discord",vai:()=>openLogin(),fim:"Agora não"},
   // ---- novidades (as chaves são as do common.js) ----
+  "admin-direto":{g:"Memes",t:"Admin agora publica na hora",p:"Clicou em “Enviar meme”, em qualquer página? Ele entra direto no site, sem fila. E você ganha XP e moedas a cada meme e a cada tweet.",r:"O “Enviar meme” do admin entra direto no site. Cada meme vale 25 XP e 25 moedas; cada tweet, 15 XP e 13 moedas.",
+    cena:()=>`<div class="bn-ad"><b>O que você ganha por publicação</b><div>${[["send","Meme",25,25],["tweets","Tweet",15,13]].map(([i,n,x,m])=>`<section><h3>${I(i)}${n}</h3><p><i>${I("star")}</i><b>${x}</b> XP</p><p><i class="m">${I("coin")}</i><b>${m}</b> moedas</p></section>`).join("")}</div><small>Vale uma vez por meme ou tweet.</small></div>`,
+    mini:()=>I("send"),ic:"send",bt:"Enviar um meme",cam:()=>menu("Enviar meme"),vai:()=>abrirEnviarMeme()},
   tweets:{g:"Memes",t:"Nova categoria: Tweets",p:"Os tweets que marcaram a internet brasileira agora têm um lugar só deles. Clique em um e ele abre com a cara que o Twitter tinha na época.",r:"Os tweets que marcaram a internet brasileira. Clique em um e ele abre com a cara do Twitter da época.",
     cena:tweets,mini:"tweet-aberto",ic:"tweets",bt:"Ver os tweets",cam:()=>menu("Categorias › Tweets"),vai:vaiPara("/tweets")},
   "tweets-enviar":{g:"Memes",t:"Mande um tweet também",p:"Conhece um que marcou a internet? Com 150 XP você já pode mandar. Se o tweet foi apagado e você só tem o print, mande a imagem.",r:"Cole o link do tweet no alto da página dos Tweets e a equipe confere. Só tem o print? Também vale.",
@@ -79,7 +82,7 @@ const TELAS={
   trocas:{g:"Álbum",t:"Troque suas repetidas",p:"Ofereça a figurinha que sobra e receba a que falta, com qualquer pessoa do museu.",cena:()=>quadro("album"),mini:"album",ic:"reblog",bt:"Abrir as trocas",cam:()=>"Álbum › Trocas",vai:vaiPara("/trocas.html")},
   moedas:{g:"Conta",t:"Moedas por participar",p:"Entrar todo dia, votar e comentar agora dá moedas para comprar pacotes.",cena:()=>quadro("album"),mini:()=>I("coin"),ic:"coin",bt:"Ver minhas moedas",cam:()=>"Suas moedas, no alto da tela",vai:()=>openTestPanel()}
 };
-const total=d=>{const n=typeof MEMES!=="undefined"?MEMES.length:0;return n>=100?`: mais de ${fmt(Math.floor(n/100)*100)}`:""};
+const total=d=>{const m=typeof MEMES!=="undefined"?MEMES:[],n=m.length+(typeof Tweets!=="undefined"?Tweets.daCategoria("Tweets",m).length:0);return n>=100?`: mais de ${fmt(Math.floor(n/100)*100)}`:""};
 const val=(x,d)=>typeof x==="function"?x(d):x||"";
 const ceu=x=>`<div class="bn-ceu" aria-hidden="true"><div class="bn-rs"></div><div class="bn-n a"></div><div class="bn-n b"></div>${x}<div class="bn-n c"></div><div class="bn-nf"></div></div>`;
 const X=`<button type="button" class="bn-x" data-nsp-x aria-label="Fechar">✕</button>`;
@@ -123,7 +126,7 @@ async function lista(){
   const cx=m.querySelector(".nv-l"),sw=m.querySelector(".nv-sw button");
   sw.onclick=()=>{const on=sw.getAttribute("aria-checked")!=="true";sw.setAttribute("aria-checked",on);desligarNovidades(!on)};
   const pintar=()=>{
-    const N=NOVIDADES.filter(([k,dia,,,pede])=>TELAS[k]&&dia<=hojeBR()&&(!pede||d&&d.tem&&d.tem[pede])&&(g==="Todas"||TELAS[k].g===g)),memes=Object.fromEntries((g==="Todas"||g==="Memes")&&d?d.dias.map(x=>[x.dia,x.n]):[]);
+    const N=NOVIDADES.filter(([k,dia,,,pede,adm])=>TELAS[k]&&dia<=hojeBR()&&(!adm||nsEhAdmin())&&(!pede||d&&d.tem&&d.tem[pede])&&(g==="Todas"||TELAS[k].g===g)),memes=Object.fromEntries((g==="Todas"||g==="Memes")&&d?d.dias.map(x=>[x.dia,x.n]):[]);
     const dias=[...new Set([...N.map(x=>x[1]),...Object.keys(memes)])].sort().reverse(),h=hojeBR();
     cx.innerHTML=dias.map(dia=>{const [,mm,dd]=dia.split("-").map(Number),n=memes[dia],l=N.filter(x=>x[1]===dia);
       return `<section class="nv-d" aria-label="${dd} de ${MESG[mm-1]}"><div class="nv-dt${l.length?"":" so"}" aria-hidden="true"><b>${dd}</b> ${MES[mm-1]}</div><div>${n?`<button type="button" class="nv-m" data-dia="${dia}" aria-expanded="false">${I("new")}<span>${dia===h?`Hoje, até agora: ${fmt(n)}`:fmt(n)} ${n===1?"meme novo":"memes novos"}</span><u aria-hidden="true">▾</u></button><div class="nv-g" hidden></div>`:""}${l.map(([k,,,conta])=>{const t=TELAS[k],mi=t.mini;

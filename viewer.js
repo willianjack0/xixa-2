@@ -577,6 +577,7 @@ async function sincronizarAcervo(modo="no-cache"){
   for(const d of await Promise.all(offs.map(off=>paginaAcervo(off,modo)))){if(!d||d.sem||d.total!==total)return null;paginas.push(d.itens)}
   const itens=paginas.flat();
   if(new Set(itens.map(x=>x&&x.id)).size<total)return null; // publicaram ou tiraram um meme bem no meio da leitura
+  if(window.ABERTURA)await ABERTURA.pousou; // página inicial abrindo: mexer em mais de mil memes travava a auréola
   const porId=new Map(MEMES.map(m=>[m.id,m])),vistos=new Set();
   for(const s of itens){if(!s||!s.id)continue;let m=porId.get(s.id);if(!m){m={id:s.id};MEMES.push(m);porId.set(s.id,m)}vistos.add(s.id);memeDoServidor(m,s)}
   for(let i=MEMES.length-1;i>=0;i--)if(!vistos.has(MEMES[i].id))MEMES.splice(i,1);   // oculto ou removido no painel sai do site

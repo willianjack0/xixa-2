@@ -3,6 +3,7 @@
 import { send, sendCacheavel, lerJson, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio } from '../economia/servico.js';
+import { premiarTweetDireto } from '../economia/equipe.js';
 import { lerLink, consultarX, validarTweet, conferirLigacoes, criarTweet, perfilConhecido, tituloDoTweet, COLUNAS_TWEET } from '../lib/tweets.js';
 
 // foto: sempre a do Twitter. Tweet sem foto usa a que já temos de outro tweet do mesmo @; sem nenhuma, fica o bonequinho
@@ -68,6 +69,12 @@ export default function registrar(r) {
     const { rows } = await pool.query(`SELECT ${PUBLICO}, t.status, t.conferido, t.lugar_de, t.foto AS foto_propria FROM tweets t ORDER BY t.data DESC, t.id DESC LIMIT 5000`);
     return send(res, 200, { itens: rows });
   });
+  // para o cartão "Memes" do painel. a_mais: os que não estão no lugar de um meme publicado (esse já foi contado como meme)
+  r.get('/api/admin/tweets/total', async ({ res, pool }) => {
+    const { rows: [n] } = await pool.query(`SELECT count(*) FILTER (WHERE t.status = 'publicado')::int AS publicados, count(*) FILTER (WHERE t.status = 'oculto')::int AS ocultos,
+      count(*) FILTER (WHERE t.status = 'publicado' AND NOT EXISTS (SELECT 1 FROM memes m WHERE m.id = t.lugar_de AND m.status = 'publicado'))::int AS a_mais FROM tweets t`);
+    return send(res, 200, n);
+  });
   r.post('/api/admin/tweets', async (ctx) => {
     const { req, res, pool } = ctx, b = await corpo(req, res); if (!b) return;
     const link = b.modo === 'link' ? lerLink(b.url) : null, x = link ? await consultarX(link) : null;
@@ -76,6 +83,7 @@ export default function registrar(r) {
     try {
       const id = await criarTweet(pool, v.dados, ctx.adminPorSessao ? ctx.adminPorSessao.id : null);
       await auditar(ctx, 'tweet.criar', 'tweets:' + id, { usuario: v.dados.usuario });
+      await premiarTweetDireto(pool, ctx.adminPorSessao ? ctx.adminPorSessao.id : null, id);
       return send(res, 201, { ok: true, id });
     } catch (e) { if (repetido(e)) return invalido(res, repetido(e)); if (e.code === '23505') { const ja = await jaTem(pool, v.dados.post_id); return send(res, 409, { erro: ja && ja.status === 'oculto' ? 'esse tweet já existe, mas está escondido' : 'esse tweet já está no museu', tweet: ja && ja.id }); } throw e; }
   });
@@ -95,6 +103,18 @@ export default function registrar(r) {
     const cols = COLUNAS_TWEET.filter((c) => !['post_id', 'url', 'modo', 'print', 'conferido'].includes(c));
     try { await pool.query(`UPDATE tweets SET ${cols.map((c, i) => `${c} = $${i + 2}`).join(', ')}, status = $${cols.length + 2} WHERE id = $1`, [t.id, ...cols.map((c) => (c === 'citado' && d[c] ? JSON.stringify(d[c]) : d[c])), b.status || t.status]); } catch (e) { if (repetido(e)) return invalido(res, repetido(e)); throw e; }
     await auditar(ctx, 'tweet.editar', 'tweets:' + t.id, { campos: Object.keys(b).slice(0, 20) });
+    return send(res, 200, { ok: true });
+  });
+  // apagar de vez (o "Ocultar" é que dá para desfazer). O registro do painel guarda quem apagou e o que dizia
+  r.delete(/^\/api\/admin\/tweets\/(\d{1,15})$/, async (ctx) => {
+    const { res, pool, params } = ctx;
+    const t = await transacao(pool, async (cli) => {
+      const { rows: [x] } = await cli.query("DELETE FROM tweets WHERE id = $1 RETURNING id::int AS id, usuario, nome, texto, url, to_char(data, 'YYYY-MM-DD') AS data", [params[0]]);
+      if (x) await cli.query('DELETE FROM votos_usuario WHERE meme_id = $1', ['tweet-' + x.id]);
+      return x;
+    });
+    if (!t) return send(res, 404, { erro: 'tweet não encontrado' });
+    const { id, ...era } = t; await auditar(ctx, 'tweet.apagar', 'tweets:' + id, era);
     return send(res, 200, { ok: true });
   });
 }

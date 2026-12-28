@@ -10,7 +10,7 @@ import { transform } from 'esbuild';
 import sharp from 'sharp';
 
 const RAIZ = path.resolve(process.argv[2] || '.');
-const FORA = new Set(['node_modules', 'api', 'scripts', 'tests', 'docs', 'deploy', '.git', '.github', 'memes', 'sons', 'gatos']);
+const FORA = new Set(['node_modules', 'api', 'scripts', 'tests', 'docs', 'deploy', '.git', '.github', 'memes', 'sons', 'gatos', 'leitor-print']);
 
 async function arquivos(dir, ext) {
   const out = [];

@@ -14,12 +14,12 @@
   window.formNovaVersao=m=>{
     if(nivelPatente()<1){nspAbrir("vfPop","nsp-vf",nspCab("vfPop","lock","Mandar outra versão","Enviar é a partir da patente Banda larga.")+`<div class="nsp-bd"><p>Você precisa de <b>${fmt(RANKS[1].xp)} XP</b> (tem ${fmt(ECO.xp||0)}). Ganhe XP visitando todo dia, abrindo pacotes e completando o álbum.</p></div>`);return}
     const V=m.vs||[{src:/^(https?:|\/)/.test(m.img)?m.img:"/"+m.img,nome:m.t}],itens=[];let ocupado=0,seq=0;
-    const p=nspAbrir("vfPop","nsp-vf",nspCab("vfPop","photo","Mandar outra versão","A moderação revisa antes de entrar. A sua versão aparece junto com as outras deste meme.")+`<div class="nsp-bd"><form class="vf" novalidate>
+    const p=nspAbrir("vfPop","nsp-vf",nspCab("vfPop","photo","Mandar outra versão",(nsEhAdmin()?"Você é admin: ela entra no site na hora.":"A moderação revisa antes de entrar.")+" A sua versão aparece junto com as outras deste meme.")+`<div class="nsp-bd"><form class="vf" novalidate>
       <div class="vf-o"><img src="${escapeHtml(V[0].src)}" alt="" referrerpolicy="no-referrer"><div><small>Versão de</small><b>${escapeHtml(m.t)}</b><small>${escapeHtml(String(m.y))}${V.length>1?` · ${V.length-1} ${V.length===2?"versão":"versões"} no site`:""}</small></div></div>
       ${V.length>1?`<p class="vf-d">Confira se a sua já não está aqui:</p><div class="vf-ja" tabindex="0" role="group" aria-label="Versões que já estão no site">${V.map(v=>`<figure><img src="${escapeHtml(v.src)}" alt="" loading="lazy" referrerpolicy="no-referrer">${escapeHtml(v.nome)}</figure>`).join("")}</div>`:""}
       <ul class="vf-l"></ul><button type="button" class="vf-add"></button><input type="file" accept="image/*" multiple hidden><p class="vf-e" role="status" data-e="g"></p>
       <div class="vf-2"><div><label for="vfP">Quem fez (opcional)</label><input id="vfP" maxlength="120" autocomplete="off" placeholder="ex.: @perfil"></div><div><label for="vfU">Link de onde veio (opcional)</label><input id="vfU" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="vfUe"><p class="vf-e" id="vfUe"></p></div></div>
-      <div class="vf-b"><button type="submit" class="tp-bt pri">Enviar para a moderação</button><button type="button" class="tp-bt" data-canc>Cancelar</button></div></form></div>`);
+      <div class="vf-b"><button type="submit" class="tp-bt pri">${nsEhAdmin()?"Publicar no site":"Enviar para a moderação"}</button><button type="button" class="tp-bt" data-canc>Cancelar</button></div></form></div>`);
     const f=p.querySelector("form"),ul=f.querySelector(".vf-l"),add=f.querySelector(".vf-add"),arq=f.querySelector("input[type=file]"),ger=f.querySelector('[data-e="g"]'),env=f.querySelector("[type=submit]");
     const pinta=()=>{add.hidden=itens.length>=MAX;add.innerHTML=ocupado?"Enviando a imagem…":`${itens.length?"Adicionar mais imagens":"Escolher a imagem da versão"}<small>Até ${MAX} por vez. Do celular ou do computador.</small>`;add.disabled=env.disabled=ocupado>0};
     async function subir(L){
@@ -48,8 +48,9 @@
       if(ruim){ruim.focus();return}
       env.disabled=true;
       try{
-        await postComSessao("/api/envios/versoes",{meme_id:m.id,credito_por:f.querySelector("#vfP").value.trim(),credito_url:u.value.trim(),versoes:itens.map(it=>({imagem:it.d.caminho,largura:it.d.largura,altura:it.d.altura,nome:it.inp.value.trim()}))});
-        nspFechar("vfPop");toast(itens.length>1?"Versões enviadas! Agora é com a moderação.":"Versão enviada! Agora é com a moderação.",3800);
+        const r=await postComSessao("/api/envios/versoes",{meme_id:m.id,credito_por:f.querySelector("#vfP").value.trim(),credito_url:u.value.trim(),versoes:itens.map(it=>({imagem:it.d.caminho,largura:it.d.largura,altura:it.d.altura,nome:it.inp.value.trim()}))});
+        nspFechar("vfPop");const pub=r&&r.publicado;if(pub)atualizarCarteira().catch(()=>{});
+        toast(pub?`${itens.length>1?"Versões publicadas":"Versão publicada"} no site! Você ganhou ${fmt(pub.xp)} XP e ${fmt(pub.moedas)} moedas.`:itens.length>1?"Versões enviadas! Agora é com a moderação.":"Versão enviada! Agora é com a moderação.",3800);
       }catch(e){env.disabled=false;const c=(e&&e.campos)||{};
         for(const [k,t] of Object.entries(c)){const x=/^versoes\.(\d+)\./.exec(k);if(x&&itens[x[1]])erro(itens[x[1]],t)}
         ger.textContent=c.credito_url?"Link inválido: "+c.credito_url:(e&&e.erro&&e.erro!=="campos inválidos"&&e.erro)||(Object.keys(c).length?"Corrija os campos marcados.":"Não consegui enviar. Tente de novo.")}});

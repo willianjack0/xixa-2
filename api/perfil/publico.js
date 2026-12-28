@@ -8,6 +8,7 @@ import { notificar } from '../lib/notificacoes.js';
 import { visitar, resumo as resumoInteracoes } from './interacoes.js';
 import { listarDe as conquistasDe, publica as conquistaPublica } from '../conquistas/servico.js';
 import { POR_ID as CONQUISTA_POR_ID } from '../conquistas/catalogo.js';
+import { publicadasDe as retrosDe } from '../retrospectiva/servico.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
 export const LIMITE_RECADOS = 50;     // quantos recados o perfil mostra (os mais recentes)
@@ -38,7 +39,7 @@ export async function perfilPublico(pool, apelido, visitante) {
     pool.query('SELECT count(*)::int AS n FROM recados WHERE dono_id = $1', [u.id])
   ]);
   const eh_meu = !!visitante && Number(visitante.id) === Number(u.id);
-  const publicacoes = await listarPublicacoes(pool, u.id, eh_meu);
+  const publicacoes = [...await listarPublicacoes(pool, u.id, eh_meu), ...await retrosDe(pool, u.id, eh_meu)].sort((a, b) => new Date(b.em) - new Date(a.em)).slice(0, LIMITE_PUBLICACOES);
   // vitrine de trocas: o dono sempre vê (para saber o que vai aparecer); visitante só se a pessoa escolheu mostrar
   const mostrar = !!u.mostrar_trocas;
   const para_trocar = mostrar || eh_meu ? await paraTrocar(pool, u.id) : [];

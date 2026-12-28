@@ -168,7 +168,7 @@ test("cadastro_completo=true não abre o criador", opts, async () => {
   await ctx.close();
 });
 
-test("salvar manda PATCH com X-CSRF e as 6 chaves do gato; boas-vindas só quando vier o pacote", opts, async () => {
+test("salvar manda PATCH com X-CSRF e as 6 chaves do gato, mais a expressão; boas-vindas só quando vier o pacote", opts, async () => {
   const { ctx, page, api, erros } = await abrirPagina("/album.html", { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: false } });
   await page.waitForFunction(() => document.getElementById("sgm").classList.contains("open"));
   await page.click('#sgOpts [onclick="sgSet(\'fur\',3)"]');
@@ -181,7 +181,7 @@ test("salvar manda PATCH com X-CSRF e as 6 chaves do gato; boas-vindas só quand
   assert.strictEqual(api.st.patches.length, 1);
   const { corpo, csrf } = api.st.patches[0];
   assert.strictEqual(csrf, "tok");
-  assert.deepStrictEqual(Object.keys(corpo.avatar_gato).sort(), ["acc", "bg", "clo", "eye", "fur", "pat"]);
+  assert.deepStrictEqual(Object.keys(corpo.avatar_gato).sort(), ["acc", "bg", "clo", "exp", "eye", "fur", "pat"]);
   assert.ok(Object.values(corpo.avatar_gato).every(Number.isInteger));
   assert.strictEqual(corpo.avatar_gato.fur, 3);
   assert.ok(!("apelido" in corpo), "apelido igual não é reenviado");

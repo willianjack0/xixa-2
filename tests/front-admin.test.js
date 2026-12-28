@@ -102,6 +102,8 @@ function criarApi(over = {}) {
       if (p === "/api/admin/memes" && m === "GET") { const s = q.get("status"); const it = st.memes.filter((a) => !s || a.status === s); return json(route, 200, { total: it.length, itens: it }); }
       if (p === "/api/admin/memes" && m === "POST") { if (!/^[a-z0-9-]+$/.test(corpo.id || "")) return json(route, 422, { erro: "campos inválidos", campos: { id: "slug a-z, 0-9 e hífen, até 80" }, desconhecidos: [] }); return json(route, 201, { ok: true, meme: { ...corpo, status: "publicado" } }); }
       if ((x = p.match(/^\/api\/admin\/memes\/([a-z0-9-]+)$/))) { const a = st.memes.find((k) => k.id === x[1]); if (m === "GET") return json(route, 200, { ...a, midias: [{ id: 1, tipo: "imagem", caminho: "memes/nyan.jpg", origem_url: null, credito_por: "Fulano", credito_url: null, largura: 10, altura: 20 }] }); Object.assign(a, corpo); return json(route, 200, { ok: true, meme: a }); }
+      if (p === "/api/admin/tweets") return json(route, 200, { itens: st.tweets || [] });
+      if ((x = p.match(/^\/api\/admin\/tweets\/(\d+)$/))) { if (m === "DELETE") st.tweets = st.tweets.filter((t) => String(t.id) !== x[1]); else Object.assign(st.tweets.find((t) => String(t.id) === x[1]), corpo); return json(route, 200, { ok: true }); }
       if (p === "/api/admin/colecoes" && m === "GET") return json(route, 200, { itens: [{ id: "c1", nome: "Clássicos", icone: "★", cor: "#25aae3", cores_fundo: ["#000"], sobre: "Sobre", ordem: 1, cartas: 1 }] });
       if (p === "/api/admin/cartas" && m === "GET") return json(route, 200, { itens: [{ id: "c1-01", colecao_id: "c1", numero: 1, nome: "Carta Um", emoji: "🐱", raridade: "Raro", meme_id: null }] });
       if (p === "/api/admin/links") return json(route, 200, { items: [{ id: 5, meme_id: "nyan-cat", yt: "QH2-TGUlwu4", autor: "Zé", status: "pendente", criado_em: "2026-11-20T10:00:00Z" }] });
@@ -859,4 +861,23 @@ test("novo meme por IMAGEM: escolhe Imagem, só aparecem os campos de imagem; en
   assert.strictEqual(post.corpo.midias[0].credito_por, "Fulano");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+for (const largura of [1280, 390]) test(`memes: filtro Tweets (${largura}px) lista, busca, edita só o que mudou, oculta e apaga`, opts, async () => {
+  const tw = (id, o) => ({ id, usuario: "fulano", nome: "Fulano", texto: "Tweet " + id, data: "2011-02-0" + id, precisao: "dia", citado: null, contexto: null, apagado: false, adulto: false, nao_oficial: false, foto: null, foto_propria: null, imagem: null, categorias: [], memes: [], conferido: true, status: "publicado", ...o });
+  const { page, api, erros, ctx } = await abrir({ tweets: [tw(1, { texto: XSS + " é clássico" }), tw(2, { usuario: "gretchen", nome: "Gretchen", conferido: false, categorias: ["Música"] }), tw(3, { status: "oculto", data: "2019-01-03" })] }, { largura, hash: "#memes" });
+  await page.waitForSelector("#p-memes .meme-lin"); const L = page.locator("#p-memes .meme-lin"), n = () => L.count(), chamou = (m) => api.st.log.filter((l) => l.m === m && l.p.startsWith("/api/admin/tweets/")).pop();
+  await page.getByLabel("Mostrar").selectOption("tweets"); await page.waitForSelector("#p-memes .tw-lin"); assert.strictEqual(await n(), 3); assert.strictEqual(await page.locator("#p-memes .tw-lin img[src=x]").count(), 0);
+  assert.strictEqual(await page.locator("#p-memes .so-meme:visible").count(), 0); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok((await page.$$eval("#p-memes .meme-lin .acts .b", (l) => l.map((b) => b.getBoundingClientRect().height))).every((a) => a >= (largura < 500 ? 44 : 32)));
+  await page.getByLabel("Texto, nome ou @").fill("CLASSICO @fulano"); await page.click("#p-memes .mem-filtros [type=submit]"); await page.waitForFunction(() => document.querySelectorAll("#p-memes .meme-lin").length === 1);
+  await page.getByLabel("Texto, nome ou @").fill(""); await page.locator("#p-memes .mem-filtros").getByLabel("Situação").selectOption("oculto"); await page.click("#p-memes .mem-filtros [type=submit]"); await page.waitForFunction(() => /2019/.test((document.querySelector("#p-memes .meta") || {}).textContent) && document.querySelectorAll("#p-memes .meme-lin").length === 1);
+  await L.first().getByRole("button", { name: "Publicar" }).click(); await page.click("dialog[open] footer [type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.deepStrictEqual(chamou("PATCH").corpo, { status: "publicado" });
+  await page.locator("#p-memes .mem-filtros").getByLabel("Situação").selectOption(""); await page.click("#p-memes .mem-filtros [type=submit]"); await page.waitForFunction(() => document.querySelectorAll("#p-memes .meme-lin").length === 3);
+  await L.nth(0).getByRole("button", { name: "Editar" }).click(); assert.ok(await page.getByLabel("@ do perfil").isDisabled(), "conferido no X: o @ não muda"); await page.getByLabel("Contexto (opcional)").fill("A história"); await page.getByLabel("É +18?").selectOption("sim"); await page.waitForTimeout(150); if (await page.locator("dialog.cf18[open]").count()) await page.locator("dialog.cf18[open] button").last().click(); /* confirmação do +18, quando existe */ await page.click("dialog[open] footer [type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+  assert.deepStrictEqual(chamou("PATCH").corpo, { contexto: "A história", adulto: true }); await page.waitForFunction(() => /Tem contexto/.test((document.querySelector("#p-memes .meme-lin") || {}).textContent));
+
+  await L.nth(1).getByRole("button", { name: "Apagar" }).click(); assert.match(await page.textContent("dialog[open]"), /Não dá para desfazer/); await page.click("dialog[open] footer [type=button]"); assert.strictEqual(chamou("DELETE"), undefined, "cancelar não apaga");
+  await L.nth(1).getByRole("button", { name: "Apagar" }).click(); await page.click("dialog[open] footer [type=submit]"); await page.waitForFunction(() => document.querySelectorAll("#p-memes .meme-lin").length === 2); assert.strictEqual(chamou("DELETE").p, "/api/admin/tweets/2");
+  await page.getByLabel("Mostrar").selectOption(""); await page.waitForFunction(() => !document.querySelector("#p-memes .tw-lin") && document.querySelector("#p-memes .meme-lin")); assert.deepStrictEqual(erros, []); await ctx.close();
 });
