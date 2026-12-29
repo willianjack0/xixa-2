@@ -177,13 +177,16 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
     let r=null;if(logado()){try{r=await pegar("/api/jogos/ano")}catch(e){return semRede(this.el,()=>this.abrir())}}else{const d=memo.ler("ns_ano_jogo",null);r=d&&d.dias?{...d,hoje:hojeBR()}:null}
     this.dia=hojeBR();this.acabou=false;const h=r&&r.dias.find(d=>d.dia===r.hoje);if(h)return this.resultado(h.pontos,r,logado());
     const g=memo.ler("ns_ano_hoje",null),a=g&&g.dia===this.dia&&g.quem===this.quem()&&byId(g.a);if(!a)return this.novo();
-    Object.assign(this,{vidas:g.vidas,pontos:g.pontos,acertos:g.acertos,chute:g.chute,fase:g.fase,a,vistos:new Set(g.vistos)});this.pintar()},
+    Object.assign(this,{vidas:g.vidas,pontos:g.pontos,acertos:g.acertos,chute:g.chute,fase:g.fase,a,vistos:new Set(g.vistos)});
+    if(g.fase==="joga"&&!L.includes(a))return this.proximo(); // o meme saiu do jogo no meio da partida: troca, sem perder vida nem pontos
+    this.pintar()},
   quem(){return logado()?String(SESSAO.usuario.apelido||"eu"):""},
   guardar(){memo.por("ns_ano_hoje",{dia:this.dia,quem:this.quem(),vidas:this.vidas,pontos:this.pontos,acertos:this.acertos,chute:this.chute,fase:this.fase,a:this.a.id,vistos:[...this.vistos]})},
   // a aba ficou aberta e o dia virou, ou a pessoa entrou na conta: começa o jogo de hoje
   entrar(){if(this.dia&&this.dia!==hojeBR())this.abrir()},
   // nada com o ano (ou a edição do BBB) no título, senão entrega a resposta
-  lista(){return ALL.filter(a=>!a.cuidado&&!a.tw&&!a.vde&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b|\bBBB\s?\d/i.test(a.t))},
+  // vídeo só entra se dá para assistir antes do chute: post do Instagram, do TikTok ou do X sem o arquivo, ou vídeo ainda sem link, fica fora (nem a capa vem sempre)
+  lista(){return ALL.filter(a=>(a.tipo==="foto"||this.podeVer(a))&&!a.cuidado&&!a.tw&&!a.vde&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b|\bBBB\s?\d/i.test(a.t))},
   novo(){this.vistos=new Set();this.vidas=3;this.pontos=0;this.acertos=0;this.proximo()},
   proximo(){const ja=lerPassados("ns_ano_ja");this.vistos.forEach(id=>ja.add(id));this.a=sortearSemRepetir(this.lista(),ja,"ns_ano_ja",this.a);
     if(this.vistos.has(this.a.id))this.vistos.clear();this.vistos.add(this.a.id);jaPassou(ja,this.a.id,"ns_ano_ja");this.chute=Math.round((this.de+this.ate)/2);this.fase="joga";this.guardar();this.pintar()},

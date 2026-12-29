@@ -283,3 +283,20 @@ test("formulário de tweet: os títulos dos campos se leem no claro e no escuro,
     assert.deepStrictEqual(r, { cores: [cor], cabe: true, solta: "none" }, tema); await ctx.close();
   }
 });
+
+test("tweet repetido ou já rejeitado: avisa ao colar o link e, no print, ao preencher; motivo definitivo não deixa enviar", opts, async () => {
+  const rec = (trava) => ({ motivo: trava ? "Não é brasileiro" : "Ainda não é conhecido o bastante", trava, parecida: false, meu: false }), cola = async (consulta) => { const a = await abrir("/tweets", { largura: 390, logado: true, consulta }); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.fill("#ntU", "https://x.com/gretchen_real/status/123"); await a.page.click("#ntCx [type=submit]"); return a; };
+  let a = await cola({ na_fila: true }); await a.page.waitForSelector(".nt-fim"); assert.match(await a.page.textContent(".nt-fim"), /já está com a moderação/); await a.ctx.close();
+  a = await cola({ achou: false, motivo: "nao_existe", usuario: "gretchen_real", recusado: rec(true) }); await a.page.waitForSelector(".nt-fim"); assert.match(await a.page.textContent(".nt-fim"), /já foi rejeitado.*Motivo: Não é brasileiro\..*não dá para enviar de novo/s);
+  if (process.env.FOTO) await a.page.screenshot({ path: process.env.FOTO + "-tw1.png" }); await a.ctx.close();
+  a = await cola({ achou: false, motivo: "nao_existe", usuario: "gretchen_real", recusado: rec(false) }); await a.page.waitForSelector(".nt-antes"); assert.match(await a.page.textContent("#ntAntes"), /pode enviar/); assert.strictEqual(await a.page.isDisabled("#ntF .nt-bt[type=submit]"), false); await a.ctx.close();
+  // print: confere pelo @ e pelo texto
+  a = await abrir("/tweets", { largura: 390, logado: true }); const { page, ctx, erros } = a; let volta = { ja: 5 };
+  await ctx.route("**/api/tweets/conferir", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(volta) }));
+  await page.waitForSelector(".sg-acct", { state: "attached" }); await page.click("#ntPr"); await page.waitForSelector("#ntF"); await page.fill("#ntF-usuario", "fulana"); await page.fill("#ntF-texto", "um texto qualquer do tweet");
+  await page.waitForSelector(".nt-antes a[href='/tweet/5']"); assert.strictEqual(await page.isDisabled("#ntF .nt-bt[type=submit]"), true);
+  volta = { recusado: { ...rec(true), trava: false, parecida: true }, parecido: true }; await page.fill("#ntF-texto", "um texto qualquer do tweet 2"); await page.waitForFunction(() => /com o mesmo texto já foi enviado/.test(document.getElementById("ntAntes").textContent)); assert.strictEqual(await page.isDisabled("#ntF .nt-bt[type=submit]"), false);
+  if (process.env.FOTO) { await page.$eval("#ntAntes", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: process.env.FOTO + "-tw2.png" }); }
+  volta = {}; await page.fill("#ntF-texto", "outro"); await page.waitForFunction(() => !document.getElementById("ntAntes").innerHTML);
+  assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepStrictEqual(erros, []); await ctx.close();
+});

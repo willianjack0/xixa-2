@@ -3,6 +3,7 @@
 //  - ninguém muda o próprio papel nem se bane (o token de emergência não tem "si mesmo", então pode tudo);
 //  - admin de sessão não mexe em outro admin (só o token de emergência rebaixa ou bane um admin): evita guerra de admins;
 //  - toda mudança grava em log_auditoria; banir também apaga as sessões da pessoa (cai na hora).
+import { idsDaBusca } from '../lib/busca-tolerante.js';
 import { send, lerJson } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { PAPEIS } from '../lib/papel.js';
@@ -10,7 +11,6 @@ import { notificar, avisoCargo } from '../lib/notificacoes.js';
 
 const ID = /^\d{1,18}$/;
 const CAMPOS = 'id, apelido, papel, xp, moedas, banido, criado_em, ultimo_acesso, moderacao_bloqueada, xp >= (SELECT xp_minimo FROM patentes WHERE id = \'moderador\') AS patente_modera';
-const escaparLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
 export default function registrar(r) {
   // lista com filtros: busca (apelido contém), papel, banido=1|0; cursor antes=<id>; limite até 200
@@ -19,7 +19,7 @@ export default function registrar(r) {
     const limite = Math.min(Math.max(parseInt(q.get('limite'), 10) || 50, 1), 200);
     const onde = [], val = [];
     const add = (cond, v) => { val.push(v); onde.push(cond.replace('?', '$' + val.length)); };
-    if (/^[A-Za-z0-9_.\-]{1,20}$/.test(q.get('busca') || '')) add("lower(apelido) LIKE lower(?) ESCAPE '\\'", '%' + escaparLike(q.get('busca')) + '%');
+    if (/^[A-Za-z0-9_.\-]{1,20}$/.test(q.get('busca') || '')) add('id = ANY(?)', await idsDaBusca(pool, q.get('busca'), 'SELECT id, apelido AS principal FROM usuarios WHERE apelido IS NOT NULL')); // aceita erro de digitação
     if (PAPEIS.includes(q.get('papel'))) add('papel = ?', q.get('papel'));
     if (q.get('banido') === '1' || q.get('banido') === '0') add('banido = ?', q.get('banido') === '1');
     if (ID.test(q.get('antes') || '')) add('id < ?', q.get('antes'));

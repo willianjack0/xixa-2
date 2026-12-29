@@ -164,7 +164,7 @@ test("fila: o que você já votou não aparece; ao votar, o envio sai na hora, s
     assert.strictEqual(await page.inputValue(".mod-fila textarea"), "rascunho"); assert.strictEqual(consultas, 0, "não recarrega a fila");
     assert.match(await page.textContent(".mod-fila .mod-votei"), /^2 envios já têm o seu voto/);
     assert.strictEqual(await page.textContent(".nav-selo"), "1");
-    await page.click(".mod-item button:has-text('Rejeitar')");
+    await page.click(".mod-item button:has-text('Rejeitar')"); await page.click("dialog[open] label:has-text('Não é um meme')"); await page.click("dialog[open] button[type=submit]");
     await page.waitForFunction(() => /Você já votou em tudo/.test(document.querySelector(".mod-fila").textContent));
     assert.strictEqual(await page.$eval(".nav-selo", (e) => e.hidden), true); assert.deepStrictEqual(erros, []);
     await ctx.close();
@@ -198,9 +198,19 @@ test("moderação: mensagem de recusa aparece para a equipe na fila e em Recusad
   assert.strictEqual(await page.isVisible(".mod-recs-s .mod-recusado"), false); await page.click(".mod-recs-s button"); await page.waitForSelector(".mod-recusado"); assert.match(await page.textContent(".mod-recusado"), /Já existe/);
   await page.click(".mod-recs-s button"); assert.strictEqual(await page.isVisible(".mod-recusado"), false, "esconde de novo");
   await page.click("#p-moderacao .mod-fila .item:nth-child(2) .acts .bad");
-  await page.fill("dialog[open] textarea", "Não é brasileiro"); await page.click("dialog[open] button[type=submit]");
+  // motivos prontos, com o "i" que explica cada um; "Outro motivo" obriga a escrever
+  assert.strictEqual(await page.locator("dialog[open] .rec-op").count(), 12); assert.strictEqual(await page.isDisabled("dialog[open] button[type=submit]"), true); assert.strictEqual(await page.isVisible(".rec-i"), false);
+  await page.click(".rec-bi"); assert.strictEqual(await page.locator(".rec-i dt").count(), 12); assert.match(await page.textContent(".rec-i"), /criado pela própria pessoa que mandou, ou quase não tem visualizações/);
+  if (process.env.FOTO) { await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: process.env.FOTO + "-i.png" }); }
+  await page.click(".rec-bi"); await page.click("dialog[open] label:has-text('Outro motivo')"); await page.click("dialog[open] button[type=submit]"); assert.match(await page.textContent(".rec-er"), /Escreva o motivo/); assert.strictEqual(voto, null);
+  await page.click("dialog[open] label:has-text('Não é brasileiro')"); assert.match(await page.textContent("dialog[open] .dup-pv"), /não poderá ser enviado de novo/); await page.fill("dialog[open] textarea", "É argentino.");
+  if (process.env.FOTO) { await page.$eval("dialog[open] .corpo", (e) => e.scrollTo(0, 0)); await page.screenshot({ path: process.env.FOTO + "-mod.png" }); await page.setViewportSize({ width: 1280, height: 900 }); await page.screenshot({ path: process.env.FOTO + "-pc.png" }); await page.setViewportSize({ width: 360, height: 900 }); }
+  assert.ok(await page.$eval("dialog[open]", (d) => d.scrollWidth <= d.clientWidth + 1)); await page.click("dialog[open] button[type=submit]");
   for (let i = 0; i < 40 && !voto; i++) await page.waitForTimeout(50);
-  assert.deepStrictEqual(voto, { voto: "rejeitado", motivo: "Não é brasileiro" });
+  assert.deepStrictEqual(voto, { voto: "rejeitado", motivo: "É argentino.", motivo_tipo: "nao-brasileiro" });
+  // "Entendi, não mostrar novamente": o "i" some e não volta neste navegador
+  await page.click("#p-moderacao .mod-fila .item .acts .bad"); await page.click(".rec-bi"); await page.click(".rec-i button"); assert.strictEqual(await page.locator(".rec-bi, .rec-i").count(), 0); await page.click("dialog[open] footer .b:not(.bad)");
+  await page.click("#p-moderacao .mod-fila .item .acts .bad"); assert.strictEqual(await page.locator(".rec-bi, .rec-i").count(), 0); await page.keyboard.press("Escape");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []);
   delete DADOS.fila[0].cuidado_tipo; delete DADOS.fila[0].recusas; await ctx.close();
 });

@@ -332,3 +332,13 @@ test('versões de outro meme não aparecem no Que ano foi isso? nem no Zapeando:
   const r=await p.evaluate(()=>{const A=Jogos.Ano,T=Jogos.TV,V=T.videos('Todos').filter(a=>A.lista().includes(a)),[o,...resto]=V,vs=resto.slice(0,3);vs.forEach(a=>{a.vde=o.id;a.vtp='parodia'});
     const l=A.lista(),v=T.videos('Todos'),r={ano:vs.some(a=>l.includes(a)),tv:vs.some(a=>v.includes(a)),orig:l.includes(o)&&v.includes(o)};vs.forEach(a=>{delete a.vde;delete a.vtp});return r});
   assert.deepEqual(r,{ano:false,tv:false,orig:true});assert.deepEqual(p.er,[]);await p.context().close()});
+test('Que ano foi isso?: post do Instagram, do TikTok ou do X que não toca no jogo não entra; um já sorteado é trocado sem perder nada',async()=>{
+  const p=await abrir('/',{});await p.locator('#jogos').scrollIntoViewIfNeeded();await p.waitForFunction(()=>window.Jogos&&Jogos.ativo);
+  const r=await p.evaluate(async()=>{const A=Jogos.Ano,base=A.lista(),v=base.filter(a=>a.yt).slice(0,5);
+    const [x,insta,tk,xarq,foto]=v;v.forEach(a=>{delete a.yt;delete a.fb;a.img='/logo.webp'});
+    x.rede={tipo:'x',url:'https://x.com/a/status/12345'};insta.rede={tipo:'instagram',url:'https://www.instagram.com/reel/abcde/'};tk.rede={tipo:'tiktok',url:'https://www.tiktok.com/@a/video/12345'};
+    xarq.rede={...x.rede};xarq.mp4={src:'https://video.twimg.com/a.mp4'};foto.tipo='foto';
+    const l=A.lista();Jogos.ir(1,true);await new Promise(ok=>setTimeout(ok,300));
+    A.vidas=2;A.pontos=180;A.acertos=2;A.fase='joga';A.a=x;A.guardar();await A.abrir();
+    return{fora:[x,insta,tk].some(a=>l.includes(a)),dentro:l.includes(xarq)&&l.includes(foto),trocou:A.a!==x,placar:[A.vidas,A.pontos,A.acertos],fase:A.fase}});
+  assert.deepEqual(r,{fora:false,dentro:true,trocou:true,placar:[2,180,2],fase:'joga'});assert.deepEqual(p.er,[]);await p.context().close()});

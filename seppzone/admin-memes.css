@@ -44,7 +44,8 @@
 .ps-item{display:flex;gap:14px;align-items:flex-start;margin:0}
 .ps-dados{flex:1;min-width:0}.ps-dados h3{overflow-wrap:anywhere}.ps-dados .acts{margin-top:8px}.ps-dados a.b{text-decoration:none}
 .ps-foto{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--sunk)}.ps-foto img{display:block;width:100%;height:100%;object-fit:cover}
-.ps-foto.prog{border-radius:12px;background:#fff}.ps-foto.prog img{object-fit:contain}
+/* logo de programa: a mesma moldura 16:9 do site e do cadastro, com a própria logo desfocada no lugar da borda branca */
+.ps-foto.prog{position:relative;width:96px;height:54px;border-radius:9px}.ps-foto.prog img{position:absolute;inset:0;z-index:1;object-fit:contain}.ps-foto.prog .ps-bl{z-index:0;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(8px) saturate(1.15) brightness(.82)}
 .ec-ver{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px;padding:18px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
 .ec-mold,.ec-mini{display:block;overflow:hidden;border-radius:50%;background:var(--line2)}.ec-mold img,.ec-mini img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
 .ec-mold{width:200px;height:200px;cursor:grab;touch-action:none;box-shadow:0 0 0 4px var(--panel),0 0 0 6px var(--line2)}.ec-mold.pega{cursor:grabbing}.ec-mold:focus-visible{outline:3px solid var(--brand);outline-offset:7px}

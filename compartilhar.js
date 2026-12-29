@@ -483,7 +483,7 @@
         if(share){try{await navigator.share({files:[arq]});k.marcou();j.close()}catch(e){if(!e||e.name!=="AbortError"){k.baixarArq(arte.blob,arq.name);abrirDiscord(serv)}}return}
         let ok=false;if(!gif)try{await navigator.clipboard.write([new ClipboardItem({"image/png":arte.blob})]);ok=true}catch(e){}
         if(!ok)k.baixarArq(arte.blob,arq.name);k.marcou();b.textContent=ok?"Copiada! Agora é só colar no canal":"Baixado! Arraste para o canal";abrirDiscord(serv)}}
-    function lista(q){const t=sem(q).trim(),L=canais.filter(c=>!t||sem(c.nome).includes(t)||sem(c.categoria).includes(t)),box=corpo.querySelector(".dcs-l");let cat;
+    function lista(q){const L=Busca.filtrar(q,canais,c=>[c.nome,c.categoria]),box=corpo.querySelector(".dcs-l");let cat;
       box.innerHTML=L.map(c=>{const h=c.categoria!==cat&&c.categoria?`<p class="dcs-cat">${esc(c.categoria)}</p>`:"";cat=c.categoria;
         return h+`<label class="dcs-c"><input type="radio" name="canal" value="${esc(c.id)}"${c.id===sel?" checked":""}><span>${HASH}<b>${esc(c.nome)}</b><i aria-hidden="true"></i></span></label>`}).join("")||'<p class="dcs-st">Nenhum canal com esse nome.</p>'}
     const botao=()=>{const c=canais.find(x=>x.id===sel),b=corpo.querySelector(".dcs-ok");b.disabled=!c;b.textContent=c?`Enviar em #${c.nome}`:"Escolha um canal"};

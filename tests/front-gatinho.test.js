@@ -43,3 +43,9 @@ test('editor: as 15 roupas aparecem inteiras (nada encosta na borda do quadro) e
     const T={};document.querySelectorAll('#sgOpts .sg-o').forEach(e=>{const l=Math.round(e.getBoundingClientRect().top);(T[l]=T[l]||new Set()).add(Math.round(e.querySelector('svg').getBoundingClientRect().top))});return{O,linhas:Object.values(T).map(s=>s.size)}});
   assert.deepEqual(r.O,Array(15).fill([0,true]));assert.ok(r.linhas.every(n=>n===1));await fim(p)
 });
+
+require("node:test").test("o focinho fica na frente dos olhos em todas as expressões; o Sphynx, sem focinho claro, não muda", () => {
+  const s = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "common.js"), "utf8"), G = new Function(s.slice(s.indexOf("const SG="), s.indexOf("function catSVG(")) + ";return GATINHO")(), A = require("node:assert");
+  G.EXP.forEach((e, i) => { const x = G.svg({ fur: 1, pat: 0, eye: 0, acc: 0, clo: 0, bg: 0, exp: i }), id = /<clipPath id="(g\d+_o)"><path clip-rule="evenodd"/.exec(x); A.ok(id && x.includes(`<g clip-path="url(#${id[1]})">`), e[0]); A.strictEqual((x.match(/<g[\s>]/g) || []).length, (x.match(/<\/g>/g) || []).length, e[0]); });
+  A.ok(!G.svg({ fur: 9, pat: 0, eye: 0, acc: 0, clo: 0, bg: 0 }).includes('clip-rule="evenodd"'));
+});

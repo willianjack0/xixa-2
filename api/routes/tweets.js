@@ -2,6 +2,7 @@
 // Admin: publicar direto, corrigir e esconder. Regras dos campos em lib/tweets.js; a aprovação do envio fica em routes/envios.js.
 import { send, sendCacheavel, lerJson, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
+import { conferirTweet } from '../lib/recusas.js';
 import { transacao, ErroNegocio } from '../economia/servico.js';
 import { premiarTweetDireto } from '../economia/equipe.js';
 import { lerLink, consultarX, validarTweet, conferirLigacoes, criarTweet, perfilConhecido, tituloDoTweet, COLUNAS_TWEET } from '../lib/tweets.js';
@@ -36,8 +37,22 @@ export default function registrar(r) {
     if (!link) return invalido(res, { url: 'link de um tweet, como x.com/perfil/status/123' });
     const ja = await jaTem(pool, link.post_id);
     if (ja && ja.status === 'publicado') return send(res, 200, { ja: ja.id });
+    const antes = await conferirTweet(pool, { post_id: link.post_id }, usuario.id); // na fila ou já rejeitado: avisa antes de preencher
+    if (antes && antes.na_fila) return send(res, 200, { na_fila: true });
     const x = await consultarX(link);
-    return send(res, 200, { usuario: link.usuario, ...x, perfil: await perfilConhecido(pool, x.usuario || link.usuario) });
+    // o X disse o que está escrito: compara também com os que entraram por print (sem link)
+    const c = antes || (x.achou ? await conferirTweet(pool, { post_id: link.post_id, usuario: x.usuario || link.usuario, texto: x.texto, data: x.data }, usuario.id) : null);
+    if (c && !c.parecido && c.ja) return send(res, 200, { ja: c.ja });
+    if (c && !c.parecido && c.na_fila) return send(res, 200, { na_fila: true });
+    return send(res, 200, { usuario: link.usuario, ...x, perfil: await perfilConhecido(pool, x.usuario || link.usuario), ...(c && c.recusado ? { recusado: c.recusado } : {}), ...(c ? { antes: c } : {}) });
+  }, { patente: 'banda_larga' });
+
+  // tweet pelo print (ou digitado): o mesmo print, ou o mesmo @ com o mesmo texto, já está no museu, na fila ou foi rejeitado?
+  r.post('/api/tweets/conferir', async ({ req, res, pool, usuario }) => {
+    if (limited('twconf:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitas conferências seguidas. Aguarde um pouco.' });
+    const b = await corpo(req, res); if (!b) return;
+    const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : null), link = lerLink(b.url);
+    return send(res, 200, (await conferirTweet(pool, { post_id: link && link.post_id, usuario: str(b.usuario, 30), texto: str(b.texto, 4000), data: str(b.data, 10), print: str(b.print, 100) }, usuario.id)) || {});
   }, { patente: 'banda_larga' });
 
   r.post('/api/envios/tweet', async ({ req, res, pool, usuario }) => {
@@ -49,6 +64,12 @@ export default function registrar(r) {
     const ja = await jaTem(pool, d.post_id);
     if (ja) return send(res, 409, ja.status === 'publicado' ? { erro: 'esse tweet já está no museu', tweet: ja.id } : { erro: 'esse tweet já passou pela equipe' });
     const norm = d.post_id ? 'tweet:' + d.post_id : '/' + d.print;
+    // já está no museu, na fila, ou já foi rejeitado (pelo link, pelo print ou pelo mesmo @, texto e data)
+    const c = await conferirTweet(pool, d, usuario.id), certo = c && !c.parecido;
+    if (certo && c.ja) return send(res, 409, { erro: 'esse tweet já está no museu', tweet: c.ja });
+    if (certo && c.na_fila) return send(res, 409, { erro: 'esse tweet já foi enviado e está com a equipe' });
+    if (c && c.recusado && c.recusado.trava && !(await pool.query("SELECT 1 FROM usuarios WHERE id = $1 AND papel = 'admin'", [usuario.id])).rowCount) return send(res, 409, { erro: `esse tweet já foi enviado e não entrou: ${c.recusado.motivo}`, recusado: c.recusado });
+    const conferencia = !c ? null : c.recusado ? { recusado: { motivo: c.recusado.motivo, em: c.recusado.em, parecida: c.recusado.parecida } } : { tweet_parecido: c.ja || 'fila' }; // a moderação vê
     try {
       const e = await transacao(pool, async (cli) => {
         await cli.query('SELECT id FROM usuarios WHERE id = $1 FOR UPDATE', [usuario.id]); // conta os abertos sem corrida
@@ -56,8 +77,8 @@ export default function registrar(r) {
         if (a.n >= MAX_ABERTOS) throw new ErroNegocio(429, `Você já tem ${MAX_ABERTOS} envios aguardando moderação.`);
         if ((await cli.query("SELECT 1 FROM envios WHERE url_normalizada = $1 AND status IN ('aberto','aprovado') LIMIT 1", [norm])).rowCount) throw new ErroNegocio(409, 'esse tweet já foi enviado e está com a equipe');
         const { rows: [n] } = await cli.query(
-          `INSERT INTO envios (usuario_id, titulo, ano, url, url_normalizada, data, tipo, imagem, personalidades, tweet) VALUES ($1,$2,$3,$4,$5,$6,'tweet',$7,$8,$9) RETURNING id, titulo, status`,
-          [usuario.id, tituloDoTweet(d), +d.data.slice(0, 4), d.url || '/' + d.print, norm, d.data, d.print || d.imagem, d.personalidade_id ? [d.personalidade_id] : [], JSON.stringify(d)]);
+          `INSERT INTO envios (usuario_id, titulo, ano, url, url_normalizada, data, tipo, imagem, personalidades, tweet, conferencia) VALUES ($1,$2,$3,$4,$5,$6,'tweet',$7,$8,$9,$10) RETURNING id, titulo, status`,
+          [usuario.id, tituloDoTweet(d), +d.data.slice(0, 4), d.url || '/' + d.print, norm, d.data, d.print || d.imagem, d.personalidade_id ? [d.personalidade_id] : [], JSON.stringify(d), conferencia]);
         return n;
       });
       return send(res, 201, { ok: true, envio: e });

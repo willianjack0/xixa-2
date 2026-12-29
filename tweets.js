@@ -50,7 +50,8 @@ const verPrints=()=>PrintEscuro.cuidar([...NT.querySelectorAll("img[data-pe]")].
 new MutationObserver(()=>{verPrints();doXNaLista()}).observe(NT,{childList:true,subtree:true});
 
 // ---------- lista ----------
-function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
+let PARECIDO=false; // a busca só achou por erro de digitação
+function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;PARECIDO=!!L.parecido;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
   if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);
   const s=NOVOS?-1:1;return[...L].sort((a,b)=>s*(a.data<b.data?-1:a.data>b.data?1:a.id-b.id))}
@@ -73,7 +74,7 @@ function porAnos(){const v=document.getElementById("ntA");if(v)v.remove();const 
   else NT.querySelector('.nt-lado label[for="ntQ"]').insertAdjacentHTML("beforebegin",`<div id="ntA"><h2>Escolha o ano</h2>${h}</div>`);centrarAno()}
 function corpoLista(){const L=filtrados(),v=L.slice(0,F.n);
   const filtro=[F.perfil&&"@"+F.perfil,F.apagados&&"apagados",F.q&&`“${F.q}”`].filter(Boolean).concat(F.ano&&(F.perfil||F.apagados||F.q)?F.ano:[]).join(" · ");
-  return `${filtro?`<div class="nt-cab"><p class="nt-fil">${L.length} tweet${L.length===1?"":"s"}: ${esc(filtro)} <button type="button" data-limpar>ver todos</button></p>${L.length>1?ordemHTML():""}</div>`:L.length?`<div class="nt-cab"><h2>${F.ano?"Tweets de "+F.ano:"Todos os tweets"}</h2><span>${L.length} tweet${L.length===1?"":"s"}</span>${L.length>1?ordemHTML():""}</div>`:""}
+  return `${filtro?`<div class="nt-cab"><p class="nt-fil">${PARECIDO&&L.length?"Nada escrito assim. ":""}${L.length} tweet${L.length===1?"":"s"}${PARECIDO&&L.length?(L.length===1?" parecido":" parecidos"):""}: ${esc(filtro)} <button type="button" data-limpar>ver todos</button></p>${L.length>1?ordemHTML():""}</div>`:L.length?`<div class="nt-cab"><h2>${F.ano?"Tweets de "+F.ano:"Todos os tweets"}</h2><span>${L.length} tweet${L.length===1?"":"s"}</span>${L.length>1?ordemHTML():""}</div>`:""}
     ${v.length?`<ol>${v.map(linha).join("")}</ol>${L.length>v.length?`<button type="button" class="nt-bt nt-mais" data-mais>mais</button>`:""}`:`<p class="nt-nada">${Tweets.itens.length?"Nenhum tweet aqui.":Tweets.chegou?"Ainda não tem nenhum tweet. Mande o primeiro!":"Não deu para carregar os tweets agora. Recarregue a página."}</p>`}`}
 function lateral(){const I=Tweets.itens,P=new Map();for(const t of I){const k=t.usuario.toLowerCase(),x=P.get(k)||{u:t.usuario,n:0};x.n++;P.set(k,x)}
   const top=[...P.values()].sort((a,b)=>b.n-a.n||a.u.localeCompare(b.u)).slice(0,6),n=I.filter(t=>t.apagado).length;
@@ -228,6 +229,8 @@ document.addEventListener("paste",e=>{if(!FORM)return;const f=[...(e.clipboardDa
   e.preventDefault();const z=document.activeElement&&document.activeElement.closest("[data-img]")||FORM.raiz.querySelector(FORM.modo==="print"&&!FORM.d.print?'[data-img="print"]':'[data-img="imagem"]')||FORM.raiz.querySelector('[data-img="foto"]');z&&z.colar&&z.colar(f)});
 
 const TRANCA='<svg class="nt-tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+// o mesmo tweet já foi mandado e não entrou: o motivo e se ainda dá para enviar
+const recusaTxt=(r,pode)=>{const m=String(r.motivo||"").trim();return `<p>${r.parecida?"Um tweet com o mesmo texto já foi enviado e não entrou.":r.meu?"Você já mandou este tweet, e ele não entrou.":"Este tweet já foi enviado e não entrou."} ${m?`Motivo: <b>${esc(m)}${/[.!?…]$/.test(m)?"":"."}</b>`:"A moderação não escreveu o motivo."}</p><p>${pode?"Se agora for diferente, pode enviar. A moderação vai avaliar de novo.":"Por isso não dá para enviar de novo. Se você acha que foi um engano, fale com a equipe."}</p>`};
 /** o = { link } | { print: true } | { editar: tweet } */
 async function abrirForm(o){
   const raiz=document.getElementById("ntForm"),ed=o.editar||null,modo=ed?ed.modo:o.print?"print":"link",adm=ehAdm();
@@ -241,6 +244,8 @@ async function abrirForm(o){
     try{x=await Api.tweetConsultar(o.link,{silencioso:true})}catch(e){if(FORM!==eu)return;if(e&&(e.status===429||e.status===403||e.status===401)){fechar();const er=document.getElementById("ntUe");if(er)er.textContent=e.erro;return}x={achou:false,motivo:"fora_do_ar",usuario:LINK_X.exec(o.link)[1]}}
     if(FORM!==eu)return;
     if(x.ja){FORM=null;raiz.innerHTML=`<div class="nt-fz nt-fim">${POMBA}<h2 tabindex="-1">Esse a gente já tem!</h2><p><a href="/tweet/${x.ja}">Ver o tweet no museu</a> · <button type="button" data-ir>Mandar outro</button></p></div>`;raiz.querySelector("h2").focus();return}
+    if(x.na_fila){FORM=null;raiz.innerHTML=`<div class="nt-fz nt-fim">${POMBA}<h2 tabindex="-1">Esse já está com a moderação!</h2><p>Alguém mandou este tweet antes, e ele espera a aprovação. <button type="button" data-ir>Mandar outro</button></p></div>`;raiz.querySelector("h2").focus();return}
+    if(x.recusado&&x.recusado.trava&&!adm){FORM=null;raiz.innerHTML=`<div class="nt-fz nt-fim">${POMBA}<h2 tabindex="-1">Esse tweet já foi rejeitado</h2>${recusaTxt(x.recusado,false)}<p><button type="button" data-ir>Mandar outro</button></p></div>`;raiz.querySelector("h2").focus();return}
     if(x.perfil){if(x.perfil.foto)d.foto={caminho:x.perfil.foto};d.pessoa=x.perfil.personalidade_id}
     if(x.citado)d.citado=x.citado}
   const achou=!!(x&&x.achou),fixo=achou||(x&&x.ed&&x.trava),comImagem=modo==="print"||!achou||x.tem_imagem;
@@ -262,8 +267,15 @@ async function abrirForm(o){
     ${achou?"":`<label class="nt-ck"><input type="checkbox" name="apagado"${d.apagado||(x&&x.motivo==="nao_existe")?" checked":""}><span>O tweet foi apagado (mostra o carimbo “Apagado, mas não esquecido”)</span></label>`}
     <label class="nt-ck"><input type="checkbox" name="adulto" data-cf18${d.adulto?" checked":""}><span>Tem conteúdo +18: nudez, sexo, drogas ou violência forte. Palavrão não conta (fica coberto até a pessoa escolher ver)</span></label>
     <label class="nt-ck"><input type="checkbox" name="nao_oficial"${d.nao_oficial?" checked":""}><span>É um perfil falso ou de humor com o nome de um famoso</span></label>
-    <p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><div class="nt-2b">${adm&&!ed?`<button class="nt-dir" type="submit" data-direto="1">publicar agora, sem aprovação</button>`:""}<button class="nt-bt" type="submit" data-direto="">${ed?"salvar":"enviar para aprovação"}</button></div></div></form>`;
-  const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto",mudou:()=>pedeFoto()},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
+    <div id="ntAntes" role="status"></div><p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><div class="nt-2b">${adm&&!ed?`<button class="nt-dir" type="submit" data-direto="1">publicar agora, sem aprovação</button>`:""}<button class="nt-bt" type="submit" data-direto="">${ed?"salvar":"enviar para aprovação"}</button></div></div></form>`;
+  // já temos, está na fila ou foi rejeitado? No link vem da consulta; no print, confere quando a imagem sobe e quando o @, o texto ou a data mudam
+  let ANTES=x&&(x.antes||x.recusado&&{recusado:x.recusado})||null,tC=0,vC=0;
+  const travado=()=>!!ANTES&&!adm&&(ANTES.recusado?ANTES.recusado.trava:!ANTES.parecido);
+  function mostraAntes(){const e=document.getElementById("ntAntes");if(!e)return;const a=ANTES;e.innerHTML=!a?"":`<div class="nt-av al nt-antes"><div>${a.ja?`<p><b>${a.parecido?"Parece que esse a gente já tem, com o mesmo texto.":"Esse a gente já tem!"}</b> <a href="/tweet/${+a.ja}" target="_blank" rel="noopener">Ver o tweet no museu</a></p>`:a.na_fila?`<p><b>${a.parecido?"Um tweet com o mesmo texto já está com a moderação.":"Esse já está com a moderação!"}</b> Ele espera a aprovação.</p>`:recusaTxt(a.recusado,!travado())}${a.parecido&&!a.recusado?"<p>Se for outro tweet, pode enviar.</p>":""}</div></div>`;
+    const b=e.closest("form").querySelector(".nt-bt[type=submit]");if(b)b.disabled=travado()}
+  function confere(){if(ed||achou)return;clearTimeout(tC);tC=setTimeout(async()=>{const E=f.elements,eu=++vC,c={usuario:E.usuario.value.trim(),texto:E.texto.value.trim(),data:E.data.value||undefined,url:o.link||undefined,print:d.print&&d.print.caminho||undefined};let r=null;
+    if(c.print||c.usuario&&c.texto)try{r=await Api.tweetConferir(c,{silencioso:true})}catch(e){}if(eu!==vC||!f.isConnected)return;ANTES=r&&(r.ja||r.na_fila||r.recusado)?r:null;mostraAntes()},600)}
+  const f=document.getElementById("ntF"),IMG={print:{mudou:()=>confere(),rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto",mudou:()=>pedeFoto()},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
   f.querySelectorAll("[data-img]").forEach(c=>campoImagem(c,c.dataset.img,d,IMG[c.dataset.img]));
   const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("")}});
   campoMemes(document.getElementById("ntMe"),d,adm);campoCategorias(document.getElementById("ntCa"),d);
@@ -271,6 +283,7 @@ async function abrirForm(o){
   const cxF=f.querySelector('[data-img="foto"]'),pedido=document.createElement("p");pedido.className="nt-av al";pedido.id="ntPedeFoto";let semFoto=false;
   const jaTemos=()=>{const u=f.elements.usuario.value.trim().replace(/^@/,"").toLowerCase();return !!u&&Tweets.itens.some(t=>t.foto&&t.usuario.toLowerCase()===u)},faltaFoto=()=>!d.foto&&!jaTemos();
   function pedeFoto(){if(d.foto){pedido.remove();return}const tem=jaTemos();pedido.className="nt-av "+(tem?"ok":"al");pedido.textContent=tem?"✓ Já temos a foto deste perfil: ela entra sozinha.":"Ainda não temos a foto deste perfil. Coloque a foto que ele usa no Twitter.";if(!pedido.isConnected)cxF.before(pedido)}
+  mostraAntes();["usuario","texto","data"].forEach(k=>f.elements[k].addEventListener("input",confere));
   pedeFoto();f.elements.usuario.addEventListener("input",pedeFoto);
   f.querySelectorAll("[data-corr]").forEach(b=>b.onclick=()=>{const i=f.elements[b.dataset.corr];i.readOnly=false;i.closest(".nt-in").classList.remove("tr");i.closest(".nt-in").querySelector(".nt-tr").remove();i.dataset.corrigido=1;b.remove();i.focus()});
   // o print é lido no próprio aparelho e preenche o que estiver em branco (ou o que a leitura anterior colocou); o que a pessoa escreveu fica
@@ -278,7 +291,7 @@ async function abrirForm(o){
   const poe=(k,v)=>{const i=f.elements[k];if(!i||i.readOnly||i.value.trim()&&i.value!==AUTO[k])return;if(!v&&!AUTO[k])return;i.value=v||"";AUTO[k]=i.value;i.dispatchEvent(new Event("input",{bubbles:true}))};
   const avisaLeitura=(cls,h)=>{const e=document.getElementById("ntLeu");if(e){e.hidden=false;e.className="nt-av "+cls;e.innerHTML=/^<i/.test(h)?h:`<span>${h}</span>`}};
   async function lerPrint(arq,quer){const eu=++lendo,ok=()=>eu===lendo&&f.isConnected,c=navigator.connection;
-    try{if(!window.LerPrint)await new Promise((sim,nao)=>{const s=document.createElement("script");s.src="/ler-print.js?v=20261231zzzzzzemn";s.onload=sim;s.onerror=nao;document.head.append(s)})}catch(e){return ok()&&avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.")}
+    try{if(!window.LerPrint)await new Promise((sim,nao)=>{const s=document.createElement("script");s.src="/ler-print.js?v=20261231zzzzzzemo";s.onload=sim;s.onerror=nao;document.head.append(s)})}catch(e){return ok()&&avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.")}
     if(!ok()||!LerPrint.da())return;
     if(!quer&&c&&(c.saveData||/2g/.test(c.effectiveType||""))){avisaLeitura("ind",'O site pode ler o print e preencher os campos. Baixa uns 3 MB na primeira vez. <button type="button">Ler o print</button>');document.querySelector("#ntLeu button").onclick=()=>lerPrint(arq,true);return}
     avisaLeitura("ind",'<i class="nt-gira"></i>Lendo o print…');const t=setTimeout(()=>ok()&&avisaLeitura("ind",'<i class="nt-gira"></i>Lendo o print… Na primeira vez demora um pouco mais. Se quiser, já pode ir preenchendo.'),5000);let r=null;
@@ -315,7 +328,7 @@ async function abrirForm(o){
       await Api.tweetEnviar(c,{silencioso:true});FORM=null;
       raiz.innerHTML=`<div class="nt-fz nt-fim">${POMBA}<h2 tabindex="-1">Tweet enviado! Agora é só aguardar.</h2><p>Ele ainda não aparece no site: primeiro a moderação confere e aprova. Quando isso acontecer, você recebe um aviso no sininho.</p><p><button type="button" id="ntMeus">Ver meus envios</button> · <button type="button" data-ir>Mandar outro</button></p></div>`;
       document.getElementById("ntMeus").onclick=()=>abrirMeusEnvios();raiz.querySelector("h2").focus()}
-    catch(e){b.disabled=false;b.textContent=rot;const cs=e&&e.campos?Object.entries(e.campos):[];if(!cs.length)return erro("geral",(e&&e.erro)||"Não deu para enviar agora. Tente de novo.");
+    catch(e){b.disabled=false;b.textContent=rot;if(e&&e.recusado){ANTES={recusado:e.recusado};mostraAntes()}const cs=e&&e.campos?Object.entries(e.campos):[];if(!cs.length)return erro("geral",(e&&e.erro)||"Não deu para enviar agora. Tente de novo.");
       let p=null;for(const [k,m] of cs){const x=erro(k,m[0].toUpperCase()+m.slice(1)+".");p=p||x}p.scrollIntoView({block:"center"});const i=E[cs[0][0]];i&&i.focus&&i.focus({preventScroll:true})}}}
 
 // categorias: "Tweets" vai sempre; as outras são as do site, menos as que só dizem o formato

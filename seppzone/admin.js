@@ -1179,14 +1179,10 @@ function cartaoEnvio(i, box, saiu) {
       const c = await escolherDuplicado(i, motivo.value.trim()); if (!c) return;
       alvo = c.alvo; motivo.value = c.motivo;
     }
-    if (v === "rejeitado" && !motivo.value.trim()) {
-      const c = await confirmar({ titulo: "Por que recusar?", texto: "“" + i.titulo + "”. A mensagem aparece para toda a equipe e, se o envio for recusado, para quem enviou.", ok: "Rejeitar", perigo: true, motivo: { rotulo: "Mensagem de recusa (até 300 caracteres)", max: 300 } });
-      if (!c) return;
-      if (c.motivo.length < 3) return aviso("Escreva a mensagem de recusa (pelo menos 3 letras).", "erro");
-      motivo.value = c.motivo;
-    }
+    let recusa = null;
+    if (v === "rejeitado") { recusa = await escolherRecusa(i, motivo.value.trim()); if (!recusa) return; motivo.value = recusa.motivo; }
     botoes.forEach((b) => (b.disabled = true));
-    const corpo = { voto: v }; if (motivo.value.trim()) corpo.motivo = motivo.value.trim(); if (v === "duplicado" && alvo) corpo.duplicado_de = { tipo: alvo.tipo, id: String(alvo.id) };
+    const corpo = { voto: v }; if (motivo.value.trim()) corpo.motivo = motivo.value.trim(); if (v === "duplicado" && alvo) corpo.duplicado_de = { tipo: alvo.tipo, id: String(alvo.id) }; if (recusa) corpo.motivo_tipo = recusa.tipo;
     const r = await api("POST", "/api/mod/fila/" + encodeURIComponent(i.id) + "/voto", corpo);
     if (!r.ok) { aviso(msgErro(r), "erro"); if (r.status === 409) carregarFila(box); else botoes.forEach((b) => (b.disabled = false)); return; }
     const d = r.data;
@@ -1206,10 +1202,13 @@ function cartaoEnvio(i, box, saiu) {
     h("p", { class: "mod-dados" }, [i.ano, tw ? "Tweets" : i.categoria, ...((tw ? tw.categorias : i.categorias) || [])].filter(Boolean).join(" · ")),
     i.versao_de ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.versao_de.id), target: "_blank", rel: "noopener" }, i.versao_de.imagem ? h("img", { src: "/" + i.versao_de.imagem, alt: "Imagem original", loading: "lazy" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.versao_de.titulo), h("small", null, i.versao_de.imagens > 1 ? "Já tem " + i.versao_de.imagens + " imagens. Ver ↗" : "Seria a primeira versão. Ver ↗"))) : null,
+    versoesDoEnvio(i),
     i.ligado_a ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.ligado_a.id), target: "_blank", rel: "noopener" }, i.ligado_a.imagem || i.ligado_a.youtube_id ? h("img", { src: i.ligado_a.imagem ? "/" + i.ligado_a.imagem : "https://i.ytimg.com/vi/" + i.ligado_a.youtube_id + "/mqdefault.jpg", alt: "Meme original", loading: "lazy", referrerpolicy: "no-referrer" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.ligado_a.titulo), h("small", null, ((TIPOS_VERSAO.find(([v]) => v === i.ligado_a.tipo) || [])[1] || "Outro tipo") + ". Vira um meme próprio, ligado ao original. Ver ↗"))) : null,
     h("p", { class: "mini mod-quem" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · " + (i.votos || 0) + (i.votos === 1 ? " voto" : " votos")),
     h("div", { class: "mod-selos" }, tw ? chip("Tweet", "info") : null, tw && !tw.conferido ? chip(tw.modo === "print" ? "Print: confira se é verdadeiro (só entra com um admin)" : "Digitado à mão: o X não confirmou (só entra com um admin)", "warn") : null, tw && tw.conferido ? chip("Confirmado pelo X", "info") : null, tw && tw.apagado ? chip("Apagado", "warn") : null, tw && tw.adulto ? chip("+18", "warn") : null, ...(i.personalidades || []).map((x) => { const p = Pers.achar(x); return chip(p ? (Pers.ehPrograma(p) ? "Programa: " : "De: ") + p.nome : x, "info"); }), i.programa_novo ? chip("Programa novo: " + i.programa_novo, "warn") : null, i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
+      i.conferencia && i.conferencia.tweet_parecido ? h("div", { class: "mod-recusas", role: "note" }, h("b", null, "Pode ser repetido"), h("p", { class: "mod-rec" }, i.conferencia.tweet_parecido === "fila" ? "Já havia um tweet com o mesmo texto na fila." : ["Parece com um tweet do museu. ", h("a", { href: "/tweet/" + (+i.conferencia.tweet_parecido), target: "_blank", rel: "noopener" }, "Ver ↗")])) : null,
+      i.conferencia && i.conferencia.recusado ? h("div", { class: "mod-recusas", role: "note" }, h("b", null, i.conferencia.recusado.parecida ? (tw ? "Um tweet muito parecido já foi rejeitado" : "Uma imagem muito parecida já foi rejeitada") : "Já foi rejeitado antes"), h("p", { class: "mod-rec" }, i.conferencia.recusado.motivo || "Sem motivo escrito.", i.conferencia.recusado.em ? h("span", { class: "mini" }, " · " + quando(i.conferencia.recusado.em)) : null)) : null,
       i.conferencia && i.conferencia.resposta === "sem_resposta" ? chip("Não respondeu se é outro meme", "warn") : null,
       i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação"), "warn") : null,
       (i.recusas || []).length ? h("div", { class: "mod-recusas", role: "note" }, h("b", null, "Mensagem de recusa da equipe"), i.recusas.map(linhaRecusa)) : null),
@@ -1230,6 +1229,21 @@ function cartaoEnvio(i, box, saiu) {
   return li;
 }
 
+// meme de imagem que veio com outras versões: todas entram junto se for aprovado. Uma que não serve pode sair antes (o resto continua na fila)
+function versoesDoEnvio(i) {
+  const L = Array.isArray(i.versoes) ? i.versoes : []; if (!L.length) return null;
+  const cx = h("div", { class: "mod-vs" }), pinta = () => { cx.hidden = !L.length; trocar(cx, h("b", null, L.length === 1 ? "Vem com mais 1 versão" : "Vem com mais " + L.length + " versões"), h("ul", null, L.map((v) => h("li", null,
+    h("a", { href: "/" + v.imagem, target: "_blank", rel: "noopener", "aria-label": "Ver a versão " + v.nome }, h("img", { src: "/" + v.imagem, alt: "", loading: "lazy" })), h("span", null, v.nome, v.credito_por ? h("small", null, v.credito_por) : null),
+    i.meu_voto ? null : h("button", { class: "b bad peq", type: "button", "aria-label": "Tirar a versão " + v.nome, on: { click: (e) => tirar(e.currentTarget, v) } }, "×"))))); };
+  async function tirar(b, v) {
+    if (!(await confirmar({ titulo: "Tirar esta versão?", texto: "“" + v.nome + "” sai do envio. Quem enviou recebe um aviso de que a moderação ajustou.", ok: "Tirar", perigo: true }))) return;
+    b.disabled = true; const r = await api("PATCH", "/api/mod/fila/" + encodeURIComponent(i.id), { versoes: L.filter((x) => x !== v).map((x) => x.imagem) });
+    if (!r.ok) { b.disabled = false; return aviso(msgErro(r), "erro"); }
+    L.splice(L.indexOf(v), 1); pinta(); aviso("Versão tirada do envio.", "ok");
+  }
+  pinta(); return cx;
+}
+
 // semelhantes do envio (GET /api/mod/fila → semelhantes): os até 4 memes do acervo ou envios da fila mais parecidos, com a
 // porcentagem. 90%+ provável duplicado, 60–89% parecido (pode ser outro meme), abaixo disso só para conferência.
 const NIVEL_SEM = { duplicado: ["Provável duplicado", "bad"], parecido: ["Parecido", "warn"], baixo: ["Pouco parecido", ""] };
@@ -1238,13 +1252,55 @@ function blocoConferencia(c) {
   if (!c || typeof c !== "object") return null;
   const viu = Array.isArray(c.viu) ? c.viu : [];
   const resp = c.resposta === "outro_meme" ? "respondeu que é outro meme" : c.resposta === "sem_resposta" ? "enviou sem responder se é outro meme" : null;
-  if (!viu.length && !resp) return null;
+  if (!viu.length && !resp && !c.recusado) return null;
   return h("div", { class: "mod-conf" + (c.resposta === "sem_resposta" ? " alerta" : "") },
-    h("p", { class: "mod-conf-t" }, h("b", null, "No envio: "), viu.length
+    !viu.length && !resp ? null : h("p", { class: "mod-conf-t" }, h("b", null, "No envio: "), viu.length
       ? ["quem enviou viu ", viu.map((v, k) => [k ? ", " : "", h("b", null, v.titulo), " (" + v.pct + "%)"]), resp ? " e " + resp : ""]
       : resp || ""),
     c.nota ? h("p", { class: "mod-conf-n" }, "“" + c.nota + "”") : null,
     c.na_fila ? h("p", { class: "mini" }, "Já havia um envio muito parecido na fila.") : null);
+}
+
+// Motivos de recusa: [id, nome, trava, explicação]. Com trava, o mesmo link ou a mesma imagem não pode ser mandado de novo; sem, a pessoa só é avisada.
+// Os mesmos de api/lib/recusas.js (o teste recusas.test.js confere).
+const RECUSA_MOTIVOS = [
+  ["nao-brasileiro", "Não é brasileiro", true, "O meme nasceu fora do Brasil e não ganhou uma versão ou um uso próprio daqui. Dublagem, legenda ou montagem brasileira que viralizou pode entrar."],
+  ["nao-meme", "Não é um meme", true, "É só um vídeo ou uma foto comum: ninguém repetiu, imitou ou usou como piada."],
+  ["ofensivo", "Conteúdo ofensivo ou preconceituoso", true, "Humilha ou ataca alguém ou um grupo, sem valor de registro. Se o meme é conhecido e só precisa de aviso, use o selo de cuidado e aprove."],
+  ["improprio", "Conteúdo sexual ou violento demais", true, "Tem sexo, nudez ou violência forte que nem o selo de +18 resolve."],
+  ["autopromocao", "Autopromoção", true, "Foi criado pela própria pessoa que mandou, ou quase não tem visualizações. O museu guarda o que já circulou na internet."],
+  ["propaganda", "É propaganda ou spam", true, "Serve para vender ou divulgar um produto, canal, loja ou site. Comercial que virou meme pode entrar."],
+  ["falso", "Informação falsa ou montagem enganosa", true, "Engana como se fosse verdade: notícia falsa, print inventado ou vídeo feito por IA sem dizer que é. Montagem que é claramente piada pode entrar."],
+  ["pouco-conhecido", "Ainda não é conhecido o bastante", false, "Circulou um pouco, mas ainda não virou meme. Se crescer, pode ser mandado de novo."],
+  ["fora-do-ar", "O vídeo não abre ou foi apagado", false, "O link está quebrado, privado ou bloqueado. A pessoa pode mandar outro link do mesmo meme."],
+  ["qualidade", "Qualidade muito ruim", false, "Não dá para ver ou ouvir direito, ou está cortado. Com uma versão melhor, pode entrar."],
+  ["sem-contexto", "Não deu para entender o meme", false, "Falta contar o que aconteceu ou de onde veio. Com essa explicação, pode ser mandado de novo."],
+  ["outro", "Outro motivo", false, "Nenhum dos outros serve. Escreva o motivo: é o que a pessoa vai ler."]
+]; // fim dos motivos
+// "Entendi, não mostrar novamente" do "i": a mesma lista do site (common.js, INFO_OK_CHAVE), neste navegador
+const INFO_RECUSA = "recusa";
+const infoOcultas = () => { try { const l = JSON.parse(localStorage.getItem("ns_info_ok") || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+/** Janela da recusa: escolhe o motivo e, se quiser, escreve um detalhe. Resolve null (cancelou) ou { tipo, motivo }. */
+function escolherRecusa(i, texto0) {
+  return new Promise((resolve) => {
+    const idT = uid("dt"), idM = uid("dm"), idI = uid("di"), nome = uid("rec"); let feito = null, tipo = null;
+    const msg = h("textarea", { id: idM, maxLength: 230, rows: 2, value: texto0 || "" }), rot = h("label", { for: idM }), previa = h("p", { class: "dup-pv", role: "status" }), erro = h("p", { class: "rec-er", role: "alert" });
+    const ok = h("button", { class: "b bad", type: "submit", disabled: true }, "Rejeitar");
+    const pinta = () => { const m = RECUSA_MOTIVOS.find((x) => x[0] === tipo), t = msg.value.trim(); ok.disabled = !m; erro.textContent = ""; rot.textContent = tipo === "outro" ? "Escreva o motivo" : "Quer completar? (opcional)";
+      trocar(previa, m ? [h("b", null, "Quem enviou vai ler: "), "“" + (tipo === "outro" ? t || "…" : m[1] + (t ? ". " + t : "")) + "” ", m[2] ? "Este link ou imagem não poderá ser enviado de novo." : "Quem mandar de novo será avisado, mas poderá enviar."] : "Escolha um motivo."); };
+    const grupo = (trava, titulo) => h("fieldset", { class: "rec-g" }, h("legend", null, titulo), RECUSA_MOTIVOS.filter((m) => m[2] === trava).map((m) =>
+      h("label", { class: "rec-op" }, h("input", { type: "radio", name: nome, value: m[0], on: { change: () => { tipo = m[0]; pinta(); if (tipo === "outro") msg.focus(); } } }), h("span", null, m[1]))));
+    const caixa = h("div", { class: "rec-i", id: idI, hidden: true }, h("b", null, "O que é cada motivo"), h("dl", null, RECUSA_MOTIVOS.map((m) => h("div", null, h("dt", null, m[1]), h("dd", null, m[3])))),
+      h("button", { class: "b peq", type: "button", on: { click: () => { const l = infoOcultas(); if (!l.includes(INFO_RECUSA)) l.push(INFO_RECUSA); try { localStorage.setItem("ns_info_ok", JSON.stringify(l)); } catch (e) { /* sem armazenamento */ } caixa.remove(); bi.remove(); aviso("Pronto: essa explicação não aparece mais.", "ok"); (dlg.querySelector(".rec-op input")).focus(); } } }, "Entendi, não mostrar novamente"));
+    const bi = h("button", { class: "rec-bi", type: "button", "aria-label": "O que é cada motivo", "aria-expanded": "false", "aria-controls": idI, on: { click: () => { caixa.hidden = !caixa.hidden; bi.setAttribute("aria-expanded", String(!caixa.hidden)); if (!caixa.hidden) caixa.scrollIntoView({ block: "nearest" }); } } }, "i");
+    const ver = !infoOcultas().includes(INFO_RECUSA);
+    msg.addEventListener("input", pinta);
+    const dlg = h("dialog", { "aria-labelledby": idT, class: "rec-dlg" }, h("form", { class: "dlg", on: { submit: (e) => { e.preventDefault(); const t = msg.value.trim(); if (!tipo) return; if (tipo === "outro" && t.length < 3) { erro.textContent = "Escreva o motivo (pelo menos 3 letras)."; return msg.focus(); } feito = { tipo, motivo: t }; dlg.close(); } } },
+      h("header", null, h("h2", { id: idT }, "Por que rejeitar?"), ver ? bi : null, h("p", { class: "mini" }, "“" + i.titulo + "”")),
+      h("div", { class: "corpo" }, ver ? caixa : null, grupo(true, "Não pode ser enviado de novo"), grupo(false, "Pode ser enviado de novo, com aviso"), h("div", { class: "campo" }, rot, msg, erro), previa),
+      h("footer", null, h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, "Cancelar"), ok)));
+    dlg.addEventListener("close", () => resolve(feito)); pinta(); abrirDialogo(dlg); dlg.querySelector(".rec-op input").focus();
+  });
 }
 
 /** Faixa a partir da qual o parecido pode ser o mesmo meme: abaixo dela não há botão "Duplicado deste". */
@@ -1600,9 +1656,10 @@ function abaMudancas(p) {
         : `${filtrados.length} de ${todos.length} mudanças com esses filtros · mostrando ${mostrados}`;
     }
     function filtrar() {
-      const q = semAcento(busca.value.trim()).replace(/^#/, ""), quem = pessoa.value, t = tipo.value;
-      filtrados = todos.filter((m) => (!t || m.tipo === t) && (!quem || m.autor === quem || (m.colaboradores || []).includes(quem))
-        && (!q || String(m.pr) === q || semAcento(m.titulo).includes(q) || (m.commits || []).some((c) => semAcento(c.titulo).includes(q) || c.sha.startsWith(q))));
+      const q = busca.value.trim().replace(/^#/, ""), sha = q.toLowerCase(), quem = pessoa.value, t = tipo.value;
+      const base = todos.filter((m) => (!t || m.tipo === t) && (!quem || m.autor === quem || (m.colaboradores || []).includes(quem))
+        ), direto = q ? base.filter((m) => String(m.pr) === q || (m.commits || []).some((c) => c.sha.startsWith(sha))) : [];
+      filtrados = direto.length ? direto : Busca.filtrar(q, base, (m) => [m.titulo, (m.commits || []).map((c) => c.titulo).join(" ")]);
       mostrados = 0; ultimoDia = ""; ul.replaceChildren();
       if (!filtrados.length) { ul.append(h("li", { class: "estado" }, "Nenhuma mudança com esses filtros.")); pager.hidden = true; contagem.textContent = "0 mudanças com esses filtros."; return; }
       pintarMais();
@@ -1930,11 +1987,12 @@ async function abrirTweet(t, aoSalvar) {
 const STATUS_TWEET = { publicado: "Publicado", oculto: "Oculto" };
 /** Lista de tweets da aba Memes. O servidor manda todos de uma vez; os filtros são feitos aqui. */
 function listaTweets(box, f) {
-  const palavras = semAcento(f.busca).split(/\s+/).filter(Boolean).map((w) => w.replace(/^@/, "")); let todos = null;
+  let todos = null;
   const lp = listaPaginada(box, { vazio: "Nenhum tweet encontrado com esses filtros.",
     buscar: async (off) => {
       if (!off || !todos) { const r = await api("GET", "/api/admin/tweets"); if (!r.ok) return r;
-        todos = (r.data.itens || []).filter((t) => (!f.ano || t.data.startsWith(f.ano)) && (!f.status || t.status === f.status) && (!f.cat || f.cat === "Tweets" || (t.categorias || []).includes(f.cat)) && palavras.every((w) => semAcento([t.texto, t.nome, t.usuario, t.citado && t.citado.texto].join(" ")).includes(w)));
+        todos = (r.data.itens || []).filter((t) => (!f.ano || t.data.startsWith(f.ano)) && (!f.status || t.status === f.status) && (!f.cat || f.cat === "Tweets" || (t.categorias || []).includes(f.cat)));
+        todos = Busca.filtrar(f.busca, todos, (t) => [t.nome + " " + t.usuario, t.texto + " " + (t.citado && t.citado.texto || "")]);
         if (f.ordem) todos.sort((a, b) => b.id - a.id); }
       const i = off || 0; return { ok: true, itens: todos.slice(i, i + 50), proximo: i + 50 < todos.length ? i + 50 : null }; },
     desenhar: linha, resumo: (r, n) => n + " de " + todos.length + (todos.length === 1 ? " tweet." : " tweets.") });
@@ -2069,9 +2127,9 @@ function abaPersonalidades(p) {
     if (!r.ok) return trocar(grade, erroEstado(msgErro(r), carregar));
     itens = r.data.itens || []; Pers.carregar(true); desenhar();
   }
-  const retrato = (x) => (x.foto ? (() => { const i = h("img", { src: "/" + x.foto, alt: "", loading: "lazy" }); i.style.cssText = Pers.encaixe(x.foto_ajuste); return h("span", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : "") }, i); })() : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
+  const retrato = (x) => (x.foto ? (() => { const i = h("img", { src: "/" + x.foto, alt: "", loading: "lazy" }); i.style.cssText = Pers.encaixe(x.foto_ajuste); return h("span", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : "") }, x.tipo === "programa" ? h("img", { class: "ps-bl", src: "/" + x.foto, alt: "", loading: "lazy" }) : null, i); })() : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
   function desenhar() {
-    const q = Pers.dobra(busca.value), l = itens.filter((x) => (!tipo.value || x.tipo === tipo.value) && (!q || Pers.casa(x, q)));
+    const l = Pers.filtrar(itens.filter((x) => !tipo.value || x.tipo === tipo.value), busca.value);
     trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
       l.length ? h("ul", { class: "lista ps-grade" }, l.map((x) => h("li", { class: "item ps-item" }, retrato(x),
         h("div", { class: "ps-dados" }, h("h3", null, x.nome), h("p", { class: "mini" }, (TIPOS_PERS.find(([v]) => v === x.tipo) || ["", x.tipo])[1] + " · " + x.memes + (x.memes === 1 ? " meme" : " memes") + (x.foto ? "" : " · sem foto")), autoria("personalidades:" + x.id, x.nome),
@@ -2518,9 +2576,7 @@ function listaCliente(box, cfg) {
     }
   };
   function desenhar() {
-    const q = busca.value.trim().toLowerCase();
-    const lista = itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!tipo2 || !tipo2.value || cfg.filtro2.valor(i) === tipo2.value)
-      && (!q || cfg.texto(i).toLowerCase().includes(q)));
+    const lista = Busca.filtrar(busca.value, itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!tipo2 || !tipo2.value || cfg.filtro2.valor(i) === tipo2.value)), (i) => cfg.texto(i));
     cont.textContent = lista.length + " de " + itens.length + " " + cfg.rotulo + "." + (itens.length >= (cfg.limite || 1000) ? " Atenção: o servidor entrega no máximo " + (cfg.limite || 1000) + " itens, os mais recentes; os mais antigos não aparecem aqui." : "");
     if (cfg.resumo) trocar(resumo, itens.length ? cfg.resumo(itens) : null);
     if (!itens.length) return trocar(area, vazio(cfg.vazio));

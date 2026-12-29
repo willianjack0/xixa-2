@@ -15,6 +15,8 @@ const Pers=(()=>{
   const achar=id=>D.itens.find(p=>p.id===id)||null;
   const ehPrograma=p=>!!p&&p.tipo==="programa";
   const casa=(p,q)=>{const n=dobra(p.nome);return n.startsWith(q)||n.includes(" "+q)||(p.termos||[]).some(t=>t.startsWith(q)||t.includes(" "+q))};
+  // páginas que combinam com o que foi digitado; sem nenhuma, as parecidas (erro de digitação)
+  const filtrar=(l,txt)=>{const q=dobra(txt);if(!q)return[...l];const c=l.filter(p=>casa(p,q));return c.length?c:Busca.filtrar(txt,l,p=>[p.nome,(p.termos||[]).join(" ")])};
   const cor=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 38%)`};
   const DES={pessoa:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>',programa:'<rect x="3.5" y="6.5" width="17" height="12" rx="2"/><path d="m8.5 2.5 3.5 4 3.5-4M8 21.5h8"/>'};
   // encaixe escolhido no painel: x e y em % da moldura, z = tamanho (1 = a imagem inteira cabendo). Sem ajuste, o CSS encaixa sozinho
@@ -41,7 +43,7 @@ const Pers=(()=>{
       const ch=(n,x,p)=>`<span class="ps-ch">${p?avatar(p):""}<span>${esc(n)}${p?"":" (novo)"}</span><button type="button" data-x="${esc(x)}" aria-label="Tirar ${esc(n)}">×</button></span>`;
       esco.innerHTML=ids.map(i=>achar(i)).filter(Boolean).map(p=>ch(p.nome,p.id,p)).join("")+(novo?ch(novo,"*",null):"");esco.hidden=!esco.innerHTML;
       esco.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.x==="*")novo="";else ids=ids.filter(i=>i!==b.dataset.x);err.textContent="";mudou();inp.focus()})}
-    function opcoes(){const q=dobra(inp.value),L=D.itens.filter(p=>ehPrograma(p)===!!o.programa&&!ids.includes(p.id)&&(!q||casa(p,q)));
+    function opcoes(){const q=dobra(inp.value),L=filtrar(D.itens.filter(p=>ehPrograma(p)===!!o.programa&&!ids.includes(p.id)),inp.value);
       if(!q&&!o.programa)L.sort((a,b)=>b.memes.length-a.memes.length);
       const r=L.slice(0,o.programa&&!q?80:30).map(p=>({p}));
       if(o.programa&&q.length>=2&&!D.itens.some(p=>dobra(p.nome)===q))r.push({n:inp.value.trim().replace(/\s+/g," ")});return r}
@@ -61,7 +63,7 @@ const Pers=(()=>{
       else if(e.key==="Escape"&&!ul.hidden){e.preventDefault();e.stopPropagation();fecha()}});
     pintar();
     return{ler:()=>ids.slice(),novo:()=>novo,atualizar:pintar,erro:t=>{err.textContent=t||""},entrada:inp}}
-  return{carregar,achar,avatar,encaixe,largo,cor,campo,casa,dobra,ehPrograma,TIPO,get itens(){return D.itens},get verbetes(){return D.verbetes},get chegou(){return chegou},
+  return{carregar,achar,avatar,encaixe,largo,cor,campo,casa,filtrar,dobra,ehPrograma,TIPO,get itens(){return D.itens},get verbetes(){return D.verbetes},get chegou(){return chegou},
     // página em que o verbete do meme foi parar (ou null: ele tem verbete próprio)
     doMeme:id=>Object.hasOwn(D.verbetes,id)?achar(D.verbetes[id]):null}
 })();

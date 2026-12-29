@@ -15,6 +15,7 @@
 // e quem reserva marca as vencidas como 'expirada'. Enviar a arte conclui a reserva da própria pessoa.
 // Só a APROVAÇÃO tira a carta da lista. Enquanto isso a carta segue disponível para receber arte de outras pessoas.
 // Arquivo pendente mora em pendentes/ (o nginx só expõe midias/) e o nome é sempre gerado pelo servidor.
+import { idsDaBusca } from '../lib/busca-tolerante.js';
 import { randomBytes } from 'node:crypto';
 import { send, limited, lerJson, readBodyBuffer } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
@@ -44,7 +45,6 @@ const aInt = (v, padrao, min, max) => {
   const n = Number(v);
   return Number.isInteger(n) && n >= min && n <= max ? n : null;
 };
-const escaparLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 const CONFLITO = 'conflito com outra decisão ao mesmo tempo: tente de novo';
 /** Transação com mapeamento de deadlock/serialização (40P01, 40001) para 409. */
 export async function tx(pool, fn) {
@@ -89,7 +89,7 @@ export default function registrar(r, { s3 = null } = {}) {
     const add = (cond, v) => { val.push(v); onde.push(cond.replace('?', '$' + val.length)); };
     const busca = (q.get('busca') || '').trim();
     if (busca.length > 60) return send(res, 400, { erro: 'busca com até 60 caracteres' });
-    if (busca) add("lower(c.nome) LIKE lower(?) ESCAPE '\\'", '%' + escaparLike(busca) + '%');
+    if (busca) add('c.id = ANY(?)', await idsDaBusca(pool, busca, 'SELECT id, nome AS principal FROM cartas WHERE imagem IS NULL')); // aceita erro de digitação
     const col = q.get('colecao_id');
     if (col) { if (!ID_CARTA.test(col)) return send(res, 400, { erro: 'colecao_id inválido' }); add('c.colecao_id = ?', col); }
     const limite = aInt(q.get('limite'), 24, 1, 50), pagina = aInt(q.get('pagina'), 1, 1, 10000);

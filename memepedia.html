@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemn"></script>
-<script src="gate.js?v=20261231zzzzzzemn"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemn"></script>
+<script src="erros-site.js?v=20261231zzzzzzemo"></script>
+<script src="gate.js?v=20261231zzzzzzemo"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemo"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,11 +34,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemo">
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
 for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
@@ -202,17 +202,18 @@ window.TEXTOS_CEDO={J:J,um:/^[a-z0-9-]{1,80}$/i.test(id)?{id:id,p:J("/api/memepe
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231zzzzzzemn"></script>
-<script src="patentes.js?v=20261231zzzzzzemn"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
-<script src="conquistas.js?v=20261231zzzzzzemn"></script>
-<script src="personalidades.js?v=20261231zzzzzzemn"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemn"></script>
+<script src="busca-motor.js?v=20261231zzzzzzemo"></script>
+<script src="common.js?v=20261231zzzzzzemo"></script>
+<script src="patentes.js?v=20261231zzzzzzemo"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemo"></script>
+<script src="conquistas.js?v=20261231zzzzzzemo"></script>
+<script src="personalidades.js?v=20261231zzzzzzemo"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemo"></script>
 <script src="redes-sociais.js?v=1"></script>
-<script src="data.js?v=20261231zzzzzzemn"></script>
-<script src="player.js?v=20261231zzzzzzemn"></script>
-<script src="viewer.js?v=20261231zzzzzzemn"></script>
-<script src="alertas.js?v=20261231zzzzzzemn"></script>
+<script src="data.js?v=20261231zzzzzzemo"></script>
+<script src="player.js?v=20261231zzzzzzemo"></script>
+<script src="viewer.js?v=20261231zzzzzzemo"></script>
+<script src="alertas.js?v=20261231zzzzzzemo"></script>
 <script>
 renderHeader("memepedia",{sub:menuSite()});
 setSubOn("wiki");renderWallet();
@@ -258,20 +259,25 @@ const fold=x=>String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const anosDaDecada=d=>[...new Set(L.filter(m=>decDe(m.y)===d).map(m=>yKey(m.y)))].sort((a,b)=>parseInt(a)-parseInt(b));
 WK.abertos=new Set();
 function lista(){
-  const q=fold(WK.q),cur=decodeURIComponent(location.hash.slice(1)),mc=L.find(m=>m.id===cur);
-  const R=L.filter(m=>!q||fold(m.t+" "+m.d+" "+m.y).includes(q));
+  const q=Busca.norm(WK.q),cur=decodeURIComponent(location.hash.slice(1)),mc=L.find(m=>m.id===cur);
+  // o que foi escrito certo ganha: com verbete ou página exata, os só parecidos do outro grupo não entram
+  let R=q?Busca.filtrar(WK.q,L,m=>[m.t,(m.d||"")+" "+m.y]):L;
+  const todasPes=q?Object.keys(GRUPOS_PES).flatMap(paginas):[],T=q?new Map(MEMES.map(m=>[m.id,m.t])):null;
+  let P=q?Pers.filtrar(todasPes,WK.q):[];const exatos=R.length&&!R.parecido||P.length&&!P.parecido;
+  if(q&&(!P.length||P.parecido)){const M=Busca.filtrar(WK.q,[...new Set(todasPes.flatMap(p=>p.memes))],i=>T.get(i)||"");if(M.length&&!M.parecido){const s=new Set(M);P=todasPes.filter(p=>p.memes.some(i=>s.has(i)))}} // também acham pelo nome de um meme que mora nelas
+  const certo=exatos||P.length&&!P.parecido;if(certo){if(R.parecido)R=[];if(P.parecido)P=[]}
+  const idsP=new Set(P.map(p=>p.id));
   const abreAno=k=>!!q||WK.abertos.has("a"+k)||WK.ano===k||(mc&&yKey(mc.y)===k);
   const abreDec=d=>!!q||WK.abertos.has("d"+d)||(WK.ano&&decDaChave(WK.ano)===d)||WK.dec===d||(mc&&decDe(mc.y)===d);
   const html=DECADAS.map(([d,rot])=>{const md=R.filter(m=>decDe(m.y)===d);if(!md.length)return"";
     const anos=[...new Set(md.map(m=>yKey(m.y)))].sort((a,b)=>parseInt(a)-parseInt(b));
     return`<details class="wk-dec" data-k="d${d}"${abreDec(d)?" open":""}><summary><span>${rot}</span><small>${md.length}</small></summary>${anos.map(k=>{const ma=md.filter(m=>yKey(m.y)===k);
       return`<details class="wk-ano" data-k="a${k}"${abreAno(k)?" open":""}><summary><span>${escapeHtml(yLab(k))}</span><small>${ma.length}</small></summary>${ma.map(m=>`<a href="#${encodeURIComponent(m.id)}" class="${m.id===cur?"on":""}"${m.id===cur?' aria-current="page"':""}>${escapeHtml(m.t)}</a>`).join("")}<a class="wk-todos" href="#ano/${encodeURIComponent(k)}">Ver ${escapeHtml(yLab(k))} em grade →</a></details>`}).join("")}</details>`}).join("");
-  // páginas de personalidades e programas: também acham pelo nome de um meme que mora nelas
-  const T=q?new Map(MEMES.map(m=>[m.id,fold(m.t)])):null;
-  const ps=Object.entries(GRUPOS_PES).map(([g,rot])=>{const l=paginas(g).filter(p=>!q||Pers.casa(p,q)||p.memes.some(i=>(T.get(i)||"").includes(q)));if(!l.length)return"";
+  // páginas de personalidades e programas
+  const ps=Object.entries(GRUPOS_PES).map(([g,rot])=>{const l=paginas(g).filter(p=>!q||idsP.has(p.id));if(!l.length)return"";
     const aberto=!!q||WK.abertos.has("p"+g)||l.some(p=>p.id===cur)||cur===g;
     return`<details class="wk-dec" data-k="p${g}"${aberto?" open":""}><summary><span>${rot}</span><small>${l.length}</small></summary>${l.map(p=>`<a href="#${p.id}" class="wk-pl${p.id===cur?" on":""}"${p.id===cur?' aria-current="page"':""}>${Pers.avatar(p)}<span>${escapeHtml(p.nome)}</span><small>${p.memes.length}</small></a>`).join("")}</details>`}).join("");
-  $("wl").innerHTML=ps+html||`<p class="wk-hint">Nada encontrado.</p>`;
+  $("wl").innerHTML=(q&&!certo&&ps+html?`<p class="wk-hint" role="status">Nada escrito assim. Veja os parecidos:</p>`:"")+ps+html||`<p class="wk-hint">Nada encontrado.</p>`;
   $("wl").querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(q)return;const k=d.dataset.k;if(d.open)WK.abertos.add(k);else WK.abertos.delete(k)}));
 }
 $("wq").oninput=e=>{WK.q=e.target.value;lista();if(innerWidth<=820)$("side").classList.add("open")};
@@ -376,7 +382,7 @@ function verbete(m){
     <div class="wk-art"><div>${CAMPOS.map(sec).join("")}
       ${irmaos.length?`<section class="wk-sec"><h2>Memes da mesma época</h2><div class="wk-rel">${irmaos.map(rel).join("")}</div></section>`:""}</div>
       <aside class="wk-box"><div class="im">${m.cuidado?`<span class="cdo-t">${seloIc(m)}<b>${seloNome(m)}</b></span>`:""}${fotoDe(m)?`<img src="${escapeHtml(fotoDe(m))}" alt="" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}</div>
-        <h3>${escapeHtml(m.t)}</h3><dl><dt>Ano</dt><dd>${m.y}</dd><dt>Tipo</dt><dd>${m.tipo==="foto"?"Foto":m.vert?"Vídeo vertical":"Vídeo"}</dd><dt>Categoria</dt><dd>${escapeHtml(m.c)}</dd>${m.by?`<dt>Origem</dt><dd>${escapeHtml(m.by)}</dd>`:""}${m.canal?`<dt>Canal</dt><dd>${escapeHtml(m.canal)}</dd>`:""}${m.credit?`<dt>Imagem</dt><dd><a href="${escapeHtml(m.credit.url)}" target="_blank" rel="noopener">${escapeHtml(m.credit.by)}</a></dd>`:""}</dl>
+        <h3>${escapeHtml(m.t)}</h3><dl><dt>Ano</dt><dd>${m.y}</dd><dt>Tipo</dt><dd>${m.tipo==="foto"?"Foto":m.vert?"Vídeo vertical":"Vídeo"}</dd><dt>Categoria</dt><dd>${escapeHtml(m.c)}</dd>${m.by?`<dt>Origem</dt><dd>${m.byUrl?`<a href="${escapeHtml(m.byUrl)}" target="_blank" rel="noopener nofollow">${escapeHtml(m.by)}</a>`:escapeHtml(m.by)}</dd>`:""}${m.canal?`<dt>Canal</dt><dd>${escapeHtml(m.canal)}</dd>`:""}${m.credit?`<dt>Imagem</dt><dd><a href="${escapeHtml(m.credit.url)}" target="_blank" rel="noopener">${escapeHtml(m.credit.by)}</a></dd>`:""}</dl>
         <button class="wk-play" onclick="ver('${m.id}')">${icon(m.tipo==="foto"?"photo":"video","in")}Ver meme</button>
         <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link do verbete</span></button></aside></div>`;
   $("wkLink").onclick=()=>copiarLinkVerbete(m,"Copiar link do verbete");
@@ -470,6 +476,6 @@ rota();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a página aberta
 document.addEventListener("ns:acervo",()=>{try{ordenar();rota()}catch(e){}});
 </script>
-<script src="/nav.js?v=20261231zzzzzzemn"></script>
+<script src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>
 </html>

@@ -84,3 +84,22 @@ test('versão ligada (vídeo): painel liga ao original, só um nível, público 
   await P('pantera', { status: 'oculto' }); assert.deepEqual(await pub('pantera-funk'), [null, 'funk'], 'original oculto não aparece para o público'); await P('pantera', { status: 'publicado' });
   assert.equal((await P('pantera-funk', { versao_de: null })).status, 200); assert.deepEqual(await pub('pantera-funk'), [null, null]);
 });
+
+test('meme novo já com as outras versões: vão num envio só, a moderação vê e pode tirar uma, e aprovado entram na ordem', { skip }, async () => {
+  await pessoa('v_junto', { xp: 200 }); const env = (o) => POST('/api/envios', { tipo: 'imagem', titulo: 'Bilete com remixes', ano: 2020, categoria: 'Zoeira', imagem: img(), ...o }, 'v_junto');
+  const uma = img(); let r = await env({ imagem: uma, versoes: [{ imagem: uma, nome: 'Igual' }] }); assert.equal(r.status, 422); assert.match(r.json.campos.versoes, /duas vezes/);
+  r = await env({ versoes: [{ imagem: img(), nome: 'Boa' }, { imagem: 'x.webp', nome: 'y' }] }); assert.deepEqual(Object.keys(r.json.campos).sort(), ['versoes.1.imagem', 'versoes.1.nome']);
+  assert.equal((await env({ versoes: Array.from({ length: 21 }, () => ({ imagem: img(), nome: 'Muitas' })) })).status, 422);
+  const V = [{ imagem: img(), nome: 'Funk', largura: 300, altura: 200, credito_por: '@quem' }, { imagem: img(), nome: 'Ruim' }, { imagem: img(), nome: 'Natal' }];
+  r = await env({ versoes: V }); assert.equal(r.status, 201, JSON.stringify(r.json)); const e = r.json.envio; assert.equal(e.versoes.length, 3);
+  assert.equal((await s.get('/api/envios/meus', como('v_junto'))).json.itens[0].versoes, 3);
+  assert.deepEqual((await s.get('/api/mod/fila', como('v_m1'))).json.itens.find((x) => x.id === e.id).versoes.map((x) => x.nome), ['Funk', 'Ruim', 'Natal']);
+  assert.equal((await s.patch('/api/mod/fila/' + e.id, { versoes: [img()] }, como('v_m1'))).status, 422, 'só tira, não troca');
+  assert.equal((await s.patch('/api/mod/fila/' + e.id, { versoes: [V[0].imagem, V[2].imagem] }, como('v_m1'))).status, 200);
+  assert.equal((await s.patch('/api/mod/fila/' + e.id, { titulo: 'Bilete com remixes!' }, como('v_m1'))).status, 200, 'ajustar outra coisa não mexe nas versões');
+  await POST(`/api/mod/fila/${e.id}/voto`, { voto: 'aprovado' }, 'v_m1'); const fim = (await POST(`/api/mod/fila/${e.id}/voto`, { voto: 'aprovado' }, 'v_m2')).json;
+  const m = (await s.get('/api/memes/' + fim.meme_id)).json; assert.deepEqual((m.meme || m).midias.map((x) => [x.nome, x.credito_por, x.largura]), [[null, null, null], ['Funk', '@quem', 300], ['Natal', null, null]]);
+  // admin: entra na hora, com as versões
+  await pessoa('v_adm', { papel: 'admin' }); r = await POST('/api/envios', { tipo: 'imagem', titulo: 'Do admin com versão', ano: 2020, categoria: 'Zoeira', imagem: img(), versoes: [{ imagem: img(), nome: 'Outra' }] }, 'v_adm');
+  assert.equal((await q('SELECT count(*)::int AS n FROM midias WHERE meme_id = $1', [r.json.publicado.meme_id]))[0].n, 2);
+});

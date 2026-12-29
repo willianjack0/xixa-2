@@ -9,6 +9,7 @@
 //  - POST /api/mod/memepedia/edicoes/:id/decidir            { status: 'aprovado' | 'recusado' } só em edição pendente
 //  - POST /api/mod/memepedia/edicoes/:id/restaurar          nova edição aprovada com o texto de uma versão anterior (nunca apaga histórico)
 // O texto publicado de um campo é a última edição aprovada (revisado_em DESC): publicar, aprovar e restaurar só criam/atualizam linhas.
+import { idsDaBusca } from '../lib/busca-tolerante.js';
 import { carregarPersonalidades } from '../lib/personalidades.js';
 import { send, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
@@ -22,7 +23,6 @@ export const TEXTO_MAX = 2000;
 export const FONTE_MAX = 300;
 const FILTROS = ['todos', 'sem', 'incompletos', 'completos', 'pendentes'];
 const HIST_MAX = 300; // edições devolvidas por meme (as mais novas)
-const escaparLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 const aInt = (v, padrao, min, max) => {
   if (v === null || v === undefined || v === '') return padrao;
   const n = Number(v);
@@ -69,7 +69,7 @@ export default function registrar(r) {
           FROM memes m LEFT JOIN cov ON cov.meme_id = m.id LEFT JOIN pend ON pend.meme_id = m.id
          WHERE m.status = 'publicado'${naPagina.length ? ` AND (pend.n > 0 OR m.id NOT IN (${naPagina.join(', ')}))` : ''})`;
     const onde = [], val = [];
-    if (busca) { val.push('%' + escaparLike(busca) + '%'); onde.push(`(lower(titulo) LIKE lower($${val.length}) ESCAPE '\\' OR id LIKE lower($${val.length}) ESCAPE '\\')`); }
+    if (busca) { val.push(await idsDaBusca(pool, busca, "SELECT id, titulo AS principal, id AS resto FROM memes WHERE status = 'publicado'")); onde.push(`id = ANY($${val.length})`); } // aceita erro de digitação
     if (filtro === 'sem') onde.push('preenchidos = 0');
     else if (filtro === 'incompletos') onde.push(`preenchidos > 0 AND preenchidos < ${CAMPOS_MEMEPEDIA.length}`);
     else if (filtro === 'completos') onde.push(`preenchidos = ${CAMPOS_MEMEPEDIA.length}`);

@@ -108,3 +108,18 @@ test("página do meme sem duração guardada: ela entra na ficha quando o vídeo
   await page.click("#mmVer"); await page.click(".vp .vp-big"); await page.waitForFunction(() => /Duração/.test(document.querySelector("#mm .mm-meta").textContent));
   assert.deepStrictEqual((await ficha()).slice(-1), ["Duração=5:00"]); assert.match(await page.textContent("#mmCred"), /Fulano/); assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("crédito escrito como link: mostra o @ (ou o site) clicável, na rede certa, e nunca o endereço cru", opts, async () => {
+  const foto = (o, md) => ({ tipo: "foto", youtube_id: null, ...o, midias: [{ tipo: "imagem", caminho: "logo.webp", nome: null, origem_url: null, credito_por: null, credito_url: null, ...md }] });
+  for (const [muda, texto, link] of [
+    [foto({ autor: "https://www.instagram.com/genildoronchi/" }), /no Instagram por\s*@genildoronchi/, "https://www.instagram.com/genildoronchi/"],
+    [foto({}, { credito_por: "https://www.metropoles.com/materia/x" }), /originalmente por\s*metropoles\.com/, "https://www.metropoles.com/materia/x"],
+    [{ autor: "https://www.youtube.com/@canal" }, /no YouTube por\s*@canal/, "https://www.youtube.com/@canal"]]) {
+    const { ctx, page, erros } = await abrir("/meme.html?id=inteiro", {}, muda); await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction((l) => document.querySelector("#mmCred b a")?.href === l, link); const t = await page.textContent("#mmCred"); assert.match(t, texto); assert.doesNotMatch(t, /https?:/);
+    if (process.env.FOTO && /insta/.test(link)) { await page.$eval("#mmCred", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: process.env.FOTO + "-cred.png" }); }
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+  const { ctx, page } = await abrir("/meme.html?id=inteiro", {}, foto({ autor: "Fulano" })); await page.waitForSelector("#mmCred b"); assert.strictEqual(await page.locator("#mmCred b a").count(), 0, "nome comum continua texto");
+  assert.deepStrictEqual(await page.evaluate(() => ["https://x.com/fu/status/12", "https://www.instagram.com/p/abc/", "SBT/Globo", "Sr. Bola"].map((x) => creditoDoLink(x)?.nome ?? null)), ["@fu", "instagram.com", null, null]); await ctx.close();
+});

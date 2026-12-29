@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemn"></script>
-<script src="gate.js?v=20261231zzzzzzemn"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemn"></script>
+<script src="erros-site.js?v=20261231zzzzzzemo"></script>
+<script src="gate.js?v=20261231zzzzzzemo"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemo"></script>
 <title>Meme · NÃO SALVO</title>
 <meta name="description" content="Um meme do museu da internet brasileira. Veja no NÃO SALVO.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/">
@@ -29,9 +29,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemo">
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
 for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
@@ -142,22 +142,23 @@ html[data-theme="dark"] .mm-vers{border-color:#2a4668}
   .mm-vers .mm-grade.fila{display:flex;overflow-x:auto;gap:10px;margin-right:-14px;padding-right:14px;scroll-snap-type:x proximity;scrollbar-width:none}.mm-vers .fila .mm-it{flex:0 0 138px;scroll-snap-align:start}}
 @media(max-width:480px){.mm-lg{display:none}.mm-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mm-vers .mm-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-it b{font-size:14px;padding:8px 10px 2px}.mm-it small{padding:0 10px 10px}}
 </style>
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemo">
 </head>
 <body>
 <div class="mm-ceu" aria-hidden="true"><div class="ceu"><i class="cm soltas"></i><i class="cm longe"></i><i class="cm perto"></i><i class="cm frente"></i></div></div>
-<script src="redes-sociais.js?v=20261231zzzzzzemn"></script>
+<script src="redes-sociais.js?v=20261231zzzzzzemo"></script>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
-<script src="common.js?v=20261231zzzzzzemn"></script>
-<script src="patentes.js?v=20261231zzzzzzemn"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
-<script src="conquistas.js?v=20261231zzzzzzemn"></script>
-<script src="data.js?v=20261231zzzzzzemn"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemn"></script>
-<script src="player.js?v=20261231zzzzzzemn"></script>
-<script src="viewer.js?v=20261231zzzzzzemn"></script>
-<script src="alertas.js?v=20261231zzzzzzemn"></script>
+<script src="busca-motor.js?v=20261231zzzzzzemo"></script>
+<script src="common.js?v=20261231zzzzzzemo"></script>
+<script src="patentes.js?v=20261231zzzzzzemo"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemo"></script>
+<script src="conquistas.js?v=20261231zzzzzzemo"></script>
+<script src="data.js?v=20261231zzzzzzemo"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemo"></script>
+<script src="player.js?v=20261231zzzzzzemo"></script>
+<script src="viewer.js?v=20261231zzzzzzemo"></script>
+<script src="alertas.js?v=20261231zzzzzzemo"></script>
 <script>
 renderHeader("meme",{sub:menuSite()});
 renderWallet();
@@ -199,12 +200,11 @@ function cardRel(x,selo){const c=capaDe(x);
 // versões que são memes próprios (funk, remix…): na página do original, todas; na página de uma versão, o original vem primeiro.
 // Mais de 6: aparecem as 5 primeiras e um "+N"; "Ver todas" abre o resto ali mesmo, com busca pelo nome
 const VERS_MAX=6,VERS_INI=5;let VERS_TODAS=location.hash==="#versoes",VERS_Q="";
-const foldV=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 // as imagens que são versões dentro do próprio meme (Desumano: Ema, Mano…) abrem no player; as que são memes próprios têm página
 function versoesDo(m){const F=familiaDe(m),o=F[0];
   return [...(ehFoto(m)&&m.vs||[]).map((v,i)=>({t:v.nome,h:()=>cardImagem(m,v,i)})).slice(1),...F.filter(x=>x.id!==m.id).map(x=>({t:x.t,h:()=>cardRel(x,x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão")}))]}
 const cardImagem=(m,v,i)=>`<li class="mm-it"><button type="button" data-vs="${i}" aria-label="Ver a versão ${escapeHtml(v.nome)}"><span class="th">${m.cuidado?"":`<img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`}</span><b>${escapeHtml(v.nome)}</b><small>${v.por?`por ${escapeHtml(v.por)}`:"Imagem"}</small></button></li>`;
-function versoesLista(m){const q=foldV(VERS_Q.trim());let L=versoesDo(m),mais="";const n=L.length;if(q)L=L.filter(x=>foldV(x.t).includes(q));
+function versoesLista(m){const q=VERS_Q.trim();let L=versoesDo(m),mais="";const n=L.length;if(q)L=Busca.filtrar(q,L,x=>x.t);
   else if(!VERS_TODAS&&n>VERS_MAX){L=L.slice(0,VERS_INI);mais=`<li class="mm-it"><button type="button" data-mais><span class="th mais">+${n-VERS_INI}</span><b>Ver todas</b></button></li>`}
   return L.map(x=>x.h()).join("")+mais||`<li class="mm-nada">Nenhuma versão com esse nome.</li>`}
 function versoesHTML(m){
@@ -235,11 +235,11 @@ const CANAIS={}; // canal do vídeo no YouTube (/api/yt-info): dá o link do can
 const arrobaDe=n=>/^@[\w.-]{1,60}$/.test(n||"")?n.slice(1):null;
 function creditoDe(m){
   const w=tweetNoLugar(m);if(w)return{rede:"x",nome:w.nome||"@"+w.usuario,perfil:"https://x.com/"+encodeURIComponent(w.usuario),post:w.url&&!w.apagado?w.url:null};
-  if(m.yt){const c=CANAIS[m.yt]||{},n=m.by||c.canal||null,mesmo=c.canal&&n&&c.canal.trim().toLowerCase().startsWith(n.trim().toLowerCase());return{rede:"youtube",nome:n,perfil:mesmo?c.canal_url:null,post:origemDe(m).url}}
-  if(m.rede){const a=arrobaDe(m.by),base={x:"https://x.com/",tiktok:"https://www.tiktok.com/@",instagram:"https://www.instagram.com/"}[m.rede.tipo];return{rede:m.rede.tipo,nome:m.by||null,perfil:a&&base?base+encodeURIComponent(a):null,post:m.rede.url}}
-  if(m.fb)return{rede:"facebook",nome:m.by||null,perfil:null,post:m.fb};
-  const url=[m.credit&&m.credit.url,m.srcImg].find(u=>/^https?:/.test(u||"")&&!u.startsWith(ORIGEM))||null,rede=url?Redes.reconhecer(url):null;
-  return{rede,nome:m.by||m.credit&&m.credit.by||(url&&rede==="site"?new URL(url).hostname.replace(/^www\./,""):null),perfil:null,post:url}}
+  if(m.yt){const c=CANAIS[m.yt]||{},n=m.by||c.canal||null,mesmo=c.canal&&n&&c.canal.trim().toLowerCase().startsWith(n.trim().toLowerCase());return{rede:"youtube",nome:n,perfil:m.byUrl||(mesmo?c.canal_url:null),post:origemDe(m).url}}
+  if(m.rede){const a=arrobaDe(m.by),base={x:"https://x.com/",tiktok:"https://www.tiktok.com/@",instagram:"https://www.instagram.com/"}[m.rede.tipo];return{rede:m.rede.tipo,nome:m.by||null,perfil:m.byUrl||(a&&base?base+encodeURIComponent(a):null),post:m.rede.url}}
+  if(m.fb)return{rede:"facebook",nome:m.by||null,perfil:m.byUrl||null,post:m.fb};
+  const dono=m.by?m.byUrl:m.credit&&m.credit.byUrl,url=[m.credit&&m.credit.url,m.srcImg].find(u=>/^https?:/.test(u||"")&&u!==dono&&!u.startsWith(ORIGEM))||null,rede=url||dono?Redes.reconhecer(url||dono):null;
+  return{rede,nome:m.by||m.credit&&m.credit.by||(url&&rede==="site"?new URL(url).hostname.replace(/^www\./,""):null),perfil:dono||null,post:url}}
 function creditosHTML(m){
   const c=creditoDe(m),R=c.rede&&Redes.LISTA[c.rede],site=!R||c.rede==="site",esc=escapeHtml,fora='target="_blank" rel="noopener nofollow"';
   const nome=c.nome?c.perfil?`<a href="${esc(c.perfil)}" ${fora}>${esc(c.nome)}</a>`:esc(c.nome):c.post?"Autor não identificado":"Ainda não sabemos quem publicou primeiro";
@@ -303,6 +303,6 @@ if(!ID||MEMES.find(x=>x.id===ID)||memeEscondido(ID))pintar();else setTimeout(()=
 document.addEventListener("ns:acervo",pintar);
 document.addEventListener("ns:tweets",()=>{if(PINTADO&&PINTADO!=="vazio")pintar()});Tweets.carregar();
 </script>
-<script src="/nav.js?v=20261231zzzzzzemn"></script>
+<script src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>
 </html>

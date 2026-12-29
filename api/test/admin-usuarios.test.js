@@ -35,7 +35,7 @@ test('listar: só admin; busca e filtros viram parâmetros, entrada inválida é
   const r = await s.get('/api/admin/usuarios?busca=ze_ca&papel=admin&banido=0&antes=50&limite=2', { headers: H });
   assert.equal(r.status, 200); assert.equal(r.json.items.length, 2); assert.equal(r.json.proximo, 8);
   const q = p.chamadas.find((c) => /FROM usuarios ORDER|FROM usuarios WHERE/.test(c.sql) && /LIMIT/.test(c.sql));
-  assert.deepEqual(q.val, ['%ze\\_ca%', 'admin', false, '50', 3]);
+  assert.match(q.sql, /id = ANY\(\$1\)/); assert.ok(Array.isArray(q.val[0]), 'os ids que a busca achou'); assert.deepEqual(q.val.slice(1), ['admin', false, '50', 3]);
   const p2 = pool(); const s2 = await servidor(p2, { autenticar: comoAdm });
   await s2.get("/api/admin/usuarios?busca=x'; DROP TABLE usuarios;--&papel=root&banido=talvez&antes=abc&limite=9999", { headers: H });
   const q2 = p2.chamadas.find((c) => /LIMIT/.test(c.sql));

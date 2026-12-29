@@ -2,6 +2,7 @@
 // Cache curto: o acervo muda raramente (aprovação de envio/edição) e o site pode tolerar ~1 min.
 // É também a API pública de busca (guia em desenvolvedores.html): limite por IP por minuto, teto de itens por resposta
 // e fila curta para a listagem, para ninguém (robô ou integração) derrubar o servidor.
+import { idsDaBusca } from '../lib/busca-tolerante.js';
 import { send, sendCacheavel } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
@@ -74,13 +75,14 @@ export default function registrar(r) {
     const q = url.searchParams;
     const onde = ["m.status = 'publicado'"], val = [];
     const texto = q.get('q');
-    let palavras = [];
+    let palavras = [], parecidos = false;
     if (texto !== null) {
       palavras = palavrasDaBusca(texto);
       if (!palavras.length) return send(res, 400, { erro: `a busca (q) precisa ter de ${LIMITES.Q_MIN} a ${LIMITES.Q_MAX} letras` }, { 'Access-Control-Allow-Origin': '*' });
       if (!dentroDoLimite(busca, ip, res)) return;
-      const alvo = normalizadoSql(`m.titulo || ' ' || COALESCE(m.descricao, '') || ' ' || COALESCE(m.autor, '')`);
-      for (const p of palavras) { val.push(`%${escaparLike(p)}%`); onde.push(`${alvo} LIKE $${val.length}`); }
+      // quem tem as palavras no título, na descrição ou no autor; sem ninguém, os parecidos (aceita erro de digitação)
+      const ids = await listagens.rodar(() => idsDaBusca(pool, palavras.join(' '), "SELECT id, titulo AS principal, COALESCE(descricao, '') || ' ' || COALESCE(autor, '') AS resto FROM memes WHERE status = 'publicado'"));
+      val.push(ids); onde.push(`m.id = ANY($${val.length})`); parecidos = ids.parecido; val.push(`%${escaparLike(palavras[0])}%`); onde.push(`$${val.length}::text IS NOT NULL`);
     }
     const ano = q.get('ano'); if (ano) { val.push(inteiro(ano, 0, 0, 9999)); onde.push(`m.ano = $${val.length}`); }
     const cat = q.get('categoria'); if (cat) { val.push(categoriaCanonica(cat.slice(0, 40))); onde.push(`(m.categoria = $${val.length} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $${val.length}))`); }
@@ -89,12 +91,12 @@ export default function registrar(r) {
     const limite = inteiro(q.get('limite'), padrao, 1, max), offset = inteiro(q.get('offset'), 0, 0, 1_000_000);
     const where = onde.join(' AND ');
     // na busca, quem tem a 1ª palavra no título vem antes; depois a ordem de sempre (ano, data)
-    const ordem = palavras.length ? `(${normalizadoSql('m.titulo')} LIKE $1) DESC, m.ano, m.data NULLS LAST, m.id` : 'm.ano, m.data NULLS LAST, m.id';
+    const ordem = palavras.length ? `${parecidos ? 'array_position($1::text[], m.id::text)' : `(${normalizadoSql('m.titulo')} LIKE $2) DESC`}, m.ano, m.data NULLS LAST, m.id` : 'm.ano, m.data NULLS LAST, m.id';
     const [{ rows }, { rows: [{ total }] }] = await listagens.rodar(() => Promise.all([
       pool.query(`SELECT ${COLUNAS} FROM memes m WHERE ${where} ORDER BY ${ordem} LIMIT ${limite} OFFSET ${offset}`, val),
       pool.query(`SELECT count(*)::int AS total FROM memes m WHERE ${where}`, val)
     ]));
-    return sendCacheavel(req, res, { total, limite, offset, itens: rows }, CACHE);
+    return sendCacheavel(req, res, { total, limite, offset, ...(parecidos ? { parecidos: true } : {}), itens: rows }, CACHE);
   });
 
   r.get(/^\/api\/memes\/([^/]+)$/, async ({ res, pool, params, ip }) => {

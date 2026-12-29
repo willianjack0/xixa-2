@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemn"></script>
-<script src="gate.js?v=20261231zzzzzzemn"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemn"></script>
+<script src="erros-site.js?v=20261231zzzzzzemo"></script>
+<script src="gate.js?v=20261231zzzzzzemo"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemo"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -34,10 +34,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemn">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzemo">
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
 for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
@@ -542,7 +542,7 @@ body.ep-ns .lt-marcas{display:none}
 @media(max-width:640px){.grade .lt-th:has(img[src^="data:image/svg"]) .yb{left:5px;top:5px;font-size:9.5px;padding:1px 5px;border-radius:4px}}
 .lt-lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemn">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemo">
 </head>
 <body>
 <main class="lt-wrap">
@@ -560,16 +560,17 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231zzzzzzemn"></script>
-<script src="patentes.js?v=20261231zzzzzzemn"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
-<script src="conquistas.js?v=20261231zzzzzzemn"></script>
-<script src="data.js?v=20261231zzzzzzemn"></script>
-<script src="player.js?v=20261231zzzzzzemn"></script>
-<script src="viewer.js?v=20261231zzzzzzemn"></script>
-<script src="alertas.js?v=20261231zzzzzzemn"></script>
-<script src="linha-imersiva.js?v=20261231zzzzzzemn"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemn"></script>
+<script src="busca-motor.js?v=20261231zzzzzzemo"></script>
+<script src="common.js?v=20261231zzzzzzemo"></script>
+<script src="patentes.js?v=20261231zzzzzzemo"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemo"></script>
+<script src="conquistas.js?v=20261231zzzzzzemo"></script>
+<script src="data.js?v=20261231zzzzzzemo"></script>
+<script src="player.js?v=20261231zzzzzzemo"></script>
+<script src="viewer.js?v=20261231zzzzzzemo"></script>
+<script src="alertas.js?v=20261231zzzzzzemo"></script>
+<script src="linha-imersiva.js?v=20261231zzzzzzemo"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemo"></script>
 <script>
 renderHeader("tl",{sub:menuSite()});
 setSubOn("tl");renderWallet();
@@ -742,11 +743,10 @@ function marcarAchado(foco){if(!ACHADO||Date.now()>ACHADO.ate){ACHADO=null;retur
   setTimeout(()=>it.classList.remove("achado"),Math.max(0,ACHADO.ate-Date.now()));return true}
 // buscar um meme em todos os anos: escolher leva ao ano dele e marca o meme na tela
 (function(){const bt=$("ltBusca");bt.parentNode.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));let d=null;
-  const limpa=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const achar=q=>{const t=limpa(q).trim(),ps=t.split(/\s+/).filter(Boolean);if(!t)return[];
-    return ALL.map(m=>{const ti=limpa(m.t),tudo=ti+" "+limpa(m.d||m.lido)+" "+limpa(catsDo(m).join(" "))+" "+m.y;if(!ps.every(p=>tudo.includes(p)))return null;return{m,s:ti.startsWith(t)?4:ti.includes(t)?3:ps.every(p=>ti.includes(p))?2:1}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.m.y-b.m.y).map(x=>x.m)};
+  const achar=q=>{const t=Busca.norm(q);if(!t)return[];const R=Busca.filtrar(q,ALL,m=>[m.t,[m.d||m.lido,catsDo(m).join(" "),m.y].join(" ")]);if(R.parecido)return R;
+    const ps=t.split(" ");return R.map(m=>{const ti=Busca.norm(m.t);return{m,s:ti.startsWith(t)?4:ti.includes(t)?3:ps.every(p=>ti.includes(p))?2:1}}).sort((a,b)=>b.s-a.s||a.m.y-b.m.y).map(x=>x.m)};
   function pintar(){const q=d.querySelector("input").value,L=achar(q),st=d.querySelector(".lb-st"),l=d.querySelector(".lb-l");
-    st.textContent=!q.trim()?"Digite o nome do meme, um assunto ou o ano.":L.length?`${L.length} ${L.length===1?"meme encontrado":"memes encontrados"}${L.length>40?" · mostrando os 40 primeiros":""}`:"Nenhum meme com essas palavras. Tente outro nome.";
+    st.textContent=!q.trim()?"Digite o nome do meme, um assunto ou o ano.":L.length?`${L.parecido?"Nada escrito assim. ":""}${L.length} ${L.length===1?(L.parecido?"meme parecido":"meme encontrado"):L.parecido?"memes parecidos":"memes encontrados"}${L.length>40?" · mostrando os 40 primeiros":""}`:"Nenhum meme com essas palavras. Tente outro nome.";
     l.innerHTML=L.slice(0,40).map(m=>`<li><button type="button" data-ir="${escapeHtml(m.id)}"><i${m.cuidado?' class="cdo"':""}${foto(m)?` style="background-image:url('${escapeHtml(miniImg(foto(m)).replace(/'/g,"%27"))}')"`:""}></i><span>${escapeHtml(m.t)}<small>${escapeHtml(m.c||"")}</small></span><em>${escapeHtml(String(m.y))}</em></button></li>`).join("")}
   function irMeme(id){const m=ALL.find(x=>x.id===id);if(!m)return;d.close();if(!semVersoes([m]).length)return ver(id); /* versão: não está na linha, abre direto */const k=yKey(m.y);if(k!==ST.ano)ir(k);else{ST.cat="Todas";ST.fmt="todos";palco()}
     ACHADO={id,ate:Date.now()+5000,titulo:m.t};if(!marcarAchado(true)){ACHADO=null;return ver(id)}avisar(`${m.t}, ${yLab(k)}`)}
@@ -785,7 +785,7 @@ document.addEventListener("ns:acervo",()=>{ALL=tudoLT();anosAlaLT();if(ANO_PEDID
 document.addEventListener("ns:tweets",()=>{ALL=tudoLT();if(ALA)anosAlaLT();anos();palco()});
 Tweets.carregar();
 </script>
-<script src="ceu.js?v=20261231zzzzzzemn"></script>
-<script src="/nav.js?v=20261231zzzzzzemn"></script>
+<script src="ceu.js?v=20261231zzzzzzemo"></script>
+<script src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>
 </html>

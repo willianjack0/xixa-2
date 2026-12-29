@@ -14,6 +14,7 @@ import { agendarLimpezaArtes } from './lib/limpeza-arte.js';
 import { criarColetor } from './lib/acessos.js';
 import { configDoAmbiente, criarS3 } from './mcp/s3.js';
 import { completarInstagram } from './lib/autor-meme.js';
+import { completarImpressoes } from './lib/recusas.js';
 import { semearMemepedia } from './lib/memepedia-acervo.js';
 
 // falha ANTES de tocar no banco se o stub estiver ligado fora da allowlist (ver auth-stub.js)
@@ -48,6 +49,10 @@ setInterval(virar, 600_000).unref();
 const revisao = () => avisarRevisao(pool).catch((e) => console.error('aviso da retrospectiva falhou:', e.message));
 await revisao();
 setInterval(revisao, 3_600_000).unref();
+
+// imagens recusadas antes de o site guardar a impressão delas: completa aos poucos, para reconhecer quem mandar de novo
+const impressoes = () => { const cfg = configDoAmbiente(); if (!cfg) return; const s3 = criarS3(cfg); return completarImpressoes(pool, (c) => s3.get(c)).then((n) => n && console.log(`impressões de imagens recusadas: ${n}`)).catch((e) => console.error('impressões das recusadas falharam:', e.message)); };
+setTimeout(impressoes, 90_000).unref();
 
 // memes do Instagram sem o @ de quem publicou: completa aos poucos, sem segurar a subida
 const arrobas = () => completarInstagram(pool).then((n) => n && console.log(`@ do Instagram preenchidos: ${n}`)).catch((e) => console.error('@ do Instagram falhou:', e.message));

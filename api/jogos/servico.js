@@ -14,10 +14,13 @@ export const somaDias = (dia, n) => new Date(Date.parse(dia + 'T12:00:00Z') + n 
 export const inicioDoDia = (dia) => new Date(dia + 'T00:00:00-03:00'); // Brasília não tem horário de verão desde 2019
 const hojeEm = (agora) => diaNoFuso(agora, FUSO);
 
-// memes que podem jogar: publicados, sem selo nenhum e com o que mostrar; vídeo que o YouTube recusou fica de fora.
+// memes que podem jogar: publicados, sem selo nenhum e com o que mostrar; vídeo que o YouTube recusou fica de fora,
+// e também o que não toca no jogo (post do Instagram, do TikTok ou do X sem o arquivo).
+// O do Facebook toca; o da Hebe tem o link só no data.js, por isso vídeo sem link no banco também joga.
 // Versão (funk, paródia…) de um meme que está no site também não joga: quem joga é o original
 const BOM = `m.status = 'publicado' AND m.cuidado_tipo IS NULL
   AND NOT EXISTS (SELECT 1 FROM memes o WHERE o.id = m.versao_de AND o.status = 'publicado')
+  AND (m.tipo <> 'video' OR m.youtube_id IS NOT NULL OR m.video_arquivo IS NOT NULL OR m.video_url IS NULL OR m.video_url LIKE 'https://www.facebook.com/%' OR EXISTS (SELECT 1 FROM links_sugeridos s WHERE s.meme_id = m.id AND s.status = 'aprovado'))
   AND (EXISTS (SELECT 1 FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem') OR m.youtube_id IS NOT NULL)
   AND NOT EXISTS (SELECT 1 FROM videos_bloqueados vb WHERE vb.meme_id = m.id AND vb.youtube_id = m.youtube_id)
   AND NOT EXISTS (SELECT 1 FROM tweets t WHERE t.lugar_de = m.id)`; // print de tweet é do nãotwitter, não entra nos jogos

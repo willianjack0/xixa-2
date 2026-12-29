@@ -53,22 +53,11 @@ let BZ_BASE=null,BZ_PES=new Map(),BZ_TXT=new Map();
 // · as palavras valem em qualquer ordem: "marcos carrinho"
 // · aceita erro de digitação: 1 letra errada/faltando/trocada em palavras de 4+ letras, 2 em palavras de 8+ ("faustao" → "Faustão", "naza confsa")
 // · o título pesa mais que a descrição; ano e categoria também contam ("gretchen 2009", "tv 2012")
-const normB=x=>foldB(x).replace(/[^a-z0-9]+/g," ").trim();
+const normB=Busca.norm,casaB=Busca.casa; // o motor fica em busca-motor.js (todas as buscas usam)
 const BZ_IDX=new Map();
 function bzIdx(a){let x=BZ_IDX.get(a);const k0=a.t+"|"+(a.vs?a.vs.map(v=>v.nome).join():"");if(x&&x.t0===k0)return x;
   const t=normB(a.t),o=normB([a.d,a.by,a.canal,...(a.vs||[]).map(v=>v.nome)].filter(Boolean).join(" "));
   x={t0:k0,t,tw:t.split(" ").filter(Boolean),ow:[...new Set(o.split(" ").filter(w=>w.length>1))],c:normB((typeof catsDo==="function"?catsDo(a):[a.c]).join(" ")),y:String(a.y||"")};BZ_IDX.set(a,x);return x}
-// distância de edição (troca de duas letras vizinhas conta 1); desiste cedo acima de "max"
-function distB(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let p2=null,p=Array.from({length:n+1},(_,j)=>j);
-  for(let i=1;i<=m;i++){const c=[i];let lo=i;for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
-    if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c.push(v);if(v<lo)lo=v}
-    if(lo>max)return max+1;p2=p;p=c}return p[n]}
-const tolera=w=>w.length>=8?2:w.length>=4?1:0;
-// quanto a palavra digitada casa com uma lista de palavras: 3 igual, 2 começo, 1 parecida (erro de digitação), 0 nada
-function casaB(tok,ws){let best=0;const tl=tolera(tok);
-  for(const w of ws){if(w===tok)return 3;if(tok.length>=2&&w.startsWith(tok))best=Math.max(best,2);
-    else if(tl&&best<1){const d=Math.min(distB(tok,w,tl),w.length>tok.length?distB(tok,w.slice(0,tok.length),tl):9);if(d<=tl)best=1}}
-  return best}
 /** [{a, s, parecido}] do mais relevante para o menos. parecido = só achou por erro de digitação. */
 function buscarMemes(q,lista){
   const qn=normB(q);if(!qn)return [];const toks=qn.split(" ");const L=lista||ALL,out=[];
@@ -122,12 +111,14 @@ function sugerir(q){
   // pessoas: o nome começa com o que foi digitado (ou alguma palavra do nome)
   if(qf.length>=2){
     const ok=p=>{const n=foldB(p.n);return n.startsWith(qf)||n.includes(" "+qf)||p.a.some(a=>a.startsWith(qf)||a.includes(" "+qf))};
-    const R=pessoasDaBusca().filter(ok).map(p=>({p,L:memesDaPessoa(p)})).filter(x=>x.L.length).sort((a,b)=>b.L.length-a.L.length);
+    const P=pessoasDaBusca(),certas=P.filter(ok);
+    const R=(certas.length?certas:Busca.filtrar(q,P,p=>[p.n,p.a.join(" ")])).map(p=>({p,L:memesDaPessoa(p)})).filter(x=>x.L.length).sort((a,b)=>b.L.length-a.L.length);
     G.pessoas=R.filter(x=>x.p.t!=="programa").slice(0,4);G.programas=R.filter(x=>x.p.t==="programa").slice(0,3);
   }
   // categorias
   const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));
-  G.cats=cats.filter(c=>foldB(c).startsWith(qf)).slice(0,2).map(c=>({c,n:ALL.filter(a=>temCat(a,c)).length}));
+  const catsOk=cats.filter(c=>foldB(c).startsWith(qf));
+  G.cats=(catsOk.length||qf.length<4?catsOk:Busca.filtrar(q,cats,c=>c)).slice(0,2).map(c=>({c,n:ALL.filter(a=>temCat(a,c)).length}));
   // formato: "vídeo", "imagem", "foto", "print"… → todos os vídeos ou todas as imagens
   if(qf.length>=3){const nI=ALL.filter(ehImagem).length;
     if(["videos","video"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"video",c:"Vídeos",n:ALL.length-nI});
@@ -135,7 +126,8 @@ function sugerir(q){
   // memes: o motor tolerante (título > descrição, palavras em qualquer ordem, aceita erro de digitação)
   const R=buscarMemes(q);G.total=R.length;G.memes=R.slice(0,6).map(x=>x.a);G.parecido=R.length>0&&R.slice(0,6).every(x=>x.parecido);
   // tweets: texto, @, nome do perfil ou a pessoa ligada
-  const T=typeof Tweets==="undefined"||ALA||qf.length<2?[]:Tweets.buscar(q);G.tweets=T.slice(0,2);G.totalTw=T.length;if(T.length)G.memes=G.memes.slice(0,4);
+  const T0=typeof Tweets==="undefined"||ALA||qf.length<2?[]:Tweets.buscar(q),T=T0.parecido&&G.memes.length&&!G.parecido?[]:T0; // achou meme exato: tweet só parecido atrapalha
+  G.tweets=T.slice(0,2);G.totalTw=T.length;if(T.length)G.memes=G.memes.slice(0,4);
   return G;
 }
 

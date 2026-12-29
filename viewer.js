@@ -400,7 +400,7 @@ function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof re
 // Flogão, We Heart It). Setas do teclado e arrastar funcionam em todas. Só a imagem da vez e as vizinhas são carregadas.
 var VS_BUSCA=""; // o que a pessoa procurou: se for o nome de uma versão, o player já abre nela
 function versaoDaBusca(m,q){const t=vSemAcento(q).trim();if(!t||!m.vs||vSemAcento(m.t).includes(t))return 0;
-  const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));return Math.max(0,i)}
+  const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));if(i<0&&!Busca.casa(t,Busca.norm(m.t).split(" "))){const v=Busca.filtrar(q,m.vs,x=>x.nome)[0];if(v)i=m.vs.indexOf(v)}return Math.max(0,i)}
 function montarVersoes(el,m,q,ini){ // ini: já abrir nesta versão (página do meme)
   const im=el.querySelector("img.pimg");if(!im)return;const k=redeFoto(m),V=m.vs||[],N=V.length,um=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
   const barra=um(`<div class="vs-bar"><b aria-live="polite"></b><small></small><span class="vs-bts">${N>6?`<button type="button" data-vs-todas>Ver todas (${N})</button>`:""}<button type="button" data-vs-nova>+ Mandar outra versão</button></span></div>`);
@@ -501,7 +501,7 @@ function montarFamilia(el,m){
 // todas as versões em grade, com busca pelo nome
 function todasAsVersoes(m,at,escolher){
   const p=nspAbrir("vsPop","nsp-vs",nspCab("vsPop","photo","Todas as versões",`${m.vs.length} versões de ${escapeHtml(m.t)}.`)+`<div class="nsp-bd"><input type="search" class="vs-q" placeholder="Procurar versão…" aria-label="Procurar versão"><div class="vs-gr"></div><p class="vs-0" role="status" hidden>Nenhuma versão com esse nome.</p></div>`),g=p.querySelector(".vs-gr"),q=p.querySelector(".vs-q");
-  const pinta=()=>{const t=vSemAcento(q.value).trim(),L=m.vs.map((v,i)=>[v,i]).filter(([v])=>vSemAcento(v.nome).includes(t));
+  const pinta=()=>{const L=Busca.filtrar(q.value,m.vs.map((v,i)=>[v,i]),([v])=>v.nome);
     g.innerHTML=L.map(([v,i])=>`<button type="button" data-i="${i}"${i===at?' aria-current="true"':""}><img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${escapeHtml(v.nome)}</span></button>`).join("");p.querySelector(".vs-0").hidden=L.length>0};
   q.addEventListener("input",pinta);g.addEventListener("click",ev=>{const b=ev.target.closest("[data-i]");if(b){nspFechar("vsPop");escolher(+b.dataset.i)}});pinta()}
 // "+ Mandar outra versão": o formulário só é baixado quando alguém toca no botão
@@ -516,13 +516,19 @@ function abrirNovaVersao(m){
 const ytDaUrl=u=>{const x=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);return x?x[1]:null};
 // imagem que é captura de outro vídeo (o link do meme foi trocado depois): não serve mais de miniatura
 const capturaVelha=(d,yt)=>{const y=ytDaUrl(d.origem_url)||ytDaUrl(d.credito_url);return !!(y&&yt&&y!==yt)};
+// crédito escrito como link ("https://www.instagram.com/fulano/"): mostra o @ (ou o nome do site) e o link vira o destino do clique
+const REDE_COM_ARROBA=/(^|\.)(instagram\.com|x\.com|twitter\.com|tiktok\.com|youtube\.com|threads\.(com|net)|kwai\.com)$/,NAO_E_ARROBA=/^(p|reels?|tv|explore|stories|share|i|watch|shorts|channel|c|user|video|playlist|search|hashtag|home|intent)$/i;
+function creditoDoLink(t){t=String(t||"").trim();if(!/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(t)||!/^https?:|\//i.test(t))return null;
+  let u;try{u=new URL(/^https?:/i.test(t)?t:"https://"+t)}catch(e){return null}
+  const h=u.hostname.replace(/^(www|m|mobile)\./,""),p=u.pathname.split("/").filter(Boolean)[0]||"",a=/^@?([\w.-]{1,60})$/.exec(p),comArroba=/^(tiktok|youtube|threads|kwai)\./.test(h);
+  return{nome:REDE_COM_ARROBA.test(h)&&a&&!NAO_E_ARROBA.test(p)&&(!comArroba||p[0]==="@")?"@"+a[1]:h,url:u.href}}
 function memeDoServidor(m,s){
   const yt=s.youtube_id&&/^[\w-]{11}$/.test(s.youtube_id)?s.youtube_id:undefined;
   m.t=s.titulo;m.y=s.ano;m.c=s.categoria==="Fotos"?"Imagens":s.categoria;m.r=s.raridade;
   if(s.tipo==="foto")m.tipo="foto";else delete m.tipo;
   const data=s.data?String(s.data).slice(0,10):"";if(/^\d{4}-\d{2}-\d{2}$/.test(data))m.date=data;
   if(s.emoji)m.e=s.emoji;if(s.descricao)m.d=s.descricao;
-  if(s.autor)m.by=s.autor;else delete m.by;
+  delete m.by;delete m.byUrl;if(s.autor){const l=creditoDoLink(s.autor);m.by=l?l.nome:s.autor;if(l)m.byUrl=l.url}
   if(s.enviado_por)m.env=String(s.enviado_por);else delete m.env; // quem mandou o meme pelo site (vira o nome do perfil na linha do tempo imersiva)
   if(m.env&&Number.isInteger(s.enviado_gato))m.envg=s.enviado_gato;else delete m.envg; // a foto de gato só dessa pessoa
   if(Number.isFinite(s.duracao))m.dur=s.duracao;
@@ -542,11 +548,11 @@ function memeDoServidor(m,s){
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;
-    if(im.credito_por||im.credito_url)m.credit={by:im.credito_por||"",url:im.credito_url||""};else delete m.credit}
+    if(im.credito_por||im.credito_url){const l=creditoDoLink(im.credito_por);m.credit={by:l?l.nome:im.credito_por||"",url:im.credito_url||(l?l.url:""),...(l?{byUrl:l.url}:{})}}else delete m.credit}
   else{delete m.img;delete m.srcImg;delete m.credit}
   // versões (remixes) de um meme de imagem: as imagens dele, na ordem; a primeira é a original
   const ims=s.tipo==="foto"?md.filter(d=>d.tipo==="imagem"&&d.caminho):[];
-  if(ims.length>1)m.vs=ims.map((d,i)=>({src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:i&&d.credito_por||"",url:i&&d.credito_url||""}));else delete m.vs;
+  if(ims.length>1)m.vs=ims.map((d,i)=>{const l=i&&creditoDoLink(d.credito_por);return{src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:l?l.nome:i&&d.credito_por||"",url:i&&d.credito_url||(l?l.url:"")}});else delete m.vs;
   // versão de outro meme (só quando a resposta traz o campo: resposta antiga não apaga)
   if(Number.isInteger(s.tweet))m.tw=s.tweet;else delete m.tw; // o meme era o print de um tweet: abre o tweet (nãotwitter)
   if("versao_de" in s){VV_MAPA=null;if(s.versao_de){m.vde=s.versao_de;m.vtp=s.versao_tipo||"outra"}else{delete m.vde;delete m.vtp}}
@@ -633,9 +639,8 @@ function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="fu
 // abrirEnviarMeme(de, vde), o botão + do player, fica em common.js: vale em qualquer página
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
 const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
-  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=vSemAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y+" "+(x.vs||[]).map(v=>v.nome).join(" ")),ti=vSemAcento(x.t);
-    if(!ps.every(p=>h.includes(p)))return null;return {x,s:(ti.startsWith(t)?3:ti.includes(t)?2:1)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
+function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const R=Busca.filtrar(q,MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado),x=>[x.t+" "+(x.vs||[]).map(v=>v.nome).join(" "),(x.d||"")+" "+(x.c||"")+" "+x.y]);
+  if(R.parecido)return R.slice(0,24);return R.map(x=>{const ti=vSemAcento(x.t);return{x,s:ti.startsWith(t)?3:ti.includes(t)?2:1}}).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
 function ligarBuscaPlayer(el,m){const foto=m.tipo==="foto";
   el.querySelectorAll("header .sr").forEach(sr=>{const i=sr.querySelector("input");if(!i)return;i.setAttribute("enterkeyhint","search");
     if(!i.placeholder)i.placeholder=foto?"Buscar fotos":"";

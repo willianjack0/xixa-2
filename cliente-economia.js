@@ -56,6 +56,7 @@
     var e = erro(r.status, texto);
     if (r.json && typeof r.json.campo === 'string') e.campo = r.json.campo; // 422 do PATCH /api/eu: qual campo falhou
     if (r.json && r.json.campos && typeof r.json.campos === 'object') e.campos = r.json.campos; // 422 de envio/remoção: qual campo falhou
+    if (r.json && r.json.recusado && typeof r.json.recusado === 'object') e.recusado = r.json.recusado; // 409 do envio: o mesmo meme já foi recusado, com o motivo
     if (r.json && typeof r.json.codigo === 'string') e.codigo = r.json.codigo; // erro de regra (troca): código estável (limite_diario, carta_unica...)
     if (r.json && typeof r.json.tente_em_segundos === 'number') e.tente_em_segundos = r.json.tente_em_segundos; // 429 do apelido: quanto falta
     var quieto = opcoes && opcoes.silencioso;
@@ -113,6 +114,7 @@
     discordEnviar: function (blob, canal, texto, o) { return pedir('POST', '/api/discord/compartilhar?canal=' + encodeURIComponent(canal) + '&texto=' + encodeURIComponent(texto || ''), blob, o); },
     // nãotwitter: consultar o link no X, mandar para a fila; publicar e corrigir são só de admin
     tweetConsultar: function (url, o) { return pedir('POST', '/api/tweets/consultar', { url: url }, o); },
+    tweetConferir: function (d, o) { return pedir('POST', '/api/tweets/conferir', d, o); },
     tweetEnviar: function (d, o) { return pedir('POST', '/api/envios/tweet', d, o); },
     tweetPublicar: function (d, o) { return pedir('POST', '/api/admin/tweets', d, o); },
     tweetCorrigir: function (id, d, o) { return pedir('PATCH', '/api/admin/tweets/' + encodeURIComponent(id), d, o); },

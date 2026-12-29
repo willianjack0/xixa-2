@@ -270,3 +270,15 @@ test("painel: Editar verbete abre as quatro seções, publica só o que mudou e 
     assert.deepStrictEqual(erros, []); await ctx.close();
   }
 });
+
+test("painel: logo de programa na moldura 16:9 do site, com ela mesma desfocada atrás (sem borda branca); pessoa continua redonda", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros } = await abrir("/seppzone/index.html#personalidades", { papel: "admin", largura });
+    await ctx.route("**/api/admin/personalidades", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: process.env.PES ? JSON.parse(process.env.PES) : [{ id: "tv", nome: "Programa", tipo: "programa", foto: "avatar-ns.png", memes: 2, termos: [] }, { id: "p", nome: "Pessoa", tipo: "pessoa", foto: "avatar-ns.png", memes: 2, termos: [] }] }) }));
+    if (process.env.IMG) await ctx.route("**/midias/*", (r) => r.fulfill({ path: process.env.IMG + "/" + r.request().url().split("/").pop() }));
+    await page.reload(); await page.waitForSelector(".ps-foto.prog .ps-bl"); const c = await page.$eval(".ps-foto.prog", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width / r.height * 100), getComputedStyle(e).backgroundColor, e.querySelectorAll("img").length]; });
+    assert.ok(Math.abs(c[0] - 178) < 2); assert.notStrictEqual(c[1], "rgb(255, 255, 255)"); assert.strictEqual(c[2], 2); assert.strictEqual(await page.locator(".ps-foto:not(.prog) .ps-bl").count(), 0);
+    if (process.env.FOTO) { await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; }); await page.waitForTimeout(500); await page.locator(".ps-foto.prog").first().scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.FOTO + largura + ".png" }); }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

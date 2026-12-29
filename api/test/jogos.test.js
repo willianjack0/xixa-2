@@ -115,3 +115,16 @@ test('versão de outro meme não entra no Juízo nem na Copa; se o original saiu
   assert.ok((await sorteados(1)).some((id) => versoes.includes(id)), 'sem o original no site, a versão joga');
   await q("UPDATE memes SET status = 'publicado' WHERE id = $1", [original]); await q('UPDATE memes SET versao_de = NULL, versao_tipo = NULL WHERE id = ANY($1)', [versoes]); await limpa();
 });
+
+test('Juízo e Copa: vídeo que não toca no jogo não é sorteado (post do X, Instagram e TikTok sem o arquivo); Facebook, link aprovado, arquivo e imagem jogam', { skip }, async () => {
+  await q('DELETE FROM copas'); await q('DELETE FROM juizo_memes'); await q("UPDATE memes SET status = 'oculto'");
+  const X = 'https://x.com/a/status/12345678', novo = async (id, o = {}) => { await q("INSERT INTO memes (id, titulo, ano, categoria, tipo, status, youtube_id, video_url, video_arquivo) VALUES ($1,$1,2020,'TV',$2,'publicado',$3,$4,$5)", [id, o.tipo || 'video', o.yt || null, o.url || null, o.arq || null]); await q("INSERT INTO midias (meme_id, tipo, caminho, ordem) VALUES ($1,'imagem','midias/a.webp',0)", [id]); };
+  for (let i = 0; i < 30; i++) await novo('toca-' + i, i % 3 ? { yt: 'abcdefghij' + (i % 10) } : i % 2 ? { tipo: 'foto' } : i % 4 ? { url: X, arq: 'https://video.twimg.com/v/a.mp4' } : i % 8 ? { url: 'https://www.facebook.com/a/videos/b/1234567/' } : {});
+  for (let i = 0; i < 12; i++) await novo('nao-' + i, [{ url: X }, { url: 'https://www.instagram.com/reel/abcdef/' }, { url: 'https://www.tiktok.com/@a/video/123456' }][i % 3]);
+  const agora = mais(400), j = await verJuizo(db.pool, eu('ana', agora)), c = await verCopa(db.pool, { usuarioId: U.ana, agora }), ids = [...j.memes.map((m) => m.id), ...c.jogos.flatMap((g) => [g.a.id, g.b.id])];
+  assert.equal(ids.length, 26); assert.deepEqual(ids.filter((x) => !x.startsWith('toca-')), []);
+  await q("UPDATE memes SET status = 'oculto' WHERE id LIKE 'toca-%' AND id NOT IN ('toca-0','toca-12')"); await q('DELETE FROM juizo_memes');
+  assert.deepEqual((await verJuizo(db.pool, eu('ana', mais(450)))).memes.map((m) => m.id).sort(), ['toca-0', 'toca-12'], 'sem link no banco e Facebook jogam');
+  await q("UPDATE memes SET status = 'oculto' WHERE id LIKE 'toca-%'"); await q('DELETE FROM juizo_memes'); await q("INSERT INTO links_sugeridos (meme_id, yt, autor, status) VALUES ('nao-3','abcdefghijk','ana','aprovado')");
+  assert.deepEqual((await verJuizo(db.pool, eu('ana', mais(500)))).memes.map((m) => m.id), ['nao-3'], 'com link aprovado, joga');
+});

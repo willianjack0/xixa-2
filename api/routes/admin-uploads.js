@@ -26,7 +26,7 @@ export async function guardarImagem(buf, { perfil = 'meme', prefixo = perfil, s3
   try { await cliente.put(caminho, img.buffer, img.tipo); } catch {
     return { status: 502, corpo: { erro: 'não consegui gravar a imagem no armazenamento; tente de novo' } };
   }
-  return { status: 201, corpo: { ok: true, caminho, url_publica: '/' + caminho, largura: img.largura, altura: img.altura, bytes: img.bytes, bytes_original: img.original.bytes } };
+  return { status: 201, buffer: img.buffer, corpo: { ok: true, caminho, url_publica: '/' + caminho, largura: img.largura, altura: img.altura, bytes: img.bytes, bytes_original: img.original.bytes } };
 }
 /** Baixa a imagem do link e grava (mesma resposta de guardarImagem). */
 export async function guardarImagemDoLink(link, opcoes) {

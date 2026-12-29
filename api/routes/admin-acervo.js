@@ -4,6 +4,7 @@
 //  - memes não são apagados (cartas e comentários apontam para eles): saem do site com status 'oculto' ou 'removido';
 //  - cartas não são apagadas (inventários apontam para elas); só criar e editar;
 //  - toda mudança grava em log_auditoria com os campos alterados (de/para, valores longos cortados).
+import { idsDaBusca } from '../lib/busca-tolerante.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { completarAutor } from '../lib/autor-meme.js';
 import { send, lerJson } from '../lib/http.js';
@@ -78,7 +79,7 @@ export default function registrar(r) {
     const onde = [], val = [];
     const add = (cond, v) => { val.push(v); onde.push(cond.replace('?', '$' + val.length)); };
     const busca = (q.get('busca') || '').trim();
-    if (busca && busca.length <= 60) add("lower(m.titulo) LIKE lower(?) ESCAPE '\\'", '%' + busca.replace(/[\\%_]/g, (c) => '\\' + c) + '%');
+    if (busca && busca.length <= 60) add('m.id = ANY(?)', await idsDaBusca(pool, busca, 'SELECT id, titulo AS principal FROM memes')); // aceita erro de digitação
     if (/^\d{4}$/.test(q.get('ano') || '')) add('m.ano = ?', Number(q.get('ano')));
     if ((q.get('categoria') || '').length && q.get('categoria').length <= 40) {
       val.push(q.get('categoria')); const n = '$' + val.length;

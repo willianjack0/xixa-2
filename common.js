@@ -130,6 +130,7 @@ function svg(o,partes){
   const cE=pat===6?"#ea8a35":pat===4?"#4b3a30":pat===5?"#2f211c":pat===7?mix(fur,"#2a1a12",.6):fur,cD=pat===6?"#4a3530":pat===5?"#d9731f":cE,rosa=esc?"#c9788f":sph?"#e58aa1":"#f6a3b3";
   const or=sph?"M218 116C246 72 280 38 312 24C320 20 326 25 325 34C322 86 318 136 298 186Z":"M230 112C246 80 268 52 283 44C292 40 298 46 301 58C308 92 310 134 302 174Z",oi=sph?"M248 116C268 84 290 60 310 46C310 86 306 122 288 158Z":"M252 112C264 90 276 74 285 67C292 90 294 120 290 146Z";
   const orelha=(c,k,e)=>p(or,c,e?[292,120,46,84]:[262,122,40,84])+`<path d="${oi}" fill="${rosa}"/><path${clip("oi"+k,oi)} d="M285 50L320 40V170H272C290 126 292 96 285 50Z" fill="${mix(rosa,"#8a1f56",.28)}"/>`+(sph?"":[[250,132,262,108,266,92,5],[258,140,274,118,279,104,5],[268,146,282,132,288,118,4]].map(a=>tr(...a,mix(c,"#ffffff",esc?.35:.7))).join(""));
+  const FOC="M200 226C184 218 150 226 148 252C147 276 174 292 200 292C226 292 253 276 252 252C250 226 216 218 200 226Z"; // focinho
   let h=orelha(cD,"d")+espelha(orelha(cE,"e",1));
   const cab=pat===8?"M200 96C272 96 315 140 317 196L338 204L322 219L342 236L320 243L330 262L304 266C286 291 246 303 200 303C154 303 114 291 96 266L70 262L80 243L58 236L78 219L62 204L83 196C85 140 128 96 200 96Z":"M200 96C272 96 315 140 317 196C318 216 324 228 321 246C314 282 258 303 200 303C142 303 86 282 79 246C76 228 82 216 83 196C85 140 128 96 200 96Z";
   const rk=mix(fur,esc?"#ffffff":"#3a1420",esc?.16:.42),br="#f8f3ea";let m="",foc=mix(fur,"#fffaf2",esc?.22:.62);
@@ -142,13 +143,15 @@ function svg(o,partes){
   if(pat===6)m+=`<path d="M196 90C140 88 82 128 78 184C100 186 126 178 146 162C170 144 190 122 196 90Z" fill="#ea8a35"/><path d="M232 90C290 94 326 140 324 190C300 190 278 178 262 158C246 138 234 116 232 90Z" fill="#4a3530"/>`;
   if(pat===7){const c7=mix(fur,"#2a1a12",.6);defs+=`<radialGradient id="${id}s" cx=".5" cy=".55" r=".5"><stop offset=".35" stop-color="${c7}"/><stop offset="1" stop-color="${c7}" stop-opacity="0"/></radialGradient>`;m+=`<ellipse cx="200" cy="226" rx="104" ry="86" fill="url(#${id}s)"/>`;foc=mix(c7,"#ffffff",.12)}
   if(sph)m+=L("M164 126Q200 112 236 126M172 142Q200 131 228 142M184 157Q200 150 216 157","#d08aa0",4);
-  else m+=`<path d="M200 226C184 218 150 226 148 252C147 276 174 292 200 292C226 292 253 276 252 252C250 226 216 218 200 226Z" fill="${foc}"/>`;
+  else m+=`<path d="${FOC}" fill="${foc}"/>`;
   if(pat===8&&![3,4,9,12,14].includes(acc))h+=p("M162 124C160 96 168 76 182 62C185 74 188 80 192 84C194 70 203 58 217 50C215 64 217 74 221 82C225 76 231 72 240 70C234 86 238 104 240 124Z",mix(fur,"#ffffff",.12),[190,96,34,34],{ol:.4,os:.5});
   h+=p(cab,fur,[186,192,134,116],{d:m,ol:.45,os:.55});
   // ---------- rosto (sem cílios: neutro)
   const E=(EXP[o.exp]||EXP[0])[1],to=E.o||["n","n"],ex=49,ey=205,rx=29,ry=32,cs=esc?mix(fur,"#ffffff",.4):mix(fur,"#3a1420",.55),arco=d=>L(d,esc?mix(fur,"#ffffff",.78):K,7.5);
   h+=[131,269].map(x=>`<ellipse cx="${x}" cy="248" rx="19" ry="11" fill="#ff6f91" opacity="${esc?.5:.38}"/>`).join("");
   const eyes=[SG.eye[o.eye][1],SG.eye[o.eye][2]||SG.eye[o.eye][1]];
+  // o focinho fica na frente: os olhos são cortados onde ele começa (o Sphynx não tem focinho claro)
+  if(!sph){defs+=`<clipPath id="${id}o"><path clip-rule="evenodd" d="M-60-60H460V460H-60Z${FOC}"/></clipPath>`;h+=`<g clip-path="url(#${id}o)">`}
   [-1,1].forEach((q,i)=>{const x=200+q*ex,k="e"+i,tp=to[i],by=ey-ry-13,b=E.s?[E.s[i*2],E.s[i*2+1]]:null,su=tp==="susto",ic=mix(eyes[i],"#ffffff",.1),ie=mix(eyes[i],"#1a1040",.42);
     h+=b?L(`M${x-q*15} ${by+b[0]}Q${x+q*2} ${by-5+(b[0]+b[1])/2} ${x+q*19} ${by+b[1]}`,cs,6):L(`M${x-q*12} ${by}Q${x+q*3} ${by-6} ${x+q*16} ${by+1}`,cs,4.5,' opacity=".8"');
     if(tp==="arco"){h+=arco(`M${x-23} ${ey+10}Q${x} ${ey-24} ${x+23} ${ey+10}`);return}
@@ -159,6 +162,7 @@ function svg(o,partes){
     h+=`<ellipse cx="${x}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#fff"/><g${cp}><ellipse cx="${x-q*1.5}" cy="${ey+2}" rx="${su?16:rx-4.5}" ry="${su?18:ry-3}" fill="${ic}"/>${su?"":`<path d="M${x-40} ${ey-42}H${x+40}V${ey-7}Q${x} ${ey+3} ${x-40} ${ey-7}Z" fill="${ie}" opacity=".55"/><ellipse cx="${x-q*1.5}" cy="${ey+20}" rx="16" ry="8.5" fill="${mix(ic,"#ffffff",.55)}" opacity=".9"/>`}<ellipse cx="${x-q*1.5}" cy="${ey+1}" rx="${su?7:13.5}" ry="${su?9:19}" fill="#150a1c"/></g><ellipse cx="${x}" cy="${ey}" rx="${rx}" ry="${ry}" fill="none"${ln(3.6)}/><ellipse cx="${x-(su?5:9)}" cy="${ey-(su?6:12)}" rx="${su?4:9}" ry="${su?4.5:10}" fill="#fff"/><circle cx="${x+(su?5:10)}" cy="${ey+(su?7:14)}" r="${su?2:4}" fill="#fff"/>`;
     const palp=(a,b)=>`<g${clip(k+"p",el(x,ey,rx+1.8,ry+1.8))}><path d="M${x-q*50} ${ey-60}H${x+q*50}V${b}L${x-q*50} ${a}Z" fill="${mix(pat===6?(q<0?"#ea8a35":"#4a3530"):fur,"#4a1f6e",.14)}"/><path d="M${x-q*50} ${a}L${x+q*50} ${b}" stroke="${K}" stroke-width="5"/></g><ellipse cx="${x}" cy="${ey}" rx="${rx}" ry="${ry}" fill="none"${ln(3.6)}/>`;
     if(tp==="meia")h+=palp(ey-6,ey-6);if(tp==="bravo")h+=palp(ey+4,ey-26)});
+  if(!sph)h+="</g>";
   const ny=232,b0="#8c2540",lg="#ff8fa3",kb=esc||pat===7||pat===4?"#1d0a10":K,Lb=d=>L(d,kb,4.2),W3=`M200 246V253M200 253C197 262 184 263 179 254M200 253C203 262 216 263 221 254`,G="M170 254C182 261 195 260 200 252C205 260 218 261 230 254C230 280 218 290 200 290C182 290 170 280 170 254Z";
   h+=`<path d="M189 233C192 229 208 229 211 233C212 239 205 245 200 246C195 245 188 239 189 233Z" fill="#ee7f96"${ln(2.6)}/><ellipse cx="195.5" cy="234.5" rx="4" ry="1.8" fill="#fff" opacity=".85"/>`;
   const bc=E.b||"w";
@@ -382,12 +386,12 @@ const NOVIDADES=[
   ["admin-direto","2026-12-27",1,1,null,1],
   ["tweets","2026-12-27",1,0],["tweets-enviar","2026-12-27",1,0],
   ["jogos-ordem","2026-12-28",0,0],
-  ["app","2026-12-24",1,0],["leve","2026-12-24",0,0],
+  ["app","2026-12-24",1,0],["busca-erros","2026-12-29",0,0],["leve","2026-12-24",0,0],
   ["conquistas-19","2026-12-24",1,1,"conquistas"],["redes","2026-12-24",0,0,"redes"],
   ["tv-cheia","2026-12-28",0,0],["versoes","2026-12-23",1,0],["pessoas","2026-12-23",1,0],
-  ["jogos","2026-12-22",1,0],["todos","2026-12-22",1,0],["ceu","2026-12-22",0,0],["envios","2026-12-22",0,1],["progresso","2026-12-22",0,1],["sininho","2026-12-22",0,1],
+  ["jogos","2026-12-22",1,0],["todos","2026-12-22",1,0],["ceu","2026-12-22",0,0],["ja-rejeitado","2026-12-29",0,1],["recusa-motivos","2026-12-29",0,1,null,1],["envios","2026-12-22",0,1],["progresso","2026-12-22",0,1],["sininho","2026-12-22",0,1],
   ["insta-arroba","2026-12-28",0,1],
-  ["apagar","2026-12-20",0,1],["perfis","2026-12-17",1,1],["conquistas","2026-12-12",1,1],["trocas","2026-12-02",1,1],["moedas","2026-12-02",0,1]];
+  ["apagar","2026-12-20",0,1],["perfis","2026-12-17",1,1],["envio-versoes","2026-12-29",0,1],["conquistas","2026-12-12",1,1],["trocas","2026-12-02",1,1],["moedas","2026-12-02",0,1]];
 const NOV_TOUR=["bem","linha","wiki","busca","jogos0","conta"],NOV_TOUR_CONTA=["beml","linha","wiki","jogos0","album","premios","perfil"]; // primeira visita, sem e com conta
 const NOV_CHAVE="ns_novidades",NOV_ESTADO="ns_nov_visita",NOV_VOLTA=5,NOV_MAX=6; // volta: dias fora; máximo de telas
 const NOV_ESTREIA="2026-12-24",NOV_DESDE="2026-12-22"; // tour só para conta criada da estreia em diante; novidade mais velha que isso não abre sozinha
@@ -1212,7 +1216,7 @@ function envItem(x){
     :x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
     :x.status==="ajuste"?`<button type="button" class="tp-bt" data-me-novo>${icon("send")}Enviar de novo</button>`:"";
   return `<li class="me-it me-${cls}" id="me-${escapeHtml(x.id)}" tabindex="-1">${envCapa(x)}<div class="me-tx"><span class="me-st">${icon(ic)}${rot}</span><h3>${escapeHtml(x.titulo)}</h3>
-    ${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.tipo==="tweet"?"Tweet":x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
+    ${x.versoes?`<small>Com ${x.versoes===1?"mais 1 versão":`mais ${x.versoes} versões`}</small>`:""}${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.tipo==="tweet"?"Tweet":x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
 async function abrirMeusEnvios(id){
   if(!SESSAO||!SESSAO.usuario)return avisoLogin("ver os seus envios");
   const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");

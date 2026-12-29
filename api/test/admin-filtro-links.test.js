@@ -17,11 +17,11 @@ before(async () => {
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 
 test('admin de memes: filtro por onde está o vídeo (YouTube, X, Instagram, TikTok), junto com os outros filtros', { skip }, async () => {
-  const cria = (id, o) => q("INSERT INTO memes (id, titulo, ano, categoria, tipo, youtube_id, video_url) VALUES ($1, $1, 2010, 'TV', 'video', $2, $3)", [id, o.yt || null, o.url || null]);
+  const cria = (id, o) => q("INSERT INTO memes (id, titulo, ano, categoria, tipo, youtube_id, video_url) VALUES ($1, 'zqvideo ' || $1, 2010, 'TV', 'video', $2, $3)", [id, o.yt || null, o.url || null]);
   await cria('fl-yt', { yt: 'FFFFFFFFFF1' }); await cria('fl-x', { url: 'https://x.com/a/status/1' }); await cria('fl-tw', { url: 'https://www.x.com/a/status/2' });
   await cria('fl-ig', { url: 'https://www.instagram.com/reel/abc/' }); await cria('fl-tt', { url: 'https://www.tiktok.com/@a/video/1' }); await cria('fl-apr', {}); await cria('fl-pen', {});
   await q("INSERT INTO links_sugeridos (meme_id, yt, autor, status, revisado_em) VALUES ('fl-apr', 'FFFFFFFFFF2', 'a', 'aprovado', now()), ('fl-pen', 'FFFFFFFFFF3', 'a', 'pendente', NULL)");
-  const por = async (f, mais = '') => (await GET('/api/admin/memes?limite=200&busca=fl-&link=' + f + mais, 'chefe')).json;
+  const por = async (f, mais = '') => (await GET('/api/admin/memes?limite=200&busca=zqvideo&link=' + f + mais, 'chefe')).json;
   const ids = async (f, mais) => (await por(f, mais)).itens.map((m) => m.id).sort();
   assert.deepEqual(await ids('youtube'), ['fl-apr', 'fl-yt'], 'link sugerido e aprovado também conta'); assert.deepEqual(await ids('x'), ['fl-tw', 'fl-x']);
   assert.deepEqual(await ids('instagram'), ['fl-ig']); assert.deepEqual(await ids('tiktok'), ['fl-tt']); assert.deepEqual(await ids('sem'), ['fl-pen']);
