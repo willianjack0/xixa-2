@@ -33,6 +33,8 @@
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
+<script>/* aberto pelo ícone da tela inicial (app): os mesmos gestos do site, carregados no fim da página */
+try{if(window.parent===window&&matchMedia("(pointer:coarse)").matches&&(navigator.standalone===true||matchMedia("(display-mode:standalone)").matches)){document.documentElement.classList.add("app-ns","app-casca","app-sembarra");document.querySelector('meta[name="viewport"]').content+=", viewport-fit=cover"}}catch(e){}</script>
 <div class="adm" id="adm">
   <aside class="side" id="side" aria-label="Menu do painel">
     <a class="side-marca" href="/" aria-label="Voltar ao site"><img src="/logo-word.png" class="mk-g" alt="Não Salvo" width="198" height="38"><img class="mk-p" src="/avatar-ns.png" alt="" width="42" height="42"></a>
@@ -69,5 +71,6 @@
 <script src="/titulo-dica.js?v=20261231zzzzzzemo"></script>
 <script src="/recorte-x.js?v=20261231zzzzzzemo"></script>
 <script src="/seppzone/admin.js?v=119"></script>
+<script>if(document.documentElement.classList.contains("app-casca"))["/app-atualizar.js?v=20261231zzzzzzemo","/app-toque.js?v=20261231zzzzzzemo"].forEach(function(u){var s=document.createElement("script");s.src=u;document.body.appendChild(s)})</script>
 </body>
 </html>

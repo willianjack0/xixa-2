@@ -191,3 +191,18 @@ test("carrossel: cada versão aparece inteira e o quadro acompanha o formato del
     assert.deepStrictEqual(erros, []); await ctx.close();
   }
 });
+
+test("em toda rede a versão em pé aparece inteira, sem cortar embaixo", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { largura: 390 }); await pronto(page);
+  for (const k of ["tumblr", "fotolog", "flogao", "orkut", "flickr", "weheartit", "ig", "ig15", "pinterest"]) {
+    await ver(page, "desumano", k);
+    const f = await page.evaluate(async () => {
+      const g = document.querySelector(".vs-sl:not([inert]) img");
+      g.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="900"/>'); await g.decode();
+      const q = document.querySelector(".vs-cx").getBoundingClientRect(), r = g.getBoundingClientRect();
+      return { passa: Math.round(r.bottom - q.bottom), jeito: getComputedStyle(g).objectFit };
+    });
+    assert.deepStrictEqual(f, { passa: 0, jeito: "contain" }, k);
+  }
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});

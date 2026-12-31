@@ -12,6 +12,7 @@ import { completarVideoX } from '../lib/video-x.js';
 import { completarAutor } from '../lib/autor-meme.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 import { soltarDuracao } from '../lib/memes-db.js';
+import { proximaCarta } from '../lib/cartas.js';
 
 
 async function emTransacao(pool, fn) {
@@ -316,12 +317,7 @@ export async function criar_carta(pool, args = {}, ctx = {}) {
         }
       }
 
-      const { rows: [{ prox }] } = await cli.query(
-        'SELECT COALESCE(max(numero), 0) + 1 AS prox FROM cartas WHERE colecao_id = $1',
-        [colecao_id]
-      );
-
-      const cartaId = `${colecao_id}-${prox - 1}`;
+      const { id: cartaId, numero: prox } = await proximaCarta(cli, colecao_id);
       const { rows: [x] } = await cli.query(
         `INSERT INTO cartas (id, colecao_id, numero, nome, emoji, raridade, meme_id)
          VALUES ($1,$2,$3,$4,$5,$6,$7)

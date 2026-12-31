@@ -9,7 +9,7 @@ import { configDoAmbiente, criarS3 } from '../mcp/s3.js';
 
 /**
  * Busca todos os caminhos de mídias referenciados no banco de dados.
- * Considera: midias.caminho, cartas.imagem e personalidades.foto.
+ * Considera: midias.caminho, cartas.imagem, personalidades.foto e notas_pesar.foto.
  */
 export async function buscarCaminhosReferenciados(db) {
   const { rows: midiasRows } = await db.query(
@@ -18,7 +18,7 @@ export async function buscarCaminhosReferenciados(db) {
   const { rows: cartasRows } = await db.query(
     'SELECT imagem AS caminho FROM cartas WHERE imagem IS NOT NULL'
   );
-  const { rows: fotos } = await db.query('SELECT foto AS caminho FROM personalidades WHERE foto IS NOT NULL');
+  const { rows: fotos } = await db.query('SELECT foto AS caminho FROM personalidades WHERE foto IS NOT NULL UNION SELECT foto FROM notas_pesar WHERE foto IS NOT NULL');
   const referenciados = new Set();
   for (const r of fotos) referenciados.add(String(r.caminho).trim());
   for (const r of midiasRows) if (r.caminho) referenciados.add(String(r.caminho).trim());

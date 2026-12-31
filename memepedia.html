@@ -42,6 +42,8 @@
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
 for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
+/* o resto que a página mostra também sai já, junto (quem usa pega em cedo(), no cliente-economia.js) */
+var C=window.CEDO={},pede=function(u){C[u]=fetch(u,{headers:{accept:"application/json"}}).catch(function(){return null})};pede("/api/links/aprovados");pede("/api/tweets");
 setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentElement.classList.remove("acervo-vindo")},20000);
 // os textos também: o do verbete do endereço vem sozinho (rápido) e os outros vêm atrás, para os próximos cliques abrirem na hora
 var J=function(u){return fetch(u,{headers:{accept:"application/json"}}).then(function(r){return r.ok&&(r.headers.get("content-type")||"").indexOf("json")>0?r.json():null}).catch(function(){return null})},id=decodeURIComponent(location.hash.slice(1));
@@ -313,7 +315,7 @@ function pagina(p,veio){
       <section class="wk-sec" id="s-memes"><h2>Memes ${prog?"do programa":"de "+nome}</h2>${n?`<div class="wk-rel">${ms.slice(0,6).map(cartaoMeme).join("")}</div>${n>6?`<button type="button" class="wk-btn wk-mais" data-todos>Ver todos os ${n} memes</button>`:""}`:`<p class="vz">Ainda não tem nenhum meme aqui. Mande o primeiro!</p>`}</section></div>
       <aside class="wk-box wk-pbox"><div class="wk-foto">${Pers.avatar(p)}</div>
         <h3>${nome}</h3>${emMemoria(p)}${p.tipo==="personagem"?"":Redes.linha(p.redes,p.nome)}<dl><dt>Tipo</dt><dd>${Pers.TIPO[p.tipo]}</dd><dt>Memes</dt><dd>${n}</dd>${anosM.length?`<dt>Anos</dt><dd>${de===ate?de:de+" a "+ate}</dd>`:""}${p.foto&&p.foto_credito_por?`<dt>${prog?"Imagem":"Foto"}</dt><dd>${/^https?:/.test(p.foto_credito_url||"")?`<a href="${escapeHtml(p.foto_credito_url)}" target="_blank" rel="noopener">${escapeHtml(p.foto_credito_por)}</a>`:escapeHtml(p.foto_credito_por)}</dd>`:""}</dl>
-        ${n?`<button type="button" class="wk-play" data-todos>${icon("album","in")}Ver todos os memes</button>`:""}
+        ${n?`<button type="button" class="wk-play" data-todos>${icon("categories","in")}Ver todos os memes</button>`:""}
         <a class="wk-lnk wk-env" href="index.html#send/${p.id}">${icon("send","in")}<span>Enviar meme ${prog?"do programa":"de "+nome}</span></a>
         <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link da página</span></button></aside></div>`;
   $("wkLink").onclick=()=>copiarLinkVerbete(p,"Copiar link da página");

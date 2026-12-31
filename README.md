@@ -60,7 +60,7 @@ Ao abrir um registro, o site mostra uma página no estilo da época do meme (`vi
 ### 🃏 4. Álbum de Figurinhas da Internet (Gamificação)
 Página própria (`album.html`) com três colunas: **Minhas coleções** (barra lateral com progresso, total de cartas, raridades e carteira de moedas), **Fichário** (cartas da coleção, 6 por página, com paginação e `←`/`→`) e **Detalhe da carta**. O menu da página tem *Início, Coleções, Loja, Converter repetidas e Ranking*. O estoque, as cartas e as moedas ficam no servidor, ligados à conta (`/api/album`, `/api/pacotes/*`, `/api/carteira`).
 
-**11 coleções (603 cartas):**
+**11 coleções (548 cartas):**
 
 | Coleção | Cartas |
 |---|---|
@@ -73,19 +73,19 @@ Página própria (`album.html`) com três colunas: **Minhas coleções** (barra 
 | Sites & Portais | 38 |
 | Lendas do Fotolog | 19 |
 | YouTube Raiz | 83 |
-| Redes & Trends | 96 |
+| Páginas & Trends | 41 |
 | Grupinhos e Criadores | 28 |
 
-A coleção "Memes Icônicos" saiu na migração 021: as cópias que cada pessoa tinha viraram moedas. Cada coleção tem texto "Sobre a coleção" e tabela de cartas por raridade. As cartas mostram a imagem enviada no painel (S3) quando existe, senão a capa do YouTube e, por fim, o emoji. Cartas ainda não tiradas aparecem como silhueta com `???`. Completar uma coleção dá **+100 moedas** e **+100 XP**.
+A coleção "Memes Icônicos" saiu na migração 021: as cópias que cada pessoa tinha viraram moedas. Na migração 112, Redes & Trends virou Páginas & Trends e 98 cartas saíram (20 moedas por cópia); por isso o id de uma carta (`x.id` no `data.js`) não depende da posição dela. Cada coleção tem texto "Sobre a coleção" e tabela de cartas por raridade. As cartas mostram a imagem enviada no painel (S3) quando existe, senão a capa do YouTube e, por fim, o emoji. Cartas ainda não tiradas aparecem como silhueta com `???`. Completar uma coleção dá **+100 moedas** e **+100 XP**.
 
 **6 raridades** (moedas e chances iguais aos do documento de economia):
 
 | Raridade | Cartas | Chance por carta no pacote | XP (carta nova) | Moedas (repetida) | Efeito visual |
 |---|---|---|---|---|---|
-| Comum | 116 | 44% | 2 | 5 | Moldura cinza |
+| Comum | 92 | 44% | 2 | 5 | Moldura cinza |
 | Relevante | 31 | 26% | 4 | 10 | Moldura verde |
-| Raro | 174 | 15% | 8 | 20 | Moldura azul |
-| Relíquia | 162 | 9% | 15 | 40 | Moldura roxa + brilho holográfico |
+| Raro | 149 | 15% | 8 | 20 | Moldura azul |
+| Relíquia | 156 | 9% | 15 | 40 | Moldura roxa + brilho holográfico |
 | Lendário | 86 | 5% | 30 | 80 | Moldura dourada + brilho holográfico |
 | Mítico | 34 | 1% | 60 | 150 | Moldura vermelha + brilho holográfico + pulso |
 
@@ -119,7 +119,7 @@ A entrada é **só pelo Discord** (OAuth2, em `entrar.html`; não existe cadastr
 O criador tem 4 abas (os limites são `OPCOES_GATO` em `api/auth/perfil.js`; opções novas entram sempre no fim, porque o gato salvo guarda o índice):
 1. **Pelo:** 15 cores de pelo (a **Rosa** vira um gato **Sphynx**, sem pelo, com orelhas grandes e rugas), 9 padrões (Liso, Tigrado, Pintado, Smoking, Máscara, Tartaruga, Tricolor, Siamês e Peludo; os padrões ficam desativados no Sphynx) e 8 cores de olhos (inclui heterocromia).
 2. **Acessórios (opcional):** 18 opções, entre óculos, boné, gorro, fone, bandana, coroa, cartola, laço e outros, com ícones desenhados.
-3. **Roupa (opcional):** 14 opções, de hoodie e jaqueta a camisa canarinho, terno e suéter de tricô, ou sem roupa.
+3. **Roupa (opcional):** 14 opções, de hoodie e jaqueta a camisa canarinho, terno e suéter de tricô, ou sem roupa. Mais um quadro **Uniforme de time**, que abre 28 camisas só com as cores (sem nome, escudo nem patrocínio de nenhum time).
 4. **Fundo:** 8 fundos em degradê (Azul, Roxo, Rosa, Verde, Sol, Noite, Menta e Vermelho).
 
 O cabeçalho mostra o gato, o nome e *Gato nível N* (nível = posição da patente). Conta, avatar, XP e moedas ficam no servidor.

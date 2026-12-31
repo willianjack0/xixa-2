@@ -24,6 +24,7 @@ test('avatar_gato: aceita todas as faixas válidas, inclusive os limites', () =>
   assert.deepEqual(validarAvatarGato(GATO), GATO);
   assert.deepEqual(validarAvatarGato({ fur: 0, pat: 0, eye: 0, acc: 0, clo: 0, bg: 0 }), { fur: 0, pat: 0, eye: 0, acc: 0, clo: 0, bg: 0 });
   assert.deepEqual(validarAvatarGato({ fur: 9, pat: 4, eye: 4, acc: 8, clo: 7, bg: 7 }), { fur: 9, pat: 4, eye: 4, acc: 8, clo: 7, bg: 7 });
+  assert.equal(validarAvatarGato({ ...GATO, clo: 42 }).clo, 42, 'último uniforme de time');
   // devolve cópia normalizada na ordem fixa (não o objeto do cliente)
   const entrada = { bg: 4, clo: 0, acc: 3, eye: 2, pat: 0, fur: 1 };
   const saida = validarAvatarGato(entrada);
@@ -39,7 +40,7 @@ test('avatar_gato: a expressão é opcional (gatos de antes não têm), na faixa
 
 test('avatar_gato: recusa fora da faixa, tipo errado, chave faltando ou sobrando (422, campo avatar_gato)', () => {
   const ruins = [
-    { ...GATO, fur: 15 }, { ...GATO, pat: 9 }, { ...GATO, eye: 8 }, { ...GATO, acc: 21 }, { ...GATO, clo: 15 }, { ...GATO, bg: 22 },
+    { ...GATO, fur: 15 }, { ...GATO, pat: 9 }, { ...GATO, eye: 8 }, { ...GATO, acc: 21 }, { ...GATO, clo: 43 }, { ...GATO, bg: 22 },
     { ...GATO, fur: -1 }, { ...GATO, fur: 1.5 }, { ...GATO, fur: '1' }, { ...GATO, fur: null }, { ...GATO, fur: true }, { ...GATO, fur: NaN },
     { ...GATO, fur: Infinity }, { ...GATO, fur: [1] }, { ...GATO, fur: { v: 1 } }, { ...GATO, fur: 1e9 },
     { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0 },                           // falta bg

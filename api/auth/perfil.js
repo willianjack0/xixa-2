@@ -10,8 +10,8 @@ export class ErroPerfil extends ErroNegocio {
 }
 
 // ---- lista fechada do gato: as opções do criador de gato (common.js: SG.fur/pat/eye/acc/clo/bg), tamanho de cada lista ----
-//  fur 15 (9 = Sphynx) · pat 9 · eye 8 · acc 21 · clo 15 · bg 22 (12 cores e 10 bandeiras). Opções novas entram sempre no fim (o gato salvo guarda o índice). Se o criador ganhar opções, atualize aqui (e os testes).
-export const OPCOES_GATO = Object.freeze({ fur: 15, pat: 9, eye: 8, acc: 21, clo: 15, bg: 22 });
+//  fur 15 (9 = Sphynx) · pat 9 · eye 8 · acc 21 · clo 43 (15 roupas e 28 uniformes de time) · bg 22 (12 cores e 10 bandeiras). Opções novas entram sempre no fim (o gato salvo guarda o índice). Se o criador ganhar opções, atualize aqui (e os testes).
+export const OPCOES_GATO = Object.freeze({ fur: 15, pat: 9, eye: 8, acc: 21, clo: 43, bg: 22 });
 const CHAVES_GATO = Object.keys(OPCOES_GATO);
 // expressão (GATINHO.EXP, no common.js): opcional, porque os gatos salvos antes dela não têm a chave; sem ela vale 0, "Tranquilo"
 export const EXPRESSOES_GATO = 12;

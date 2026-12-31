@@ -296,7 +296,7 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
     await abrirEditor(page);
     for (const aba of [1, 2, 4]) {
       await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
-      const t = await page.$$eval("#sgOpts .sg-o", (l, faixa) => l.slice(faixa ? 1 : 0).map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }), aba === 1 && w > 980); // no computador, "Nenhum" é uma faixa
+      const t = await page.$$eval("#sgOpts .sg-o", (l, faixa) => l.slice(faixa ? 1 : 0).filter((b) => b.textContent.trim() !== "Pelado").map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }), aba === 1 && w > 980); // no computador, "Nenhum" é uma faixa
       assert.ok(t.length > 5, "opções na aba " + aba);
       assert.strictEqual(new Set(t.map((x) => x.join("x"))).size, 1, `${w}px aba ${aba}: todos os quadros do mesmo tamanho (${[...new Set(t.map((x) => x.join("x")))].join(" ")})`);
     }
@@ -320,7 +320,7 @@ test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acess�
     const { ctx, page } = await abrir({ w, h, toque });
     await abrirEditor(page);
     const linhas = async (aba) => { await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
-      return page.$$eval("#sgOpts .sg-grade .sg-o", (l, faixa) => { const r = {}; l.slice(faixa ? 1 : 0).forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }, aba === 1 && w > 980); };
+      return page.$$eval("#sgOpts .sg-grade .sg-o", (l, faixa) => { const r = {}; l.slice(faixa ? 1 : 0).filter((b) => b.textContent.trim() !== "Pelado").forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }, aba === 1 && w > 980); };
     for (const aba of [1, 2, 4]) { const l = await linhas(aba); assert.ok(l.every((n) => n === l[0]), `${w}px aba ${aba}: linhas completas (${l.join(",")})`); }
     await page.evaluate(() => { sgTab = 1; sgRender(); });
     const nomes = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()));
@@ -353,4 +353,39 @@ test("fundo: 12 cores em linhas completas; as novas ficam junto das cores (não 
     assert.ok(await page.evaluate(() => sgO.bg === 21 && gatoValido(sgO) && catSVG(sgO) !== catSVG({ ...sgO, bg: 0 })));
     await ctx.close();
   }
+});
+
+test("uniforme de time: um quadro só na grade, abre as cores, veste na hora, volta mostrando o escolhido e salva", opts, async () => {
+  for (const [w, h, toque, porLinha] of [[1280, 900, false, 7], [390, 844, true, 4], [320, 640, true, 4]]) {
+    const { ctx, page, erros, patches } = await abrir({ w, h, toque });
+    await abrirEditor(page);
+    await page.evaluate(() => { sgTab = 2; sgRender(); });
+    assert.strictEqual(await page.$$eval("#sgOpts .sg-o", (l) => l.length), 16, "15 roupas e o quadro do uniforme");
+    await page.click("#sgOpts .sg-uni");
+    const r = await page.$$eval("#sgOpts .sg-unis .sg-o", (l) => { const t = {}; l.forEach((b) => { const q = b.getBoundingClientRect(); t[Math.round(q.top)] = (t[Math.round(q.top)] || 0) + 1; }); return { n: l.length, linhas: Object.values(t), menor: Math.min(...l.map((b) => b.getBoundingClientRect().width)), nomes: l.map((b) => b.getAttribute("aria-label")), desenhos: new Set(l.map((b) => b.innerHTML.replace(/g\d+_/g, ""))).size, texto: l.map((b) => b.textContent.trim()).join("") }; });
+    assert.strictEqual(r.n, 28); assert.strictEqual(r.desenhos, 28, "nenhum repetido"); assert.strictEqual(new Set(r.nomes).size, 28);
+    assert.ok(r.linhas.every((n) => n === porLinha), `${w}px: linhas completas (${r.linhas})`); assert.ok(r.menor >= 44, "toque de 44px: " + r.menor);
+    assert.strictEqual(r.texto, "", "sem nome escrito nas camisas");
+    assert.ok(!/flamengo|palmeiras|corinthians|santos|vasco|gr[eê]mio|cruzeiro|bahia|botafogo|fluminense|s[aã]o paulo/i.test(r.nomes.join()), "sem nome de time");
+    const topo = await page.evaluate(() => { const v = document.querySelector(".sg-volta button").getBoundingClientRect(), pv = document.querySelector(".sg-pv").getBoundingClientRect(); return [v.top, innerWidth < 981 ? pv.bottom : 0, v.bottom, innerHeight]; });
+    assert.ok(topo[0] >= topo[1] - 1 && topo[2] <= topo[3], `${w}px: abre no começo da lista ${topo}`);
+    const antes = await page.$eval("#sgBig", (e) => e.innerHTML);
+    await page.locator("#sgOpts .sg-unis .sg-o").nth(4).click();
+    assert.ok(await page.evaluate(() => sgO.clo === 19 && gatoValido(sgO))); assert.notStrictEqual(await page.$eval("#sgBig", (e) => e.innerHTML), antes);
+    assert.ok(await page.evaluate(() => { const m = document.getElementById("sgm"), o = document.getElementById("sgOpts"); return m.scrollWidth <= m.clientWidth && o.scrollWidth <= o.clientWidth + 1; }), "sem rolar para o lado");
+    await page.click(".sg-volta button");
+    assert.ok(await page.$eval("#sgOpts .sg-uni", (b) => b.classList.contains("on") && b.getAttribute("aria-pressed") === "true" && /c8102e/.test(b.innerHTML) && document.activeElement === b));
+    await page.click("#sgGo"); await page.waitForFunction(() => !document.getElementById("sgm").classList.contains("open"));
+    assert.strictEqual(patches[0].avatar_gato.clo, 19);
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  }
+});
+
+test("uniforme de time: no sorteio conta como uma roupa só; as roupas antigas seguem com o mesmo número", opts, async () => {
+  const { ctx, page } = await abrir({ w: 1280, h: 900 });
+  await abrirEditor(page);
+  const r = await page.evaluate(() => { let n = 0; for (let i = 0; i < 4000; i++) { const c = sgRoupaSorteada(); if (!(c >= 0 && c < SG.clo.length)) return "fora " + c; if (c >= UNI0) n++; } return [n / 4000, UNI0, SG.clo[7][0], SG.clo[14][0], SG.clo.length - UNI0 === UNIFORMES.length, SG.clo.length === GATO_FAIXA.clo]; });
+  assert.ok(r[0] > .03 && r[0] < .1, String(r)); assert.deepStrictEqual(r.slice(1), [15, "Pelado", "Jaqueta de couro", true, true]);
+  await ctx.close();
 });

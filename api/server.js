@@ -67,6 +67,7 @@ const { server } = criarApp({
   autenticar: criarAutenticador({ stub, cookieSecure }), // sessão do login Discord; o stub só existe em dev/teste (allowlist)
   acessos: criarColetor({ pool }), // contagem por IP e conta (7 dias), para cruzar com o Cloudflare
   segurancaChave: segredo('SEGURANCA_KEY'), // opcional: sem ela a consulta por IP fica desligada
+  guardarProntas: process.env.GUARDAR_PRONTAS !== '0', // lista de memes e links já montados na memória (lib/prontas.js)
   auth: { discord, cookieSecure, origemSite, bot }
 });
 agendarLimpezaEventosIp(pool); // apaga eventos_meme_ip antigos: já no boot e a cada 6h

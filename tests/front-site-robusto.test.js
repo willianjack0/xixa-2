@@ -62,6 +62,39 @@ test("erros do site: erro de script vai para /api/erros (sem repetir), erro de i
   await ctx.close();
 });
 
+test("erros do site: promessa rejeitada dentro de extensão do navegador não é registrada", opts, async () => {
+  const { ctx, page, st } = await abrir("/sobre.html");
+  await page.waitForFunction(() => typeof NS_ERRO === "function");
+  await page.evaluate(() => {
+    const e = new TypeError("Cannot read properties of undefined (reading 'M_ID')");
+    e.stack = e.message + "\n    at b (chrome-extension://abc/executors/200.js:1:761)";
+    Promise.reject(e);
+    Promise.reject(new Error("erro nosso"));
+  });
+  await page.waitForTimeout(600);
+  assert.deepStrictEqual(st.erros.map((x) => x.mensagem), ["Promise: erro nosso"]);
+  await ctx.close();
+});
+
+test("som recusado pelo aparelho (Safari: Failed to start the audio device) não vira erro do site", opts, async () => {
+  const { ctx, page, st } = await abrir("/index.html");
+  await page.waitForFunction(() => typeof NS_ERRO === "function" && typeof actx === "function");
+  const tentou = await page.evaluate(async () => {
+    let n = 0;
+    AudioContext.prototype.resume = () => { n++; return Promise.reject(new DOMException("Failed to start the audio device", "InvalidStateError")); };
+    Object.defineProperty(AudioContext.prototype, "state", { get: () => "suspended" });
+    actx();
+    await new Promise((ok, falha) => { const s = document.createElement("script"); s.src = "/sons-pacote.js"; s.onload = ok; s.onerror = falha; document.head.append(s); });
+    const antes = n; SOM.cai();
+    if (n === antes) throw new Error("sons-pacote.js não tentou ligar o som");
+    return n;
+  });
+  await page.waitForTimeout(600);
+  assert.ok(tentou >= 2, "os dois scripts tentaram ligar o som");
+  assert.deepStrictEqual(st.erros.map((x) => x.mensagem), []);
+  await ctx.close();
+});
+
 test("miniatura WebP: sem o build (não existe memes/p/) a imagem volta sozinha para a original", opts, async () => {
   const { ctx, page } = await abrir("/sobre.html");
   await page.waitForFunction(() => typeof miniImg === "function");

@@ -35,6 +35,8 @@
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
 for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
+/* o resto que a página mostra também sai já, junto (quem usa pega em cedo(), no cliente-economia.js) */
+var C=window.CEDO={},pede=function(u){C[u]=fetch(u,{headers:{accept:"application/json"}}).catch(function(){return null})};pede("/api/links/aprovados");pede("/api/tweets");
 setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentElement.classList.remove("acervo-vindo")},20000)})()</script>
 <script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>

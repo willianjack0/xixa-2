@@ -86,26 +86,32 @@ const SQL_TROCA = `
   SELECT t.id, t.status, t.criado_em, t.expira_em, t.decidido_em, t.proponente_id, t.destinatario_id, t.aceito_por,
          p.apelido AS proponente, d.apelido AS destinatario, a.apelido AS aceito_por_apelido,
          co.id AS o_id, co.nome AS o_nome, co.emoji AS o_emoji, co.raridade AS o_raridade, co.colecao_id AS o_colecao_id, co.meme_id AS o_meme_id,
-         cp.id AS p_id, cp.nome AS p_nome, cp.emoji AS p_emoji, cp.raridade AS p_raridade, cp.colecao_id AS p_colecao_id, cp.meme_id AS p_meme_id
+         cp.id AS p_id, cp.nome AS p_nome, cp.emoji AS p_emoji, cp.raridade AS p_raridade, cp.colecao_id AS p_colecao_id, cp.meme_id AS p_meme_id,
+         t.apagadas
     FROM trocas t
     JOIN usuarios p ON p.id = t.proponente_id
     LEFT JOIN usuarios d ON d.id = t.destinatario_id
     LEFT JOIN usuarios a ON a.id = t.aceito_por
-    JOIN cartas co ON co.id = t.carta_oferecida
+    LEFT JOIN cartas co ON co.id = t.carta_oferecida
     LEFT JOIN cartas cp ON cp.id = t.carta_pedida`; // sem carta_pedida = "qualquer uma que eu não tenha" (da mesma raridade)
 
+// carta que saiu do álbum: a troca antiga continua no histórico com o que ficou guardado em trocas.apagadas
+const cartaDaTroca = (r, p, lado) => (r[p + '_id'] != null
+  ? { id: r[p + '_id'], nome: r[p + '_nome'], emoji: r[p + '_emoji'], raridade: r[p + '_raridade'], colecao_id: r[p + '_colecao_id'], meme_id: r[p + '_meme_id'] }
+  : r.apagadas && r.apagadas[lado] ? { ...r.apagadas[lado], meme_id: null, apagada: true } : null);
+
 function formatar(r, viewerId, moedasPorRaridade) {
-  const eu = Number(viewerId);
+  const eu = Number(viewerId), oferecida = cartaDaTroca(r, 'o', 'oferecida'), pedida = cartaDaTroca(r, 'p', 'pedida');
   return {
     id: Number(r.id), status: r.status, criado_em: r.criado_em, expira_em: r.expira_em, decidido_em: r.decidido_em,
     minha: Number(r.proponente_id) === eu,
     para_mim: r.destinatario_id != null && Number(r.destinatario_id) === eu,
     mural: r.destinatario_id == null,
     proponente: r.proponente, destinatario: r.destinatario, aceito_por: r.aceito_por_apelido,
-    oferecida: { id: r.o_id, nome: r.o_nome, emoji: r.o_emoji, raridade: r.o_raridade, colecao_id: r.o_colecao_id, meme_id: r.o_meme_id },
-    qualquer: r.p_id == null,
-    pedida: r.p_id == null ? null : { id: r.p_id, nome: r.p_nome, emoji: r.p_emoji, raridade: r.p_raridade, colecao_id: r.p_colecao_id, meme_id: r.p_meme_id },
-    moedas_por_lado: moedasPorRaridade[r.o_raridade] || 0
+    oferecida,
+    qualquer: pedida == null,
+    pedida,
+    moedas_por_lado: moedasPorRaridade[oferecida && oferecida.raridade] || 0
   };
 }
 

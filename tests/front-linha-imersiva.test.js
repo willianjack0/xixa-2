@@ -190,7 +190,7 @@ test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal r
   await page.waitForFunction(() => /Tempo do vídeo: 1:40/.test(document.querySelector(".ii-icq").textContent));
   assert.doesNotMatch(await page.textContent("#stage"), /Tempo estimado|56k/);
   await page.evaluate(() => ir("2002"));
-  await page.waitForFunction(() => /tempo total: \d+:\d\d/.test(document.querySelector(".ii-pf").textContent));
+  await page.waitForFunction(() => /tempo total: \d+:\d\d(?![\d+])/.test(document.querySelector(".ii-pf").textContent));
   const n = await page.$$eval(".ii-wamp", (l) => l.length);
   const tot = await page.$eval(".ii-pf .ii-tot", (e) => e.textContent);
   const s = n * 100; assert.strictEqual(tot, `tempo total: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, "soma dos vídeos do ano");

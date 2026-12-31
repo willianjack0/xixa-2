@@ -1133,6 +1133,50 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 @media(max-width:760px){.ft-inferno::before{animation:none}.ft-inferno .fogo{-webkit-mask:none;mask:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo-celular.webp)}.ala .ft-inferno.perto .fogo::after{-webkit-mask-image:url(/tema/fogo-celular.webp);mask-image:url(/tema/fogo-celular.webp)}.ft-inferno.fora :is(.fogo,.brasa),html.leve .ft-inferno .brasa{display:none}}
 @media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo-hd-parado.webp)}.ala .ft-inferno.perto .fogo::after{-webkit-mask-image:url(/tema/fogo-hd-parado.webp);mask-image:url(/tema/fogo-hd-parado.webp)}}
 
+/* ---- o site como app (html.app-casca: só quem abriu pelo ícone da tela inicial; gate.js, common.js e app-toque.js) ---- */
+html.app-casca{--abh:calc(58px + env(safe-area-inset-bottom,0px));--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);scroll-padding-bottom:var(--abh)}
+html.app-casca body{padding:0 var(--sr) var(--abh) var(--sl);touch-action:pan-y pinch-zoom}html.app-casca.sem-menu body{padding-top:calc(57px + var(--st))}
+/* a barra (o ::before guarda o lugar dela até o common.js desenhar; o ::after cobre o que sobrar embaixo) */
+.ab,html.app-espera body::after{position:fixed;z-index:40;left:0;right:0;bottom:0;height:var(--abh);box-sizing:border-box;background:var(--panel);border-top:1px solid var(--line2);box-shadow:0 -5px 18px #0b2f4514;view-transition-name:ns-barra}
+html.app-espera body::after{content:""}
+.ab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px max(4px,var(--sr)) env(safe-area-inset-bottom,0px) max(4px,var(--sl))}
+.ab::after{content:"";position:absolute;left:0;right:0;top:100%;height:60px;background:var(--panel)}
+.ab>:is(a,button){display:grid;grid-template-rows:33px auto;justify-items:center;align-content:start;gap:3px;min-width:0;padding:0;border:0;background:none;color:var(--mut);font:600 11.5px/1.15 Inter,sans-serif;text-decoration:none;cursor:pointer}
+.ab i{display:grid;place-items:center;width:54px;height:33px;border-radius:99px}.ab .ico{width:25px;height:25px}
+.ab .on{color:var(--brand-ink);font-weight:800}.ab .on i{background:var(--brand-soft)}
+.ab .en{color:var(--brand-ink)}.ab .en i{width:46px;border-radius:12px;background:var(--brand-fill);color:var(--on-brand)}.ab .en .ico{width:22px;height:22px}
+.ab .gt{display:block;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--line2)}.ab .gt svg{display:block;width:28px;height:28px}.ab .on .gt{box-shadow:0 0 0 2px var(--brand)}
+.ab :focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:12px}
+html.app-tecla .ab{visibility:hidden}
+@media(orientation:landscape) and (max-height:500px){html.app-casca{--abh:calc(42px + env(safe-area-inset-bottom,0px))}.ab{padding-top:4px}.ab>:is(a,button){grid-template-rows:33px;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:4px}.ab i{width:auto;min-width:30px}.ab .on i{background:none}}
+@media print{.ab{display:none}}
+/* o que fica preso embaixo da tela sobe para não ficar atrás da barra */
+html.app-casca :is(.ns-topo,.pfab){bottom:calc(var(--abh) + 14px)}html.app-casca :is(.ecooff,.bn-ok,.tr-desfaz,.rt-toast){bottom:calc(var(--abh) + 12px)}html.app-casca .ytpop{bottom:calc(var(--abh) + 8px)}
+/* borda do iPhone: o topo e as janelas não entram atrás do relógio nem do recorte da câmera */
+html.app-casca .hd{margin-inline:calc(var(--sl)*-1) calc(var(--sr)*-1);padding-top:calc(6px + var(--st));padding-inline:calc(12px + var(--sl)) calc(12px + var(--sr))}
+html.app-casca :is(.vw,#sgm,#fbm,.nsp-ov,.cg-ov,.modal,.cq-ov,.env-pop){border:0 solid transparent;border-width:var(--st) var(--sr) 0 var(--sl)}html.app-casca .cq-avisos{top:calc(12px + var(--st))}
+@media(max-width:700px){html.app-casca .nt-p{top:calc(64px + var(--st));max-height:calc(100dvh - 80px - var(--st) - var(--abh))}}
+/* janela que fecha arrastando para baixo: sem o elástico da rolagem, que puxaria junto */
+html.app-casca :is(.vw,#sgm,#fbm,.nsp-ov,.nsp-bd,.tp-bd,.cg-ov,.modal,dialog){overscroll-behavior-y:none}
+/* menu: gaveta que entra pela direita e acompanha o dedo */
+.mn-fundo{display:none}
+@media(max-width:1199px){
+  html.app-casca .hd:is(.puxa,:has(.menu-toggle[aria-expanded="true"])){z-index:62}
+  html.app-casca .mn-fundo{display:block;position:fixed;z-index:90;inset:0;background:#061523;opacity:0;visibility:hidden;touch-action:none;transition:opacity .26s ease-out,visibility 0s .36s}
+  html.app-casca .header-menu{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;position:fixed;z-index:91;inset:0 0 0 auto;width:calc(min(320px,82vw) + var(--sr));max-height:none;height:100%;box-sizing:border-box;padding:calc(14px + var(--st)) calc(10px + var(--sr)) calc(12px + env(safe-area-inset-bottom,0px)) 10px;border:0;border-radius:22px 0 0 22px;box-shadow:-12px 0 40px #0003;overscroll-behavior:contain;transform:translateX(104%);visibility:hidden;transition:transform .28s cubic-bezier(.22,.8,.24,1),visibility 0s .28s;will-change:transform}
+  html.app-casca .menu-toggle[aria-expanded="true"] ~ .header-menu{display:flex;transform:none;visibility:visible;transition-delay:0s}
+  html.app-casca .menu-toggle[aria-expanded="true"] ~ .mn-fundo{opacity:.55;visibility:visible;transition-delay:0s}
+  html.app-casca .hd.puxa :is(.header-menu,.mn-fundo){visibility:visible;transition:none}
+  html.app-casca .hd .sub{flex:none}html.app-casca .sub>:is(button,a){min-height:50px;font-size:15.5px;gap:14px;border-radius:13px;padding-inline:14px}
+  html.app-casca .header-menu .account-tools{margin-top:auto}html.app-casca .acct-wrap{display:contents}html.app-casca .acct-menu{position:static;order:9;flex:1 1 100%;margin-top:8px;min-width:0;box-shadow:0 0 0 1px var(--line)}
+}
+@media(prefers-reduced-motion:reduce){html.app-casca :is(.header-menu,.mn-fundo){transition-duration:0s!important;transition-delay:0s!important}}
+/* toque de app: sem o destaque cinza, sem selecionar o texto dos botões sem querer, e o botão afunda na hora. Textos, comentários e campos continuam copiáveis */
+html.app-casca{-webkit-tap-highlight-color:transparent}
+html.app-casca :is(button,summary,label,[role=button],[role=tab],[role=menuitem],.btn,.hd,.ab,.sub a){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.app-casca :is(input,textarea,select,[contenteditable=true]){-webkit-user-select:text;user-select:text}
+html.app-casca :is(button,.btn,[role=button],.sub a,.acct-menu a,.ab>*):not(:disabled,.vs-cx *,.vp *,.jg-s *,.mesa *,.card,.hj-dot,.ec-mold,.rx *):active{scale:.96}
+html.app-casca :is(button.card,.lt-it,.row.lt,.tw-card,.rkh-i,.sd-i):active{scale:.985}
 /* voltar ao topo */
 .ns-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand);box-shadow:0 6px 18px #0005;cursor:pointer}
 .ns-topo[hidden]{display:none}.ns-topo svg{width:24px;height:24px}
@@ -1213,3 +1257,11 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .cartas-vindo :is(#cards,#det)::before{content:"Carregando as figurinhas…"!important}.cartas-vindo #det::before{content:""!important}
 .wk-esq{display:grid;gap:9px;padding:6px 0 10px}.wk-esq i{height:13px;border-radius:7px;background:#77a9c6;opacity:.3;animation:acPulsa 1.2s ease-in-out infinite alternate}.wk-esq i:nth-of-type(2){width:92%}.wk-esq i:nth-of-type(3){width:58%}@media(prefers-reduced-motion:reduce){.wk-esq i{animation:none}}
 .ac-falhou{max-width:1200px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:14px auto;padding:12px 14px;border-radius:14px;background:var(--sunk);font-size:14px;text-align:center}
+/* roupa: "Pelado" vira uma faixa no fim (as linhas fecham com o quadro "Uniforme de time"); o quadro abre as cores do uniforme no lugar da grade */
+.sg-roupas .sg-o[onclick*="'clo',7)"]{grid-column:1/-1;order:1}.sg-roupas .sg-o.sq[onclick*="'clo',7)"]{height:48px;padding:6px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}.sg-roupas .sg-o.sq[onclick*="'clo',7)"] .sg-ic{width:26px;height:26px;margin:0;padding:0;background:none}
+.sg-uni{position:relative}.sg-qt{position:absolute;right:7px;top:7px;min-width:24px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:var(--brand-fill);color:var(--on-brand);font:800 12px/1 Inter,sans-serif}
+.sg-volta{display:flex;align-items:center;gap:12px;margin-top:10px}.sg-volta h5{margin:0}.sg-volta button{min-height:44px;padding:0 14px 0 11px;border-radius:12px;background:var(--sunk);color:var(--txt);font-weight:800;font-size:13px}.sg-volta button span{font-size:19px;margin-right:4px}
+.sg-dica{margin:6px 0 10px;font-size:13px;color:var(--mut)}
+.sg-row.sg-unis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sg-unis .sg-o.sq{min-width:0;padding:5px;aspect-ratio:1;border-radius:14px}
+.sg-unis .sg-o .sg-ic{display:block;width:100%;height:100%;margin:0;padding:3px;border-radius:10px;background:linear-gradient(#a9ddf6,#e3f4fc);filter:none!important}
+@media(min-width:981px){.sg-row.sg-unis{grid-template-columns:repeat(7,minmax(0,1fr))}}

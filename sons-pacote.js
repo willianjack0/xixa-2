@@ -8,7 +8,8 @@
     try{
       if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C();M=A.createGain();M.gain.value=.55;
         const c=A.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=4;M.connect(c);c.connect(A.destination)}
-      if(A.state==="suspended")A.resume();return A;
+      // o celular pode recusar o som (Safari: "Failed to start the audio device"): a animação segue muda, sem erro
+      if(A.state==="suspended"){const p=A.resume();if(p&&p.catch)p.catch(()=>{})}return A;
     }catch(e){return null}
   }
   const nota=n=>440*Math.pow(2,(n-69)/12);

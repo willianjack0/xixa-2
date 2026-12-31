@@ -20,6 +20,7 @@ import { lerIds, gravarDoMeme, doMeme, esquecerPersonalidades } from '../lib/per
 import { premiarMemeDireto, premiarLinkDireto } from '../economia/equipe.js';
 import { COLUNAS_MEME, CATEGORIAS_EXTRAS, inserirMeme, gravarCategorias } from '../lib/memes-db.js';
 import { soltarDuracao } from '../lib/memes-db.js';
+import { proximaCarta } from '../lib/cartas.js';
 
 async function emTransacao(pool, fn) {
   const cli = await pool.connect();
@@ -227,7 +228,7 @@ export default function registrar(r) {
     return send(res, 200, { itens: rows });
   });
 
-  // cria a próxima carta da coleção: { colecao_id, nome, raridade, emoji?, meme_id? } (numero = último + 1; id = "<colecao>-<numero-1>")
+  // cria a próxima carta da coleção: { colecao_id, nome, raridade, emoji?, meme_id? } (numero = último + 1; id: lib/cartas.js)
   r.post('/api/admin/cartas', async (ctx) => {
     const { req, res, pool } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
@@ -240,10 +241,10 @@ export default function registrar(r) {
       const nova = await emTransacao(pool, async (cli) => {
         const { rows: [c] } = await cli.query('SELECT id FROM colecoes WHERE id = $1 FOR UPDATE', [colecao]);
         if (!c) return null;
-        const { rows: [{ prox }] } = await cli.query('SELECT COALESCE(max(numero), 0) + 1 AS prox FROM cartas WHERE colecao_id = $1', [colecao]);
+        const { id: cartaId, numero: prox } = await proximaCarta(cli, colecao);
         const { rows: [x] } = await cli.query(
           'INSERT INTO cartas (id, colecao_id, numero, nome, emoji, raridade, meme_id, imagem) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, colecao_id, numero, nome, emoji, raridade, meme_id, imagem',
-          [`${colecao}-${prox - 1}`, colecao, prox, d.nome, d.emoji ?? null, d.raridade, d.meme_id ?? null, d.imagem ?? null]);
+          [cartaId, colecao, prox, d.nome, d.emoji ?? null, d.raridade, d.meme_id ?? null, d.imagem ?? null]);
         return x;
       });
       if (!nova) return send(res, 404, { erro: 'coleção não encontrada' });

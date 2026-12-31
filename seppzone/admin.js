@@ -177,7 +177,7 @@ function ligarSlug(el) {
   });
 }
 /** Formulário em diálogo. campos: [{n,r,t:'texto|area|num|data|sel|lista|midias',ops,max,dica,req,nulo,ro}] */
-function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
+function formulario({ titulo, intro, campos, valores, ok, salvar, extra, cancelar, espiar, aoAbrir }) {
   valores = valores || {};
   return new Promise((resolve) => {
     let feito = false;
@@ -210,20 +210,24 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "encaixe") { const ed = campoEncaixe(v0, id, desc, () => refs[c.de], () => refs.tipo, valores.nome); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "versoes") { const ed = campoVersoes(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "fotoNota") { const ed = campoFotoNota(v0, id, desc, c); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
+      else if (c.t === "memesNota") { const ed = campoMemesNota(v0 || [], id, desc, c); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "escolha") { const ed = campoEscolha(v0, id, desc, c.ops); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "confirma") { const x = h("input", { type: "checkbox", checked: !!v0, "aria-describedby": desc }); entrada = h("label", { class: "nt-ck", id }, x, h("span", null, c.r)); ler = () => x.checked; }
       else if (c.t === "redes") { const ed = campoRedes(v0 || [], id, desc, () => refs[c.de]); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
       if (c.slug && entrada.tagName === "INPUT") ligarSlug(entrada);
-      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes"].includes(c.t)) entrada.setAttribute("aria-required", "true");
+      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes", "fotoNota", "memesNota", "escolha", "confirma"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
       const info = c.info ? c.info(id) : null;
-      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
+      const bloco = c.t === "confirma" ? h("div", { class: "campo" }, entrada, dicaEl, erro) : c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes", "fotoNota", "memesNota", "escolha"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
       if (c.so) ligarDepois.push(() => { const t = refs.tipo.entrada, ver = () => { bloco.hidden = t.value !== c.so; }; t.addEventListener("change", ver); ver(); });
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
     corpo.append(geral);
-    ligarDepois.forEach((f) => f());
+    ligarDepois.forEach((f) => f()); if (aoAbrir) aoAbrir(refs);
     const salvarBtn = h("button", { class: "b pri", type: "submit" }, ok || "Salvar");
     const dlg = h("dialog", { "aria-labelledby": idT },
       h("form", { class: "dlg", novalidate: true, on: { submit: async (e) => {
@@ -247,7 +251,8 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       } } },
         h("header", null, h("h2", { id: idT }, titulo)), corpo,
         h("footer", null, extra ? h("button", { class: "b fora", type: "button", on: { click: () => { feito = true; resolve({ extra: true }); dlg.close(); } } }, extra) : null,
-          h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, "Cancelar"), salvarBtn)));
+          espiar ? h("button", { class: "b fora", type: "button", on: { click: () => { const v = {}; for (const c of campos) if (refs[c.n]) v[c.n] = refs[c.n].ler(); espiar.f(v); } } }, espiar.r) : null,
+          h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, cancelar || "Cancelar"), salvarBtn)));
     dlg.addEventListener("close", () => { if (!feito) resolve(null); corpo.dispatchEvent(new Event("fim")); });
     abrirDialogo(dlg);
     const primeiro = $("input:not([disabled]):not([type=file]),textarea,select", corpo); if (primeiro) primeiro.focus();
@@ -344,28 +349,29 @@ function campoFoto(v0, id, desc) {
 }
 
 /** Encaixe da foto na moldura da página: arrastar, zoom, setas. A imagem guardada não é cortada. ler() = { x, y, z } ou null (automático). */
-function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
+// arco = { m: proporção, aoVer(w, h) }: a moldura da nota de pesar, que fica sempre cheia (sem sobra em volta da foto)
+function campoEncaixe(v0, id, desc, refFoto, refTipo, nome, arco) {
   let a = v0 || null, tam = null, pega = null, prog = false;
   const nova = () => h("img", { alt: "", draggable: "false" }), img = nova(), mini = nova(), fundo = nova(), fundoMini = nova(); // fundo: a mesma imagem borrada atrás do logo, como no site
   fundo.className = fundoMini.className = "ps-bl";
   const mold = h("div", { class: "ec-mold", tabindex: "0", role: "group", "aria-label": "Foto na moldura. Setas movem, mais e menos mudam o tamanho." }, img, fundo), moldMini = h("span", { class: "ec-mini" }, mini, fundoMini);
   const zoom = h("input", { type: "range", min: "0", max: "100", step: "0.5", "aria-label": "Tamanho da foto" }), nota = h("p", { class: "mini", role: "status" });
   // parte da moldura que a imagem ocupa quando cabe inteira
-  const parte = () => { const m = prog ? 16 / 9 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
-  const cheio = () => { const p = parte(); return Math.max(1 / p.w, 1 / p.h); }, menor = 0.5, maior = () => Math.min(40, cheio() * 5);
+  const parte = () => { const m = arco ? arco.m : prog ? 16 / 9 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
+  const cheio = () => { const p = parte(); return Math.max(1 / p.w, 1 / p.h); }, menor = () => (arco ? cheio() : 0.5), maior = () => Math.min(40, cheio() * 5);
   const agora = () => a || { x: 0, y: 0, z: prog && !(tam && Pers.largo(tam.w, tam.h)) ? 1 : cheio() };
   const arr = (n) => Math.round(n * 100) / 100, preso = (n, l) => Math.max(-l, Math.min(l, n));
   function pinta() {
     const v = agora(), css = Pers.encaixe(v); for (const i of [img, mini]) i.style.cssText = css;
-    zoom.value = String(100 * Math.log(v.z / menor) / Math.log(maior() / menor)); zoom.setAttribute("aria-valuetext", Math.round(100 * v.z / cheio()) + "%");
+    zoom.value = String(100 * Math.log(v.z / menor()) / Math.log(maior() / menor())); zoom.setAttribute("aria-valuetext", Math.round(100 * v.z / cheio()) + "%");
     nota.textContent = a ? "Encaixe escolhido por você. Falta salvar se você mexeu agora." : "Encaixe automático.";
   }
   function poe(x, y, z) {
-    if (!tam) return; z = Math.max(menor, Math.min(maior(), z)); const p = parte();
-    a = { x: arr(preso(x, 50 * (p.w * z + 1) - 10)), y: arr(preso(y, 50 * (p.h * z + 1) - 10)), z: Math.round(z * 1000) / 1000 }; pinta(); // sempre sobra um pedaço da foto à vista
+    if (!tam) return; z = Math.max(menor(), Math.min(maior(), z)); const p = parte(), sobra = (t) => (arco ? Math.max(0, 50 * (t * z - 1)) : 50 * (t * z + 1) - 10);
+    a = { x: arr(preso(x, sobra(p.w))), y: arr(preso(y, sobra(p.h))), z: Math.round(z * 1000) / 1000 }; pinta(); // sempre sobra um pedaço da foto à vista
   }
-  const tamanho = (z) => { const v = agora(), n = Math.max(menor, Math.min(maior(), z)), k = n / v.z; poe(v.x * k, v.y * k, n); };
-  zoom.addEventListener("input", () => tamanho(menor * Math.pow(maior() / menor, zoom.value / 100)));
+  const tamanho = (z) => { const v = agora(), n = Math.max(menor(), Math.min(maior(), z)), k = n / v.z; poe(v.x * k, v.y * k, n); };
+  zoom.addEventListener("input", () => tamanho(menor() * Math.pow(maior() / menor(), zoom.value / 100)));
   mold.addEventListener("wheel", (e) => { e.preventDefault(); tamanho(agora().z * (e.deltaY < 0 ? 1.06 : 1 / 1.06)); }, { passive: false });
   mold.addEventListener("pointerdown", (e) => { if (e.button) return; pega = { x: e.clientX, y: e.clientY, v: agora() }; mold.setPointerCapture(e.pointerId); mold.classList.add("pega"); });
   mold.addEventListener("pointermove", (e) => { if (pega) poe(pega.v.x + 100 * (e.clientX - pega.x) / mold.clientWidth, pega.v.y + 100 * (e.clientY - pega.y) / mold.clientHeight, pega.v.z); });
@@ -375,17 +381,51 @@ function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
     if (m) { e.preventDefault(); poe(v.x + m[0], v.y + m[1], v.z); } else if (e.key === "+" || e.key === "=") { e.preventDefault(); tamanho(v.z * 1.06); } else if (e.key === "-") { e.preventDefault(); tamanho(v.z / 1.06); }
   });
   const bt = (t, f) => h("button", { class: "b peq", type: "button", on: { click: f } }, t);
-  const el = h("div", { class: "ec", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, h("div", { class: "ec-ver" }, mold, h("div", { class: "ec-lado" }, moldMini, h("span", { class: "mini" }, "Nas listas"))),
+  const el = h("div", { class: "ec", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, h("div", { class: "ec-ver" }, mold, arco ? null : h("div", { class: "ec-lado" }, moldMini, h("span", { class: "mini" }, "Nas listas"))),
     h("div", { class: "ec-z" }, h("span", { "aria-hidden": "true" }, "−"), zoom, h("span", { "aria-hidden": "true" }, "+")),
-    h("div", { class: "acts" }, bt("Mostrar inteira", () => poe(0, 0, 1)), bt("Preencher a moldura", () => poe(0, 0, cheio())), bt("Voltar ao automático", () => { a = null; pinta(); })), nota);
+    h("div", { class: "acts" }, arco ? null : [bt("Mostrar inteira", () => poe(0, 0, 1)), bt("Preencher a moldura", () => poe(0, 0, cheio()))], bt("Voltar ao automático", () => { a = null; pinta(); })), nota);
   const ligar = () => {
-    const foto = refFoto(), tipo = refTipo().entrada;
+    const foto = refFoto(), tipo = arco ? h("input") : refTipo().entrada; if (arco) mold.classList.add("arco");
     const forma = () => { prog = tipo.value === "programa"; for (const m of [mold, moldMini]) { m.classList.toggle("prog", prog); m.style.background = prog || !nome ? "" : Pers.cor(nome); } pinta(); }; // o mesmo fundo do site
     const abrir = () => { const c = foto.ler(); el.closest(".campo").hidden = !c; tam = null; if (c) img.src = mini.src = fundo.src = fundoMini.src = "/" + c; };
-    img.addEventListener("load", () => { tam = { w: img.naturalWidth || 1, h: img.naturalHeight || 1 }; pinta(); });
+    img.addEventListener("load", () => { tam = { w: img.naturalWidth || 1, h: img.naturalHeight || 1 }; pinta(); if (arco) arco.aoVer(tam.w, tam.h); });
     foto.entrada.addEventListener("trocou", () => { a = null; abrir(); }); tipo.addEventListener("change", () => { const era = prog; if (era !== (tipo.value === "programa")) a = null; forma(); }); abrir(); forma();
   };
   return { el, ligar, ler: () => a };
+}
+
+// ---------- nota de pesar: os campos dela no formulário ----------
+let NOTA_PRONTA = null;
+/** Carrega a tela da nota (a mesma do site) para a prévia e o texto padrão. null = não deu. */
+function carregarNotaPesar() {
+  const v = (/[?&]v=([^&]+)/.exec(($('script[src*="seppzone/admin.js"]') || {}).src || "") || [])[1] || "1";
+  return NOTA_PRONTA || (NOTA_PRONTA = new Promise((ok, erro) => {
+    document.head.append(h("link", { rel: "stylesheet", href: "/nota-pesar.css?v=" + v }));
+    const s = h("script", { src: "/nota-pesar.js?v=" + v }); s.onload = () => ok(window.NotaPesar); s.onerror = erro; document.head.append(s);
+  }).catch(() => { NOTA_PRONTA = null; return null; }));
+}
+/** Uma opção entre poucas, lado a lado, sem nenhuma marcada de saída. ler() = valor ou null. */
+function campoEscolha(v0, id, desc, ops) {
+  const el = h("div", { class: "nt-seg", id, role: "radiogroup", "aria-labelledby": id + "-l", "aria-describedby": desc, tabindex: "-1" }, ops.map(([v, r]) => h("label", null, h("input", { type: "radio", name: id, value: v, checked: v === v0 }), h("span", null, r))));
+  return { el, ler: () => { const m = $("input:checked", el); return m ? m.value : null; } };
+}
+/** Foto da nota: a do cadastro ou outra, no encaixe em arco. ler() = { foto: caminho ou null (a do cadastro), ajuste }. */
+function campoFotoNota(v0, id, desc, c) {
+  const v = v0 || {}, foto = campoFoto(v.foto || c.cadastro, id + "f", desc), pouca = h("p", { class: "nt-pouca", role: "status", hidden: true });
+  const ec = campoEncaixe(v.ajuste || null, id + "a", desc, () => ({ ler: foto.ler, entrada: foto.el }), null, "", { m: 226 / 316, aoVer: (w, a) => { pouca.hidden = w >= 430 && a >= 600; pouca.textContent = "Foto pequena (" + w + " x " + a + "): pode ficar borrada. Prefira uma foto só da pessoa, com pelo menos 600 px de altura."; } });
+  foto.el.addEventListener("trocou", () => { pouca.hidden = true; });
+  const caixa = h("div", { class: "campo" }, ec.el), el = h("div", { class: "nt-foto", id, role: "group", "aria-labelledby": id + "-l", tabindex: "-1" }, caixa, pouca, h("details", null, h("summary", null, "Usar outra foto"), foto.el));
+  return { el, ligar: ec.ligar, ler: () => { const f = foto.ler(); return { foto: f && f !== c.cadastro ? f : null, ajuste: f ? ec.ler() : null }; } };
+}
+/** Até 4 memes da página da pessoa, na ordem em que foram marcados. ler() = [ids]. */
+function campoMemesNota(v0, id, desc, c) {
+  const MAX = 4; let ids = v0.filter((i) => c.lista.some((m) => m.id === i)); const conta = h("p", { class: "mini", role: "status" });
+  const cx = c.lista.map((m) => { const x = h("input", { type: "checkbox", checked: ids.includes(m.id), on: { change: () => { ids = x.checked ? [...ids, m.id] : ids.filter((i) => i !== m.id); pinta(); } } });
+    const capa = m.imagem ? "/" + String(m.imagem).replace(/^\/+/, "") : m.youtube_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(m.youtube_id) + "/mqdefault.jpg" : null;
+    return { x, id: m.id, el: h("label", { class: "nt-m" }, x, capa ? h("img", { src: capa, alt: "", loading: "lazy" }) : h("i", { "aria-hidden": "true" }), h("span", null, h("b", null, m.titulo), h("small", null, String(m.ano)))) }; });
+  const pinta = () => { conta.textContent = c.lista.length ? ids.length + " de " + Math.min(MAX, c.lista.length) + " escolhidos" : "Esta pessoa ainda não tem memes na página."; for (const k of cx) k.x.disabled = !k.x.checked && ids.length >= MAX; };
+  pinta();
+  return { el: h("div", { class: "nt-ms", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc, tabindex: "-1" }, conta, h("div", { class: "nt-ml" }, cx.map((k) => k.el))), ler: () => ids.slice() };
 }
 
 /** Versões (remixes) de um meme de imagem: várias imagens de uma vez, nome, quem fez e ordem. A original fica no campo da imagem. ler() = mídias. */
@@ -663,7 +703,7 @@ function listaPaginada(box, { buscar, desenhar, vazio: txtVazio, resumo }) {
 // autoria("memes:nyan-cat") devolve a linha; os pedidos da tela saem juntos (GET /api/admin/historico?alvos=…). Clicar mostra o histórico.
 const ACAO_ROT = { "meme.criar": "Criou o meme", "meme.editar": "Editou o meme", "tweet.criar": "Colocou o tweet", "tweet.editar": "Editou o tweet", "tweet.apagar": "Apagou o tweet", "link.direto": "Trocou o link", "carta.criar": "Criou a carta", "carta.editar": "Editou a carta", "carta.arte_aprovar": "Aprovou uma arte", "carta.arte_rejeitar": "Recusou uma arte",
   "colecao.editar": "Editou a coleção", "era.editar": "Editou a era", "memepedia.direto": "Escreveu na Memepédia", "memepedia.moderar": "Moderou um texto da Memepédia", "memepedia.restaurar": "Restaurou um texto da Memepédia",
-  "personalidade.criar": "Criou a página", "personalidade.editar": "Editou a página", "personalidade.memes": "Mudou os memes da página", "personalidade.moderar": "Moderou um texto", "personalidade.texto": "Escreveu um texto",
+  "personalidade.criar": "Criou a página", "personalidade.editar": "Editou a página", "personalidade.memes": "Mudou os memes da página", "personalidade.moderar": "Moderou um texto", "personalidade.texto": "Escreveu um texto", "personalidade.nota": "Mexeu na nota de pesar",
   "sobre.editar": "Editou o Sobre", "sobre.restaurar": "Restaurou uma versão", "texto.editar": "Editou o texto", "texto.restaurar": "Restaurou uma versão", "usuario.papel": "Mudou o papel", "usuario.banir": "Baniu", "usuario.desbanir": "Desbaniu", "usuario.moderacao_bloquear": "Pausou a moderação", "usuario.moderacao_liberar": "Devolveu a moderação" };
 let autoriaFila = [], autoriaT = 0;
 function autoria(alvo, nome) {
@@ -2132,8 +2172,8 @@ function abaPersonalidades(p) {
     const l = Pers.filtrar(itens.filter((x) => !tipo.value || x.tipo === tipo.value), busca.value);
     trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
       l.length ? h("ul", { class: "lista ps-grade" }, l.map((x) => h("li", { class: "item ps-item" }, retrato(x),
-        h("div", { class: "ps-dados" }, h("h3", null, x.nome), h("p", { class: "mini" }, (TIPOS_PERS.find(([v]) => v === x.tipo) || ["", x.tipo])[1] + " · " + x.memes + (x.memes === 1 ? " meme" : " memes") + (x.foto ? "" : " · sem foto")), autoria("personalidades:" + x.id, x.nome),
-          h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => verbete(x) } }, "Editar verbete"), h("button", { class: "b", type: "button", on: { click: () => editar(x) } }, "Cadastro"), h("button", { class: "b", type: "button", on: { click: () => memes(x) } }, "Memes"),
+        h("div", { class: "ps-dados" }, h("h3", null, x.nome), h("p", { class: "mini" }, (TIPOS_PERS.find(([v]) => v === x.tipo) || ["", x.tipo])[1] + " · " + x.memes + (x.memes === 1 ? " meme" : " memes") + (x.foto ? "" : " · sem foto") + (x.nota ? " · nota de pesar no ar" : "")), autoria("personalidades:" + x.id, x.nome),
+          h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => verbete(x) } }, "Editar verbete"), h("button", { class: "b", type: "button", on: { click: () => editar(x) } }, "Cadastro"), h("button", { class: "b", type: "button", on: { click: () => memes(x) } }, "Memes"), x.nota || x.recente ? h("button", { class: "b", type: "button", on: { click: () => nota(x) } }, "Nota de pesar") : null,
             h("a", { class: "b", href: "/memepedia.html#" + encodeURIComponent(x.id), target: "_blank", rel: "noopener" }, "Ver página"), h("button", { class: "b bad", type: "button", on: { click: () => excluir(x) } }, "Excluir")))))) : vazio("Ninguém com esse filtro."));
   }
   async function editar(x) {
@@ -2144,7 +2184,7 @@ function abaPersonalidades(p) {
       { n: "foto_ajuste", r: "Encaixe na moldura", t: "encaixe", de: "foto", dica: "Arraste a foto para posicionar e use a barra para aumentar ou diminuir. É assim que ela aparece na página." },
       { n: "foto_credito_por", r: "Fonte da imagem: quem (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "foto_credito_url", r: "Fonte da imagem: link (opcional)", t: "texto", nulo: true, max: 500, meia: true },
       { n: "redes", r: "Redes sociais oficiais (opcional)", t: "redes", de: "tipo", dica: "Aparecem embaixo da foto, nesta ordem. Só perfil oficial da pessoa ou do programa." },
-      { n: "faleceu_em", r: "Data do falecimento (opcional)", t: "data", so: "pessoa", dica: "Só para quem já morreu: a página mostra “Em memória” com a data embaixo do nome." },
+      { n: "faleceu_em", r: "Data do falecimento (opcional)", t: "data", so: "pessoa", dica: "Só para quem já morreu: a página mostra “Em memória” com a data embaixo do nome. Se faz até 30 dias, ao salvar abre a nota de pesar." },
       { n: "descricao", r: "Resumo (opcional)", t: "area", nulo: true, max: 600, rows: 3, dica: "Aparece na página enquanto ninguém escreve a primeira seção." },
       { n: "termos", r: "Nomes que entram sozinhos", t: "lista", dica: "Separados por vírgula. Todo meme com um deles no título entra na página. Vazio: usa o nome." },
       { n: "excluir", r: "Nomes parecidos que não são (opcional)", t: "lista", dica: "Separados por vírgula. Ex.: para Silvio Santos, “silvio santos do ceará”." }],
@@ -2156,6 +2196,38 @@ function abaPersonalidades(p) {
     } });
     if (!r) return;
     aviso(x ? "Salvo." : "Adicionado. A página já está na Memepédia.", "ok"); carregar();
+    const p = r.data.personalidade; if (p && p.recente && p.faleceu_em !== (orig.faleceu_em ?? null)) nota(p); // morte recente: já oferece a homenagem
+  }
+  // a nota de pesar: homenagem em tela cheia que aparece uma vez para cada visitante (nota-pesar.js)
+  async function nota(x) {
+    const url = "/api/admin/personalidades/" + encodeURIComponent(x.id) + "/nota", [l, N] = await Promise.all([api("GET", url), carregarNotaPesar()]);
+    if (!l.ok || !N) return aviso(l.ok ? "Não deu para abrir a nota agora. Tente de novo." : msgErro(l), "erro");
+    const d = l.data, n = d.nota && d.nota.no_ar ? d.nota : null, dataCurta = (t) => new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const montar = (v) => { const { foto, ...o } = v; return { tratamento: o.tratamento, foto: foto.foto, foto_ajuste: foto.ajuste, causa: o.causa, info: o.info, mensagem: o.mensagem, memes: o.memes, dias: Number(o.dias), noticia: o.noticia, confirmado: o.confirmado }; };
+    const r = await formulario({ titulo: "Nota de pesar: " + x.nome, ok: n ? "Salvar nota" : "Publicar nota", cancelar: n ? "Cancelar" : "Agora não", extra: n ? "Tirar do ar" : null,
+      intro: n ? "No ar até " + dataCurta(n.termina_em) + ". O que você corrigir aqui muda na hora e não aparece de novo para quem já viu." : "Aparece em tela cheia, uma vez, para todo mundo que entrar no site. Confira a notícia antes de publicar.",
+      valores: n ? { ...n, dias: String(n.dias), foto: { foto: n.foto, ajuste: n.foto_ajuste }, confirmado: true } : { dias: "7" },
+      campos: [
+        { n: "tratamento", r: "Como tratar (obrigatório)", t: "escolha", ops: [["ela", "Ela"], ["ele", "Ele"], ["nome", "Sem pronome"]], dica: "Muda o texto todo: “da” ou “do” " + x.nome + ", “dela” ou “dele”." },
+        { n: "foto", r: "Foto da nota", t: "fotoNota", cadastro: d.foto, dica: "Vale só para a nota: a foto da página continua a mesma. Arraste para posicionar e use a barra para aproximar." },
+        { n: "memes", r: "Memes que aparecem na nota", t: "memesNota", lista: d.memes, dica: "Escolha até 4, de preferência os que lembram a pessoa com carinho. Sem nenhum, essa parte some." },
+        { n: "causa", r: "Causa da morte (opcional)", t: "texto", nulo: true, max: 160, dica: "Deixe em branco se a família não divulgou ou se for um assunto delicado." },
+        { n: "info", r: "Outra informação (opcional)", t: "area", nulo: true, max: 600, rows: 2, dica: "Ex.: horário da despedida, homenagem, pedido da família." },
+        { n: "mensagem", r: "Mensagem (opcional)", t: "area", nulo: true, max: 800, rows: 4, dica: "Em branco, vai a mensagem padrão que está em cinza." },
+        { n: "dias", r: "Fica no ar por", t: "sel", ops: [["3", "3 dias"], ["7", "7 dias"], ["15", "15 dias"], ["30", "30 dias"]] },
+        { n: "noticia", r: "Link da notícia (opcional)", t: "texto", nulo: true, max: 500, dica: "Só a equipe vê." },
+        { n: "confirmado", r: "Confirmei a morte em uma fonte confiável", t: "confirma" }],
+      espiar: { r: "Ver como vai ficar", f: (v) => { const c = montar(v), por = new Map(d.memes.map((m) => [m.id, m]));
+        if (!c.tratamento) return aviso("Escolha antes como tratar: ela, ele ou sem pronome.", "erro");
+        N.abrir({ ...c, id: 0, personalidade_id: x.id, nome: x.nome, faleceu_em: d.faleceu_em, foto: c.foto || d.foto, memes: c.memes.map((i) => por.get(i)), total: d.memes.length }, { previa: true }); } },
+      aoAbrir: (refs) => { const m = refs.mensagem.entrada, pinta = () => { m.placeholder = N.padrao(x.nome, refs.tratamento.ler() || "nome"); }; refs.tratamento.entrada.addEventListener("change", pinta); pinta(); },
+      salvar: (v) => api("POST", url, montar(v)) });
+    if (!r) return;
+    if (r.extra) {
+      if (!(await confirmar({ titulo: "Tirar a nota do ar?", ok: "Tirar do ar", perigo: true, texto: "A homenagem para " + x.nome + " para de aparecer na hora. A data do falecimento continua no cadastro." }))) return nota(x);
+      const f = await api("DELETE", url); if (!f.ok) return aviso(msgErro(f), "erro"); aviso("A nota saiu do ar.", "ok");
+    } else aviso(n ? "Nota atualizada." : "Nota publicada. Fica no ar até " + dataCurta(r.data.nota.termina_em) + ".", "ok");
+    carregar();
   }
   // o verbete da Memepédia, com as quatro seções de uma vez (as mesmas perguntas da página); salvar já publica
   async function verbete(x) {
@@ -3002,4 +3074,5 @@ temaB.addEventListener("click", () => { const n = document.documentElement.datas
 pintaTema();
 ligarShell();
 boot();
+window.NS_CONFIRMAR = confirmar; // app-toque.js: "Sair sem salvar?" quando o voltar do aparelho fecharia um formulário já mexido
 })();

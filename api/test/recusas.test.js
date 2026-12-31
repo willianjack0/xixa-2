@@ -89,5 +89,6 @@ test('tweet: pelo link, pelo print ou pelo mesmo @, texto e data, reconhece o qu
   assert.deepEqual(await conf({ url: 'https://x.com/fulana/status/999888777', usuario: 'fulana', texto: base.texto, data: '2013-01-01' }), { na_fila: true });
   await q("INSERT INTO tweets (modo, usuario, nome, texto, data, status, post_id, url) VALUES ('link','sicrano','Sicrano','um tweet que já está no museu','2011-01-01','publicado','555666777','https://x.com/sicrano/status/555666777')");
   assert.deepEqual(await conf({ url: 'https://x.com/sicrano/status/111', usuario: 'sicrano', texto: 'Um tweet que ja esta no museu', data: '2011-01-01' }), {}, 'outro link é outro tweet, mesmo com o texto igual');
+  r = await POST('/api/admin/tweets', { modo: 'print', print: b, usuario: 'sicrano', nome: 'Sicrano', texto: 'Um tweet que ja esta no museu', data: '2011-01-01' }, 'r_adm'); assert.equal(r.status, 409, 'nem o admin publica repetido'); assert.equal(typeof r.json.tweet, 'number');
   assert.equal(typeof (await conf({ usuario: 'sicrano', texto: 'Um tweet que ja esta no museu', data: '2011-01-01' })).ja, 'number');
 });

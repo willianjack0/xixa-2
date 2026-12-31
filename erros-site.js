@@ -5,10 +5,12 @@
   "use strict";
   if(!/^https?:$/.test(location.protocol))return;
   const vistos=new Set();let n=0;
+  // a pilha começa num script de extensão do navegador (chrome-extension://, moz-extension://, safari-web-extension://)?
+  const deExtensao=p=>/-extension:\/\/$/i.test((/[a-z][a-z-]*:\/\//i.exec(String(p||""))||[""])[0]);
   function enviar(d){
     const msg=String(d.mensagem||"").slice(0,300);
     // "Script error." = erro de script de outro domínio (extensão, anúncio): não diz nada útil
-    if(!msg||/^Script error\.?$/i.test(msg)||n>=5)return;
+    if(!msg||/^Script error\.?$/i.test(msg)||deExtensao(d.pilha)||n>=5)return;
     const k=msg+"|"+(d.arquivo||"")+"|"+(d.linha||"");if(vistos.has(k))return;vistos.add(k);n++;
     const corpo=JSON.stringify({mensagem:msg,arquivo:d.arquivo||"",linha:d.linha||null,coluna:d.coluna||null,pilha:String(d.pilha||"").slice(0,3000),pagina:location.pathname});
     try{if(navigator.sendBeacon&&navigator.sendBeacon("/api/erros",new Blob([corpo],{type:"application/json"})))return}catch(e){}

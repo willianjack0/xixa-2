@@ -17,13 +17,21 @@
   function limparConvidado() { try { localStorage.removeItem('ns_convidado'); } catch (e) { /* sem storage */ } }
 
   function irParaEntrar() {
-    if (convidado() || redirecionando) return;
+    if (convidado() || redirecionando || window.NS_INDO_ENTRAR) return;
     redirecionando = true;
     var vai = location.pathname + location.search + location.hash;
     location.replace('/entrar.html?voltar=' + encodeURIComponent(vai));
   }
 
   function erro(status, texto) { return { status: status, erro: texto || 'erro inesperado' }; }
+
+  // o que a página já pediu no <head> (CEDO) serve uma vez; depois, ou se falhou, pede de novo
+  window.cedo = function (u, o) {
+    var p = window.CEDO && window.CEDO[u];
+    if (!p) return fetch(u, o);
+    delete window.CEDO[u];
+    return p.then(function (r) { return r && r.ok ? r : fetch(u, o); });
+  };
 
   async function bruto(metodo, caminho, corpo, comCsrf) {
     var headers = { Accept: 'application/json' };
@@ -32,7 +40,11 @@
     if (comCsrf && csrf) headers['X-CSRF'] = csrf;
     var r;
     try {
-      r = await fetch(caminho, {
+      // a conta: o gate.js acabou de perguntar, no começo da página; a resposta dele serve para a primeira vez
+      var eu0 = metodo === 'GET' && caminho === '/api/eu' && window.EU_CEDO;
+      if (eu0) { window.EU_CEDO = null; r = await eu0; }
+      else if (metodo === 'GET' && window.CEDO && window.CEDO[caminho]) r = await window.cedo(caminho, { headers: headers, credentials: 'same-origin' });
+      if (!r) r = await fetch(caminho, {
         method: metodo, credentials: 'same-origin', cache: 'no-store', headers: headers,
         body: corpo === undefined ? undefined : arquivo ? corpo : JSON.stringify(corpo)
       });

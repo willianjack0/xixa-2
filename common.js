@@ -5,7 +5,9 @@ const SG={
  pat:["Liso","Tigrado","Pintado","Smoking","Máscara","Tartaruga","Tricolor","Siamês","Peludo"],
  eye:[["Âmbar","#e6a21a"],["Verde","#5bbf3a"],["Azul","#2f8cff"],["Esmeralda","#19c29a"],["Roxo","#9a5cff"],["Mel","#c98a2a"],["Cinza","#9aa7b3"],["Heterocromia (azul e âmbar)","#2f8cff","#e6a21a"]],
  acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"],["Chupeta"],["Óculos de coração"],["Flor na orelha"]],
- clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"],["Jaqueta de couro","#5a3a2a"]],
+ clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"],["Jaqueta de couro","#5a3a2a"],
+  // uniformes de time (UNIFORMES, logo abaixo): ficam juntos num quadro só do editor
+  ["Uniforme branco","#fbfbf8"],["Uniforme verde","#0f7a43"],["Uniforme branco com faixas vermelha e preta no peito","#fbfbf8"],["Uniforme preto com listras finas brancas","#17171b"],["Uniforme com faixas vermelhas e pretas","#c8102e"],["Uniforme com listras grená, verdes e brancas","#7b1230"],["Uniforme preto com faixa branca na diagonal","#17171b"],["Uniforme com listras largas pretas e brancas","#ffffff"],["Uniforme com listras azuis, pretas e brancas","#39a9e0"],["Uniforme vermelho","#d6101f"],["Uniforme azul","#1b3fae"],["Uniforme com listras pretas e brancas","#ffffff"],["Uniforme com listras azuis, vermelhas e brancas","#ffffff"],["Uniforme com listras vermelhas e pretas","#c8102e"],["Uniforme com faixas azuis, brancas e vermelhas","#1b4db3"],["Uniforme branco com duas faixas verdes","#fbfbf8"],["Uniforme com faixas pretas, brancas e vermelhas","#17171b"],["Uniforme com listras vermelhas e brancas","#ffffff"],["Uniforme com listras azul-claras e brancas","#ffffff"],["Uniforme branco com faixa preta na diagonal","#fbfbf8"],["Uniforme de onça-pintada","#f7b81f"],["Uniforme amarelo com faixa verde, branca e vermelha","#ffd21f"],["Uniforme com faixas amarelas, pretas e brancas","#ffd21f"],["Uniforme azul com azulejos","#1d4fc4"],["Uniforme grená","#6b1028"],["Uniforme azul-marinho","#13214d"],["Uniforme amarelo com laterais verdes","#ffd21f"],["Uniforme com listras verdes e brancas","#ffffff"]],
  bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]],
   // bandeiras do orgulho, uma por letra da sigla LGBTQIAPN+ (e o "+" com a Progress Pride): listras de cima para baixo
   ["Bandeira lésbica",["#ff9a56","#a30262"],{l:["#d52d00","#ff9a56","#ffffff","#d362a4","#a30262"]}],
@@ -37,6 +39,50 @@ function corSelo(cor){const c=/^#[0-9a-f]{6}$/i.test(cor||"")?cor:"#9aa3b2";
   const L=um(false),D=um(true); // as duas versões vão como variáveis: trocar o tema não precisa redesenhar a lista
   return `--sl-tx:${L.tx};--sl-bg:${L.bg};--sl-bd:${L.bd};--sd-tx:${D.tx};--sd-bg:${D.bg};--sd-bd:${D.bd}`}
 const lumHex=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*p[0]+.7152*p[1]+.0722*p[2]};
+// uniformes de time (sem nome, escudo nem patrocínio de ninguém: só as cores). Cada um é uma roupa de SG.clo a partir do UNI0, na mesma ordem: [cor da gola, desenho por cima da cor da camisa].
+// Uniforme novo entra no fim daqui e de SG.clo. O desenho é feito no corpo do gato (y de 280 a 430); no quadro do editor ele é esticado para a camisa inteira.
+const UNI0=15,UNIFORMES=(()=>{
+  const n=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join(""),dg=(c,d)=>`<path d="${d}" fill="${c}"/>`;
+  const vs=(cs,w,x0)=>n(Math.ceil(300/w),i=>dg(cs[i%cs.length],`M${x0+i*w} 280h${w+.5}v150h-${w+.5}z`)); // listras em pé, da esquerda para a direita
+  const ve=(c,w,g)=>n(Math.ceil(150/(w+g)),i=>{const x=200-w/2+i*(w+g);return dg(c,`M${x} 280h${w}v150h-${w}z`+(i?`M${400-x-w} 280h${w}v150h-${w}z`:""))}); // listras em pé, espelhadas a partir do meio
+  const hs=l=>l.map(([y,h,c])=>dg(c,`M40 ${y}h320v${h}h-320z`)).join(""); // faixas retas no peito
+  const hr=(cs,h)=>n(Math.ceil(140/h),i=>dg(cs[i%cs.length],`M40 ${292+i*h}Q200 ${280+i*h} 360 ${292+i*h}v${h+1}Q200 ${281+(i+1)*h} 40 ${293+(i+1)*h}z`)); // faixas deitadas no corpo todo
+  const ox=i=>62+i%9*35+(Math.floor(i/9)%2?17:0)+i*7%5,oy=i=>300+Math.floor(i/9)*28;
+  const ONCA=`<g stroke="#1d1712" stroke-width="5.5" fill="none" stroke-linecap="round">${n(45,i=>`<path transform="translate(${ox(i)} ${oy(i)}) rotate(${i*77%360})" d="M-9-5C-6-12 4-12 8-6M9 0C10 7 4 11-2 10M-9 8C-13 4-13 0-11-2"/>`)}<path stroke="#a86a12" stroke-width="7" d="${n(45,i=>`M${ox(i)} ${oy(i)}h0`)}"/></g>`;
+  const AZUL=`<path fill="none" stroke="#7fb2ff" stroke-width="2.6" opacity=".85" d="${n(28,i=>`M${60+i%7*42} ${300+Math.floor(i/7)*36}m-20-17h40v34h-40zm20 3q12 14 0 28q-12-14 0-28m-17 14q17-9 34 0q-17 9-34 0`)}"/>`;
+  return[
+    ["#1a1a1e",""],
+    ["#ffffff",""],
+    ["#d7202c",hs([[362,17,"#d7202c"],[379,8,"#fbfbf8"],[387,17,"#17171b"]])],
+    ["#ffffff",ve("#fbfbf8",7,23)],
+    ["#17171b",hr(["#c8102e","#17171b"],25)],
+    ["#ffffff",vs(["#7b1230","#7b1230","#7b1230","#fff","#0d6b3e","#0d6b3e","#0d6b3e","#fff"],8.5,38)],
+    ["#ffffff",dg("#fff","M96 270L330 440H266L46 280z")],
+    ["#17171b",ve("#17171b",25,25)],
+    ["#17171b",vs(["#39a9e0","#39a9e0","#39a9e0","#fff","#17171b","#17171b","#17171b","#fff"],9.5,38)],
+    ["#ffffff",""],
+    ["#ffffff",""],
+    ["#17171b",ve("#17171b",17,17)],
+    ["#1552b5",vs(["#1552b5","#1552b5","#fff","#d6202f","#d6202f","#fff"],11,34)],
+    ["#17171b",ve("#17171b",21,21)],
+    ["#ffffff",hr(["#1b4db3","#fff","#d6202f","#fff"],17)],
+    ["#0b6b3a",hs([[364,14,"#0b6b3a"],[388,14,"#0b6b3a"]])],
+    ["#ffffff",hr(["#17171b","#fff","#d6202f"],20)],
+    ["#d6101f",ve("#d6101f",20,20)],
+    ["#ffffff",ve("#4cb3e8",20,20)],
+    ["#17171b",dg("#17171b","M304 270L70 440H134L354 280z")],
+    ["#17171b",ONCA],
+    ["#0b7a3c",hs([[356,14,"#0b7a3c"],[370,8,"#fff"],[378,14,"#d6202f"]])],
+    ["#17171b",hr(["#ffd21f","#17171b","#fff"],16)],
+    ["#d6202f",AZUL],
+    ["#ffffff",""],
+    ["#ffffff",""],
+    ["#0b7a3c",dg("#0b7a3c","M40 270H112L94 430H40zM288 270H360V430H306z")],
+    ["#0b7a3c",vs(["#0b7a3c","#fff"],19,52)],
+  ].map(([gola,d])=>({gola,d,solto:d===ONCA||d===AZUL}));
+})();
+// a camisa do quadro "Uniforme de time" enquanto ninguém escolheu a cor: todas as cores, para não ser de time nenhum
+const UNI_NEUTRO={gola:"#2b2c3b",d:["#e5383b","#ffd21f","#1f9d4b","#2f6bff","#17171b","#ffffff"].map((c,i)=>`<path d="M${i?84+i*39:40} 270h${i?39.5:83.5}v170h-${i?39.5:83.5}z" fill="${c}"/>`).join("")};
 // Gatinho "fofinho" (nov/2026): só o desenho mudou. As opções salvas (fur, pat, eye, acc, clo, bg) continuam as mesmas,
 // então quem já montou o gato vê o mesmo gato, com o traço novo.
 // fundo-bandeira do gatinho (viewBox 200x200). A interssexo tem o anel no meio: com o gato na frente, vira uma auréola.
@@ -102,6 +148,10 @@ function svg(o,partes){
       zip=L("M200 150V338",K,9)+L("M200 150V338","#d9d4c4",3.4,' stroke-dasharray="4 5" stroke-linecap="butt"'),gl=(c,d=GL)=>L(d,K,24)+L(d,c,14),
       ab=(c,e="")=>[1,-1].map(q=>{const m=x=>200+q*x;return p(`M${m(52)} 62L${m(70)} 78L${m(64)} 126L${m(38)} 146L${m(0)} 150Z`,c,[m(40)-6,96,40,40],{w:5,lz:0})+(e?L(`M${m(60)} 84L${m(56)} 120L${m(36)} 135`,e,3,' stroke-dasharray="7 6"'):"")}).join(""),
       bot=c=>[186,226,266,306].map(y=>bt(208,y,c,5)).join(""),fx=L("M200 150V338",K,4.5);
+    if(clo>=UNI0){const u=UNIFORMES[clo-UNI0]||UNI_NEUTRO,c=(SG.clo[clo]||["","#ffffff"])[1],
+      // listras e faixas esticam para a camisa inteira; onça e azulejo se repetem, para não deformar
+      d=u.solto?[-142,0,142].map(y=>`<g transform="translate(-40 ${y-220}) scale(1.2)">${u.d}</g>`).join(""):`<g transform="translate(-30 -549) scale(1.15 2.1)">${u.d}</g>`;
+      s=tras(mix(u.gola,"#1a0a2c",.2))+p(CT,c,l,{lz:0,d})+cost+gl(u.gola);return{defs,s}}
     s=[()=>tras("#2b2c3b")+p(LG,"#3a3c50",l,{lz:"#5a5d78",sb:"#232432"})+cost+pun("#2b2c3b")+barra("#2b2c3b")+p("M146 236H254L276 306H124Z","#33354a",[190,266,70,34],{w:5,lz:0})+p("M136 84C128 40 164 28 200 28C236 28 272 40 264 84C256 122 226 136 200 138C174 136 144 122 136 84Z","#3a3c50",[186,74,66,46],{lz:"#5a5d78",sb:"#232432"})+`<path d="M160 78C166 58 234 58 240 78C234 104 218 116 200 116C182 116 166 104 160 78Z" fill="#12131c"/>`+[182,218].map(x=>L(`M${x} 134v54`,K,11)+L(`M${x} 134v54`,"#efeae0",5.5)).join(""),
       ()=>tras("#d9d6e2")+p(CT,"#f6f6f4",l,{lz:0,sb:"#cfcadb"})+cost+L("M140 76C156 118 244 118 260 76","#b9b3c6",3),
       ()=>tras("#4279bd")+p(LV,"#4a83c8",l)+cost+pun("#5a93d8")+barra("#5a93d8")+fx+L("M212 156V310","#f3c26b",3,' stroke-dasharray="7 6"')+[1,-1].map(q=>{const x=200+q*62;return`<path d="M${x-20} 180h40v22l-20 9-20-9z" fill="#5a93d8"${ln(5)}/>`+bt(x,196,"#f3c26b",4)}).join("")+ab("#5a93d8","#f3c26b"),
@@ -118,7 +168,9 @@ function svg(o,partes){
       ()=>p(LG,"#7a4ea8",l,{c:[146,254].map(x=>[132,162,192,222,252,282].map(y=>L(`M${x-13} ${y}l13 14 13-14`,"#a57fd0",6)).join("")).join("")+[150,186,222,258,294].map(y=>L(`M186 ${y}q14 18 28 0M186 ${y+18}q14-18 28 0`,"#a57fd0",6)).join("")})+cost+pun("#5a3585")+barra("#5a3585")+p("M140 82C134 44 160 38 200 38C240 38 266 44 260 82C254 114 228 122 200 122C172 122 146 114 140 82Z","#8a5cba",[186,76,60,38],{c:[152,170,188,206,224,242].map(x=>L(`M${x} 36V124`,"#5a3585",3.4)).join("")}),
       ()=>tras("#4a2f22")+`<path d="M160 90H240V332H160Z" fill="#ece6da"${ln()}/>`+[1,-1].map(q=>{const m=x=>200+q*x;return p(`M${m(52)} 66L${m(98)} 82C${m(132)} 104 ${m(152)} 204 ${m(160)} 312L${m(106)} 320L${m(90)} 196V338L${m(14)} 344L${m(30)} 160Z`,"#6b4632",[m(80)-10,190,80,140],{sb:"#452a1e",lz:0})+p(`M${m(50)} 62L${m(84)} 84L${m(88)} 134L${m(60)} 140L${m(70)} 160L${m(28)} 226L${m(30)} 150Z`,"#80563f",[m(56)-6,120,36,60],{w:5,lz:0,sb:"#50301f"})+bt(m(62),112,"#d9d2c4",4.5)+T(m(90),200,m(86),260,m(90),324,2.4)+L(`M${m(38)} 268L${m(74)} 258`,"#d9d2c4",4.4,' stroke-dasharray="4 5" stroke-linecap="butt"')}).join("")][clo];
     s=s?s():L("M200 60A130 130 0 1 1 199 60M110 282L290 98","#e5383b",30);return{defs,s}}
-  s+=R[clo]();
+  if(clo<UNI0)s+=R[clo]();
+  else{const u=UNIFORMES[clo-UNI0]||UNI_NEUTRO,c=(SG.clo[clo]||["","#ffffff"])[1];
+    s+=pele+p(GO,c,lc,{lz:0,d:u.d,c:`<path d="M66 420C66 350 104 316 148 304L140 330C112 344 92 372 88 420z" fill="#fff" opacity=".16"/>`})+manga(lum(c)<.12?"#5b5b68":K)+gola(RED,u.gola,10)}
   s+=`<path${clip("om",OM)} d="M108 290H292C288 332 250 345 212 345C172 345 124 332 108 290Z" fill="#1a0a2c" opacity=".24"/>`;
   // acessórios de pescoço
   if(partes==="acc")s="";
@@ -211,6 +263,7 @@ return{svg,EXP,acessorio:i=>parte(i,{},"acc",ACC_BOX[i]),roupa:i=>parte(i,{},"cl
 function catSVG(o,partes){return GATINHO.svg(o,partes)}
 
 const rnd=n=>Math.floor(Math.random()*n);
+let sgUni=false; // na aba Roupa: false = as roupas, true = as cores do uniforme de time
 let sgO={fur:0,pat:1,eye:0,acc:0,clo:0,bg:0},sgTab=0;
 const SG_TABS=["Pelo","Acessórios","Roupa","Fundo","Expressão"];
 function sgRender(){
@@ -232,19 +285,33 @@ function sgRender(){
     h+=`<h5>COR DOS OLHOS</h5><div class="sg-row">${SG.eye.map((f,i)=>`<button type="button" class="sg-o${sel('eye',i)}" title="${f[0]}" aria-label="Olhos ${f[0]}" ${pr('eye',i)} onclick="sgSet('eye',${i})"><i style="background:${f[2]?`linear-gradient(90deg,${f[1]} 50%,${f[2]} 50%)`:f[1]}"></i></button>`).join("")}</div>`;
   }
   if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
-  if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
+  if(sgTab!==2)sgUni=false;
+  if(sgTab===2&&sgUni) h+=`<div class="sg-volta"><button type="button" onclick="sgAbreUni(false)"><span aria-hidden="true">‹</span> Roupas</button><h5>UNIFORME DE TIME</h5></div><p class="sg-dica">Toque nas cores do seu time.</p><div class="sg-row sg-unis">${UNIFORMES.map((u,k)=>k+UNI0).map(i=>`<button type="button" class="sg-o sq${sel('clo',i)}" title="${SG.clo[i][0]}" aria-label="${SG.clo[i][0]}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i></i></button>`).join("")}</div>`;
+  if(sgTab===2&&!sgUni) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row sg-grade sg-roupas">${SG.clo.map((c,i)=>[c,i]).slice(0,UNI0).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}<button type="button" class="sg-o sq sg-uni${sgO.clo>=UNI0?" on":""}" aria-pressed="${sgO.clo>=UNI0}" aria-label="Uniforme de time, ${UNIFORMES.length} opções de cores" onclick="sgAbreUni(true)"><i></i>Uniforme de time<b class="sg-qt" aria-hidden="true">${UNIFORMES.length}</b></button></div>`;
   if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row sg-fundos">${SG.bg.map((b,i)=>[b,i]).filter(([b])=>!b[2]).map(([b,i])=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
     +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row sg-bandeiras">${SG.bg.map((b,i)=>[b,i]).filter(([b])=>b[2]).map(([b,i])=>`<span class="sg-band"><button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button><span class="sg-band-n" aria-hidden="true" onclick="this.previousElementSibling.click()">${((n)=>n.charAt(0).toUpperCase()+n.slice(1))(b[0].replace(/^Bandeira /,"")).replace(/-/g,"\u2011")}</span></span>`).join("")}</div>`;
   opts0.innerHTML=h;
   // ícones dos acessórios no mesmo tamanho: cada desenho ocupa a área dele de um jeito, então o viewBox é ajustado ao desenho
   opts0.querySelectorAll(".sg-grade svg.sg-ic:not([data-ok])").forEach(sv=>{try{const b=sv.getBBox();if(!b.width||!b.height)return;const l=Math.max(b.width,b.height)+3,cx=b.x+b.width/2,cy=b.y+b.height/2;sv.setAttribute("viewBox",`${(cx-l/2).toFixed(1)} ${(cy-l/2).toFixed(1)} ${l.toFixed(1)} ${l.toFixed(1)}`)}catch(e){}});
   // roupas: no lugar da bolinha com a cor, a própria roupa, inteira
-  if(sgTab===2)opts0.querySelectorAll(".sg-o").forEach(b=>{const n=/'clo',(\d+)/.exec(b.getAttribute("onclick"));if(n)b.querySelector("i").outerHTML=GATINHO.roupa(+n[1])});
+  if(sgTab===2)opts0.querySelectorAll(".sg-o").forEach(b=>{const n=/'clo',(\d+)/.exec(b.getAttribute("onclick"));b.querySelector("i").outerHTML=GATINHO.roupa(n?+n[1]:sgO.clo>=UNI0?sgO.clo:SG.clo.length)}); // sem número = o quadro dos uniformes: mostra o escolhido ou a camisa de todas as cores
   if(focoAba>=0){const b=tabs0.children[focoAba];b&&b.focus({preventScroll:true})}
   else if(focoOpt>=0){const b=opts0.querySelectorAll(".sg-o")[focoOpt];b&&b.focus({preventScroll:true})}
 }
 function sgSet(k,i){sgO[k]=i;sgRender()}
-function sgShuffle(){sgO={fur:rnd(SG.fur.length),pat:rnd(SG.pat.length),eye:rnd(SG.eye.length),acc:rnd(SG.acc.length),clo:rnd(SG.clo.length),bg:rnd(SG.bg.length),exp:rnd(GATINHO.EXP.length)};sgRender()}
+// abre as cores do uniforme (ou volta para as roupas): o foco vai para a opção marcada e a rolagem para o começo da lista (ou de volta ao quadro)
+function sgAbreUni(abre){
+  sgUni=abre;sgRender();
+  const o=document.getElementById("sgOpts"),caixa=o.closest(".sg-opts"),m=document.getElementById("sgm"),alvo=o.querySelector(abre?".sg-unis .sg-o.on":".sg-uni")||o.querySelector(".sg-volta button");
+  alvo.focus({preventScroll:true});
+  if(!abre){alvo.scrollIntoView({block:"center"});return}
+  caixa.scrollTop=0;
+  const pv=m.querySelector(".sg-pv"),fixo=getComputedStyle(pv).position==="sticky"?pv.getBoundingClientRect().height:0;
+  if(m.scrollHeight>m.clientHeight)m.scrollTop+=caixa.getBoundingClientRect().top-m.getBoundingClientRect().top-fixo-8;
+}
+// o uniforme conta como uma roupa só no sorteio (são muitos; sem isso quase todo gato sairia de camisa de time)
+const sgRoupaSorteada=()=>{const i=rnd(UNI0+1);return i<UNI0?i:UNI0+rnd(UNIFORMES.length)};
+function sgShuffle(){sgO={fur:rnd(SG.fur.length),pat:rnd(SG.pat.length),eye:rnd(SG.eye.length),acc:rnd(SG.acc.length),clo:sgRoupaSorteada(),bg:rnd(SG.bg.length),exp:rnd(GATINHO.EXP.length)};sgRender()}
 
 // =====================================================================
 //  NÃO SALVO — estado compartilhado entre Acervo, Álbum e Economia
@@ -372,8 +439,25 @@ async function iniciarEconomia(){
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
-  }finally{economiaEmCurso=false;retroInicio();novidadesAuto()}
+  }finally{economiaEmCurso=false;retroInicio();notaPesarAuto().then(viu=>viu||novidadesAuto())}
 }
+
+// ---- nota de pesar (nota-pesar.js + .css, carregados só se houver uma): homenagem em tela cheia quando alguém da Memepédia morre ----
+// Aparece em qualquer página, uma vez por nota para cada pessoa (na conta e neste navegador), e no dia dela nenhuma outra janela abre sozinha.
+let NOTA_VEZ=null;
+function notaPesarAuto(){
+  if(NOTA_VEZ)return NOTA_VEZ;if(window!==top||!SESSAO&&!Api.convidado())return Promise.resolve(false);
+  return NOTA_VEZ=(async()=>{
+    const corta=new AbortController(),t=setTimeout(()=>corta.abort(),6000);let r;try{r=await fetch("/api/nota-de-pesar",{headers:{accept:"application/json"},signal:corta.signal})}finally{clearTimeout(t)}
+    const d=r.ok?await r.json():null,vistas=novidadesVistas(),n=(d&&Array.isArray(d.itens)?d.itens:[]).find(x=>!vistas.has("nota-"+x.id));if(!n)return false;
+    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+    await Promise.all([["link",{rel:"stylesheet",href:"/nota-pesar.css?v="+v}],["script",{src:"/nota-pesar.js?v="+v}]].map(([tag,o])=>new Promise((ok,erro)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=()=>erro({});document.head.appendChild(e)})));
+    // espera a tela ficar livre: sem outra janela, vídeo, jogo ou alguém digitando
+    const ocupado=()=>document.hidden||!!document.querySelector(".vw,.jg-video,.jg-tela iframe,iframe.vp-yt,#pop,#abre,.env-pop")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||[...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
+    for(let i=0;ocupado();i++){if(i>600)return true;await new Promise(ok=>setTimeout(ok,500))}
+    if(novEspera>0)clearInterval(novEspera);novEspera=1e9;NOVV.pop=hojeBR();novvSave();
+    marcarNovidades(["nota-"+n.id]);NotaPesar.abrir(n);return true
+  })().catch(()=>{NOTA_VEZ=null;return false})}
 
 // ---- "Boas novas" (pop-up) e "Novidades" (lista do rodapé): boas-novas.js + .css, carregados só na hora ----
 // Para anunciar algo: ponha a linha aqui (a mais nova em cima) e o texto com o desenho em boas-novas.js. Vale para o pop-up e para a lista.
@@ -381,6 +465,7 @@ async function iniciarEconomia(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
+  ["nota-pesar","2026-12-30",0,1,null,1],
   ["gatinho-novo","2026-12-28",1,1],["selos","2026-12-28",0,1],["comentar-videos","2026-12-28",0,0],["creditos","2026-12-28",0,0,"creditos"],
   ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
   ["admin-direto","2026-12-27",1,1,null,1],
@@ -511,7 +596,8 @@ const APP=(()=>{
   const hoje=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   let v={};try{v=JSON.parse(localStorage.getItem(CH)||"{}")||{}}catch(e){}if(typeof v!=="object")v={};
   const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(v))}catch(e){}};
-  const a={dentro,ios,evento:null,
+  const casca=dentro&&window.parent===window; // a janela do app: barra embaixo, menu que arrasta e gestos (o envio, que abre num quadro, fica sem)
+  const a={dentro,casca,ios,evento:null,
     // dá para oferecer: celular, no navegador, ainda não instalado
     pode:()=>celular&&!dentro&&!embutido&&!v.tem,
     convida:()=>a.pode()&&(ios||!!a.evento)&&(v.dias||0)>=3&&(v.fechou||0)<2&&hoje()>=(v.ate||""),
@@ -520,11 +606,32 @@ const APP=(()=>{
   if(celular&&!dentro&&v.ult!==hoje()){v.ult=hoje();v.dias=Math.min(99,(v.dias||0)+1);salvar()}
   if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
     // puxar para atualizar e atualizar ao voltar (app-atualizar.js)
-    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s)}
+    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s);
+    // menu que arrasta, voltar que fecha a janela e janela que fecha arrastando para baixo (app-toque.js); animações e páginas adiantadas (app-leve.js)
+    if(casca){document.documentElement.classList.add("app-casca");for(const n of ["app-toque","app-leve"]){const t=document.createElement("script");t.src=s.src.replace("app-atualizar",n);document.head.appendChild(t)}}}
   // o Android avisa que dá para instalar: guardamos para o nosso botão, no lugar da barrinha do navegador (se avisou, não está instalado)
   addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
   addEventListener("appinstalled",()=>a.instalou());
   return a})();
+// barra fixa embaixo, só no app: Início, Linha do tempo, Enviar, Álbum e Perfil. Tocar na aba em que a pessoa já está volta ao topo.
+function appBarra(){
+  if(!APP.casca)return;const u=SESSAO&&SESSAO.usuario,p=location.pathname,CH="ns_app_gato";
+  let g=u&&u.avatar_gato;try{if(gatoValido(g))localStorage.setItem(CH,JSON.stringify(g));else if(!u&&!ECO.pronto)g=JSON.parse(localStorage.getItem(CH)||"null")}catch(e){g=null}
+  const q=new URLSearchParams(location.search).get("u"),meu=!q||!!u&&q.toLowerCase()===String(u.apelido||"").toLowerCase();
+  const aba=/^\/(index\.html)?$/.test(p)?"inicio":/^\/linha-do-tempo/.test(p)?"tl":/^\/album/.test(p)?"album":/^\/perfil/.test(p)&&meu?"perfil":"";
+  let b=document.getElementById("app-barra");const nova=!b;if(nova){b=document.createElement("nav");b.id="app-barra";b.className="ab";b.setAttribute("aria-label","Atalhos do app")}
+  const rosto=gatoValido(g)?catSVG(g):"",chave=aba+JSON.stringify(rosto&&g);if(b._k===chave)return;b._k=chave;
+  const it=(k,url,txt,ic,rot)=>`<a href="${url}" data-ab="${k}"${k===aba?' class="on" aria-current="page"':""}${rot?` aria-label="${rot}"`:""}><i>${ic}</i><span>${txt}</span></a>`;
+  b.innerHTML=it("inicio","/index.html","Início",icon("home"))+it("tl","/linha-do-tempo.html","Linha",icon("timeline"),"Linha do tempo")+
+    `<button type="button" data-ab="send" class="en" aria-label="Enviar meme"><i>${icon("upload")}</i><span>Enviar</span></button>`+
+    it("album","/album.html","Álbum",icon("album"),"Álbum de figurinhas")+it("perfil","/perfil.html","Perfil",rosto?`<b class="gt">${rosto}</b>`:icon("user"),"Meu perfil");
+  if(!nova)return;document.body.append(b);document.documentElement.classList.remove("app-espera");
+  b.addEventListener("click",e=>{const t=e.target.closest("[data-ab]");if(!t)return;const k=t.dataset.ab;
+    if(k==="send"){if(barrarSemPapel("enviar um meme"))return;if(typeof openSubmit==="function")openSubmit();else abrirEnviarMeme();return}
+    if((k==="album"||k==="perfil")&&barrarSemPapel(k==="album"?"abrir o álbum":"ver o seu perfil")){e.preventDefault();return}
+    // na lista de memes (/?ver=, /?busca=…) o Início leva para o início de verdade
+    if(t.classList.contains("on")&&!(k==="inicio"&&location.search)){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+}
 let APP_PRONTO=null;
 function abrirConviteApp(sozinho){
   if(!APP_PRONTO){const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
@@ -686,7 +793,7 @@ function barrarSemPapel(acao,moderacao){
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
-const GATO_FAIXA={fur:15,pat:9,eye:8,acc:21,clo:15,bg:22};
+const GATO_FAIXA={fur:15,pat:9,eye:8,acc:21,clo:43,bg:22};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;
@@ -706,7 +813,7 @@ function openSignup(){
   document.getElementById("sgH").innerHTML=u.cadastro_completo===false?"Crie o seu <em>gatinho.</em>":"Edite o seu <em>gatinho.</em>";
   document.getElementById("sgGoT").textContent=u.cadastro_completo===false?"Salvar e continuar":"Salvar";
   document.querySelector("#sgm .sg-steps").innerHTML=u.cadastro_completo===false?`<span class="on"><b aria-hidden="true">1</b>Gatinho</span><i aria-hidden="true"></i><span><b aria-hidden="true">2</b>Perfil</span><i aria-hidden="true"></i><span><b aria-hidden="true">3</b>Selos</span>`:`<span class="on">Seu perfil e seu gatinho</span>`;
-  sgErros("","");document.getElementById("sgm").classList.add("open");sgRender();
+  sgUni=false;sgErros("","");document.getElementById("sgm").classList.add("open");sgRender();
   // foco no primeiro campo; em tela de toque vai para o próprio diálogo (focar o campo abriria o teclado e cobriria a prévia)
   const alvo=matchMedia("(pointer:coarse)").matches?document.querySelector("#sgm .sg-box"):document.getElementById("sgU");
   if(alvo)alvo.focus({preventScroll:true});
@@ -1089,7 +1196,7 @@ document.addEventListener("keydown",e=>{const m=document.getElementById("acct-me
   if(e.key==="Escape"){fecharMenuConta(true);return}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const it=[...m.querySelectorAll("[role=menuitem]")],i=it.indexOf(document.activeElement);it[(i+(e.key==="ArrowDown"?1:it.length-1))%it.length].focus()}});
 function updateAccount(){
-  const el=document.getElementById("acct");if(!el)return;
+  appBarra();const el=document.getElementById("acct");if(!el)return;
   if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();if(typeof Notif!=="undefined")Notif.pintar();return}
   if(typeof Notif!=="undefined")Notif.pintar();
   el.innerHTML=`<div class="account-actions">
@@ -1135,7 +1242,7 @@ const nspCab=(id,ic,tit,sub)=>`<header class="nsp-hd"><span class="nsp-ic" aria-
 function abrirRanking(metrica,o){
   if(barrarSemPapel("ver o ranking"))return;
   o=o||{};
-  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking dos fiéis"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
+  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","fieis",escapeHtml(o.titulo||"Ranking dos fiéis"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
     `<div class="nsp-bd"><div id="rkBox"></div></div>`);
   carregarRanking(m.querySelector("#rkBox"),metrica==="cartas"?"cartas":"xp");
 }
@@ -1159,7 +1266,7 @@ function openTestPanel(){
      <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
    <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}<button type="button" class="tp-card tp-env" data-tp-env><span aria-hidden="true">${icon("send")}</span><b data-tp-envn>…</b><small>Envios</small><i aria-hidden="true">ver todos →</i></button></div>
    <h3 class="tp-h">Patentes</h3><ol class="tp-trilha">${trilha}</ol>
-   <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("ranking")}Ver o ranking</button></div>
+   <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("fieis")}Ver o ranking</button></div>
    <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord. <button type="button" class="tp-reset" data-tp-reset>Limpar dados deste navegador</button></p></div>`);
   m.querySelector("[data-tp-env]").onclick=()=>{nspFechar("tp");abrirMeusEnvios()};
   // o número vem do servidor (todos os envios da conta)
@@ -1242,7 +1349,7 @@ window.addEventListener("hashchange",meusEnviosPeloLink);
 // ícone de cada categoria (chips, busca, envio de meme, linha do tempo). Categoria nova: ponha o ícone aqui e em seppzone/admin.js
 // etiquetas que o meme ganha nos jogos (campeão da Copa dos Memes e sobrevivente do Juízo Final): aparecem na página dele (/meme/...)
 const HALO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><ellipse cx="12" cy="6" rx="8.5" ry="3"/><path d="M6 17l4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("ranking"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
+function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("trofeu"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
 const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica","Games":"games","Tweets":"tweets"};
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
@@ -1272,9 +1379,12 @@ const ICONS={
  timeline:'<path d="M3 12h18"/><circle cx="6" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18" cy="12" r="1.9" fill="currentColor"/><path d="M6 8.5V5M12 15.5V19M18 8.5V5"/>',
  categories:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
  random:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/>',
- ranking:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+ trofeu:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+ fieis:'<circle cx="12" cy="8" r="3.2"/><path d="M6.500 19.500c.5-3.900 2.500-5.800 5.500-5.800s5 1.900 5.500 5.800"/><path d="M6.600 12.300a2.200 2.200 0 1 1 .3-4M17.400 12.300a2.200 2.200 0 1 0-.3-4"/><path d="M2.200 18.300c.2-1.900 1-3.100 2.400-3.600M21.800 18.300c-.2-1.900-1-3.100-2.400-3.600"/>',
+ grafico:'<path d="M3.500 17.500l6-6 3.700 3.700L20.500 7"/><path d="M15.300 7h5.200v5.200"/>',
+ medalha:'<circle cx="12" cy="15.300" r="5.200"/><path d="M9.300 10.800 6 3.500h4.200L12 7.800l1.800-4.300H18l-3.300 7.300"/><path d="M12 13v4.400"/>',
  moderation:'<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8 7.5 9.5 4.4-1.5 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
- album:'<rect x="7" y="3.5" width="12" height="16" rx="2" transform="rotate(8 13 11.5)"/><rect x="4" y="5" width="12" height="16" rx="2"/><path d="M7.5 9.5h5M7.5 13h3"/>',
+ album:'<path d="M5.5 3.5 7.1 5l1.7-1.5L10.4 5 12 3.5 13.6 5l1.6-1.5L16.9 5l1.6-1.5v17L16.9 19l-1.7 1.5-1.6-1.5L12 20.5 10.4 19l-1.6 1.5L7.1 19l-1.6 1.5Z"/><path d="M12.00 8.30L13.00 10.62L15.52 10.86L13.62 12.53L14.17 14.99L12.00 13.70L9.83 14.99L10.38 12.53L8.48 10.86L11.00 10.62Z" fill="currentColor" stroke-width="1"/>', // pacotinho de figurinhas
  send:'<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>',
  collections:'<path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>',
  pack:'<rect x="3.5" y="8.5" width="17" height="12" rx="1.5"/><path d="M3.5 12.5h17M12 8.5v12"/><path d="M12 8.5C10 4 6.5 4.5 7 7c.3 1.4 2.7 1.5 5 1.5ZM12 8.5c2-4.5 5.5-4 5-1.5-.3 1.4-2.7 1.5-5 1.5Z"/>',
@@ -1324,6 +1434,7 @@ const ICONS={
  photo:'<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
  sports:'<circle cx="12" cy="12" r="8.5"/><path d="m12 7.5 3.5 2.6-1.3 4.1H9.8L8.5 10.1 12 7.5Z"/><path d="M12 3.5v4M15.5 10.1l4.5-1.4M14.2 14.2l2.6 3.8M9.8 14.2l-2.6 3.8M8.5 10.1 4 8.7"/>',
 };
+ICONS.ranking=ICONS.medalha; // nome antigo, que o Pacote Ouro ainda usa no banco. A taça (trofeu) é só da Copa dos Memes
 const icon=(k,cls)=>`<svg class="ico ${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||""}</svg>`;
 
 // ---- Tema claro / escuro ----
@@ -1359,7 +1470,7 @@ function renderHeader(page,opt={}){
       <nav class="sub" id="sub" aria-label="Menu principal"></nav><div class="account-tools"></div>
     </div>`);
   hd.querySelector(".account-tools").append(hd.querySelector("#wallet"),hd.querySelector("#acct"));
-  renderSub(opt.sub);
+  renderSub(opt.sub);appBarra();
   const menu=hd.querySelector(".menu-toggle");
   const panel=hd.querySelector(".header-menu");
   const search=hd.querySelector(".srch");
@@ -1453,7 +1564,7 @@ function menuSite(extra){return[
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
   {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>abrirCategorias(b)},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
-  {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
+  {k:"rank",ic:"fieis",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
   {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
   ...(extra||[]),
@@ -1618,7 +1729,7 @@ function botaoTopo(){
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
   document.body.appendChild(b);let q=0;
   const ver=()=>{q=0;const sobra=document.documentElement.scrollHeight-innerHeight;b.hidden=sobra<240||scrollY<Math.min(innerHeight*(document.querySelector(".lt-stage")?.5:1.5),sobra*.5)};
-  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
+  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});q=requestAnimationFrame(ver); // na hora de desenhar: medir a altura agora montava a página duas vezes
   b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
 }
 function renderFooter(){

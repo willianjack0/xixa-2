@@ -146,7 +146,7 @@ export async function carregarAcervo(pool, { arquivo = ARQ_DATA, log = console.l
           `INSERT INTO cartas (id, colecao_id, numero, nome, emoji, raridade, meme_id) VALUES ($1,$2,$3,$4,$5,$6,$7)
            ON CONFLICT (id) DO UPDATE SET colecao_id = EXCLUDED.colecao_id, numero = EXCLUDED.numero, nome = EXCLUDED.nome,
              emoji = EXCLUDED.emoji, raridade = EXCLUDED.raridade, meme_id = EXCLUDED.meme_id`,
-          [`${c.id}-${i}`, c.id, i + 1, x.name, nulo(x.e), x.r, nulo(x.meme)]);
+          [x.id || `${c.id}-${i}`, c.id, i + 1, x.name, nulo(x.e), x.r, nulo(x.meme)]);
       }
     }
 

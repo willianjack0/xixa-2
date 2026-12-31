@@ -2,6 +2,7 @@
 // Separado do server.js para os testes subirem a API com um pool próprio, sem migrar nem abrir a porta 3000.
 import http from 'node:http';
 import { criarRouter } from './lib/router.js';
+import { criarProntas } from './lib/prontas.js';
 import saude from './routes/saude.js';
 import acervo from './routes/acervo.js';
 import contribuidores from './routes/contribuidores.js';
@@ -45,9 +46,13 @@ import tweets from './routes/tweets.js';
 import seguranca from './routes/seguranca.js';
 
 // auth = { discord: config | null, fetch, cookieSecure, origemSite }  (ver routes/auth.js e auth/discord.js)
-export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {}, acessos = null, segurancaChave = '' } = {}) {
+export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {}, acessos = null, segurancaChave = '', guardarProntas = false } = {}) {
   const cfgAuth = { discord: null, fetch: globalThis.fetch, cookieSecure: true, origemSite: '', ...auth };
-  const router = criarRouter({ pool, adminToken, autenticar, acessos, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken, segurancaChave } });
+  const prontas = criarProntas({ ligada: guardarProntas });
+  const router = criarRouter({ pool, adminToken, autenticar, acessos, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken, segurancaChave, prontas } });
   for (const modulo of [saude, personalidades, textos, discordRotas, jogos, novidades, retrospectiva, tweets, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp, seguranca]) modulo(router);
-  return { router, server: http.createServer((req, res) => router.tratar(req, res)) };
+  return { router, server: http.createServer((req, res) => {
+    res.on('finish', () => prontas.mudou(req.method, String(req.url).split('?')[0], res.statusCode));
+    return router.tratar(req, res);
+  }) };
 }

@@ -40,7 +40,11 @@
 <link rel="stylesheet" href="linha-imersiva.css?v=20261231zzzzzzemo">
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
-for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
+/* nesta visita a lista já foi conferida há pouco (menos de 5 min): usa a que está no aparelho, sem esperar, e o viewer.js confere por trás */
+var m="no-cache";try{var q=performance.getEntriesByType("navigation")[0];if(Date.now()-(+sessionStorage.getItem("ns_ac_em")||0)<3e5&&!(q&&q.type==="reload"))m="force-cache"}catch(e){}window.ACERVO_GUARDADO=m==="force-cache";
+for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:m}).catch(function(){return null});
+/* o resto que a página mostra também sai já, junto (quem usa pega em cedo(), no cliente-economia.js) */
+var C=window.CEDO={},pede=function(u){C[u]=fetch(u,{headers:{accept:"application/json"}}).catch(function(){return null})};pede("/api/links/aprovados");pede("/api/tweets");
 setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentElement.classList.remove("acervo-vindo")},20000)})()</script>
 <script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
@@ -663,9 +667,15 @@ function anos(){
   $("yrs").innerHTML=KEYS.map(k=>{const n=doAno(k).length;return`<button class="ry ${k===ST.ano?"on":""}" data-k="${escapeHtml(k)}" style="--c:${COR[EPOCA(k)]}" title="${escapeHtml(yLab(k))} · ${n} meme${n===1?"":"s"}" ${k===ST.ano?'aria-current="true"':""}><span class="rl">${escapeHtml(yLab(k))}</span><i class="dt"></i><small>${n} meme${n===1?"":"s"}</small></button>`}).join("");
   $("yrs").querySelectorAll("button").forEach(b=>b.onclick=()=>ir(b.dataset.k,()=>$("yrs").querySelector(".ry.on")));
   const i=KEYS.indexOf(ST.ano);$("yl").disabled=!KEYS[i-1];$("yr").disabled=!KEYS[i+1];
-  const on=$("yrs").querySelector(".on"),nv=$("yrs");if(on){const d=on.getBoundingClientRect().left-nv.getBoundingClientRect().left;nv.scrollTo({left:nv.scrollLeft+d-nv.clientWidth/2+on.clientWidth/2,behavior:rolar()})}
+  const on=$("yrs").querySelector(".on"),nv=$("yrs");if(on)requestAnimationFrame(()=>{if(!on.isConnected)return;const d=on.getBoundingClientRect().left-nv.getBoundingClientRect().left;nv.scrollTo({left:nv.scrollLeft+d-nv.clientWidth/2+on.clientWidth/2,behavior:rolar()})}); // medir só quando a tela for desenhada: medir agora obrigava a montar a página duas vezes
 }
+// as respostas do servidor (acervo, tweets, preferências, curtidas) chegam quase juntas: um desenho só para todas.
+// Enquanto o acervo não chega, a lista está em esqueleto: o que vier antes espera por ele
+let REFAZ=0;
+function refaz(){clearTimeout(REFAZ);REFAZ=setTimeout(()=>{if(typeof ACERVO_ESTADO!=="undefined"&&ACERVO_ESTADO==="carregando")return refaz();REFAZ=0;anos();palco()},60)}
+document.addEventListener("ns:acervo-estado",()=>{if(REFAZ)refaz()});
 function palco(){
+  if(REFAZ){clearTimeout(REFAZ);REFAZ=0;anos()}
   const k=ST.ano,i=KEYS.indexOf(k),p=KEYS[i-1],n=KEYS[i+1],e=EPOCA(k),det=Object.hasOwn(DETALHE,k)?DETALHE[k].slice():["",""];
   if(e!=="ns"&&e!==EPOCA_BASE(k)&&Object.hasOwn(DETALHE_IMV,k))det[0]=DETALHE_IMV[k];
   if(det[0]&&typeof LTI!=="undefined"&&LTI.contador)det[0]=det[0].replace("000.031.415",LTI.contador()); // contador de visitantes real
@@ -679,8 +689,8 @@ function palco(){
   const F=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&doFormato(m,ST.fmt));
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
   const imv=imvOn(),grade=!imv&&MODO==="grade";let idx=0;
-  if(imv&&LTI.precisaYt&&LTI.precisaYt[e])LTI.carregarYt(L,()=>{if(ST.ano===k)palco()});
-  if(imv&&LTI.carregarReais){LTI.carregarReais(L,()=>{if(ST.ano===k)palco()});if(e==="95"){LTI.carregarVisitantes(()=>{if(ST.ano===k)palco()});LTI.conferirMilhao&&LTI.conferirMilhao()}}
+  if(imv&&LTI.precisaYt&&LTI.precisaYt[e])LTI.carregarYt(L,()=>{if(ST.ano===k)refaz()});
+  if(imv&&LTI.carregarReais){LTI.carregarReais(L,()=>{if(ST.ano===k)refaz()});if(e==="95"){LTI.carregarVisitantes(()=>{if(ST.ano===k)refaz()});LTI.conferirMilhao&&LTI.conferirMilhao()}}
   const ctx={k,e,L:F,todos:L,lab:yLab(k),H:{esc:escapeHtml,th:thumbHTML,icon,fi,short,fmt,data:dataTxt,rod:m=>rodape[e]?rodape[e](m):""}};
   const ex=imv?{topo:LTI.topo[e]?LTI.topo[e](ctx):"",lado:LTI.lado[e]?LTI.lado[e](ctx):"",fim:LTI.fim[e]?LTI.fim[e](ctx):"",esq:!!LTI.esq[e]}:{topo:"",lado:"",fim:""};
   const st=$("stage");st.className="lt-stage th-"+e+(imv?" ii-on":"");document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;
@@ -770,7 +780,7 @@ function marcarAchado(foco){if(!ACHADO||Date.now()>ACHADO.ate){ACHADO=null;retur
   // com a imersão ligada, o "i" veste as cores da rede do ano (as mesmas da chave); desligada, fica no azul do site
   const sync=()=>{const ib=$("imvBtn");g.hidden=ib.hidden;g.classList.toggle("rede",ib.getAttribute("aria-checked")==="true")};
   new MutationObserver(sync).observe($("imvBtn"),{attributes:true,attributeFilter:["hidden","aria-checked"]});sync()})();
-document.addEventListener("ns:prefs",()=>{anos();palco()});
+document.addEventListener("ns:prefs",refaz);
 function onEconomiaPronta(){if(imvOn()&&EPOCA(ST.ano)==="95"&&LTI.conferirMilhao)LTI.conferirMilhao();if(imvOn()&&EPOCA(ST.ano)==="kwai")palco()}
 anosAlaLT();
 let h0=decodeURIComponent(location.hash.slice(1));h0=ANO_LEGADO[h0]||h0;ST.ano=temAno(h0)?h0:/^\d{4}$/.test(h0)?yKey(h0):anoSorteado();
@@ -781,8 +791,8 @@ if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];
 marcarAnoVisto(ST.ano);
 anos();palco();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a régua e o palco no mesmo ano
-document.addEventListener("ns:acervo",()=>{ALL=tudoLT();anosAlaLT();if(ANO_PEDIDO&&KEYS.includes(ANO_PEDIDO)){ST.ano=ANO_PEDIDO;history.replaceState(null,"","#"+encodeURIComponent(ANO_PEDIDO))}ANO_PEDIDO=null;if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];anos();palco()});
-document.addEventListener("ns:tweets",()=>{ALL=tudoLT();if(ALA)anosAlaLT();anos();palco()});
+document.addEventListener("ns:acervo",()=>{ALL=tudoLT();anosAlaLT();if(ANO_PEDIDO&&KEYS.includes(ANO_PEDIDO)){ST.ano=ANO_PEDIDO;history.replaceState(null,"","#"+encodeURIComponent(ANO_PEDIDO))}ANO_PEDIDO=null;if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];refaz()});
+document.addEventListener("ns:tweets",()=>{ALL=tudoLT();if(ALA)anosAlaLT();refaz()});
 Tweets.carregar();
 </script>
 <script src="ceu.js?v=20261231zzzzzzemo"></script>

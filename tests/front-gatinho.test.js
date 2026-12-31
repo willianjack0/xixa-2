@@ -37,11 +37,11 @@ test('editor: aba Expressão com 12 carinhas do próprio gato; escolher muda a p
 test('404: o gatinho aparece sem o fundo do avatar e com a expressão',async()=>{
   const p=await abrir('/404.html',{...GATO,exp:8});await p.waitForFunction(()=>document.querySelector('#gato svg'));const r=await p.evaluate(()=>{const s=document.querySelector('#gato svg');return[s.getAttribute('width'),!!s.querySelector('rect[width="400"]'),JSON.parse(localStorage.ns_gato404).exp]});assert.deepEqual(r,['200',false,8]);await fim(p)
 });
-test('editor: as 15 roupas aparecem inteiras (nada encosta na borda do quadro) e os quadros ficam na mesma altura da linha',async()=>{
+test('editor: as 15 roupas e os 28 uniformes de time aparecem inteiras (nada encosta na borda do quadro) e os quadros ficam na mesma altura da linha',async()=>{
   const p=await abrir();await p.evaluate(()=>openSignup());await p.evaluate(()=>{sgTab=2;sgRender()});
-  const r=await p.evaluate(async()=>{const O=[];for(let i=0;i<15;i++){const s=GATINHO.roupa(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" '),im=new Image();await new Promise((k,n)=>{im.onload=k;im.onerror=()=>n(new Error('roupa '+i));im.src='data:image/svg+xml,'+encodeURIComponent(s)});const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,120,120).data;let b=0,n=0;for(let y=0;y<120;y++)for(let z=0;z<120;z++)if(d[(y*120+z)*4+3]>20){n++;if(!y||!z||y===119||z===119)b++}O.push([b,n>2500])}
+  const r=await p.evaluate(async()=>{const O=[];for(let i=0;i<SG.clo.length;i++){const s=GATINHO.roupa(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" '),im=new Image();await new Promise((k,n)=>{im.onload=k;im.onerror=()=>n(new Error('roupa '+i));im.src='data:image/svg+xml,'+encodeURIComponent(s)});const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,120,120).data;let b=0,n=0;for(let y=0;y<120;y++)for(let z=0;z<120;z++)if(d[(y*120+z)*4+3]>20){n++;if(!y||!z||y===119||z===119)b++}O.push([b,n>2500])}
     const T={};document.querySelectorAll('#sgOpts .sg-o').forEach(e=>{const l=Math.round(e.getBoundingClientRect().top);(T[l]=T[l]||new Set()).add(Math.round(e.querySelector('svg').getBoundingClientRect().top))});return{O,linhas:Object.values(T).map(s=>s.size)}});
-  assert.deepEqual(r.O,Array(15).fill([0,true]));assert.ok(r.linhas.every(n=>n===1));await fim(p)
+  assert.deepEqual(r.O,Array(43).fill([0,true]));assert.ok(r.linhas.every(n=>n===1));await fim(p)
 });
 
 require("node:test").test("o focinho fica na frente dos olhos em todas as expressões; o Sphynx, sem focinho claro, não muda", () => {

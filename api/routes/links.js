@@ -17,12 +17,16 @@ export const LINKS_PENDENTES_POR_MEME = 20; // teto de pendentes por meme
 // IP nunca vai puro para o banco: HMAC com o segredo do admin (sem segredo, cai num sal fixo)
 
 export default function registrar(r) {
-  r.get('/api/links/aprovados', async ({ req, res, pool }) => {
-    const { rows } = await pool.query(
-      "SELECT DISTINCT ON (meme_id) meme_id, yt, inicio FROM links_sugeridos WHERE status = 'aprovado' ORDER BY meme_id, revisado_em DESC");
-    // sem minuto: só o id do vídeo (como sempre foi); com minuto: { yt, inicio }
-    const out = {}; rows.forEach((x) => { out[x.meme_id] = x.inicio ? { yt: x.yt, inicio: x.inicio } : x.yt; });
-    return sendCacheavel(req, res, out, { 'Cache-Control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' });
+  r.get('/api/links/aprovados', async ({ req, res, pool, prontas }) => {
+    const montar = async () => {
+      const { rows } = await pool.query(
+        "SELECT DISTINCT ON (meme_id) meme_id, yt, inicio FROM links_sugeridos WHERE status = 'aprovado' ORDER BY meme_id, revisado_em DESC");
+      // sem minuto: só o id do vídeo (como sempre foi); com minuto: { yt, inicio }
+      const out = {}; rows.forEach((x) => { out[x.meme_id] = x.inicio ? { yt: x.yt, inicio: x.inicio } : x.yt; });
+      return out;
+    };
+    const CC = { 'Cache-Control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' };
+    return prontas ? prontas.responder(req, res, 'links', 60, montar, CC) : sendCacheavel(req, res, await montar(), CC);
   });
 
   r.post('/api/links', async ({ req, res, pool, ip, chaveHmac, usuario }) => {

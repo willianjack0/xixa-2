@@ -5,11 +5,11 @@
   var esc = function (s) { return escapeHtml(String(s == null ? "" : s)); };
   var IDX = {};
 
-  // ---- catálogo de cartas: id "<colecao>-<i>" (igual ao servidor), nome, emoji, raridade e arte ----
+  // ---- catálogo de cartas: id (igual ao servidor), nome, emoji, raridade e arte ----
   function indexar() {
     COLLECTIONS.forEach(function (c, ci) {
       c.cards.forEach(function (x, i) {
-        var id = c.id + "-" + i;
+        var id = x.id || c.id + "-" + i;
         IDX[id] = { id: id, ci: ci, i: i, num: String(i + 1).padStart(3, "0"), name: x.name, e: x.e || "⭐", r: x.r, meme: x.meme, img: x.img };
       });
     });
@@ -19,14 +19,18 @@
   function sincronizar() {
     return fetch("/api/cartas", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !Array.isArray(d.itens)) return false;
+      var noBanco = {}, veio = {};
       d.itens.forEach(function (s) {
         var ci = COLLECTIONS.findIndex(function (k) { return k.id === s.colecao_id; });
         if (ci < 0 || !s.numero) return;
-        var c = IDX[s.id] || IDX[s.colecao_id + "-" + (s.numero - 1)];
-        if (!c) { c = IDX[s.id] = { id: s.id, ci: ci, i: s.numero - 1, num: String(s.numero).padStart(3, "0") }; }
+        var c = IDX[s.id] || (IDX[s.id] = { id: s.id, ci: ci });
+        noBanco[s.id] = veio[ci] = 1;
+        c.i = s.numero - 1; c.num = String(s.numero).padStart(3, "0");
         c.name = s.nome; if (s.emoji) c.e = s.emoji; c.r = s.raridade;
         c.img = s.imagem || null; c.meme = s.meme_id || null;
       });
+      // carta que saiu do álbum: some das listas (o histórico usa o nome que veio na troca)
+      Object.keys(IDX).forEach(function (id) { if (veio[IDX[id].ci] && !noBanco[id]) delete IDX[id]; });
       return true;
     }).catch(function () { return false; });
   }
@@ -35,7 +39,7 @@
     var id = idDe(x), c = IDX[id];
     if (c) return c;
     var o = x && typeof x === "object" ? x : {};
-    return { id: id, ci: 0, num: "???", name: o.nome || "Carta", e: o.emoji || "⭐", r: o.raridade || "Comum" };
+    return { id: id, ci: Math.max(0, COLLECTIONS.findIndex(function (k) { return k.id === o.colecao_id; }), o.ci || 0), num: "???", name: o.nome || o.name || "Carta", e: o.emoji || o.e || "⭐", r: o.raridade || o.r || "Comum" };
   }
   function arte(c) {
     if (c.img) return "/" + String(c.img).replace(/^\/+/, "");

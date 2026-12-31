@@ -107,3 +107,4 @@ body::before{display:none!important}
 @media(max-width:760px){.nt .nt-cxb{min-height:44px;font-size:14px}.nt-ctx{padding:9px}.nt-cxl{margin-top:4px}.nt-tw .nt-cxb{font-size:15px}.nt-tw>.nt-ctx{margin:0 -17px;padding:13px 17px}.nt-tw>.nt-ctx:before{left:19px}.nt-ac:has(.nt-cxb){flex-wrap:wrap;gap:0 18px}.nt-ac>.nt-cxb{order:1;flex-basis:100%}li .nt-ctx{margin-top:2px}}
 /* o mesmo tweet já está no museu, na fila ou foi rejeitado */
 .nt-antes p{margin:0 0 6px;font-weight:500}.nt-antes p:last-child{margin:0}.nt-antes a{text-decoration:underline}
+.nt-antes .nt-qual{display:block;margin:6px 0;padding:8px 10px;border-left:3px solid currentColor;overflow-wrap:anywhere}

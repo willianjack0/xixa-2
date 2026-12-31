@@ -28,6 +28,8 @@ const servidor = () => new Promise((ok) => {
 const ctxData = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.C=COLLECTIONS", ctxData);
 const COLECOES = ctxData.C;
+// a carta pode ter id próprio no data.js (x.id); sem ele, vale a posição
+const idCarta = (c, x, i) => x.id || `${c.id}-${i}`;
 
 const opts = { skip: chromium ? false : "playwright não instalado" };
 let srv, browser, base;
@@ -59,7 +61,7 @@ function criarApi(over = {}) {
     pacotes: st.pacotes, pacotes_abertos: st.abertos || 0, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
   });
   const album = () => ({
-    colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0 })) })),
+    colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((x, i) => ({ id: idCarta(c, x, i), numero: i + 1, quantidade: st.qtd[idCarta(c, x, i)] || 0 })) })),
     total: 109, tenho: Object.keys(st.qtd).length, colecoes_completas: 0
   });
   const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
@@ -84,7 +86,7 @@ function criarApi(over = {}) {
       if (p === "/api/pacotes/abrir") {
         st.corpoAbrir = JSON.parse(req.postData() || "{}");
         const col = COLECOES[0];
-        const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: `${col.id}-${i}`, nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: !st.qtd[`${col.id}-${i}`] }));
+        const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: idCarta(col, c, i), nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: !st.qtd[idCarta(col, c, i)] }));
         cartas.forEach((c) => { st.qtd[c.id] = (st.qtd[c.id] || 0) + 1; });
         st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = []; st.abertos = (st.abertos || 0) + 1;
         return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: cartas.filter((c) => c.nova).length, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });
@@ -114,7 +116,7 @@ async function abrirPagina(pagina, over, { init } = {}) {
 const esperarEconomia = (page) => page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true);
 // metade das cartas de cada coleção (ids <colecao>-<i>), algumas repetidas
 const QTD = {};
-COLECOES.forEach((c) => c.cards.forEach((_, i) => { if (i % 2 === 0) QTD[`${c.id}-${i}`] = i % 4 === 0 ? 2 : 1; }));
+COLECOES.forEach((c) => c.cards.forEach((x, i) => { if (i % 2 === 0) QTD[idCarta(c, x, i)] = i % 4 === 0 ? 2 : 1; }));
 const abrirAlbum = async (o = {}) => { const r = await abrirPagina("/album.html", { pacotes: [], qtd: { ...QTD }, ...o }); await esperarEconomia(r.page); await r.page.waitForSelector("#cards .slot"); return r; };
 
 // contraste no papel: fundo = cor sólida mais próxima ou a cor do papel da página (--papel)
@@ -317,6 +319,26 @@ test("álbum: carta do painel com imagem mostra a imagem do S3, nome editado e c
   await page.waitForSelector('#cards img[src="/midias/carta-aabbccddeeff.webp"]');
   assert.ok(await page.$('#cards img[src="/midias/carta-aabbccddeeff.webp"]'), "a imagem da carta aparece na vaga");
   assert.strictEqual(await page.evaluate(() => document.querySelector('#cards img[src="/midias/carta-aabbccddeeff.webp"]').nextElementSibling.hidden), true, "emoji escondido atrás da imagem");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("álbum: Páginas & Trends usa o id da carta e não a posição, e carta apagada no banco sai do álbum", opts, async () => {
+  const k = COLECOES.findIndex((c) => c.id === "redes"), col = COLECOES[k];
+  assert.strictEqual(col.n, "Páginas & Trends"); assert.strictEqual(col.cards.length, 41);
+  const itens = col.cards.map((x) => ({ id: x.id, colecao_id: "redes", nome: x.name, emoji: x.e, raridade: x.r, meme_id: null, imagem: null }))
+    .filter((c) => c.id !== "redes-10").concat({ id: "redes-139", colecao_id: "redes", nome: "Trend Nova", emoji: "🆕", raridade: "Comum", meme_id: null, imagem: null })
+    .map((c, i) => ({ ...c, numero: i + 1 }));
+  const { ctx, page, erros } = await abrirAlbum({ cartas: itens, qtd: { "redes-10": 1, "redes-11": 1, "redes-139": 1 } });
+  await page.waitForFunction(() => typeof CARDS !== "undefined" && CARDS.some((c) => c.id === "redes-139"));
+  const r = await page.evaluate((k) => ({
+    saiu: !byId["redes-10"], sel: !!byId[sel], num: ["redes-9", "redes-11", "redes-133", "redes-139"].map((i) => byId[i].num + " " + byId[i].name), n: CARDS.filter((c) => c.ci === k).length,
+    lado: document.querySelectorAll("#cols .col")[k].textContent, orkut: CARDS.filter((c) => c.ci === 0).length, pags: PAGS.filter((p) => p.ci === k).reduce((s, p) => s + p.l.length, 0)
+  }), k);
+  assert.strictEqual(r.saiu, true, "a carta que não está no banco some"); assert.strictEqual(r.sel, true);
+  assert.deepStrictEqual(r.num, ["001 Site dos Menes", "002 Crentes Sinceros", "040 Stonks", "041 Trend Nova"]);
+  assert.deepStrictEqual([r.n, r.pags], [41, 41]); assert.match(r.lado, /Páginas & Trends[\s\S]*1 \/ 41 cartas/, "a apagada não conta");
+  assert.strictEqual(r.orkut, COLECOES[0].cards.length, "coleção que não veio na resposta fica como está");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

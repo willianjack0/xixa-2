@@ -139,7 +139,7 @@ Estado do perfil (todos em `usuario` de `GET /api/eu`):
 | `avatar_gato` | objeto | O gato (**avatar padrão**), sempre completo: `{ fur, pat, eye, acc, clo, bg }`, inteiros (lista fechada abaixo), e `exp`, a expressão, opcional: 0 a 11; sem ela vale 0, "Tranquilo" |
 | `cadastro_completo` | bool | `false` até o gato ser salvo pela primeira vez (fim do criador de gato) |
 
-**Lista fechada do `avatar_gato`** (as mesmas opções do criador de gato em `common.js`): `fur` 0 a 9 (10 pelos; 9 = Sphynx), `pat` 0 a 4 (5 padrões), `eye` 0 a 4 (5 olhos), `acc` 0 a 8 (9 acessórios), `clo` 0 a 7 (8 roupas), `bg` 0 a 7 (8 fundos). Todas as 6 chaves são obrigatórias, todas inteiros JSON (não strings) dentro da faixa; qualquer chave extra ou valor fora da faixa é recusado.
+**Lista fechada do `avatar_gato`** (as mesmas opções do criador de gato em `common.js`): `fur` 0 a 9 (10 pelos; 9 = Sphynx), `pat` 0 a 4 (5 padrões), `eye` 0 a 4 (5 olhos), `acc` 0 a 8 (9 acessórios), `clo` 0 a 42 (15 roupas e 28 uniformes de time), `bg` 0 a 7 (8 fundos). Todas as 6 chaves são obrigatórias, todas inteiros JSON (não strings) dentro da faixa; qualquer chave extra ou valor fora da faixa é recusado.
 
 ### `POST /api/eu/excluir` 🔒 (exige `X-CSRF`) — LGPD: excluir a própria conta
 Corpo `{ confirmar: "<seu apelido>" }` (sem diferenciar maiúsculas, com `trim`). **Anonimiza** a conta numa única transação; não apaga em cascata. Só atua na conta da sessão (não há id na rota nem no corpo, então não existe IDOR). Limite de 5 tentativas por pessoa em 10 min (`429`).
@@ -246,6 +246,15 @@ O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga 
 | `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Uma por dia: a segunda do mesmo dia não entra e volta com `ja_jogou: true`. Não paga XP. |
 | `GET /api/novidades` | Números das “Boas novas” e da lista “Novidades”: `dias` (memes por dia desde 01/12/2026, no fuso do Brasil), os 3 mais novos, `tem` (novidades que já existem neste ambiente) e, com login, `conta` (criação, última visita antes de hoje e até 3 avisos não lidos desde então). |
 | `GET /api/novidades/memes?dia=AAAA-MM-DD` | Os memes que entraram naquele dia (até 300). Dia inválido = `400`. |
+
+**Nota de pesar** (migração 113, `lib/nota-pesar.js`): homenagem em tela cheia quando alguém da Memepédia morre. O `common.js` abre uma vez por nota para cada pessoa, em qualquer página (guarda `nota-<id>` nas `novidades_vistas` da conta e no navegador); a tela é a `nota-pesar.js` + `.css`, baixada só quando há nota.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/nota-de-pesar` | `{ itens }`: as notas no ar (até 5), com nome, tratamento, data, foto, textos e memes escolhidos. Cache de 60 s. Sem data de falecimento no cadastro a nota não sai. |
+| `GET /api/admin/personalidades/:id/nota` | `{ nota, recente, foto, faleceu_em, memes }` para o formulário do painel. |
+| `POST /api/admin/personalidades/:id/nota` (`X-CSRF`) | Publica ou corrige: `{ tratamento: "ela"\|"ele"\|"nome", foto, foto_ajuste, causa, info, mensagem, memes (até 4, da página da pessoa), dias: 3\|7\|15\|30, noticia, confirmado: true }`. Só até 30 dias depois do falecimento (`422`). Corrigir não mostra de novo a quem já viu. |
+| `DELETE /api/admin/personalidades/:id/nota` (`X-CSRF`) | Tira do ar na hora. Apagar a data do falecimento no cadastro faz o mesmo. |
 
 ## Página de cada meme e mapa do site
 

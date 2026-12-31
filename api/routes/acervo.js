@@ -70,7 +70,7 @@ export default function registrar(r) {
   };
 
   // filtros: ?q=busca ?ano=2008 ?categoria=Vídeos ?raridade=Mítico ?limite=100 ?offset=0
-  r.get('/api/memes', async ({ req, res, url, pool, ip }) => {
+  r.get('/api/memes', async ({ req, res, url, pool, ip, prontas }) => {
     if (!dentroDoLimite(leitura, ip, res)) return;
     const q = url.searchParams;
     const onde = ["m.status = 'publicado'"], val = [];
@@ -92,11 +92,16 @@ export default function registrar(r) {
     const where = onde.join(' AND ');
     // na busca, quem tem a 1ª palavra no título vem antes; depois a ordem de sempre (ano, data)
     const ordem = palavras.length ? `${parecidos ? 'array_position($1::text[], m.id::text)' : `(${normalizadoSql('m.titulo')} LIKE $2) DESC`}, m.ano, m.data NULLS LAST, m.id` : 'm.ano, m.data NULLS LAST, m.id';
-    const [{ rows }, { rows: [{ total }] }] = await listagens.rodar(() => Promise.all([
-      pool.query(`SELECT ${COLUNAS} FROM memes m WHERE ${where} ORDER BY ${ordem} LIMIT ${limite} OFFSET ${offset}`, val),
-      pool.query(`SELECT count(*)::int AS total FROM memes m WHERE ${where}`, val)
-    ]));
-    return sendCacheavel(req, res, { total, limite, offset, ...(parecidos ? { parecidos: true } : {}), itens: rows }, CACHE);
+    // a listagem do site (sem filtro, de 500 em 500) sai pronta da memória; o resto consulta o banco
+    const doSite = prontas && onde.length === 1 && limite === LIMITES.LISTA_MAX && offset % LIMITES.LISTA_MAX === 0 && offset < 20_000;
+    const montar = async () => {
+      const [{ rows }, { rows: [{ total }] }] = await listagens.rodar(() => Promise.all([
+        pool.query(`SELECT ${COLUNAS} FROM memes m WHERE ${where} ORDER BY ${ordem} LIMIT ${limite} OFFSET ${offset}`, val),
+        pool.query(`SELECT count(*)::int AS total FROM memes m WHERE ${where}`, val)
+      ]));
+      return { total, limite, offset, ...(parecidos ? { parecidos: true } : {}), itens: rows };
+    };
+    return doSite ? prontas.responder(req, res, `memes:${offset}`, 60, montar, CACHE) : sendCacheavel(req, res, await montar(), CACHE);
   });
 
   r.get(/^\/api\/memes\/([^/]+)$/, async ({ res, pool, params, ip }) => {

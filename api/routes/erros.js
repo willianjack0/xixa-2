@@ -22,6 +22,12 @@ export function soCaminho(u, origem) {
   } catch { return null; }
 }
 
+/**
+ * A pilha começa num script de extensão do navegador (chrome-extension://, moz-extension://, safari-web-extension://)?
+ * Promessa rejeitada não traz o arquivo do erro, então só a pilha diz de onde ele veio.
+ */
+export const deExtensao = (p) => /-extension:\/\/$/i.test((/[a-z][a-z-]*:\/\//i.exec(String(p || '').slice(0, 5000)) || [''])[0]);
+
 /** "Chrome 120 · Android · celular" a partir do User-Agent (sem versão de sistema nem modelo do aparelho). */
 export function navegadorDe(ua) {
   const s = String(ua || '');
@@ -53,7 +59,7 @@ export default function registrar(r) {
     if (mensagem.length < 3) return send(res, 422, { erro: 'mensagem vazia' });
     const origem = auth && auth.origemSite ? String(auth.origemSite).replace(/\/+$/, '') : '';
     const arquivo = soCaminho(b.arquivo, origem);
-    if (arquivo === 'externo') return send(res, 202, { ok: true, ignorado: true }); // extensão do navegador, anúncio etc.
+    if (arquivo === 'externo' || deExtensao(b.pilha)) return send(res, 202, { ok: true, ignorado: true }); // extensão do navegador, anúncio etc.
     const linha = inteiro(b.linha), coluna = inteiro(b.coluna);
     const pagina = soCaminho(b.pagina, origem);
     const chave = createHash('sha256').update([mensagem, arquivo || '', linha ?? ''].join('|')).digest('hex').slice(0, 40);

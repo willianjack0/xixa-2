@@ -384,7 +384,7 @@
 .t-youtube{--vaga:#b51717;--txtp:#4d0909;--papel:#f1eeee}
 .t-youtube h1,.t-youtube h3.tt,.det-palco.t-youtube .card .ft-col{font:400 clamp(28px,4.8vw,48px)/1.05 Anton,Impact,sans-serif;color:#c41a1a;-webkit-text-stroke:0;text-shadow:3px 3px 0 #1d1d1d;text-transform:uppercase;font-style:normal;letter-spacing:1px;transform:none}
 
-/* Redes & Trends: letra de timeline, azul de passarinho com sombra escura */
+/* Páginas & Trends: letra de timeline, azul de passarinho com sombra escura */
 .t-redes{--vaga:#0f6f8f;--txtp:#0a3e50;--papel:#e2f2f8}
 .t-redes h1,.t-redes h3.tt,.det-palco.t-redes .card .ft-col{font:800 clamp(24px,4vw,40px)/1.1 Inter,"Helvetica Neue",Arial,sans-serif;color:#0f6f8f;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,3px 3px 0 #9fd3e6;text-transform:none;font-style:normal;letter-spacing:-.5px;transform:none}
 /* Grupinhos & Criadores: canetinha verde-limão de caderno de turma */

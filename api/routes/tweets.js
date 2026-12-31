@@ -101,6 +101,9 @@ export default function registrar(r) {
     const link = b.modo === 'link' ? lerLink(b.url) : null, x = link ? await consultarX(link) : null;
     const v = validarTweet(b, { x, equipe: true }); if (v.erros) return invalido(res, v.erros);
     const erros = await conferirLigacoes(pool, v.dados); if (Object.keys(erros).length) return invalido(res, erros);
+    // o mesmo tweet (link, print, ou @ com texto e data iguais) já está no museu: nem a equipe publica de novo
+    const c = await conferirTweet(pool, v.dados, ctx.adminPorSessao ? ctx.adminPorSessao.id : null);
+    if (c && c.ja && !c.parecido) return send(res, 409, { erro: 'esse tweet já está no museu', tweet: c.ja });
     try {
       const id = await criarTweet(pool, v.dados, ctx.adminPorSessao ? ctx.adminPorSessao.id : null);
       await auditar(ctx, 'tweet.criar', 'tweets:' + id, { usuario: v.dados.usuario });

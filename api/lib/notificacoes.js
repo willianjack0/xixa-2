@@ -10,6 +10,8 @@ export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusad
   'cargo',
   // a retrospectiva do ano saiu (retrospectiva/servico.js)
   'retrospectiva',
+  // figurinha que saiu do álbum (gravada pela migração 112)
+  'carta_apagada',
   // vídeo que parou de tocar, só para admin (lib/videos-caidos.js)
   'video_caido'];
 

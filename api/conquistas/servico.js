@@ -101,8 +101,9 @@ export async function metricas(pool, usuario) {
         + (SELECT count(*) FROM personalidade_textos WHERE status = 'aprovado' AND usuario_id = $1 AND fonte <> ''))::int AS fontes,
       (SELECT count(*) FROM envios_arte_carta WHERE usuario_id = $1 AND status = 'aprovado')::int AS artes,
       (SELECT coalesce(-sum(valor), 0) FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'pacote_comprado' AND valor < 0)::int AS gasto,
-      (SELECT count(*) FROM trocas t JOIN cartas c ON c.id = CASE WHEN t.proponente_id = $1 THEN t.carta_oferecida ELSE t.carta_pedida END
-        WHERE t.status = 'aceita' AND (t.proponente_id = $1 OR t.aceito_por = $1) AND c.raridade NOT IN ('Comum', 'Relevante'))::int AS deu_rara,
+      (SELECT count(*) FROM trocas t LEFT JOIN cartas c ON c.id = CASE WHEN t.proponente_id = $1 THEN t.carta_oferecida ELSE t.carta_pedida END
+        WHERE t.status = 'aceita' AND (t.proponente_id = $1 OR t.aceito_por = $1)
+          AND coalesce(c.raridade, t.apagadas #>> ARRAY[CASE WHEN t.proponente_id = $1 THEN 'oferecida' ELSE 'pedida' END, 'raridade']) NOT IN ('Comum', 'Relevante'))::int AS deu_rara,
       (SELECT count(DISTINCT meme_id) FROM comentarios WHERE usuario_id = $1 AND NOT oculto)::int AS memes_comentados,
       (SELECT count(*) FROM votos_usuario WHERE usuario_id = $1 AND (voto = -1 OR estrelas IN (1, 2)))::int AS notas_baixas,
       (SELECT coalesce(max(n), 0) FROM (SELECT count(*) AS n FROM conquistas_eventos WHERE usuario_id = $1 AND tipo = 'meme' GROUP BY (em AT TIME ZONE $2)::date) k)::int AS memes_dia,

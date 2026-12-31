@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
-import { soCaminho, navegadorDe } from '../routes/erros.js';
+import { soCaminho, navegadorDe, deExtensao } from '../routes/erros.js';
 
 const skip = semBanco();
 let db, s;
@@ -22,12 +22,21 @@ test('limpeza: só o caminho, extensão vira externo, navegador resumido (sem ba
   assert.equal(navegadorDe('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/121.0 Mobile Safari/537.36'), 'Chrome 121 · Android · celular');
 });
 
+test('extensão do navegador: reconhecida pela primeira linha da pilha (sem banco)', () => {
+  assert.equal(deExtensao("TypeError: Cannot read properties of undefined (reading 'M_ID')\n    at b (chrome-extension://abc/executors/200.js:1:761)"), true);
+  assert.equal(deExtensao('b@moz-extension://abc/x.js:1:2'), true);
+  assert.equal(deExtensao('b@safari-web-extension://abc/x.js:1:2'), true);
+  assert.equal(deExtensao('at f (https://site.local/viewer.js:1:2)\n at g (chrome-extension://abc/x.js:1:2)'), false, 'erro no nosso código, mesmo chamado por extensão, continua valendo');
+  assert.equal(deExtensao(''), false); assert.equal(deExtensao(null), false);
+});
+
 test('POST /api/erros agrupa o mesmo erro, ignora externo e o admin resolve/limpa', { skip }, async () => {
   const e = { mensagem: "TypeError: Cannot read properties of null (reading 'x')", arquivo: 'https://site.local/viewer.js?v=9', linha: 42, coluna: 7, pagina: '/index.html?u=Ana#meme', pilha: 'at f (https://site.local/viewer.js?v=9:42:7)' };
   assert.equal((await s.post('/api/erros', e)).status, 201);
   assert.equal((await s.post('/api/erros', e)).status, 201);
   assert.equal((await s.post('/api/erros', { ...e, linha: 50 })).status, 201);
   assert.equal((await s.post('/api/erros', { ...e, arquivo: 'chrome-extension://abc/c.js' })).json.ignorado, true);
+  assert.equal((await s.post('/api/erros', { ...e, arquivo: '', pilha: 'at b (chrome-extension://abc/x.js:1:2)' })).json.ignorado, true);
   assert.equal((await s.post('/api/erros', { mensagem: '' })).status, 422);
   assert.equal((await s.post('/api/erros', [1])).status, 400);
   // só admin lista

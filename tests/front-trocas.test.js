@@ -28,7 +28,9 @@ const servidor = () => new Promise((ok) => {
 const ctxData = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.C=COLLECTIONS", ctxData);
 const COL = ctxData.C;
-const doRar = (r) => COL.flatMap((c) => c.cards.map((x, i) => ({ id: `${c.id}-${i}`, r: x.r, nome: x.name }))).filter((x) => x.r === r);
+// a carta pode ter id próprio no data.js (x.id); sem ele, vale a posição
+const idCarta = (c, x, i) => x.id || `${c.id}-${i}`;
+const doRar = (r) => COL.flatMap((c) => c.cards.map((x, i) => ({ id: idCarta(c, x, i), r: x.r, nome: x.name }))).filter((x) => x.r === r);
 const RAROS = doRar("Raro");
 const carta = (r) => ({ id: r.id, nome: r.nome, emoji: "⭐", raridade: "Raro", colecao_id: r.id.split("-")[0], meme_id: null });
 
@@ -53,7 +55,7 @@ function criarApi(over = {}) {
     recebidas: [{ id: 12, status: "aberta", minha: false, para_mim: true, mural: false, proponente: "gato_do_icq", destinatario: "teste", oferecida: carta(RAROS[2]), pedida: carta(RAROS[0]), expira_em: new Date(Date.now() + 6 * 36e5).toISOString(), moedas_por_lado: 5, pode_aceitar: true, bloqueio: null }],
     minhas: [], log: [], bodies: {}, aceitarErro: null, perfilMatch: undefined, ...over
   };
-  const album = () => ({ colecoes: COL.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0, reservada: (st.reservadas || {})[`${c.id}-${i}`] || 0 })) })) });
+  const album = () => ({ colecoes: COL.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((x, i) => ({ id: idCarta(c, x, i), numero: i + 1, quantidade: st.qtd[idCarta(c, x, i)] || 0, reservada: (st.reservadas || {})[`${c.id}-${i}`] || 0 })) })) });
   async function instalar(ctx) {
     await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
     await ctx.route("**/api/**", async (route) => {
@@ -64,7 +66,7 @@ function criarApi(over = {}) {
       if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 50, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 1, total_no_album: 109, quantidade_total: 3, repetidas: 2 } });
       if (p === "/api/visita") return json(route, 200, { dia: "2026-12-02", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [] });
       if (p === "/api/album") return json(route, 200, album());
-      if (p === "/api/cartas") return json(route, 404, {});
+      if (p === "/api/cartas") return st.cartas ? json(route, 200, { itens: st.cartas }) : json(route, 404, {});
       if (p === "/api/trocas/limites") return json(route, 200, st.limites);
       if (p === "/api/trocas" && m === "GET") { const v = new URL(req.url()).searchParams.get("vista"); return st.trocasStatus === 200 ? json(route, 200, { vista: v, itens: st[v] }) : json(route, st.trocasStatus, { erro: "fora" }); }
       if (p === "/api/trocas" && m === "POST") {
@@ -307,6 +309,19 @@ test("trocas: oferta \"qualquer uma que eu não tenha\" diz quais repetidas serv
   await page.click("#trOk");
   await page.waitForFunction(() => /Troca feita/.test(document.querySelector(".tr-dlg")?.textContent || ""));
   assert.deepStrictEqual(api.st.bodies["POST /api/trocas/11/aceitar"], { carta_entregue: RAROS[3].id });
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("trocas: figurinha que saiu do álbum some das listas e continua no histórico com o nome dela", opts, async () => {
+  const redes = COL.find((c) => c.id === "redes").cards.filter((x) => x.id !== "redes-10");
+  const cartas = redes.map((x, i) => ({ id: x.id, colecao_id: "redes", numero: i + 1, nome: x.name, emoji: x.e, raridade: x.r, meme_id: null, imagem: null }));
+  const { ctx, page, erros } = await abrir("/trocas.html#minhas", { cartas, minhas: [{ id: 5, status: "aceita", minha: true, mural: true, proponente: "teste", destinatario: null, aceito_por: "ana_flogueira", qualquer: false,
+    oferecida: { id: "redes-0", nome: "Tweet Antigo", emoji: "🐦", raridade: "Relíquia", colecao_id: "redes", meme_id: null, apagada: true }, pedida: carta(RAROS[1]), decidido_em: new Date().toISOString(), criado_em: new Date().toISOString(), expira_em: new Date().toISOString() }] });
+  await page.waitForSelector(".of2");
+  assert.match(await page.$eval(".of2", (e) => e.textContent), /Tweet Antigo[\s\S]*Relíquia/);
+  const r = await page.evaluate(() => ({ saiu: !Trocas.IDX["redes-10"], nome: Trocas.IDX["redes-42"].name, num: Trocas.IDX["redes-9"].num, orkut: !!Trocas.IDX["orkut-0"], ci: COLLECTIONS[Trocas.info({ id: "redes-0", nome: "x", colecao_id: "redes" }).ci].id }));
+  assert.deepStrictEqual(r, { saiu: true, nome: "Tô bege", num: "001", orkut: true, ci: "redes" });
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

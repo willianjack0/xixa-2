@@ -32,6 +32,8 @@ const servidor = () => new Promise((ok) => {
 const ctxData = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.C=COLLECTIONS", ctxData);
 const COLECOES = ctxData.C;
+// a carta pode ter id próprio no data.js (x.id); sem ele, vale a posição
+const idCarta = (c, x, i) => x.id || `${c.id}-${i}`;
 
 const opts = { skip: chromium ? false : "playwright não instalado" };
 let srv, browser, base;
@@ -63,7 +65,7 @@ function criarApi(over = {}) {
     pacotes: st.pacotes, jujuba_hoje: !!st.jujubaPaga, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
   });
   const album = () => ({
-    colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0 })) })),
+    colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((x, i) => ({ id: idCarta(c, x, i), numero: i + 1, quantidade: st.qtd[idCarta(c, x, i)] || 0 })) })),
     total: 109, tenho: Object.keys(st.qtd).length, colecoes_completas: 0
   });
   const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
@@ -86,7 +88,7 @@ function criarApi(over = {}) {
       if (p === "/api/pacotes/abrir") {
         st.corpoAbrir = JSON.parse(req.postData() || "{}");
         const col = COLECOES[0];
-        const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: `${col.id}-${i}`, nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: true }));
+        const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: idCarta(col, c, i), nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: true }));
         cartas.forEach((c) => { st.qtd[c.id] = (st.qtd[c.id] || 0) + 1; });
         st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = [];
         return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: 5, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });

@@ -300,3 +300,17 @@ test("tweet repetido ou já rejeitado: avisa ao colar o link e, no print, ao pre
   volta = {}; await page.fill("#ntF-texto", "outro"); await page.waitForFunction(() => !document.getElementById("ntAntes").innerHTML);
   assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("print de um tweet que já está no museu: o aviso aparece no começo do formulário, mostra qual é e trava até para admin", opts, async () => {
+  for (const papel of ["usuario", "admin"]) {
+    const { ctx, page, erros } = await abrir("/tweets", { largura: 390, logado: true, papel }); const alvo = await page.waitForFunction(() => Tweets.chegou && Tweets.itens.find((t) => !t.adulto)).then((h) => h.evaluate((t) => ({ id: t.id, usuario: t.usuario, texto: t.texto })));
+    await ctx.route("**/api/tweets/conferir", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ja: alvo.id }) }));
+    await page.waitForSelector(".sg-acct", { state: "attached" }); await page.click("#ntPr"); await page.waitForSelector("#ntF"); await page.fill("#ntF-usuario", alvo.usuario); await page.fill("#ntF-texto", alvo.texto);
+    await page.waitForSelector(".nt-antes a[href='/tweet/" + alvo.id + "']"); assert.ok((await page.textContent(".nt-qual")).includes("@" + alvo.usuario));
+    assert.ok(await page.evaluate(() => !!(document.getElementById("ntAntes").compareDocumentPosition(document.getElementById("ntF-nome")) & Node.DOCUMENT_POSITION_FOLLOWING)), "antes dos campos");
+    await page.waitForTimeout(500); assert.ok(await page.$eval("#ntAntes", (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "à vista");
+    if (process.env.FOTO && papel === "usuario") await page.screenshot({ path: process.env.FOTO });
+    assert.deepStrictEqual(await page.$$eval("#ntF .nt-env [type=submit]", (l) => l.map((b) => b.disabled)), papel === "admin" ? [true, true] : [true]); assert.match(await page.textContent("#ntPe0"), /já está no museu/);
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

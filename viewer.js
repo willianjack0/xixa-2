@@ -13,7 +13,7 @@ const AVC=["#e53935","#8e24aa","#3949ab","#00897b","#f4511e","#6d4c41","#1e88e5"
 function avSrc(m){return AV;if(!m||!m.canal)return AV;const n=m.canal.trim(),L=(n.match(/[A-Za-zÀ-ÿ0-9]/)||["?"])[0].toUpperCase();let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
   return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${AVC[h%AVC.length]}"/><text x="20" y="27" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">${L}</text></svg>`)}
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-async function apiGet(u){try{const r=await fetch(u,{headers:{accept:"application/json"}});if(!r.ok)return null;const t=r.headers.get("content-type")||"";return t.includes("json")?await r.json():null}catch(e){return null}}
+async function apiGet(u){try{const r=await (window.cedo||fetch)(u,{headers:{accept:"application/json"}});if(!r.ok)return null;const t=r.headers.get("content-type")||"";return t.includes("json")?await r.json():null}catch(e){return null}}
 async function apiPost(u,b){try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 const STATS={};
 async function ytStats(ids){ids=ids.filter(i=>i&&!(i in STATS));if(ids.length){const d=await apiGet(API.stats+"?ids="+ids.join(","));ids.forEach(i=>STATS[i]=d&&d[i]?d[i]:null)}return STATS}
@@ -44,7 +44,7 @@ const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(".",",")+" mi":n>=1e3?
 // ---- sons da época (gerados na hora, sem arquivos) ----
 const SND={on:true,ctx:null};
 try{const s=localStorage.getItem("ns_snd");if(s)SND.on=s==="1"}catch(e){}
-function actx(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(SND.ctx&&SND.ctx.state==="suspended")SND.ctx.resume();return SND.ctx}
+function actx(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(SND.ctx&&SND.ctx.state==="suspended"){const p=SND.ctx.resume();if(p&&p.catch)p.catch(()=>{})}/* aparelho sem som disponível (Safari): segue mudo */return SND.ctx}
 function tone(c,fs,t,d,v,type){fs.forEach(f=>{const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+d-.02);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)})}
 function sweep(c,f1,f2,t,d,v,type){const o=c.createOscillator(),g=c.createGain();o.type=type||"square";o.frequency.setValueAtTime(f1,t);o.frequency.linearRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(0,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
 function hiss(c,t,d,v,f){const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=b;bp.type="bandpass";bp.frequency.value=f||1800;bp.Q.value=.7;g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);s.connect(bp).connect(g).connect(c.destination);s.start(t)}
@@ -571,11 +571,12 @@ function memeDoServidor(m,s){
 }
 // uma página do acervo. "no-cache": pergunta sempre se mudou (o servidor responde 304 quando não); sem isso o navegador misturava uma
 // página nova com outra guardada de minutos antes, a conta não fechava e o acervo inteiro era jogado fora
+const ACERVO_TAGS={}; // a versão (ETag) de cada parte que está na tela
 async function paginaAcervo(off,modo){let r=null;const cedo=window.ACERVO_CEDO&&ACERVO_CEDO[off]; // a página já pediu, no <head>
   if(cedo){delete ACERVO_CEDO[off];r=await cedo}
   if(!r)try{r=await fetch(`/api/memes?limite=500&offset=${off}`,{headers:{accept:"application/json"},cache:modo})}catch(e){return null}
   if(r.status===404||(r.ok&&!(r.headers.get("content-type")||"").includes("json")))return{sem:true}; // site aberto sem a API (desenvolvimento)
-  if(!r.ok)return null;const d=await r.json().catch(()=>null);return d&&Array.isArray(d.itens)&&Number.isFinite(d.total)?d:null}
+  if(!r.ok)return null;ACERVO_TAGS[off]=r.headers.get("etag");const d=await r.json().catch(()=>null);return d&&Array.isArray(d.itens)&&Number.isFinite(d.total)?d:null}
 // "pronto", "sem" (não há API) ou null (falhou ou veio pela metade: vale tentar de novo)
 async function sincronizarAcervo(modo="no-cache"){
   if(typeof MEMES==="undefined")return"sem";
@@ -611,10 +612,17 @@ function tentarAcervo(){if(ACERVO_ESTADO!=="falhou"||acervoDeNovo)return acervoD
   return acervoDeNovo=buscarAcervo().then(e=>{acervoDeNovo=null;acervoMudouEstado(e);if(e==="pronto"){aplicarLinks();avisarAcervo()}return e==="pronto"})}
 addEventListener("online",()=>tentarAcervo());document.addEventListener("visibilitychange",()=>{if(!document.hidden)tentarAcervo()});
 // os links aprovados saem junto com o acervo (não esperam ele terminar)
+const acervoConferido=()=>{try{sessionStorage.setItem("ns_ac_em",Date.now())}catch(e){}};
+// a página abriu com a lista que já estava no aparelho: pergunta ao servidor se ela mudou. Mudou, atualiza a tela; não mudou, fica como está
+async function conferirAcervo(){window.ACERVO_GUARDADO=false;const offs=Object.keys(ACERVO_TAGS);if(!offs.length||offs.some(o=>!ACERVO_TAGS[o]))return;
+  const T=await Promise.all(offs.map(o=>fetch(`/api/memes?limite=500&offset=${o}`,{headers:{accept:"application/json"},cache:"no-cache"}).then(async r=>{if(!r.ok)return null;await r.arrayBuffer();return r.headers.get("etag")}).catch(()=>null)));
+  if(T.some(t=>!t))return;if(T.every((t,i)=>t===ACERVO_TAGS[offs[i]]))return acervoConferido();
+  if(await sincronizarAcervo("no-cache").catch(()=>null)==="pronto"){acervoConferido();aplicarLinks();avisarAcervo()}}
 const LINKS_PEDIDO=apiGet("/api/links/aprovados");
 const ACERVO_PRONTO=buscarAcervo().then(async e=>{const ok=e==="pronto";
   const d=await LINKS_PEDIDO;
   // cada link aprovado: só o id do vídeo, ou { yt, inicio } quando o link veio com o minuto
+  if(ok&&!window.ACERVO_GUARDADO)acervoConferido();else if(ok)setTimeout(conferirAcervo,1200);
   if(d&&typeof d==="object")for(const [id,v] of Object.entries(d)){const yt=typeof v==="string"?v:v&&v.yt,ini=v&&typeof v==="object"&&Number.isInteger(v.inicio)?v.inicio:0;if(/^[\w-]{11}$/.test(yt||""))LINKS_OK[id]={yt,ini}}
   const n=aplicarLinks();acervoMudouEstado(e);if(ok||n)avisarAcervo();return ok;
 });

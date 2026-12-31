@@ -308,3 +308,13 @@ dialog::backdrop{background:var(--overlay)}
 .mod-versao img{flex:none;width:86px;height:49px;object-fit:cover;border-radius:6px}.mod-versao b,.mod-versao small{display:block;overflow-wrap:anywhere}.mod-versao small{margin-top:2px;color:var(--mut-strong);font-size:12.5px}
 @media(max-width:640px){.vz li{grid-template-columns:22px 72px minmax(0,1fr) auto auto}.vz img{width:72px;height:44px}.vz li input:last-of-type{grid-column:1/-1;grid-row:2}}
 .mod-tweet{align-items:flex-start}.mod-tweet .txt{display:block;margin:5px 0 3px;white-space:pre-line;overflow-wrap:anywhere}.mod-tweet img{width:44px;height:44px}
+/* ---- painel aberto pelo app (html.app-casca, posto no index.html): os mesmos gestos do site (app-toque.js). Sem a barra de baixo do site.
+   O menu continua do lado esquerdo: arrastar para a direita abre, para a esquerda fecha ---- */
+html.app-sembarra{--abh:env(safe-area-inset-bottom,0px)}
+html.app-casca .bar{padding-top:calc(8px + var(--st))}html.app-casca .avisos{bottom:calc(12px + var(--abh))}html.app-casca .dlg>header{padding-top:calc(12px + var(--st))}
+@media (max-width:900px){
+  html.app-casca .side{padding:calc(14px + var(--st)) 10px calc(24px + var(--abh)) calc(10px + var(--sl));border-right:0;border-radius:0 22px 22px 0;overscroll-behavior:contain;transform:translateX(-104%);transition:transform .28s cubic-bezier(.22,.8,.24,1),visibility 0s .28s;will-change:transform}
+  html.app-casca .gaveta-aberta .side{transform:none;transition-delay:0s}
+  html.app-casca .scrim,html.app-casca .scrim[hidden]{display:block!important;touch-action:none;transition:opacity .26s ease-out,visibility 0s .36s}html.app-casca .scrim[hidden]{opacity:0;visibility:hidden}html.app-casca .scrim:not([hidden]){transition-delay:0s}
+  html.app-casca .adm.puxa .side,html.app-casca .adm.puxa .scrim{visibility:visible;transition:none}
+}

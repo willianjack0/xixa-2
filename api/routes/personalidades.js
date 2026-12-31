@@ -6,6 +6,8 @@ import { podeEditarDireto } from '../lib/equipe.js';
 import { Erro422, urlOuNula, imagemDoSite } from '../lib/acervo-validacao.js';
 import { lerRedes } from '../lib/redes-sociais.js';
 import { CAMPOS_MEMEPEDIA } from './memepedia.js';
+import { ehRecente } from '../lib/nota-pesar.js';
+import notaPesar from './nota-pesar.js';
 import {
   TIPOS_PERSONALIDADE, COLUNAS_PERSONALIDADE, ID_PERSONALIDADE, dobrar, posicaoDoNome,
   carregarPersonalidades, esquecerPersonalidades, criarPersonalidade
@@ -49,6 +51,7 @@ async function corpo(req, res) {
 }
 
 export default function registrar(r) {
+  notaPesar(r); // a homenagem de quem morreu há pouco
   // ---------- público ----------
   r.get('/api/personalidades', async ({ req, res, pool }) => {
     const { itens, verbetes } = await carregarPersonalidades(pool);
@@ -113,7 +116,9 @@ export default function registrar(r) {
   // ---------- cadastro (admin: o roteador exige em /api/admin/) ----------
   r.get('/api/admin/personalidades', async ({ res, pool }) => {
     const { itens } = await carregarPersonalidades(pool, { agora: true });
-    return send(res, 200, { itens: itens.map(({ memes, ...p }) => ({ ...p, memes: memes.length })) });
+    // nota: até quando a nota de pesar fica no ar (null = não tem); recente: morreu há pouco, dá para publicar uma
+    const { rows } = await pool.query('SELECT personalidade_id, termina_em FROM notas_pesar WHERE termina_em > now()'), nota = new Map(rows.map((n) => [n.personalidade_id, n.termina_em]));
+    return send(res, 200, { itens: itens.map(({ memes, ...p }) => ({ ...p, memes: memes.length, nota: nota.get(p.id) || null, recente: p.tipo === 'pessoa' && ehRecente(p.faleceu_em) })) });
   });
   // uma página: os memes dela (e como entraram), os tirados à mão e sugestões (o nome só aparece na descrição)
   r.get(new RegExp(`^/api/admin/personalidades/${ID}$`), async ({ res, pool, params }) => {
@@ -174,7 +179,7 @@ export default function registrar(r) {
     if (p.existia) return send(res, 409, { erro: `já existe "${p.nome}"`, campos: { nome: 'já existe' } });
     esquecerPersonalidades(pool);
     await auditar(ctx, 'personalidade.criar', 'personalidades:' + p.id, { nome: p.nome, tipo: p.tipo });
-    return send(res, 201, { ok: true, personalidade: p });
+    return send(res, 201, { ok: true, personalidade: { ...p, recente: p.tipo === 'pessoa' && ehRecente(p.faleceu_em) } });
   });
   r.patch(new RegExp(`^/api/admin/personalidades/${ID}$`), async (ctx) => {
     const { req, res, pool, params } = ctx;
@@ -188,9 +193,10 @@ export default function registrar(r) {
         `UPDATE personalidades SET ${campos.map((c, i) => `${c} = $${i + 2}`).join(', ')}, atualizado_em = now() WHERE id = $1 RETURNING ${COLUNAS_PERSONALIDADE}`, // nomes vêm da lista fixa
         [params[0], ...campos.map((c) => dados[c])]);
       if (!p) return send(res, 404, { erro: 'não encontrado' });
+      if (dados.faleceu_em === null) await pool.query('DELETE FROM notas_pesar WHERE personalidade_id = $1', [p.id]); // era engano: a nota de pesar sai na hora
       esquecerPersonalidades(pool);
       await auditar(ctx, 'personalidade.editar', 'personalidades:' + p.id, { campos });
-      return send(res, 200, { ok: true, personalidade: p });
+      return send(res, 200, { ok: true, personalidade: { ...p, recente: p.tipo === 'pessoa' && ehRecente(p.faleceu_em) } });
     } catch (e) {
       if (e.code === '23505') return send(res, 409, { erro: 'já existe uma página com esse nome', campos: { nome: 'já existe' } });
       throw e;
