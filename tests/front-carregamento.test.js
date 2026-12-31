@@ -25,8 +25,8 @@ test.before(async () => {
   nav = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"] });
 });
 test.after(async () => { if (nav) await nav.close(); if (srv) srv.close(); });
-async function abrir(url, { app = false, sw = "block", calmo = "reduce", abertura = false } = {}) {
-  PED = []; versao++; const ctx = await nav.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: sw, reducedMotion: calmo });
+async function abrir(url, { app = false, sw = "block", calmo = "reduce", abertura = false, pc = false } = {}) {
+  PED = []; versao++; const ctx = await nav.newContext({ ...(pc ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }), serviceWorkers: sw, reducedMotion: calmo });
   await ctx.addInitScript(([app, abertura]) => { localStorage.setItem("ns_convidado", "1"); if (abertura) Object.defineProperty(navigator, "webdriver", { get: () => false }); else sessionStorage.setItem("ns_abertura", "1"); if (app) Object.defineProperty(navigator, "standalone", { value: true }); }, [app, abertura]);
   const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message));
   const vai = async (u) => { await page.goto(base + u); await page.waitForFunction(() => typeof ACERVO_ESTADO !== "undefined" && ACERVO_ESTADO === "pronto" && Tweets.chegou && ECO.pronto); await page.waitForTimeout(200); };
@@ -34,13 +34,14 @@ async function abrir(url, { app = false, sw = "block", calmo = "reduce", abertur
 }
 const conta = (re) => PED.filter((x) => re.test(x)).length;
 
-test("lista completa no navegador: vem inteira e é montada uma vez por mudança, não a cada resposta do servidor", opts, async () => {
-  const { ctx, page, erros } = await abrir("/index.html?ver=todos"); assert.strictEqual(await page.locator("#grid > .card").count(), 700);
+test("lista completa no computador: entra aos poucos, Ctrl+F traz o resto, e é montada uma vez por mudança, não a cada resposta do servidor", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html?ver=todos", { pc: true }), n = () => page.locator("#grid > .card").count(); assert.strictEqual(await n(), 60);
+  await page.keyboard.press("Control+f"); assert.strictEqual(await n(), 700);
   const r = await page.evaluate(() => { const c = document.querySelector("#grid > .card"); renderGrid(); renderAll(); lerLista(); const igual = c === document.querySelector("#grid > .card"); formato = "imagem"; renderGrid(); return [igual, document.querySelectorAll("#grid > .card").length]; });
   assert.deepStrictEqual(r, [true, 0]); assert.deepStrictEqual(erros, []); await ctx.close();
 });
-test("lista completa no app: 60 de cada vez, até o fim; sair e voltar traz o tanto que já estava na tela", opts, async () => {
-  const { ctx, page, erros } = await abrir("/index.html?ver=todos", { app: true }), n = () => page.locator("#grid > .card").count(); assert.strictEqual(await n(), 60);
+for (const [onde, o] of [["app", { app: true }], ["navegador do celular", {}], ["computador", { pc: true }]]) test(`lista completa no ${onde}: 60 de cada vez, até o fim; sair e voltar traz o tanto que já estava na tela`, opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html?ver=todos", o), n = () => page.locator("#grid > .card").count(); assert.strictEqual(await n(), 60);
   await page.evaluate(() => scrollTo({ top: document.querySelector("#grid").lastElementChild.offsetTop - 300, behavior: "instant" })); await page.waitForFunction(() => document.querySelectorAll("#grid > .card").length > 60); const q = await n(); assert.ok(q < 700);
   await page.reload(); await page.waitForFunction((q) => document.querySelectorAll("#grid > .card").length >= q, q);
   for (let i = 0; i < 40 && await n() < 700; i++) { await page.evaluate(() => scrollTo({ top: document.querySelector("#grid").lastElementChild.offsetTop - 300, behavior: "instant" })); await page.waitForTimeout(60); }

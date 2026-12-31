@@ -21,6 +21,11 @@ test('junção: só o título conta, palavra inteira, sem acento; pessoa vem ant
   assert.deepEqual(Object.fromEntries(r.itens.map((p) => [p.id, p.memes])), { bbb: ['a'], bambam: ['a'], gugu: ['b', 'c'], faro: ['b'] });
   assert.deepEqual(r.verbetes, { a: 'bambam', b: 'faro', c: 'gugu' });
 });
+test('junção com o acervo grande não segura a API: 2 mil memes e 300 pessoas em bem menos de 1 segundo', () => {
+  const ps = Array.from({ length: 300 }, (_, i) => P('p' + i, 'pessoa', ['pessoa ' + i, 'apelido' + i], ['pessoa ' + i + ' cover'])), memes = Array.from({ length: 2000 }, (_, i) => ({ id: 'm' + i, titulo: `Meme ${i} da Pessoa ${i % 300} na televisão brasileira` }));
+  const t = performance.now(), r = montar(ps, memes, [{ personalidade_id: 'p1', meme_id: 'm5', incluir: true }]); assert.ok(performance.now() - t < 900);
+  assert.equal(r.itens[7].memes.length, 7); assert.ok(r.itens[1].memes.includes('m5')); assert.equal(r.verbetes.m5, 'p5');
+});
 
 test('redes sociais: só o site da rede escolhida, com perfil, em https e sem repetir; a lista do site é a mesma', () => {
   assert.deepEqual(lerRedes([{ rede: 'twitch', url: ' http://www.twitch.tv/fulana ' }, { rede: 'x', url: 'https://twitter.com/fulana' }, { rede: 'site', url: 'https://fulana.com.br/' }]).redes,

@@ -65,6 +65,11 @@ test('visita: XP e pacote diário (sem boas-vindas); idempotente no mesmo dia', 
   await conferirRazao('visitante');
 });
 
+test('navegar não gasta o limite dos pacotes: a visita de cada página tem conta à parte', { skip }, async () => {
+  await cadastrar('navega'); for (let i = 0; i < 70; i++) assert.equal((await POST('/api/visita', {}, 'navega')).status, 200, 'visita ' + i);
+  assert.notEqual((await POST('/api/pacotes/comprar', { tipo: 'nao-existe' }, 'navega')).status, 429);
+});
+
 test('jujuba: dá XP uma vez por dia (diz quanto), mesmo com cliques ao mesmo tempo; sem login 401', { skip }, async () => {
   assert.equal((await s.post('/api/jujuba', {})).status, 401);
   assert.equal((await GET('/api/carteira', 'cacador')).json.jujuba_hoje, false);

@@ -39,6 +39,7 @@ test('POST /api/erros agrupa o mesmo erro, ignora externo e o admin resolve/limp
   assert.equal((await s.post('/api/erros', { ...e, arquivo: '', pilha: 'at b (chrome-extension://abc/x.js:1:2)' })).json.ignorado, true);
   assert.equal((await s.post('/api/erros', { mensagem: '' })).status, 422);
   assert.equal((await s.post('/api/erros', [1])).status, 400);
+  assert.equal((await s.post('/api/erros', { ...e, mensagem: 'ResizeObserver loop completed with undelivered notifications.', arquivo: '/' })).json.ignorado, true);
   // só admin lista
   assert.equal((await s.get('/api/admin/erros')).status, 401);
   const l = (await s.get('/api/admin/erros', T)).json;

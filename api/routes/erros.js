@@ -57,6 +57,7 @@ export default function registrar(r) {
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
     const mensagem = clean(b.mensagem, 300);
     if (mensagem.length < 3) return send(res, 422, { erro: 'mensagem vazia' });
+    if (/^ResizeObserver loop/.test(mensagem)) return send(res, 202, { ok: true, ignorado: true }); // aviso do navegador, não é erro (página aberta com o script antigo)
     const origem = auth && auth.origemSite ? String(auth.origemSite).replace(/\/+$/, '') : '';
     const arquivo = soCaminho(b.arquivo, origem);
     if (arquivo === 'externo' || deExtensao(b.pilha)) return send(res, 202, { ok: true, ignorado: true }); // extensão do navegador, anúncio etc.

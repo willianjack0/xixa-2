@@ -471,9 +471,12 @@ Tweets.carregar().then(T=>{const id=decodeURIComponent(location.hash.slice(1));i
 // a página só aparece quando já se sabe quais memes moram na página de uma pessoa (antes o verbete abria e trocava sozinho)
 document.addEventListener("ns:acervo-visivel",()=>textosChegaram());
 window.ESPERA_MAIS=Promise.race([Pers.carregar(),new Promise(r=>setTimeout(r,8000))]);
-TEXTOS_CEDO.pers.then(d=>{if(d&&typeof d==="object")WK.pers=d;WK.persPronto=true;textosChegaram()});
+const textosPers=p=>p.then(d=>{if(d&&typeof d==="object")WK.pers=d;else WK.persFalhou=true;WK.persPronto=true;textosChegaram()});textosPers(TEXTOS_CEDO.pers);
 if(TEXTOS_CEDO.um)pedirTexto(TEXTOS_CEDO.um.id,TEXTOS_CEDO.um.p);
-TEXTOS_CEDO.todos.then(d=>{if(d&&typeof d==="object"){WK.srv=d;WK.tudo=true}else{WK.falhou=true;WK.lidos.add(decodeURIComponent(location.hash.slice(1)))}textosChegaram()});
+const textosTodos=p=>p.then(d=>{if(d&&typeof d==="object"){WK.srv=d;WK.tudo=true}else{WK.falhou=true;WK.lidos.add(decodeURIComponent(location.hash.slice(1)))}textosChegaram()});textosTodos(TEXTOS_CEDO.todos);
+// o servidor tinha caído e voltou: busca de novo só o que faltou
+document.addEventListener("ns:voltou",()=>{if(WK.persFalhou){WK.persFalhou=false;textosPers(TEXTOS_CEDO.J("/api/personalidades/textos"))}if(WK.falhou&&!WK.tudo){WK.falhou=false;textosTodos(TEXTOS_CEDO.J("/api/memepedia"))}});
+document.addEventListener("ns:pers",()=>{ordenar();rota()});
 rota();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a página aberta
 document.addEventListener("ns:acervo",()=>{try{ordenar();rota()}catch(e){}});

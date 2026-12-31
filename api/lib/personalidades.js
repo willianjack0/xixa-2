@@ -13,15 +13,19 @@ export const dobrar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const regexDe = (termos) => (termos.length ? new RegExp('(?:^|[^a-z0-9])(?:' + termos.map((t) => esc(dobrar(t))).join('|') + ')(?:$|[^a-z0-9])') : null);
 
-/** Posição do nome no texto (0 = começo) ou -1. */
-export function posicaoDoNome(p, texto) {
-  const re = regexDe(p.termos || []);
-  if (!re) return -1;
-  let t = dobrar(texto);
-  for (const x of p.excluir || []) t = t.split(dobrar(x)).join(' ');
-  const m = re.exec(t);
-  return m ? m.index : -1;
+/** Prepara a procura do nome uma vez só: devolve (texto já dobrado) => posição (0 = começo) ou -1. */
+function procurador(p) {
+  const termos = (p.termos || []).map(dobrar), excluir = (p.excluir || []).map(dobrar), re = regexDe(p.termos || []);
+  return (t) => {
+    if (!re) return -1;
+    for (const x of excluir) t = t.split(x).join(' ');
+    if (!termos.some((x) => t.includes(x))) return -1; // quase sempre para aqui, sem usar a regex
+    const m = re.exec(t);
+    return m ? m.index : -1;
+  };
 }
+/** Posição do nome no texto (0 = começo) ou -1. */
+export const posicaoDoNome = (p, texto) => procurador(p)(dobrar(texto));
 
 /**
  * Junta tudo: { itens: [{ ...personalidade, memes: [ids] }], verbetes: { memeId: personalidadeId } }.
@@ -29,12 +33,13 @@ export function posicaoDoNome(p, texto) {
  * entre duas pessoas, para quem aparece antes no título (quem foi colocado à mão, sem o nome no título, fica por último).
  */
 export function montar(personalidades, memes, manuais) {
-  const manual = new Map(manuais.map((x) => [x.personalidade_id + ' ' + x.meme_id, x.incluir]));
-  const donos = new Map();
+  const manual = new Map();
+  for (const x of manuais) { if (!manual.has(x.personalidade_id)) manual.set(x.personalidade_id, new Map()); manual.get(x.personalidade_id).set(x.meme_id, x.incluir); }
+  const donos = new Map(), titulos = memes.map((m) => dobrar(m.titulo)); // cada título é preparado uma vez: por pessoa, eram 250 mil vezes e a API parava
   const itens = personalidades.map((p) => {
-    const ids = [];
-    for (const m of memes) {
-      const pos = posicaoDoNome(p, m.titulo), mao = manual.get(p.id + ' ' + m.id);
+    const ids = [], onde = procurador(p), mexidos = manual.get(p.id);
+    for (let i = 0; i < memes.length; i++) {
+      const m = memes[i], pos = onde(titulos[i]), mao = mexidos && mexidos.get(m.id);
       if (mao === false || (pos < 0 && mao !== true)) continue;
       ids.push(m.id);
       const peso = (p.tipo === 'programa' ? 10000 : 0) + (pos < 0 ? 5000 : pos), dono = donos.get(m.id);

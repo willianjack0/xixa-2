@@ -149,10 +149,10 @@ export default function registrar(r) {
   r.get('/api/categorias', async ({ res, pool, ip }) => {
     if (!dentroDoLimite(leitura, ip, res)) return;
     const { rows } = await pool.query(
-      `SELECT c.nome, c.icone, c.emoji, count(DISTINCT m.id)::int AS total
+      `SELECT c.nome, c.icone, c.emoji, count(x.id)::int AS total
          FROM categorias c
-         LEFT JOIN memes m ON m.status = 'publicado'
-          AND (m.categoria = c.nome OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = c.nome))
+         LEFT JOIN (SELECT id, categoria FROM memes WHERE status = 'publicado'
+              UNION SELECT m.id, mc.categoria FROM meme_categorias mc JOIN memes m ON m.id = mc.meme_id AND m.status = 'publicado') x ON x.categoria = c.nome
         GROUP BY c.nome, c.icone, c.emoji, c.ordem ORDER BY c.ordem, c.nome`);
     return send(res, 200, { itens: rows }, CACHE);
   });

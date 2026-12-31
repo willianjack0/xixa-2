@@ -171,6 +171,7 @@ document.documentElement.classList.add("cartas-vindo");window.CARTAS_CEDO=fetch(
 </style>
 <link rel="stylesheet" href="album.css?v=20261231zzzzzzemo">
 <link rel="stylesheet" href="trocas.css?v=20261231zzzzzzemo">
+<link rel="stylesheet" href="album-bafo.css?v=20261231zzzzzzemo">
 </head>
 <body>
 
@@ -274,12 +275,12 @@ const $=id=>document.getElementById(id);
 const PER=6;
 // PC: a página do álbum mostra 18 vagas (6 x 3); celular e tablet seguem com 6. O álbum expandido continua com 6 por página.
 const DESK=matchMedia("(min-width:1101px)"),perV=()=>DESK.matches?18:PER;
-let ci=0,page=0,sel=CARDS[0].id,packOpen=false;
+let ci=0,page=0,sel=CARDS[0].id,packOpen=false,AL_ABRIU=false;const AL_INI="ns_al_ini";
 let FR=""; // filtro de raridade: "" = a coleção; senão mostra todas as figurinhas dessa raridade (clique nas raridades)
 // quantidade por carta e coleções completas: vêm de GET /api/album (nada é guardado no navegador)
 let QTD={},COLOK={};
 const owned=c=>QTD[c.id]||0;
-// repetida: quantidade-1 cópias extras; "reservada" (do servidor) = cópias em oferta aberta; livres = quantidade-1-reservada
+// repetida: quantidade-1 cópias extras; "reservada" (do servidor) = cópias em oferta aberta ou em bafo; livres = quantidade-1-reservada
 let RES={};
 const reservada=c=>RES[c.id]||0;
 const disponivel=c=>Math.max(0,owned(c)-1-reservada(c));
@@ -549,17 +550,17 @@ function trocaHTML(c,n,mesa){
   if(c.r==="Mítico")return `<div class="trk lock"><b>Mítico não troca</b><small>Cartas Míticas não entram em troca por enquanto. Elas são as mais raras do álbum.</small></div>`;
   if(n<2)return `<div class="trk"><small>Carta única: ela fica no seu álbum. Só dá pra trocar cópia repetida.</small></div>`;
   const d=disponivel(c),r=reservada(c);
-  const etq=r>0?`<span class="etq res">${r} em oferta (48 h)</span>`:"";
+  const etq=r>0?`<span class="etq res">${r} em oferta ou bafo (48 h)</span>`:"";
   const info=`<div class="trk-n">Você tem ${n} cópias · dá pra trocar: <b>${d}</b></div>`;
-  if(d>0)return `<div class="trk">${info}${etq}<button class="bigbtn trbtn" onclick="irTrocar('${c.id}')">${icon("convert")} Trocar 1 repetida</button><small>Troca só por outra carta ${escapeHtml(c.r)} que você ainda não tem.</small>${r>0?`${mesa?"":`<a class="trlink" href="trocas.html#minhas">Ver oferta</a>`}`:""}</div>`;
-  return `<div class="trk">${info}${etq}${mesa?`<small>As cópias que sobram já estão em oferta. Se ninguém aceitar em 48 h, elas voltam sozinhas.</small>`:`<a class="bigbtn trbtn" href="trocas.html#minhas">Ver oferta</a>`}</div>`;
+  if(d>0)return `<div class="trk">${info}${etq}<button class="bigbtn trbtn" onclick="irTrocar('${c.id}')">${icon("convert")} Trocar 1 repetida</button>${mesa&&window.mesaBafo?`<button class="bigbtn trbtn bo-cs" onclick="mesaBafo.casar('${c.id}')">Casar no bafo</button>`:""}<small>Troca só por outra carta ${escapeHtml(c.r)} que você ainda não tem.</small>${r>0?`${mesa?"":`<a class="trlink" href="trocas.html#minhas">Ver oferta</a>`}`:""}</div>`;
+  return `<div class="trk">${info}${etq}${mesa?`<small>As cópias que sobram já estão em oferta ou num bafo. Se ninguém aceitar em 48 h, elas voltam sozinhas.</small>`:`<a class="bigbtn trbtn" href="trocas.html#minhas">Ver oferta</a>`}</div>`;
 }
 function irTrocar(id){if(ECO.convidado)return avisoLogin("trocar figurinhas");
   if(!$("mesa").hidden&&typeof mesaTroca==="function")return mesaTroca(id); // no álbum expandido a troca abre ali mesmo
   location.href="trocas.html?dar="+encodeURIComponent(id)}
 const renderAll=()=>{renderCols();renderAlbum();renderDet()};
 function pick(id){sel=id;renderAlbum();renderDet()}
-function setCol(k){ci=k;page=0;FR="";sel=CARDS.find(c=>c.ci===k).id;renderAll()}
+function setCol(k){AL_ABRIU=true;ci=k;page=0;FR="";sel=CARDS.find(c=>c.ci===k).id;renderAll()}
 function pg(p){const pages=Math.ceil(listaAtual().length/perV());if(p<0||p>=pages)return;page=p;renderAlbum()}
 // favorita oficial = a do servidor (perfil); NS.fav só como reserva enquanto a sessão carrega
 function favId(){return (typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario&&"carta_favorita" in SESSAO.usuario)?SESSAO.usuario.carta_favorita:NS.fav}
@@ -763,6 +764,7 @@ document.addEventListener("keydown",e=>{
   if(!$("mesa").hidden){ // álbum expandido: setas viram, Esc fecha, Tab fica dentro da mesa
     if(document.querySelector(".vw"))return; // o player cuida das próprias teclas
     if(document.querySelector(".modal.open")){if(e.key==="Escape")closeModal();return}
+    if(typeof mesaBafoTecla==="function"&&mesaBafoTecla(e))return; // partida de bafo na tela
     if(typeof mesaDetTecla==="function"&&mesaDetTecla(e))return; // painel de detalhe/troca aberto em cima da mesa
     if(e.key==="Escape"){e.preventDefault();if(typeof mesaSoltar==="function"&&mesaSoltar())return;fecharMesa()}else if(e.key==="ArrowRight"){e.preventDefault();virar(1)}else if(e.key==="ArrowLeft"){e.preventDefault();virar(-1)}
     else if(e.key==="Tab"){const f=[...$("mesa").querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent);if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}}
@@ -780,11 +782,12 @@ async function onEconomiaPronta(){
   let albumOk=true;
   await Promise.all([carregarAlbum().catch(()=>{albumOk=false}),carregarTipos(),carregarHojeTr()]);
   if(!albumOk){ECO.indisponivel=true;avisoEconomiaOff(true)}
-  const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
+  if(!AL_ABRIU){AL_ABRIU=true;const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}try{localStorage.setItem(AL_INI,COLLECTIONS[ci].id)}catch(e){}} // só na abertura: se a conexão cair e voltar, fica onde a pessoa está
   renderAll();
   if(invCount())setTimeout(()=>{bumpFab();const t=$("toast");if(!albumOk||(t&&t.style.display==="block"))return;toast(ECO.pacotes.some(p=>p.tipo==="boas")?"Seu pacote de boas-vindas está esperando!":`Você tem ${invCount()} pacote${invCount()>1?"s":""} para abrir`,3200)},600);
 }
-const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
+// enquanto a conta carrega já aparece a coleção em que o álbum vai abrir (a mesma da última vez): antes abria na primeira e trocava em seguida
+try{const k=COLLECTIONS.findIndex(c=>c.id===localStorage.getItem(AL_INI)),c=k>0&&CARDS.find(x=>x.ci===k);if(c){ci=k;sel=c.id}}catch(e){}
 renderWallet();renderAll();lugarFab();
 // cartas do banco (painel): nome, emoji, raridade, meme e imagem; carta nova entra na coleção e a que foi apagada sai. Falhou: fica o data.js.
 async function sincronizarCartas(){
@@ -811,6 +814,8 @@ async function sincronizarCartas(){
 sincronizarCartas().then(ok=>{if(ok)renderAll()}).finally(()=>document.documentElement.classList.remove("cartas-vindo"));
 </script>
 <script src="album-mesa.js?v=20261231zzzzzzemo"></script>
+<script src="bafo-regras.js?v=20261231zzzzzzemo"></script>
+<script src="album-bafo.js?v=20261231zzzzzzemo"></script>
 <script src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>
 </html>

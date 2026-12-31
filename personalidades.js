@@ -1,7 +1,7 @@
 // Personalidades e programas ("memes ambulantes"): a lista do servidor (GET /api/personalidades) e o campo de escolha usado no
 // "Enviar meme" e no painel. A última lista fica guardada no navegador só para a página abrir certa enquanto a nova chega.
 const Pers=(()=>{
-  let D={itens:[],verbetes:{}},pedido=null,chegou=false;
+  let D={itens:[],verbetes:{}},pedido=null,chegou=false,falhou=false;
   const GUARDA="ns_personalidades",TIPO={pessoa:"Pessoa",personagem:"Personagem",programa:"Programa"};
   try{const g=JSON.parse(localStorage.getItem(GUARDA)||"null");if(g&&Array.isArray(g.itens)&&g.verbetes)D=g}catch(e){}
   const dobra=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -10,8 +10,10 @@ const Pers=(()=>{
   function carregar(denovo){
     if(pedido&&!denovo)return pedido;
     return pedido=fetch("/api/personalidades",{headers:{accept:"application/json"},cache:denovo?"no-store":"default"}).then(r=>r.ok?r.json():null).then(d=>{
-      if(d&&Array.isArray(d.itens)&&d.verbetes){D=d;try{localStorage.setItem(GUARDA,JSON.stringify(d))}catch(e){}}
-      chegou=true;return D}).catch(()=>{chegou=true;pedido=null;return D})}
+      falhou=!(d&&Array.isArray(d.itens)&&d.verbetes);if(!falhou){D=d;try{localStorage.setItem(GUARDA,JSON.stringify(d))}catch(e){}}
+      chegou=true;return D}).catch(()=>{chegou=falhou=true;pedido=null;return D})}
+  // o servidor tinha caído e voltou: busca de novo e avisa a página ("ns:pers")
+  document.addEventListener("ns:voltou",()=>{if(falhou)carregar(true).then(()=>{if(!falhou)document.dispatchEvent(new Event("ns:pers"))})});
   const achar=id=>D.itens.find(p=>p.id===id)||null;
   const ehPrograma=p=>!!p&&p.tipo==="programa";
   const casa=(p,q)=>{const n=dobra(p.nome);return n.startsWith(q)||n.includes(" "+q)||(p.termos||[]).some(t=>t.startsWith(q)||t.includes(" "+q))};

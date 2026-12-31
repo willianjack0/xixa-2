@@ -744,6 +744,9 @@ body:has(main .facts) .nsft2{margin-top:22px}
 
 /* página de lista: categoria, busca, pessoa ou todos os memes (/?categoria=zoeira) */
 .modo-lista .facts,.modo-lista .note{display:none}
+/* página de lista abrindo: guarda o lugar do topo, das categorias e das décadas (antes a lista aparecia no alto e descia) */
+.modo-lista.acervo-vindo #listaTopo:empty{display:block!important;height:268px}.modo-lista.acervo-vindo #chips:empty{min-height:33px}.modo-lista.acervo-vindo #decSeg:empty{display:block!important;visibility:hidden;height:44px}
+@media(max-width:760px){.modo-lista.acervo-vindo #listaTopo:empty{height:271px}.modo-lista.acervo-vindo #chips:empty{min-height:44px}.modo-lista.acervo-vindo #decSeg:empty{height:52px}}
 .modo-lista main{padding-top:10px}.modo-lista #browseTitle{display:none}.modo-lista #browse>.sec-title{justify-content:flex-end}
 .lt-volta{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;font:700 14px Inter,sans-serif;color:var(--brand-text);text-decoration:none}.lt-volta:hover{text-decoration:underline}
 .ltp{display:flex;align-items:center;gap:22px;margin:0 0 20px;padding:26px 30px;border-radius:26px;background:radial-gradient(80% 140% at 100% 0,color-mix(in srgb,var(--brand) 26%,transparent),transparent 60%),var(--panel);box-shadow:0 0 0 1px var(--line),0 12px 30px #0a2a4a14}

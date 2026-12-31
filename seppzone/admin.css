@@ -110,6 +110,7 @@ a.card:hover{border-color:var(--brand)}
 .mini{font-size:12px;color:var(--mut-strong)}
 .txt{font-size:14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .chip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);white-space:nowrap}
+@media(max-width:900px){span.chip{min-height:0!important}} /* aqui a etiqueta não é botão: o theme.css dá 44px de altura para as que são */
 .chip.ok{border-color:var(--ok);color:var(--ok)}
 .chip.warn{border-color:var(--warn);color:var(--warn)}
 .chip.bad{border-color:var(--bad);color:var(--bad)}

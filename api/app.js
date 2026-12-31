@@ -22,6 +22,7 @@ import adminUploads from './routes/admin-uploads.js';
 import mcp from './routes/mcp.js';
 import economia from './routes/economia.js';
 import trocas from './routes/trocas.js';
+import bafo from './routes/bafo.js';
 import authRotas from './routes/auth.js';
 import sobedesce from './routes/sobedesce.js';
 import analytics from './routes/analytics.js';
@@ -50,7 +51,7 @@ export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', au
   const cfgAuth = { discord: null, fetch: globalThis.fetch, cookieSecure: true, origemSite: '', ...auth };
   const prontas = criarProntas({ ligada: guardarProntas });
   const router = criarRouter({ pool, adminToken, autenticar, acessos, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken, segurancaChave, prontas } });
-  for (const modulo of [saude, personalidades, textos, discordRotas, jogos, novidades, retrospectiva, tweets, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp, seguranca]) modulo(router);
+  for (const modulo of [saude, personalidades, textos, discordRotas, jogos, novidades, retrospectiva, tweets, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, bafo, sobedesce, analytics, memepedia, adminMemepedia, perfis, conquistas, sobre, erros, notificacoes, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, adminMudancas, mcp, seguranca]) modulo(router);
   return { router, server: http.createServer((req, res) => {
     res.on('finish', () => prontas.mudou(req.method, String(req.url).split('?')[0], res.statusCode));
     return router.tratar(req, res);

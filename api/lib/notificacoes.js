@@ -2,6 +2,8 @@
 // O texto pode ter "{ator}", trocado pelo apelido atual de quem fez a ação na hora de listar.
 const MAX_TEXTO = 200, MAX_LINK = 300, DIAS = 90, POR_USUARIO = 200;
 export const TIPOS = ['recado', 'troca_proposta', 'troca_aceita', 'troca_recusada', 'envio_aprovado', 'envio_recusado', 'envio_editado', 'conquista',
+  // bafo (economia/bafo.js): alguém te chamou, o placar saiu, não toparam
+  'bafo_chamou', 'bafo_resultado', 'bafo_recusado',
   // interações no perfil (perfil/interacoes.js)
   'toque_cutucar', 'toque_atencao', 'toque_uhoh', 'toque_sorrir', 'marca_fa', 'marca_seguir', 'marca_curtir', 'marca_amigo', 'marca_favorito', 'nota',
   // feedback aceito pela equipe (routes/admin.js)

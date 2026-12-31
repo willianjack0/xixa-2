@@ -198,10 +198,8 @@ export async function album(pool, usuario) {
       `SELECT c.id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id, COALESCE(i.quantidade, 0)::int AS quantidade
          FROM cartas c LEFT JOIN inventario_cartas i ON i.carta_id = c.id AND i.usuario_id = $1
         ORDER BY c.colecao_id, c.numero`, [usuario.id]),
-    // repetidas reservadas em ofertas de troca abertas (não podem ser oferecidas de novo)
-    pool.query(
-      `SELECT carta_oferecida AS carta_id, count(*)::int AS n FROM trocas
-        WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now() GROUP BY carta_oferecida`, [usuario.id])
+    // repetidas reservadas em ofertas de troca abertas e em bafos (não podem ser oferecidas de novo)
+    pool.query('SELECT carta_id, n FROM cartas_reservadas WHERE usuario_id = $1', [usuario.id])
   ]);
   const reservada = Object.fromEntries(reservas.map((r) => [r.carta_id, r.n]));
   for (const c of cartas) c.reservada = reservada[c.id] || 0;

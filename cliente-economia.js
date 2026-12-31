@@ -49,9 +49,9 @@
         body: corpo === undefined ? undefined : arquivo ? corpo : JSON.stringify(corpo)
       });
     } catch (e) { throw erro(0, 'sem conexão'); }
-    var json = null;
-    try { json = await r.json(); } catch (e) { /* corpo vazio ou não-JSON */ }
-    return { status: r.status, ok: r.ok, json: json };
+    var json = null, lido = true;
+    try { json = await r.json(); } catch (e) { lido = false; /* corpo vazio, não-JSON ou cortado */ }
+    return { status: r.status, ok: r.ok, json: json, lido: lido };
   }
 
   async function pedir(metodo, caminho, corpo, opcoes) {
@@ -63,6 +63,8 @@
       await eu({ silencioso: true });
       r = await bruto(metodo, caminho, corpo, true);
     }
+    // a resposta chegou pela metade (a conexão caiu ou o celular pausou a página): vale como sem conexão, e não como "veio vazio"
+    if (r.ok && !r.lido && !escrita) throw erro(0, 'sem conexão');
     if (r.ok) return r.json;
     var texto = (r.json && (r.json.erro || r.json.error)) || '';
     var e = erro(r.status, texto);
@@ -118,6 +120,11 @@
     trocaAceitar: function (id, o, carta) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', carta ? { carta_entregue: carta } : {}, o); },
     trocaRecusar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/recusar', {}, o); },
     trocaCancelar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/cancelar', {}, o); },
+    // bafo: disputa de repetidas no álbum expandido (album-bafo.js). acao = encarar { cartas } | bater { n, pc } | desistir | recusar
+    bafos: function (o) { return pedir('GET', '/api/bafo', undefined, o); },
+    bafoVer: function (id, o) { return pedir('GET', '/api/bafo/' + encodeURIComponent(id), undefined, o); },
+    bafoCriar: function (p, o) { return pedir('POST', '/api/bafo', p, o); },
+    bafoAcao: function (id, acao, p, o) { return pedir('POST', '/api/bafo/' + encodeURIComponent(id) + '/' + acao, p || {}, o); },
     // votos: um por pessoa e por meme (POST exige login); meusVotos marca o botão de curtir/as estrelas
     votar: function (p, o) { return pedir('POST', '/api/votos', p, o); },
     // envio de meme para a moderação (patente Banda larga+); o pedido de remoção é público e usa fetch direto (common.js)

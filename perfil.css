@@ -2,6 +2,7 @@
 /* Visual inspirado em cada rede, sem logos oficiais. Cada layout tem cores fixas (como a linha do tempo), em claro e escuro. */
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
 .pf-wrap{max-width:1120px;margin:0 auto;padding:18px 18px 40px}
+.pf-wrap:has(#pf>p.pf-st){min-height:100vh} /* carregando: o rodapé não aparece no alto para sumir em seguida */
 .pf-bt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer;text-decoration:none}
 .pf-bt .ico{width:16px;height:16px}
 .pf-bt.pri{background:#0a6a9a;border-color:#0a6a9a;color:#fff}
@@ -404,7 +405,7 @@ a.pf-tb{text-decoration:none}
 /* prévia do visual no cadastro (perfil.html?previa=… dentro de um iframe): só o perfil, sem cabeçalho, rodapé, avisos nem cliques */
 html.pf-previa body>*:not(main){display:none!important}
 html.pf-previa .pf-wrap{margin:0;padding:0;max-width:none}
-html.pf-previa #barra{display:none}
+#barra:empty{height:54px}html.pf-previa #barra{display:none}
 html.pf-previa #pf{pointer-events:none;border-radius:0}
 html.pf-previa body{background:#fff}
 

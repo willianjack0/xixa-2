@@ -10,7 +10,7 @@
 .ea-h3,.ea h3{font:800 17px/1.25 "Baloo 2",Inter,sans-serif;margin:18px 0 6px}
 .ea p,.ea li{font-size:15px;line-height:1.6}
 .ea-mut{color:var(--mut-strong)}
-.ea a{color:var(--brand-ink);font-weight:600}
+.ea a:not(.ea-btn){color:var(--brand-ink);font-weight:600}
 
 /* regras de tamanho */
 .ea-regras{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;grid-template-columns:1fr}

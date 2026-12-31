@@ -42,5 +42,8 @@ test('GET /api/memes com a memória ligada: igual ao banco, e quem publica vê n
     const r = await fetch(`${base}/api/feedback`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); await r.text(); assert.equal((await lista()).itens[0].titulo, a.itens[0].titulo);
     const e = await fetch(`${base}/api/admin/memes/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', authorization: 'Bearer chave-de-teste-prontas' }, body: JSON.stringify({ titulo: 'Editado no painel' }) }); assert.equal(e.status, 200, await e.text());
     assert.equal((await lista()).itens[0].titulo, 'Editado no painel');
+    for (const u of ['/api/memepedia', '/api/personalidades/textos']) { // os textos da Memepédia: quem já tem a mesma versão não baixa de novo
+      const x = await fetch(base + u); assert.equal(x.status, 200); assert.equal(typeof await x.json(), 'object'); const y = await fetch(base + u, { headers: { 'if-none-match': x.headers.get('etag') } }); assert.equal(y.status, 304, u); await y.text(); }
+    const um = await fetch(`${base}/api/memepedia?id=${id}`); assert.equal(um.status, 200); await um.text();
   } finally { await new Promise((r) => server.close(r)); await db.fechar(); }
 });

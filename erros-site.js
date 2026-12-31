@@ -18,6 +18,7 @@
   }
   window.addEventListener("error",e=>{
     if(e.target&&e.target!==window)return; // imagem ou arquivo que não carregou: não é erro de script
+    if(/^ResizeObserver loop/.test(e.message||""))return; // aviso do navegador (a medida fica para o quadro seguinte), quase sempre de uma extensão: nada quebra
     enviar({mensagem:e.message,arquivo:e.filename,linha:e.lineno,coluna:e.colno,pilha:e.error&&e.error.stack});
   });
   window.addEventListener("unhandledrejection",e=>{const r=e.reason;

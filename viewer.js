@@ -573,8 +573,9 @@ function memeDoServidor(m,s){
 // página nova com outra guardada de minutos antes, a conta não fechava e o acervo inteiro era jogado fora
 const ACERVO_TAGS={}; // a versão (ETag) de cada parte que está na tela
 async function paginaAcervo(off,modo){let r=null;const cedo=window.ACERVO_CEDO&&ACERVO_CEDO[off]; // a página já pediu, no <head>
-  if(cedo){delete ACERVO_CEDO[off];r=await cedo}
-  if(!r)try{r=await fetch(`/api/memes?limite=500&offset=${off}`,{headers:{accept:"application/json"},cache:modo})}catch(e){return null}
+  if(cedo){delete ACERVO_CEDO[off];r=await Promise.race([cedo,new Promise(o=>setTimeout(o,20000))])}
+  // 20s sem nem começar a responder (o celular trocou de rede, por exemplo): desiste deste pedido e tenta outro. Começou a chegar, espera o quanto for
+  if(!r){const corta=new AbortController(),t=setTimeout(()=>corta.abort(),20000);try{r=await fetch(`/api/memes?limite=500&offset=${off}`,{headers:{accept:"application/json"},cache:modo,signal:corta.signal})}catch(e){return null}finally{clearTimeout(t)}}
   if(r.status===404||(r.ok&&!(r.headers.get("content-type")||"").includes("json")))return{sem:true}; // site aberto sem a API (desenvolvimento)
   if(!r.ok)return null;ACERVO_TAGS[off]=r.headers.get("etag");const d=await r.json().catch(()=>null);return d&&Array.isArray(d.itens)&&Number.isFinite(d.total)?d:null}
 // "pronto", "sem" (não há API) ou null (falhou ou veio pela metade: vale tentar de novo)
@@ -597,7 +598,7 @@ async function sincronizarAcervo(modo="no-cache"){
 // como está o acervo: "carregando" (o data.js ainda é o ponto de partida, e o que depende da data não deve ser mostrado), "pronto", "sem" ou "falhou"
 let ACERVO_ESTADO="carregando";
 async function buscarAcervo(){
-  for(const espera of [0,700,2000,5000]){if(espera)await new Promise(r=>setTimeout(r,espera));
+  for(const espera of [0,700,2000,5000]){if(espera){window.ACERVO_CEDO=null;await new Promise(r=>setTimeout(r,espera))} // os pedidos adiantados só valem na 1ª: se deram erro, a resposta de erro não serve depois
     const r=await sincronizarAcervo(espera?"reload":"no-cache").catch(()=>null);if(r)return r}
   return"falhou";
 }
@@ -610,7 +611,7 @@ function acervoMudouEstado(e){ACERVO_ESTADO=e;avisoAcervo(e);try{document.dispat
 let acervoDeNovo=null;
 function tentarAcervo(){if(ACERVO_ESTADO!=="falhou"||acervoDeNovo)return acervoDeNovo;acervoMudouEstado("carregando");
   return acervoDeNovo=buscarAcervo().then(e=>{acervoDeNovo=null;acervoMudouEstado(e);if(e==="pronto"){aplicarLinks();avisarAcervo()}return e==="pronto"})}
-addEventListener("online",()=>tentarAcervo());document.addEventListener("visibilitychange",()=>{if(!document.hidden)tentarAcervo()});
+addEventListener("online",()=>tentarAcervo());document.addEventListener("ns:voltou",()=>tentarAcervo());document.addEventListener("visibilitychange",()=>{if(!document.hidden)tentarAcervo()});
 // os links aprovados saem junto com o acervo (não esperam ele terminar)
 const acervoConferido=()=>{try{sessionStorage.setItem("ns_ac_em",Date.now())}catch(e){}};
 // a página abriu com a lista que já estava no aparelho: pergunta ao servidor se ela mudou. Mudou, atualiza a tela; não mudou, fica como está
@@ -702,7 +703,7 @@ function menuCompartilhar(btn,m,el){
 
 // ---- abrir / fechar ----
 let VW=null;
-function closeViewer(){if(!VW)return;fecharMenuCompartilhar();removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
+function closeViewer(){if(!VW)return;fecharMenuCompartilhar();removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.dispatchEvent(new Event("vw-fim"));VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
   if(m&&m.tw){location.href="/tweet/"+m.tw;return}
   if(m&&m.id&&window.Conquistas)Conquistas.evento("meme",m.id); // "assistiu N memes" (conquistas)

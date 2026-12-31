@@ -20,8 +20,9 @@ export default function registrar(r) {
   r.get('/api/pacotes/tipos', ({ res, pool }) => ouErro(res, async () => send(res, 200, { itens: await tiposDePacote(pool) })), A);
   r.get('/api/album', ({ res, pool, usuario }) => ouErro(res, async () => send(res, 200, await album(pool, usuario))), A);
 
+  // conta à parte: cada página aberta manda uma visita, e navegar não pode gastar o limite dos pacotes e das trocas
   r.post('/api/visita', ({ res, pool, usuario }) => ouErro(res, async () => {
-    if (limited('eco:' + usuario.id, LIMITE_ESCRITAS)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
+    if (limited('vis:' + usuario.id, 120)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     return send(res, 200, await visita(pool, usuario));
   }), A);
 

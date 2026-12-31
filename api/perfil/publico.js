@@ -99,14 +99,13 @@ async function memeFavorito(pool, id) {
 
 export const LIMITE_VITRINE = 60;
 /** Repetidas que a pessoa pode oferecer agora, com as regras da troca: só o excedente (quantidade - 1 - reservada em
- *  oferta aberta dela) e nunca raridade bloqueada. `sobra` = quantas cópias dá para trocar. */
+ *  oferta aberta ou bafo dela) e nunca raridade bloqueada. `sobra` = quantas cópias dá para trocar. */
 export async function paraTrocar(pool, usuarioId) {
   const regras = await carregarRegras(pool).catch(() => ({}));
   const bloqueadas = { ...TROCA_PADRAO, ...((regras && regras.troca) || {}) }.raridades_bloqueadas || [];
   const { rows } = await pool.query(
     `SELECT c.id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id, c.imagem,
-            i.quantidade - 1 - coalesce((SELECT count(*)::int FROM trocas t WHERE t.proponente_id = $1 AND t.status = 'aberta'
-                                         AND t.expira_em > now() AND t.carta_oferecida = c.id), 0) AS sobra
+            i.quantidade - 1 - coalesce((SELECT r.n FROM cartas_reservadas r WHERE r.usuario_id = $1 AND r.carta_id = c.id), 0) AS sobra
        FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id
       WHERE i.usuario_id = $1 AND i.quantidade > 1 AND NOT (c.raridade = ANY($2))
       ORDER BY c.colecao_id, c.numero LIMIT $3`, [usuarioId, bloqueadas, LIMITE_VITRINE * 2]);

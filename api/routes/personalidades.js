@@ -59,15 +59,15 @@ export default function registrar(r) {
   });
 
   // textos publicados: { personalidadeId: { campo: { texto, fonte, autor } } }
-  r.get('/api/personalidades/textos', async ({ res, pool }) => {
+  r.get('/api/personalidades/textos', async ({ req, res, pool, prontas }) => prontas.responder(req, res, 'pers-textos', 60, async () => {
     const { rows } = await pool.query(
       `SELECT DISTINCT ON (t.personalidade_id, t.campo) t.personalidade_id, t.campo, t.texto, t.fonte, u.apelido AS autor
          FROM personalidade_textos t LEFT JOIN usuarios u ON u.id = t.usuario_id
         WHERE t.status = 'aprovado' ORDER BY t.personalidade_id, t.campo, t.revisado_em DESC, t.id DESC`);
     const out = {};
     for (const x of rows) (out[x.personalidade_id] ||= {})[x.campo] = { texto: x.texto, fonte: x.fonte, autor: x.autor };
-    return send(res, 200, out, { 'Cache-Control': 'public, max-age=60' });
-  });
+    return out;
+  }, { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=600' }));
 
   // escrever uma seção: a equipe publica direto; o resto vai para a moderação
   r.post('/api/personalidades/texto', async (ctx) => {

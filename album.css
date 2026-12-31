@@ -602,6 +602,7 @@ body.mesa-on{overflow:hidden}
 .dcol{display:contents}
 @media(min-width:1101px){
   .layout{grid-template-columns:292px minmax(0,1fr) 300px;max-width:1640px;align-items:stretch}
+  .topo:empty{min-height:128px} /* o lugar dela, até a carteira chegar: o álbum não desce */
   .topo{grid-column:1/-1;display:flex;align-items:stretch;gap:10px;padding:10px;border-radius:20px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 10px 30px #0a2a4a12}
   .topo small{display:block;font:700 12px Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}
   .tp-bar{display:block;width:100%;max-width:96px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--mut) 18%,transparent);overflow:hidden}

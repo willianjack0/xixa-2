@@ -123,7 +123,7 @@ test('página da categoria: abre pelo menu, tem endereço próprio, filtros e o 
 });
 test('linha do tempo completa: o botão "Ver memes de todos os anos" leva à página com todos os memes do site',async()=>{
   for(const w of [1280,390]){const p=await abrir('/linha-do-tempo.html#2016',{w});const bt=p.locator('.lt-todos');assert.equal((await bt.innerText()).trim(),'Ver memes de todos os anos');assert.ok((await bt.boundingBox()).height>=44);assert.equal(await bt.locator('svg').count(),1);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await Promise.all([p.waitForURL(/\?ver=todos$/),bt.click()]);await p.waitForSelector('#grid .card');assert.ok(await p.evaluate(()=>document.querySelectorAll('#grid .card').length===ALL.length&&ALL.length>50));assert.deepEqual(p.er,[]);await p.context().close()}
+    await Promise.all([p.waitForURL(/\?ver=todos$/),bt.click()]);await p.waitForSelector('#grid .card');await p.keyboard.press('Control+f'); assert.ok(await p.evaluate(()=>document.querySelectorAll('#grid .card').length===ALL.length&&ALL.length>50)) /* entra aos poucos; Ctrl+F traz o resto */;assert.deepEqual(p.er,[]);await p.context().close()}
 });
 test('etiquetas dos jogos: só na página do meme (link próprio); nem no cartão nem no meme aberto',async()=>{
   for(const w of [1280,390]){const p=await abrir('/meme.html?id=dorgas-mano',{w});await p.waitForSelector('.mm-card');assert.equal(await p.locator('.etq').count(),0);await p.evaluate(()=>{MEMES.find(m=>m.id==='dorgas-mano').etq=['copa:2026','juizo:2026'];pintar()});

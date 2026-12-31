@@ -67,7 +67,7 @@
   var MOTIVOS = {
     carta_unica: "Carta única: ela fica no seu álbum. Só dá pra trocar cópia repetida.",
     sem_a_carta: "Você não tem essa carta.",
-    carta_reservada: "Essa cópia já está numa oferta sua.",
+    carta_reservada: "Essa cópia já está numa oferta ou num bafo seu.",
     raridade_bloqueada: "Cartas Míticas não entram em troca por enquanto. Elas são as mais raras do álbum.",
     raridade_diferente: "A troca é sempre entre cartas da mesma raridade.",
     mesma_carta: "Escolha duas cartas diferentes.",
@@ -173,6 +173,7 @@
     ["Quanto ganho com uma troca?", "Nas 3 primeiras trocas do dia, cada lado ganha moedas pela raridade: Comum 2, Relevante 3, Raro 5, Relíquia 8, Lendário 12."],
     ["De onde mais vêm as moedas?", "Login diário (5), sequência de 7 e 30 dias (+15 e +50), comentários (2, até 3 por dia), votos (1, até 5 por dia), meme aprovado (25), tweet aprovado (13), link antigo e coleção completa. O medidor “Moedas hoje” mostra quanto falta para o teto."],
     ["E se eu esquecer um dia de entrar?", "A sequência tem um dia de folga: perder um dia não zera. Perder dois seguidos recomeça a contagem, mas nada do que você já ganhou é tirado."],
+    ["E o bafo?", "É o jogo do recreio, no álbum expandido. Você casa 1, 3 ou 5 repetidas, bate no monte e chama alguém (ou deixa a mesa aberta). Quem encarar casa as mesmas raridades e bate também. Quem fizer mais pontos leva as figurinhas do outro que virou. São até 3 por dia, só com repetidas, e as Míticas ficam de fora."],
     ["Quem pode trocar?", "Contas com 3 dias ou mais, com o gato criado e sem bloqueio."]
   ];
   function ajudaHTML(aberta) {

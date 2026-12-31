@@ -137,6 +137,7 @@ function montar(el,m){
     a.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;const c=L.find(x=>x._menu||x._ed||x._ex);if(c){ev.stopPropagation();limpa(c);pintar(`[data-c="${c.id}"] :is(.cv-mb,.cv-ops button)`)}else if(aberto){ev.stopPropagation();alternar()}})}
   ligar(cx);pintar();carregar();
   const rs=()=>{if(!el.isConnected){removeEventListener("resize",rs);return}if(janela&&janela.classList.contains("cv-folha")!==cel()){janela.remove();janela=null;pintar()}else medir()};addEventListener("resize",rs);
+  el.addEventListener("vw-fim",()=>removeEventListener("resize",rs),{once:true}); // o meme fechou: sem isto, cada meme aberto ficava preso na memória
   return{alternar}}
 window.ComentariosVideo={montar};
 })();

@@ -84,6 +84,33 @@ Formato de `troca`: `{ id, status (aberta\|aceita\|recusada\|cancelada\|expirada
 
 Exclusão de conta (LGPD): as ofertas abertas da pessoa e as propostas diretas para ela são canceladas; as trocas já feitas ficam (só ids).
 
+### Bafo (disputa de repetidas)
+
+O outro jeito de usar as repetidas, no álbum expandido (`album-bafo.js`; `album.html?bafo` abre direto). Não é ao vivo: quem **chama** casa 1, 3 ou 5 repetidas e joga primeiro; quem **encara** casa as mesmas raridades e bate no mesmo monte, vendo uma batida gravada do outro depois de cada batida sua. Mais pontos ganha e leva as figurinhas do outro **que virou**; o resto volta. Regras em `api/economia/bafo.js`, números em `regras_economia.bafo` (ajustáveis sem deploy; `"ativa": false` desliga).
+
+- **O servidor decide.** A tela manda só onde a pessoa soltou em cada batida (`pc`, 0 a 100% da volta). A partida é refeita com `api/economia/bafo-regras.js`, cópia idêntica do `bafo-regras.js` do site (um teste confere: mudou um, copie para o outro).
+- Só entra repetida livre (`quantidade - 1 - reservada`), nunca **Mítico**. O que foi casado fica reservado até o fim (view `cartas_reservadas`, a mesma conta das trocas).
+- Batida gravada não volta. Saiu no meio (`desistir`) ou ficou `minutos_parado` (10) sem bater: as que faltam contam como erradas. Quem não chegou a bater nenhuma não perde nada (a mesa volta a ficar aberta, ou é cancelada). Dá para continuar de onde parou (`no_meio`).
+- As batidas de quem chamou só saem do servidor conforme quem encara vai batendo; os pontos, só no fim.
+- Empate nos pontos: ganha quem bateu mais perto do meio. Ninguém virou nada, ou tudo igual: cada um fica com as suas.
+- Limites: 3 por dia (chamar e encarar contam), 2 por dia e 5 por semana com a mesma pessoa, mesa vale 48 h, conta apta como nas trocas. Recusado e cancelado não gastam o dia.
+- Não paga moeda nem XP. Figurinha **nova** no álbum vale o XP de carta nova (e o bônus de coleção completa), como no pacote e na troca. Fica em `log_auditoria` (`bafo.decidir`).
+- Nenhum cron: o que venceu ou parou fecha na leitura seguinte.
+
+| Rota | Descrição |
+|---|---|
+| 🔒 `GET /api/bafo` | O painel: `{ ativo, hoje, max, validade_horas, par, raridades_bloqueadas, conta_apta, chamados, mesas, meus, resultados, no_meio }`. `chamados` e `mesas`: `{ id, quem, gato, cartas, raridades, horas }`. `meus`: as minhas abertas, com `pontos`. `resultados`: placares que quem chamou ainda não viu. `no_meio`: partida para continuar, ou `null` |
+| 🔒 `POST /api/bafo` | `{ cartas: [ids], para? }` (`para` = apelido; sem ele, mesa aberta). `201 { id, semente }` |
+| 🔒 `POST /api/bafo/:id/encarar` | `{ cartas: [ids] }`. `200 { id, semente, minhas, dele }`. Se dois encaram juntos, o segundo recebe `409 bafo_ocupado` |
+| 🔒 `POST /api/bafo/:id/bater` | `{ n, pc }` (`n` = qual batida, de 0; o reenvio da mesma responde igual). Quem chama: `{ fim, pontos? }`. Quem encara: `{ fim, dele: [batidas já liberadas], resultado? }` |
+| 🔒 `POST /api/bafo/:id/desistir` | As batidas que faltam contam como erradas. Mesma resposta de `bater` com `fim: true` |
+| 🔒 `POST /api/bafo/:id/recusar` | Só quem foi chamado. `200 { ok: true }` |
+| 🔒 `GET /api/bafo/:id` | Placar, só para quem jogou: `{ id, semente, segundo, minhas, dele, jogada, jogada_dele, quem, gato, venci (1, 0 ou -1), decidido_em }`. Marca como visto para quem chamou |
+
+Erros `{ erro, codigo }`: `conta_inapta`, `ja_jogando`, `limite_diario`, `limite_par`, `tamanho_invalido`, `carta_repetida`, `carta_inexistente`, `carta_unica`, `sem_a_carta`, `carta_reservada`, `raridade_bloqueada`, `raridade_diferente`, `pessoa_invalida`, `pessoa_inapta`, `pessoa_sem_repetidas`, `bafo_inexistente`, `bafo_ocupado`, `bafo_encerrado`, `proprio_bafo`, `batida_gravada`, `batida_fora_de_ordem`, `bafo_desativado`.
+
+Exclusão de conta (LGPD): os bafos que não acabaram são cancelados e as figurinhas dos dois lados voltam; os decididos ficam (só ids).
+
 ## Login com Discord e sessão
 
 OAuth2 do Discord (scope `identify`). Quem usa: o site abre `/api/auth/discord?voltar=/album.html`, o usuário autoriza no Discord e volta para a página de origem já logado.
@@ -214,7 +241,7 @@ O texto do recado é guardado como texto puro: **o front sempre escapa** antes d
 
 - `GET /api/notificacoes` → `{ nao_lidas, itens: [{ id, tipo, texto, link, criada_em, lida, ator }] }` (últimas 40, até 90 dias).
 - `POST /api/notificacoes/lidas` (exige `X-CSRF`) `{ ids?: ["12", ...] }` → `{ marcadas }`. Sem `ids`, marca todas.
-- Tipos: `recado`, `troca_proposta`, `troca_aceita`, `troca_recusada`, `envio_aprovado`, `envio_recusado`, `conquista`.
+- Tipos: `recado`, `troca_proposta`, `troca_aceita`, `troca_recusada`, `bafo_chamou`, `bafo_resultado`, `bafo_recusado`, `envio_aprovado`, `envio_recusado`, `conquista`.
   Gerados pela própria ação (recado, troca, decisão do envio, conquista nova; na primeira verificação de conquistas, retroativa, não avisa).
 - Quem fez a ação fica como `ator_id`; o texto guarda `{ator}` e o apelido entra na hora de listar (troca de apelido e conta excluída já saem certas).
 - Link só interno (`/...`). A faxina diária apaga as de mais de 90 dias e o que passar de 200 por pessoa; a exclusão da conta apaga as da pessoa.

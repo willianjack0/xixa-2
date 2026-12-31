@@ -83,12 +83,13 @@
       p=null};
     el.addEventListener("pointerup",solta);el.addEventListener("pointercancel",solta)}
 
-  // bolinho de repetidas (preso com elástico): as cópias extras do álbum; tocar leva para as trocas
+  // bolinho de repetidas (preso com elástico): as cópias extras do álbum; tocar leva para as trocas e para o bafo
+  let RECADO=null; // {gato, t}: alguém chamou para o bafo
   function pintaRep(pula){const b=$("mesaRep");if(!b)return;
     const reps=CARDS.filter(c=>owned(c)>1).sort((x,y)=>RARITIES.indexOf(y.r)-RARITIES.indexOf(x.r)),n=reps.reduce((s,c)=>s+owned(c)-1,0);
     b.hidden=!n||ECO.convidado;if(!n)return;
-    b.setAttribute("aria-label",`${n} repetida${n>1?"s":""}: escolher uma para trocar`);
-    b.innerHTML=`<span class="mz-rp-pilha" aria-hidden="true">${reps.slice(0,3).map(c=>figDe(c)).join("")}<i class="mz-elas"></i><span class="mz-n">${n}</span></span><span class="mz-rp-tx">Repetidas · trocar ›</span>`;
+    b.setAttribute("aria-label",`${n} repetida${n>1?"s":""}: escolher uma para trocar ou jogar bafo`);
+    b.innerHTML=`<span class="mz-rp-pilha" aria-hidden="true">${reps.slice(0,3).map(c=>figDe(c)).join("")}<i class="mz-elas"></i><span class="mz-n">${n}</span></span>${RECADO?`<span class="mz-chama"><i>${RECADO.gato}</i>${escapeHtml(RECADO.t)}</span>`:'<span class="mz-rp-tx">Trocar ou bafo ›</span>'}`;
     if(pula&&!reduz()){b.classList.remove("pula");void b.offsetWidth;b.classList.add("pula")}}
 
   // monte de pacotes fechados: o mesmo pacote do botão de pacotes
@@ -220,16 +221,21 @@
     D.querySelector(".mz-det-cx").className="mz-det-cx v-"+VIS.v;
     if(VIS.v==="det"){DC.innerHTML=`<div class="det mz-det-in">${detHTML(byId[VIS.id],{mesa:true})}</div>`;return}
     if(VIS.v==="rep")return pintaRep2();
+    if(VIS.v==="bafo")return mesaBafo.painel(DC);
     pintaTroca()}
 
+  // as repetidas servem para duas coisas: a troca combinada ou o bafo (album-bafo.js)
+  const abas=v=>`<h2 class="mz-tr-t" id="mzDetT">Suas repetidas</h2>${window.mesaBafo?`<div class="bo-abas" role="tablist" aria-label="O que fazer com as repetidas">${[["rep","convert","Trocar"],["bafo","","Bafo"]].map(([k,ic,t])=>`<button type="button" role="tab" data-aba="${k}" aria-selected="${k===v}">${ic?icon(ic):BATE}<span>${t}</span></button>`).join("")}</div>`:""}`;
+  const BATE='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="10.2" width="9.600" height="11.600" rx="1.600" transform="rotate(-12 8 16)"/><path d="M13.500 20.600l6.300-1.700a1.600 1.600 0 0 0 1.100-2l-1.900-6.900a1.600 1.600 0 0 0-2-1.100l-3.300.9M12 2.500v3M6.200 4.200l1.400 2.300M17.800 4.200l-1.400 2.300"/></svg>';
+  const ligaAbas=()=>DC.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{if(b.dataset.aba!==VIS.v)b.dataset.aba==="bafo"?mesaBafo.abrir():abrir({v:"rep"});const n=DC.querySelector(`[data-aba="${b.dataset.aba}"]`);if(n)n.focus({preventScroll:true})});
   // lista das repetidas: escolher qual trocar
   function pintaRep2(){
     const trava=c=>c.r==="Mítico"||disponivel(c)<1?1:0; // as que dá para trocar vêm primeiro
     const reps=CARDS.filter(c=>owned(c)>1).sort((x,y)=>trava(x)-trava(y)||RARITIES.indexOf(y.r)-RARITIES.indexOf(x.r)||x.ci-y.ci||x.i-y.i);
-    DC.innerHTML=`<h2 class="mz-tr-t" id="mzDetT">Suas repetidas</h2><p class="mz-tr-sub">Toque numa para trocar por outra da mesma raridade que você ainda não tem.</p>
-     ${reps.length?`<div class="tr-grade mz-rep-grade">${reps.map(c=>{const d=disponivel(c),m=c.r==="Mítico"?"Mítico não troca":d<1?"Já está em oferta":"";
+    DC.innerHTML=abas("rep")+`<p class="mz-tr-sub">Toque numa para trocar por outra da mesma raridade que você ainda não tem.</p>
+     ${reps.length?`<div class="tr-grade mz-rep-grade">${reps.map(c=>{const d=disponivel(c),m=c.r==="Mítico"?"Mítico não troca":d<1?"Em oferta ou bafo":"";
        return `<button type="button" class="tr-opt mz-rep-op${m?" off":""}" ${m?"aria-disabled=\"true\"":""} onclick="${m?"":`mesaTroca('${c.id}','rep')`}" aria-label="${esc(c.name)}, ${esc(c.r)}, ${owned(c)} cópias${m?": "+m:""}">${T.mini(c.id,{dim:!!m,qt:"×"+owned(c)})}${m?`<small>${esc(m)}</small>`:`<small>${d} pra trocar</small>`}</button>`}).join("")}</div>`
-     :`<p class="mz-tr-vazio">Você não tem figurinha repetida agora. Abra pacotes: as repetidas caem aqui.</p>`}`}
+     :`<p class="mz-tr-vazio">Você não tem figurinha repetida agora. Abra pacotes: as repetidas caem aqui.</p>`}`;ligaAbas()}
 
   // ofertas do mural: quem já oferece o que me falta em troca da minha repetida (aceitar na hora)
   async function carregaMural(){const v=VIS;try{const r=await Api.trocas("mural",{silencioso:true});if(VIS!==v)return;v.mural=((r&&r.itens)||[]).filter(o=>(o.status||"aberta")==="aberta")}catch(e){if(VIS===v)v.mural=[]}if(VIS===v)pintaTroca()}
@@ -276,8 +282,13 @@
     v.enviando=false;if(VIS===v)pintaTroca();if(v.feito)depoisDaTroca()};
 
   // ---------- ganchos do álbum ----------
-  window.mesaAbriu=function(){setFundo(cfg.fundo||"madeira");painel(false);pintaPilha();pintaRep();pintaMonte();pintaBand()};
-  window.mesaFechou=function(){sessao++;soltar();painel(false);mesaDetFechar(true);document.querySelectorAll(".mz-mao,.mz-abre,.mz-onda,.mz-br").forEach(e=>e.remove());
+  window.mesaAbriu=function(){setFundo(cfg.fundo||"madeira");painel(false);pintaPilha();pintaRep();pintaMonte();pintaBand();if(window.mesaBafo&&!ECO.convidado)mesaBafo.atualiza()};
+  // peças que o bafo usa (album-bafo.js). "ganhou": as figurinhas do bafo caem na bandeja, e as novas esperam para ser coladas, como as do pacote
+  window.MesaPeca={fig:figDe,abrir,abas,ligaAbas,fechar:mesaDetFechar,visivel:v=>aberto()&&VIS&&VIS.v===v,aviso(r){RECADO=r;if(!M.hidden)pintaRep()},
+    recarrega:()=>carregarAlbum().then(()=>{renderAll();if(!M.hidden)pintaRep()},()=>{}),
+    // novas: ids que ainda não estavam no álbum (o inventário pode já ter vindo com elas)
+    async ganhou(L,novas){const got=L.filter(Boolean).map(c=>({c,nova:novas?novas.has(c.id):!owned(c)}));got.forEach(g=>{if(g.nova)PEND.add(g.c.id)});await carregarAlbum().catch(()=>{});atualizarCarteira().then(renderWallet,()=>{});got.forEach(g=>{if(!QTD[g.c.id])QTD[g.c.id]=1});renderAll();if(M.hidden)return PEND.clear();abertura();pintaRep();SOM.sobem&&SOM.sobem(got.length);BAND=BAND.concat(got);pintaBand(true)}};
+  window.mesaFechou=function(){if(window.mesaBafo)mesaBafo.fechou();sessao++;soltar();painel(false);mesaDetFechar(true);document.querySelectorAll(".mz-mao,.mz-abre,.mz-onda,.mz-br").forEach(e=>e.remove());
     // o que ficou na bandeja já está no álbum (o servidor guardou ao abrir): fecha colando tudo
     PEND.clear();BAND=[];pintaBand();aviso("")};
   addEventListener("resize",()=>{if(M.hidden)return;pintaPilha();

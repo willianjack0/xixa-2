@@ -54,7 +54,7 @@ function caneta(x){
   // t(texto, x, y da 1ª linha de base, cor, {al, l, lh, max}) → y da última linha
   C.t=(t,a,b,cor,o={})=>{x.textAlign=o.al||"left";x.textBaseline="alphabetic";x.fillStyle=cor;const L=o.l?C.linhas(t,o.l,o.max):[String(t)];L.forEach((s,i)=>x.fillText(s,a,b+i*(o.lh||0)));return b+(L.length-1)*(o.lh||0)};
   // pedaços com cores ou pesos diferentes na mesma frase, com quebra: [[texto, cor, fonte]]
-  C.rico=(P,a,b,l,lh)=>{x.textAlign="left";let cx=a,cy=b;for(const [t,cor,fonte] of P){x.font=fonte;x.fillStyle=cor;for(const p of t.split(/(?<=\s)/)){const w=x.measureText(p.trimEnd()).width;if(cx>a&&cx+w>a+l){cx=a;cy+=lh}x.fillText(p,cx,cy);cx+=x.measureText(p).width}}return cy};
+  C.rico=(P,a,b,l,lh)=>{x.textAlign="left";let cx=a,cy=b;for(const [t,cor,fonte] of P){x.font=fonte;x.fillStyle=cor;for(const p of (t.match(/\S*\s|\S+$/g)||[])){const w=x.measureText(p.trimEnd()).width;if(cx>a&&cx+w>a+l){cx=a;cy+=lh}x.fillText(p,cx,cy);cx+=x.measureText(p).width}}return cy};
   C.raios=(cxx,cyy,cor,r=720)=>{const c=document.createElement("canvas");c.width=W*C.k;c.height=H*C.k;const g=c.getContext("2d");g.scale(C.k,C.k);g.fillStyle=cor;for(let i=0;i<24;i++){const a=i*Math.PI/12-Math.PI/2;g.beginPath();g.moveTo(cxx,cyy);g.arc(cxx,cyy,1500,a,a+7*Math.PI/180);g.fill()}
     g.globalCompositeOperation="destination-in";const m=g.createRadialGradient(cxx,cyy,0,cxx,cyy,r);m.addColorStop(.08,"#000");m.addColorStop(.9,"#0000");g.fillStyle=m;g.fillRect(0,0,W,H);x.drawImage(c,0,0,W,H)};
   C.im=(im,a,b,w,o=1)=>{if(!im)return;x.save();x.globalAlpha=o;x.drawImage(im,a,b,w,im.height*w/im.width);x.restore()};

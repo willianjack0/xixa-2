@@ -11,16 +11,21 @@ export const EDICOES_PENDENTES_POR_IP = 5; // por meme
 
 export default function registrar(r) {
   // texto publicado: último aprovado de cada campo (de um meme, ou de todos para a lista)
-  r.get('/api/memepedia', async ({ res, url, pool }) => {
+  r.get('/api/memepedia', async ({ req, res, url, pool, prontas }) => {
     const id = url.searchParams.get('id');
     if (id && !VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
-    const { rows } = await pool.query(
-      `SELECT DISTINCT ON (meme_id, campo) meme_id, campo, texto, fonte, autor, revisado_em
+    const ler = async () => {
+      const { rows } = await pool.query(
+        `SELECT DISTINCT ON (meme_id, campo) meme_id, campo, texto, fonte, autor, revisado_em
          FROM memepedia_edicoes WHERE status = 'aprovado' AND EXISTS (SELECT 1 FROM memes m WHERE m.id = meme_id AND m.status = 'publicado') ${id ? 'AND meme_id = $1' : ''}
         ORDER BY meme_id, campo, revisado_em DESC`, id ? [id] : []);
-    const out = {};
-    rows.forEach((x) => { (out[x.meme_id] ||= {})[x.campo] = { texto: x.texto, fonte: x.fonte, autor: x.autor, em: x.revisado_em }; });
-    return send(res, 200, out, { 'Cache-Control': 'public, max-age=120' });
+      const out = {};
+      rows.forEach((x) => { (out[x.meme_id] ||= {})[x.campo] = { texto: x.texto, fonte: x.fonte, autor: x.autor, em: x.revisado_em }; });
+      return out;
+    };
+    if (id) return send(res, 200, await ler(), { 'Cache-Control': 'public, max-age=120' });
+    // todos os textos passam de 1,6 MB: com ETag, quem já tem a mesma versão não baixa de novo a cada visita à Memepédia
+    return prontas.responder(req, res, 'memepedia', 60, ler, { 'Cache-Control': 'public, max-age=120, stale-while-revalidate=600' });
   });
 
   r.post('/api/memepedia', async ({ req, res, pool, ip, chaveHmac, usuarioOpcional }) => {

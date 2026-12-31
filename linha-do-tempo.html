@@ -59,7 +59,7 @@ setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentEle
 .rl-arr:hover{background:var(--brand-soft);transform:scale(1.06)}
 .rl-arr[disabled]{opacity:.3;cursor:default;transform:none}
 .lt-yrs{display:flex;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;scrollbar-width:none;padding:4px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
-.lt-yrs::-webkit-scrollbar{display:none}
+.lt-yrs::-webkit-scrollbar{display:none}.lt-yrs:empty{height:92px}@media(max-width:760px){.lt-yrs:empty{height:76px}} /* o lugar dos anos, até eles chegarem: a página não desce */
 .ry{position:relative;flex:0 0 74px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 0 0;border:0;background:none;cursor:pointer;color:var(--mut);font:700 15px "Rajdhani",Inter,sans-serif;scroll-snap-align:center}
 .ry:before{content:"";position:absolute;left:0;right:0;top:44px;height:4px;background:color-mix(in srgb,var(--c) 35%,var(--line2))}
 .ry:first-child:before{left:50%;border-radius:3px 0 0 3px}.ry:last-child:before{right:50%}

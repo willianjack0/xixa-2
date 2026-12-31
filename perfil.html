@@ -48,7 +48,7 @@
 </head>
 <body>
 <main class="pf-wrap">
-  <div id="barra"></div>
+  <div id="barra"></div><!-- vazia, guarda o lugar dos botões (perfil.css) -->
   <section id="pf" aria-live="polite"><p class="pf-st" role="status">Carregando o perfil…</p></section>
   <section id="conta" class="pf-conta" aria-labelledby="cT" hidden></section>
   <p id="aviso" class="sr-only" aria-live="polite"></p>
@@ -861,12 +861,14 @@ async function carregar(ap){
 function avisarPrevia(){try{if(parent!==window)parent.postMessage({tipo:"previa-pronta",layout:P&&P.perfil.layout},location.origin)}catch(e){}}
 if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.tipo!=="previa"||!P||!LAYOUTS[e.data.layout])return;
   P.perfil.layout=e.data.layout;montar();scrollTo(0,0);avisarPrevia()});
-(async()=>{
+async function abrirPagina(){
   if(pedido){if(!/^[A-Za-z0-9_.\-]{3,20}$/.test(pedido))return estado("Perfil não encontrado","Esse nome não existe por aqui.","");await carregar(pedido);abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados();if(location.hash==="#publicacoes")irParaRecados("posts");return}
   // sem ?u= : o próprio perfil
   try{const eu=await Api.eu({silencioso:true});if(eu&&eu.usuario){history.replaceState(null,"","perfil.html?u="+encodeURIComponent(eu.usuario.apelido)+location.hash);await carregar(eu.usuario.apelido);if(/^#(editar|selos)$/.test(location.hash)&&P&&P.perfil.eh_meu)abrirEdicao("",location.hash.slice(1));abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados()}}
-  catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
-})();
+  catch(e){if(e&&e.status!==401){estado("Não consegui carregar o perfil","Pode ser a conexão. Tente de novo em instantes.",`<br><button type="button" class="pf-bt" id="tentar">Tentar de novo</button>`);const t=$("tentar");if(t)t.onclick=abrirPagina;return} // sem servidor não é o mesmo que sem conta
+    estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
+}
+abrirPagina();document.addEventListener("ns:voltou",()=>{if(!P&&$("tentar"))abrirPagina()});
 </script>
 <script src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>

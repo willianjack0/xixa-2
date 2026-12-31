@@ -43,6 +43,14 @@ test("barra: tocar na aba acesa volta ao topo; Enviar abre o envio na própria t
   await page.click('.ab [data-ab="tl"]'); await page.waitForFunction(() => scrollY === 0); await page.click('.ab [data-ab="send"]'); await page.waitForSelector(".env-pop"); assert.ok(page.url().includes("linha-do-tempo")); await ctx.close();
   const b = await abrir("/linha-do-tempo.html#2016", { conta: false }); await b.page.waitForFunction(() => ECO.convidado || ECO.pronto || ECO.indisponivel); await b.page.evaluate(() => { ECO.convidado = true; }); await b.page.click('.ab [data-ab="album"]'); await b.page.waitForTimeout(200); assert.ok(b.page.url().includes("linha-do-tempo")); await b.ctx.close();
 });
+// dedo rápido que para antes de soltar não é puxão: o menu só abre pelo caminho (passar de 1/3) ou soltando ainda em movimento
+test("menu: arrastar rápido, parar e soltar no começo do caminho não abre; soltar ainda puxando abre", opts, async () => {
+  const { ctx, page, erros, menu, T } = await abrir("/linha-do-tempo.html#2016");
+  const puxa = async (x1) => { await T("touchStart", 330, 120); for (let i = 1; i <= 10; i++) await T("touchMove", 330 + (x1 - 330) * i / 10, 120); };
+  await puxa(250); await page.waitForTimeout(80); await T("touchEnd"); await page.waitForTimeout(150); assert.strictEqual(await menu(), false, "parou e soltou: fecha");
+  await puxa(250); await T("touchEnd"); await page.waitForTimeout(400); assert.strictEqual(await menu(), true, "soltou puxando: abre");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
 test("menu: arrastar para a esquerda abre acompanhando o dedo; para a direita, tocar fora ou voltar fecha", opts, async () => {
   const { ctx, page, erros, arrasta, menu, voltar, T } = await abrir("/linha-do-tempo.html#2016"); const x = () => page.evaluate(() => Math.round(document.querySelector(".header-menu").getBoundingClientRect().left));
   await arrasta(330, 120, 250, 124, false); await page.waitForTimeout(40); const meio = await x(); assert.ok(meio > 280 && meio < 390, "no meio do caminho: " + meio); await T("touchEnd"); await page.waitForTimeout(150); assert.strictEqual(await menu(), false, "soltou cedo: fecha");

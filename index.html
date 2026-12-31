@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="sem-menu">
 <head>
-<script>if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")
+<script data-cfasync="false">if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")
 // página de lista (categoria, busca, pessoa ou todos): o mesmo index.html, só com a lista. Ex.: /?categoria=zoeira · /?busca=luiza · /?ver=todos
 else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{return sessionStorage.getItem("ns_ala")==="lgbt"&&!/[?&]ala=0/.test(location.search)}catch(e){}})())document.documentElement.classList.add("modo-lista")</script>
 <meta charset="utf-8">
@@ -51,7 +51,8 @@ for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{a
 var C=window.CEDO={},pede=function(u){C[u]=fetch(u,{headers:{accept:"application/json"}}).catch(function(){return null})};pede("/api/links/aprovados");if(!/[?&](envio|ala)=/.test(location.search)){pede("/api/tweets");if(!/[?&](categoria|busca|pessoa|ver)=/.test(location.search)){pede("/api/ranking?metrica=xp&limite=100");var s={};try{s=JSON.parse(localStorage.getItem("ns_sd")||"{}")||{}}catch(e){}pede("/api/sobedesce?tipo="+(s.tipo||"visitados")+"&periodo="+(s.periodo||"hoje"))}}
 setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentElement.classList.remove("acervo-vindo")},20000)})()</script>
 <script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
-<script>
+<script data-cfasync="false">
+// data-cfasync: a Cloudflare (Rocket Loader) atrasa os scripts, e sem isso a página inicial aparecia inteira antes da abertura.
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
 // Navegador controlado por robô (testes) abre direto, sem esperar a animação.
 try{if(!navigator.webdriver&&!sessionStorage.getItem("ns_abertura")&&!sessionStorage.getItem("ns_ala")&&!/[?&](envio|ala|categoria|busca|pessoa|ver)=/.test(location.search))document.documentElement.classList.add("abrindo","movendo")}catch(e){}
@@ -102,7 +103,7 @@ if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElemen
 :is(#abre,.jg-abre) .ax{top:50%;animation:abVolta 1.8s both .12s}
 :is(#abre,.jg-abre) .ay{animation:abSobe .75s cubic-bezier(.3,1.35,.5,1) both 1.17s}
 :is(#abre,.jg-abre) .ar{animation:abDeita .75s cubic-bezier(.5,0,.2,1) both 1.17s}
-:is(#abre,.jg-abre) .ab{position:absolute;left:0;top:0;animation:abBoia 2.4s ease-in-out infinite alternate 1.95s}
+:is(#abre,.jg-abre) .boia{position:absolute;left:0;top:0;animation:abBoia 2.4s ease-in-out infinite alternate 1.95s}
 :is(#abre,.jg-abre) .anel{position:absolute;width:calc(var(--u)*60);height:calc(var(--u)*60);left:calc(var(--u)*-30);top:calc(var(--u)*-30);overflow:visible;animation:abEntra .3s ease-out both}
 :is(#abre,.jg-abre) .clar2{position:absolute;width:calc(var(--u)*64);height:calc(var(--u)*64);left:calc(var(--u)*-32);top:calc(var(--u)*-32);background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 62%,transparent),color-mix(in srgb,var(--aura) 20%,transparent) 45%,transparent);animation:abEntra .3s ease-out both}
 /* pulso de luz quando pousa */
@@ -305,21 +306,21 @@ main{display:flex;flex-direction:column}
 <i class="chao tras"></i><i class="chao"></i>
 <div class="cena">
 <div class="jan nv"><div class="corte"><div class="reto"><svg class="nuv" viewBox="0 300 640 230"><defs><linearGradient id="abNv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="425" y2="525"><stop class="n1"/><stop class="n2" offset="1"/></linearGradient></defs><path fill="url(#abNv)" d="M2 394a75 78 0 1 1 150 0a75 78 0 1 1 -150 0ZM126 374a78 68 0 1 1 156 0a78 68 0 1 1 -156 0ZM241 388a84 69 0 1 1 168 0a84 69 0 1 1 -168 0ZM370 382a80 72 0 1 1 160 0a80 72 0 1 1 -160 0ZM485 400a76 76 0 1 1 152 0a76 76 0 1 1 -152 0ZM86 452a52 53 0 1 1 104 0a52 53 0 1 1 -104 0ZM172 462a56 59 0 1 1 112 0a56 59 0 1 1 -112 0ZM252 436a98 89 0 1 1 196 0a98 89 0 1 1 -196 0ZM436 440a62 58 0 1 1 124 0a62 58 0 1 1 -124 0ZM77 380H561V430H77Z"/></svg></div></div></div>
-<div class="ax"><div class="ay"><div class="ar"><div class="ab"><div class="clar2"></div><svg class="anel" viewBox="-30 -30 60 60"><defs><linearGradient id="abOuro" gradientUnits="userSpaceOnUse" x1="-6.6" x2="6.6" y1="0" y2="0"><stop stop-color="#d48a0c"/><stop offset=".5" stop-color="#f2b022"/><stop offset="1" stop-color="#ffd047"/></linearGradient><linearGradient id="abBri" gradientUnits="userSpaceOnUse" x1="-6" x2="6" y1="0" y2="0"><stop stop-color="#fff6c9" stop-opacity=".25"/><stop offset="1" stop-color="#fffbe0"/></linearGradient><clipPath id="abFrente"><rect x="0" y="-30" width="30" height="60"/></clipPath><g id="abAnel"><path fill-rule="evenodd" fill="url(#abOuro)" stroke="#8f5200" stroke-width=".55" d="M0-18.3A6.6 18.3 0 0 1 0 18.3A6.6 18.3 0 0 1 0-18.3ZM-.35-15.9A3.9 15.9 0 0 1-.35 15.9A3.9 15.9 0 0 1-.35-15.9Z"/><ellipse cx="-.1" rx="5.5" ry="17.3" fill="none" stroke="url(#abBri)" stroke-width=".75"/></g></defs><use href="#abAnel"/></svg></div></div></div></div>
+<div class="ax"><div class="ay"><div class="ar"><div class="boia"><div class="clar2"></div><svg class="anel" viewBox="-30 -30 60 60"><defs><linearGradient id="abOuro" gradientUnits="userSpaceOnUse" x1="-6.6" x2="6.6" y1="0" y2="0"><stop stop-color="#d48a0c"/><stop offset=".5" stop-color="#f2b022"/><stop offset="1" stop-color="#ffd047"/></linearGradient><linearGradient id="abBri" gradientUnits="userSpaceOnUse" x1="-6" x2="6" y1="0" y2="0"><stop stop-color="#fff6c9" stop-opacity=".25"/><stop offset="1" stop-color="#fffbe0"/></linearGradient><clipPath id="abFrente"><rect x="0" y="-30" width="30" height="60"/></clipPath><g id="abAnel"><path fill-rule="evenodd" fill="url(#abOuro)" stroke="#8f5200" stroke-width=".55" d="M0-18.3A6.6 18.3 0 0 1 0 18.3A6.6 18.3 0 0 1 0-18.3ZM-.35-15.9A3.9 15.9 0 0 1-.35 15.9A3.9 15.9 0 0 1-.35-15.9Z"/><ellipse cx="-.1" rx="5.5" ry="17.3" fill="none" stroke="url(#abBri)" stroke-width=".75"/></g></defs><use href="#abAnel"/></svg></div></div></div></div>
 <div class="jan"><div class="corte"><div class="reto"><svg class="logo" viewBox="0 0 380 73" width="380" height="73"><defs><linearGradient id="nsLogo" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="68"><stop offset="0.11" stop-color="#d2e6f2"/><stop offset="0.18" stop-color="#d2e6f2"/><stop offset="0.31" stop-color="#abd6f0"/><stop offset="0.44" stop-color="#97d2f0"/><stop offset="0.56" stop-color="#73c4eb"/><stop offset="0.69" stop-color="#4fb7e7"/><stop offset="0.82" stop-color="#38b1e7"/><stop offset="0.95" stop-color="#19a7e3"/></linearGradient><g id="nsLetras"><path d="M5.88 6.19L39.56 39.75L39.56 7.4L50.95 7.4L50.95 66.2L16.95 33.31L16.95 66.2L5.88 66.2Z"/><path d="M77.64 17.49C78.36 16.82 79.18 15.95 79.8 15.46C80.42 14.97 80.92 14.65 81.34 14.54C81.77 14.44 81.83 14.55 82.36 14.82C82.88 15.09 83.67 15.7 84.51 16.17C85.35 16.64 86.29 17.38 87.4 17.65C88.51 17.92 90.02 18.11 91.18 17.79C92.34 17.47 93.41 16.57 94.38 15.75C95.35 14.94 96.12 13.84 96.99 12.88L93.01 10.32C92.39 10.99 91.69 11.84 91.15 12.34C90.62 12.84 90.18 13.15 89.81 13.29C89.44 13.44 89.37 13.38 88.91 13.2C88.45 13.02 87.8 12.64 87.05 12.21C86.31 11.78 85.53 10.99 84.45 10.61C83.36 10.23 81.8 9.71 80.53 9.91C79.26 10.11 78 10.98 76.84 11.81C75.68 12.64 74.67 13.88 73.58 14.91Z"/><path d="M62.82 47.88A19.55 19.17 0 0 1 101.92 47.88A19.55 19.17 0 0 1 62.82 47.88ZM72.93 47.95A10.03 10.72 0 0 0 92.98 47.95A10.03 10.72 0 0 0 72.93 47.95Z"/><path d="M94.33 34.26L102.53 30.16L102.53 65.62L85.37 65.62L94.4 57.53L93.9 42.52Z"/><path d="M112.69 47.95A20.72 18.96 0 0 1 154.13 47.95A20.72 18.96 0 0 1 112.69 47.95ZM122.64 47.95A10.78 10.14 0 0 0 144.19 47.95A10.78 10.14 0 0 0 122.64 47.95Z"/><path d="M202.17 12.57C200.58 11.49 199.23 10.27 197.38 9.33C195.54 8.39 193.44 7.37 191.11 6.93C188.78 6.49 186.01 6.26 183.4 6.67C180.8 7.08 177.8 7.93 175.48 9.39C173.16 10.86 170.81 13.06 169.46 15.46C168.12 17.87 167.12 21.13 167.41 23.82C167.7 26.5 169.4 29.46 171.21 31.56C173.01 33.67 175.78 35.12 178.25 36.47C180.71 37.81 183.77 38.59 186 39.63C188.23 40.66 190.25 41.53 191.63 42.69C193 43.85 193.8 45.25 194.25 46.6C194.7 47.94 194.78 49.38 194.32 50.74C193.87 52.1 192.75 53.67 191.5 54.77C190.24 55.87 188.38 56.92 186.79 57.34C185.2 57.76 183.54 57.63 181.95 57.31C180.37 56.99 178.62 56.18 177.28 55.42C175.94 54.66 174.97 53.8 173.89 52.77C172.81 51.75 171.84 50.43 170.82 49.26L163.68 55.62C164.84 56.93 165.7 58.21 167.16 59.55C168.62 60.89 170.3 62.46 172.42 63.64C174.54 64.82 177.09 66.14 179.88 66.63C182.66 67.12 186.13 67.38 189.12 66.6C192.11 65.82 195.43 64.1 197.82 61.93C200.2 59.77 202.5 56.68 203.43 53.64C204.35 50.59 204.28 46.71 203.35 43.68C202.42 40.65 200.13 37.59 197.84 35.44C195.55 33.29 192.18 32.05 189.61 30.78C187.03 29.52 184.32 28.84 182.4 27.87C180.48 26.9 179.02 25.79 178.1 24.96C177.19 24.13 176.99 23.64 176.91 22.87C176.84 22.1 177.08 21.24 177.67 20.35C178.26 19.46 179.3 18.24 180.47 17.54C181.63 16.83 183.21 16.35 184.66 16.14C186.11 15.93 187.83 16.03 189.17 16.28C190.51 16.53 191.54 17.04 192.69 17.65C193.84 18.26 194.94 19.17 196.07 19.93Z"/><path d="M214.84 47.88A19.55 19.17 0 0 1 253.94 47.88A19.55 19.17 0 0 1 214.84 47.88ZM224.94 47.95A10.03 10.72 0 0 0 245 47.95A10.03 10.72 0 0 0 224.94 47.95Z"/><path d="M246.35 34.26L254.55 30.16L254.55 65.62L237.39 65.62L246.41 57.53L245.91 42.52Z"/><path d="M266.2 8.4L275.75 8.4L275.75 65.8L266.2 65.8Z"/><path d="M284.81 30L295.62 30L305.25 47.94L314.88 30L325.69 30L305.25 66.81Z"/><path d="M332.83 47.95A20.72 18.96 0 0 1 374.27 47.95A20.72 18.96 0 0 1 332.83 47.95ZM342.78 47.95A10.78 10.14 0 0 0 364.32 47.95A10.78 10.14 0 0 0 342.78 47.95Z"/></g></defs><use href="#nsLetras" fill="#096375" stroke="#096375" stroke-width="9.8" stroke-linejoin="round"/><use href="#nsLetras" fill="url(#nsLogo)"/></svg></div></div></div>
 <div class="pulso"></div>
-<div class="ax"><div class="ay"><div class="ar"><div class="ab"><svg class="anel" viewBox="-30 -30 60 60"><g clip-path="url(#abFrente)"><use href="#abAnel"/></g></svg></div></div></div></div>
+<div class="ax"><div class="ay"><div class="ar"><div class="boia"><svg class="anel" viewBox="-30 -30 60 60"><g clip-path="url(#abFrente)"><use href="#abAnel"/></g></svg></div></div></div></div>
 <svg class="fag" viewBox="-10 -10 20 20" style="--x:8;--y:-7;--s:4.6;--d:0.28s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:20;--y:8;--s:2.6;--d:0.42s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:33;--y:-9;--s:4.4;--d:0.55s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:46;--y:7;--s:3.6;--d:0.63s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:58;--y:-6;--s:4;--d:0.72s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:70;--y:9;--s:3.2;--d:0.8s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:84;--y:-8;--s:4.8;--d:0.9s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:97;--y:5;--s:2.8;--d:1.02s;--q:4"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:27;--y:-17;--s:3;--d:1.84s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:37;--y:-19;--s:4.4;--d:1.88s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:24;--y:-12;--s:2.2;--d:1.92s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg><svg class="fag" viewBox="-10 -10 20 20" style="--x:40;--y:-12;--s:2.4;--d:1.9s;--q:-5"><path d="M0-9Q1.500-1.500 9 0Q1.500 1.500 0 9Q-1.500 1.500-9 0Q-1.500-1.500 0-9Z"/></svg>
 </div>
 </div>
-<script>
+<script data-cfasync="false">
 // fecha quando a animação terminou E tudo já está na tela (acervo, tweets, sobe.desce, ranking, a conta e as fotos visíveis); nunca passa de 4 s.
 // Toque, clique ou qualquer tecla pula. O logo vetorial tem o mesmo desenho do logo-word.png.
 (()=>{const h=document.documentElement,a=document.getElementById("abre");window.AUREOLA=a.innerHTML;if(!h.classList.contains("abrindo")){a.remove();return}
   // as nuvens do chão entram juntas, já baixadas, para não aparecerem aos pedaços
   a.classList.add("semchao");Promise.all(["--ch1","--ch2"].map(v=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=getComputedStyle(a).getPropertyValue(v).replace(/^\s*url\(["']?|["']?\)\s*$/g,"")}))).then(()=>a.classList.remove("semchao"));
   const espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=h.classList.contains("calmo");
-  // ABERTURA: vai() põe a auréola para andar (o fim da página chama, com os scripts já lidos; nunca espera mais de 0,7 s); movendo = não montar nada
+  // ABERTURA: vai() põe a auréola para andar (o fim da página chama, com os scripts já lidos; nunca espera mais de 1,2 s); movendo = não montar nada
   // agora; pousou = pode montar; monta = o que está sendo montado, aos poucos, entre o pouso e o fim
   let pousar;const A=window.ABERTURA={movendo:!calmo,monta:null,pousou:new Promise(r=>pousar=r),vai(){if(A.foi)return;A.foi=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{a.classList.add("vai");
     // tudo 25% mais rápido, junto: os desenhos continuam no mesmo compasso e a página aparece antes
@@ -327,7 +328,7 @@ main{display:flex;flex-direction:column}
   const pousou=()=>{A.movendo=false;h.classList.remove("movendo");pousar()};if(calmo)pousou();
   // a unidade em px, já calculada: com unidades que dependem da tela o Safari pode refazer a conta a cada quadro
   const c=a.querySelector(".cena"),u=()=>{c.style.removeProperty("--u");c.style.setProperty("--u",c.getBoundingClientRect().width/100+"px")};u();addEventListener("resize",u);
-  setTimeout(A.vai,700);
+  setTimeout(A.vai,1200);
   const pular=e=>{if(!e||!/^(Shift|Control|Alt|Meta)$/.test(e.key))fechar()};
   function fechar(){if(a.classList.contains("sai"))return;clearTimeout(limite);removeEventListener("resize",u);pousou();removeEventListener("keydown",pular,true);try{sessionStorage.setItem("ns_abertura","1")}catch(e){}
     a.classList.add("sai");setTimeout(()=>{a.remove();h.classList.remove("abrindo")},360)}
@@ -478,7 +479,7 @@ function abrirLista(o,aplicar){
   if(LISTA)scrollTo(0,0);else $("browse").scrollIntoView({behavior:"smooth"})}
 // conquistas da lista com todos os anos juntos: abriu a lista completa e rolou até o último meme (sem nenhum filtro)
 let FIM_OBS=null,FIM_QUER=false;
-function olhaFim(){const u=$("grid").lastElementChild;if(!FIM_QUER||!u||!window.IntersectionObserver||FIM_OBS||GR.obs)return; // GR.obs: no app, a lista ainda não chegou ao fim
+function olhaFim(){const u=$("grid").lastElementChild;if(!FIM_QUER||!u||!window.IntersectionObserver||FIM_OBS||GR.n<GR.L.length)return; // a lista entra aos poucos e ainda não chegou ao fim
   FIM_OBS=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||scrollY<innerHeight)return;Conquistas.evento("todosfim");FIM_OBS.disconnect()});FIM_OBS.observe(u)}
 function marcaTodosAnos(on){
   if(FIM_OBS){FIM_OBS.disconnect();FIM_OBS=null}FIM_QUER=on&&!!window.Conquistas;if(!FIM_QUER)return;
@@ -506,9 +507,10 @@ function lerLista(){
 function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
   const tws=cat==="Todas"&&!query&&formato==="todos"&&!DEC_F&&!ALA?tweetsDaCat("Tweets"):[],nTw=tws.length;base=base.concat(tws); // o tweet também conta como meme
+  const falta=acervoVindo()&&cat==="Todas"&&!query?'<p class="ltp-v">&nbsp;</p>':""; // as duas linhas de baixo já com o lugar delas
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p data-do-acervo>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p data-do-acervo>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:falta}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:falta}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -597,10 +599,12 @@ function sdLocal(){
   if(SD.periodo==="hoje")return{sobe:L.filter(x=>x.hoje).sort((a,b)=>b.hoje-a.hoje).slice(0,5),desce:L.filter(x=>x.ontem>x.hoje).sort((a,b)=>(b.ontem-b.hoje)-(a.ontem-a.hoje)).slice(0,5),local:1};
   return{sobe:L.filter(x=>x.total).sort((a,b)=>b.total-a.total).slice(0,5),desce:[...L].sort((a,b)=>a.total-b.total||a.id.localeCompare(b.id)).slice(0,5),local:1};
 }
-async function sdDados(){
-  const key=SD.tipo+"|"+SD.periodo;if(SD.cache[key]&&Date.now()-SD.cache[key].t<60000)return SD.cache[key].d;
-  let d=null;try{const r=await cedo(`/api/sobedesce?tipo=${SD.tipo}&periodo=${SD.periodo}`,{headers:{accept:"application/json"}});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))d=await r.json()}catch(e){}
-  if(!d||!Array.isArray(d.sobe))d=sdLocal();SD.cache[key]={t:Date.now(),d};return d;
+// o pedido fica guardado enquanto não chega: a página se redesenha mais de uma vez ao abrir, e cada uma pedia de novo
+function sdDados(){
+  const key=SD.tipo+"|"+SD.periodo,url=`/api/sobedesce?tipo=${SD.tipo}&periodo=${SD.periodo}`;if(SD.cache[key]&&Date.now()-SD.cache[key].t<60000)return SD.cache[key].d;
+  const d=(async()=>{let d=null;try{const r=await cedo(url,{headers:{accept:"application/json"}});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))d=await r.json()}catch(e){}
+    return d&&Array.isArray(d.sobe)?d:sdLocal()})();
+  SD.cache[key]={t:Date.now(),d};return d;
 }
 function sdSet(k,v){SD[k]=v;try{localStorage.setItem("ns_sd",JSON.stringify({tipo:SD.tipo,periodo:SD.periodo}))}catch(e){}renderSobeDesce()}
 async function renderSobeDesce(){
@@ -713,21 +717,23 @@ function renderGrid(doEndereco){
   pintarGrade(list,`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`);
 }
 // a lista completa tem mais de mil cartões, e cada resposta do servidor (acervo, pessoas, tweets) pede para refazer: igual ao que já está na tela, não refaz.
-// No app ela entra aos poucos, conforme a pessoa rola; no navegador vem inteira, para o "procurar na página" achar tudo.
+// Inteira são 24 mil elementos, e montar de uma vez travava a tela (e a rolagem, até no computador): ela entra conforme a pessoa rola.
+// Ctrl+F (procurar na página) traz o resto na hora, para achar tudo.
 const GR={h:null,k:null,n:0,quer:0,L:[],obs:null},GR_LOTE=60,GR_CH="ns_lista_n";
 function pintarGrade(L,vazio){
-  const g=$("grid"),app=APP.casca,k=LISTA?location.search:[view,cat,formato,DEC_F,query].join("|");if(GR.obs){GR.obs.disconnect();GR.obs=null}
-  let n=L.length;if(app){
-    // voltou de outra página (ou atualizou): traz de uma vez o tanto que já estava na tela, para a rolagem cair no mesmo lugar
-    if(GR.k===null)try{const v=JSON.parse(sessionStorage.getItem(GR_CH)||"null"),t=(performance.getEntriesByType("navigation")[0]||{}).type;if(v&&v.u===k&&t!=="navigate")GR.quer=v.n}catch(e){}
-    else if(GR.k!==k)GR.n=GR.quer=0;
-    n=Math.min(L.length,Math.max(GR_LOTE,GR.n,GR.quer))}
+  const g=$("grid"),k=LISTA?location.search:[view,cat,formato,DEC_F,query].join("|");if(GR.obs){GR.obs.disconnect();GR.obs=null}
+  // voltou de outra página (ou atualizou): traz de uma vez o tanto que já estava na tela, para a rolagem cair no mesmo lugar
+  if(GR.k===null)try{const v=JSON.parse(sessionStorage.getItem(GR_CH)||"null"),t=(performance.getEntriesByType("navigation")[0]||{}).type;if(v&&v.u===k&&t!=="navigate")GR.quer=v.n}catch(e){}
+  else if(GR.k!==k)GR.n=GR.quer=0;
+  const n=Math.min(L.length,Math.max(GR_LOTE,GR.n,GR.quer));
   const h=L.length?L.slice(0,n).map(a=>card(a,true)).join(""):vazio;if(h!==GR.h){g.innerHTML=h;GR.h=h}
   GR.L=L;GR.k=k;GR.n=n;maisGrade(n)}
-function maisGrade(n){if(n>=GR.L.length)return;const g=$("grid");
-  GR.obs=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GR.obs.disconnect();GR.obs=null;const h=GR.L.slice(n,n+GR_LOTE).map(a=>card(a,true)).join("");g.insertAdjacentHTML("beforeend",h);GR.h+=h;GR.n=n=Math.min(GR.L.length,n+GR_LOTE);
-    n<GR.L.length?maisGrade(n):olhaFim()},{rootMargin:"1600px 0px"});GR.obs.observe(g.lastElementChild)}
-addEventListener("pagehide",()=>{if(APP.casca&&LISTA)try{sessionStorage.setItem(GR_CH,JSON.stringify({u:location.search,n:GR.n}))}catch(e){}});
+function maisGrade(n){if(n>=GR.L.length)return;
+  GR.obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))poeGrade(GR_LOTE)},{rootMargin:"1600px 0px"});GR.obs.observe($("grid").lastElementChild)}
+function poeGrade(q){if(!GR.obs)return;GR.obs.disconnect();GR.obs=null;const n=GR.n,h=GR.L.slice(n,n+q).map(a=>card(a,true)).join("");$("grid").insertAdjacentHTML("beforeend",h);GR.h+=h;GR.n=Math.min(GR.L.length,n+q);
+  GR.n<GR.L.length?maisGrade(GR.n):olhaFim()}
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^f$/i.test(e.key))poeGrade(1/0)});
+addEventListener("pagehide",()=>{if(LISTA)try{sessionStorage.setItem(GR_CH,JSON.stringify({u:location.search,n:GR.n}))}catch(e){}});
 (function swipe(){let x0=null,y0=0;const c=()=>document.getElementById("cur");
   document.addEventListener("touchstart",e=>{if(innerWidth>860||!c()||!c().contains(e.target)||e.target.closest(".mini"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   document.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const i=KEYS.indexOf(cur),k=KEYS[i+(dx<0?1:-1)];if(k)go(k)},{passive:true});})();

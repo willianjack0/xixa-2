@@ -68,6 +68,8 @@ export async function excluirConta(ctx, confirmar) {
     // trocas: as ofertas abertas dela (e as propostas diretas para ela) são canceladas e a reserva das cartas some; o histórico das
     // trocas feitas fica (só ids, sem dado pessoal), como o razão
     await cli.query("UPDATE trocas SET status = 'cancelada', decidido_em = now() WHERE status = 'aberta' AND (proponente_id = $1 OR destinatario_id = $1)", [id]);
+    // bafos: os que ainda não acabaram são cancelados e as figurinhas casadas dos dois lados voltam; os decididos ficam (só ids), como as trocas
+    await cli.query("UPDATE bafos SET status = 'cancelado', decidido_em = now() WHERE status IN ('jogando', 'aberto', 'disputa') AND (desafiante_id = $1 OR chamado_id = $1 OR desafiado_id = $1)", [id]);
     await cli.query('UPDATE feedback SET contato = NULL WHERE usuario_id = $1', [id]);
 
     // conteúdo público fica, sem o nome: onde o apelido foi copiado como texto, troca pelo neutro

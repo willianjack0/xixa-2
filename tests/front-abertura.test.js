@@ -132,13 +132,27 @@ test("só na página inicial: ala, envio em janela, listas, outras páginas e ro
   }
 });
 
+// imita o Rocket Loader: só o script com data-cfasync="false" roda na hora; todos os outros (os do <head> também) rodam em ordem depois que a página termina de montar
+const ADIAR = "<script data-cfasync='false'>addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{for(const v of document.querySelectorAll('script[type=adiado]')){const n=document.createElement('script');if(v.dataset.src){n.src=v.dataset.src;n.async=false;await new Promise(r=>{n.onload=n.onerror=r;v.replaceWith(n)})}else{n.textContent=v.textContent;v.replaceWith(n)}}},__ATRASO))</script>";
+const rocket = (ctx, atraso) => ctx.route((u) => u.pathname === "/index.html", async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace(/<script src=/g, '<script type="adiado" data-src=').replace(/<script>/g, '<script type="adiado">') + ADIAR.replace("__ATRASO", atraso) }); });
 test("scripts adiados pela Cloudflare (Rocket Loader): só sai com o acervo do servidor, e sem ir até o limite de 4 s", opts, async () => {
-  const { ctx, page, erros } = await nova({ acervo: 300 });
-  // imita o Rocket Loader: nenhum script da página roda na hora; todos rodam em ordem depois que ela termina de montar
-  const adiar = "<script>addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{for(const v of document.querySelectorAll('script[type=adiado]')){const n=document.createElement('script');if(v.dataset.src){n.src=v.dataset.src;n.async=false;await new Promise(r=>{n.onload=n.onerror=r;v.replaceWith(n)})}else{n.textContent=v.textContent;v.replaceWith(n)}}},200))</script>";
-  await ctx.route((u) => u.pathname === "/index.html", async (r) => { const x = await r.fetch(); const [cabeca, corpo] = (await x.text()).split('<body class="home">');
-    await r.fulfill({ response: x, body: cabeca + '<body class="home">' + corpo.replace(/<script src=/g, '<script type="adiado" data-src=').replace(/<script>/g, '<script type="adiado">') + adiar }); });
+  const { ctx, page, erros } = await nova({ acervo: 300 }); await rocket(ctx, 200);
   await ctx.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#abre.sai")) { o.disconnect(); window.__naSaida = [MEMES.length === 6 && MEMES.every((m) => m.id.startsWith("srv-")), Math.round(performance.now())]; } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }));
   const t0 = Date.now(); await page.goto(base + "/index.html"); await page.waitForFunction(() => window.__naSaida); const [doBanco, ms] = await page.evaluate(() => window.__naSaida);
   assert.strictEqual(doBanco, true); assert.ok(ms < 4000, "saiu em " + ms + " ms (" + (Date.now() - t0) + ")"); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("com os scripts atrasados a abertura já está na frente: a página inicial não pisca antes dela", opts, async () => {
+  const { ctx, page } = await nova({ vp: { width: 390, height: 844 }, acervo: 300 }); await rocket(ctx, 900); await abrir(page); await page.waitForSelector("main .hero", { state: "attached" });
+  // nenhum script atrasado rodou ainda (sem common.js), e quem está na frente em qualquer ponto da tela é a abertura
+  assert.deepStrictEqual(await page.evaluate(() => [typeof ECO, ...[[195, 100], [195, 422], [20, 800]].map(([x, y]) => !!document.elementFromPoint(x, y).closest("#abre"))]), ["undefined", true, true, true]); assert.strictEqual(await page.evaluate(() => document.querySelector("#abre").classList.contains("vai")), false, "a auréola espera os scripts");
+  await some(page); assert.strictEqual(await page.isVisible(".hero"), true); await ctx.close();
+});
+
+test("a auréola não herda estilo de outra parte do site (a barra do app usava o mesmo nome e virava um traço preto)", opts, async () => {
+  for (const tema of ["light", "dark"]) {
+    const { ctx, page } = await nova({ vp: { width: 390, height: 844 }, tema, acervo: Infinity }); await abrir(page); await aparece(page); await page.waitForFunction(() => document.querySelector("#abre.vai"));
+    const sujos = await page.evaluate(() => [...document.querySelectorAll("#abre .cena div")].filter((e) => { if (/\b(clar2|pulso)\b/.test(e.className)) return false; const c = getComputedStyle(e), d = ["::before", "::after"].some((p) => getComputedStyle(e, p).content !== "none"); return d || c.backgroundColor !== "rgba(0, 0, 0, 0)" || c.backgroundImage !== "none" || parseFloat(c.borderTopWidth) || parseFloat(c.paddingTop) || c.boxShadow !== "none"; }).map((e) => e.className));
+    assert.deepStrictEqual(sujos, [], tema); await ctx.close();
+  }
 });

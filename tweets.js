@@ -367,5 +367,6 @@ function campoMemes(cx,d,adm){let seq=0,t=0;
   // veio do "Enviar meme" com um link de tweet
   const env=u.get("enviar"),cx=document.getElementById("ntU");if(env&&cx&&LINK_X.test(env)){cx.value=env;cx.focus()}})();
 // a sessão chega depois da página: os botões de admin aparecem
+document.addEventListener("ns:voltou",()=>{if(!Tweets.chegou)Tweets.carregar(true).then(()=>{if(!FORM)pintar()})}); // o servidor tinha caído e voltou
 document.addEventListener("ns:selos",()=>{if(!FORM&&Tweets.chegou)pintar()}); // escondeu ou voltou a mostrar o +18
 function onAccountChange(){if(FORM||!Tweets.chegou)return;if(idDaPagina())return pintar();for(const k in VOTO){VOTO[k].veio=false;VOTO[k].eu=0}lerVotosDaLista()}

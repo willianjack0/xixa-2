@@ -3,7 +3,7 @@
 // Regras de ouro (as mesmas de servico.js):
 //  1. O servidor decide tudo. Aceitar é UMA transação: trava os dois usuários em ordem de id (nunca em deadlock), trava as linhas
 //     de inventario_cartas, revalida tudo (a oferta pode ter ficado velha), troca as cartas e paga moeda e XP pelo razão.
-//  2. Carta única nunca sai: só o excedente (quantidade - 1 - reservada em ofertas abertas) pode ser oferecido.
+//  2. Carta única nunca sai: só o excedente (quantidade - 1 - reservada em ofertas abertas ou em bafo) pode ser oferecido.
 //  3. Quem recebe não pode ter a carta (a troca dá carta NOVA para os dois lados e não há ciclo entre duas contas).
 //  4. Todo número vem de regras_economia (chaves "troca" e "troca_moedas"); os padrões abaixo só cobrem chave ausente.
 //  5. Oferta aberta e vencida expira na leitura (nenhum cron): toda leitura/escrita começa por expirarVencidas().
@@ -60,13 +60,11 @@ export async function motivosInaptidao(db, usuarioId, minDias) {
   return m;
 }
 
-/** Quantidade que a pessoa tem de cada carta e quantas estão reservadas em ofertas abertas dela. */
-async function inventarioDe(db, usuarioId, cartaIds) {
+/** Quantidade que a pessoa tem de cada carta e quantas estão reservadas em ofertas abertas e bafos dela (view cartas_reservadas). */
+export async function inventarioDe(db, usuarioId, cartaIds) {
   const [{ rows: inv }, { rows: res }] = await Promise.all([
     db.query('SELECT carta_id, quantidade FROM inventario_cartas WHERE usuario_id = $1 AND carta_id = ANY($2)', [usuarioId, cartaIds]),
-    db.query(
-      `SELECT carta_oferecida AS carta_id, count(*)::int AS n FROM trocas
-        WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now() AND carta_oferecida = ANY($2) GROUP BY carta_oferecida`, [usuarioId, cartaIds])
+    db.query('SELECT carta_id, n FROM cartas_reservadas WHERE usuario_id = $1 AND carta_id = ANY($2)', [usuarioId, cartaIds])
   ]);
   const qtd = Object.fromEntries(inv.map((i) => [i.carta_id, i.quantidade]));
   const reservada = Object.fromEntries(res.map((r) => [r.carta_id, r.n]));
@@ -74,11 +72,11 @@ async function inventarioDe(db, usuarioId, cartaIds) {
 }
 
 /** Por que a pessoa NÃO pode entregar essa carta (null = pode). `pessoa` = 'voce' | 'outra'. */
-function motivoSemRepetida({ quantidade, reservada }, pessoa) {
+export function motivoSemRepetida({ quantidade, reservada }, pessoa) {
   const sujeito = pessoa === 'voce' ? 'você' : 'a outra pessoa';
   if (quantidade === 0) return erro(409, 'sem_a_carta', pessoa === 'voce' ? 'você não tem essa carta' : 'a outra pessoa não tem a carta pedida');
   if (quantidade === 1) return erro(409, 'carta_unica', `carta única não sai do álbum (${sujeito} só tem uma)`);
-  if (quantidade - 1 - reservada < 1) return erro(409, 'carta_reservada', `a repetida de ${sujeito} já está reservada em outra oferta aberta`);
+  if (quantidade - 1 - reservada < 1) return erro(409, 'carta_reservada', `a repetida de ${sujeito} já está reservada em outra troca ou bafo`);
   return null;
 }
 
@@ -123,7 +121,7 @@ async function servemPara(db, usuarioId, pedidos) {
   if (!pedidos.length) return [];
   const [{ rows: minhas }, { rows: deles }] = await Promise.all([
     db.query(
-      `SELECT i.carta_id, c.raridade, i.quantidade - 1 - (SELECT count(*) FROM trocas t WHERE t.proponente_id = $1 AND t.status = 'aberta' AND t.expira_em > now() AND t.carta_oferecida = i.carta_id) AS livres
+      `SELECT i.carta_id, c.raridade, i.quantidade - 1 - coalesce((SELECT r.n FROM cartas_reservadas r WHERE r.usuario_id = $1 AND r.carta_id = i.carta_id), 0) AS livres
          FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id WHERE i.usuario_id = $1 AND i.quantidade > 1`, [usuarioId]),
     db.query('SELECT usuario_id, carta_id FROM inventario_cartas WHERE usuario_id = ANY($1) AND quantidade > 0', [[...new Set(pedidos.map((p) => Number(p.proponente)))]])
   ]);
@@ -257,9 +255,7 @@ export async function limitesDoDia(pool, usuario, { agora = new Date() } = {}) {
       `SELECT count(*)::int AS n FROM trocas WHERE status = 'aceita' AND (proponente_id = $1 OR aceito_por = $1)
           AND to_char(decidido_em AT TIME ZONE $2, 'YYYY-MM-DD') = $3`, [usuario.id, fuso, dia]),
     pool.query("SELECT count(*)::int AS n FROM trocas WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now()", [usuario.id]),
-    pool.query(
-      `SELECT carta_oferecida AS carta_id, count(*)::int AS n FROM trocas
-        WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now() GROUP BY carta_oferecida`, [usuario.id]),
+    pool.query('SELECT carta_id, n FROM cartas_reservadas WHERE usuario_id = $1', [usuario.id]),
     pool.query(
       `SELECT motivo, sum(valor)::int AS total FROM movimentos_moeda
         WHERE usuario_id = $1 AND valor > 0 AND motivo IN ('login_diario', 'streak', 'comentario', 'voto_meme', 'troca')

@@ -102,7 +102,8 @@
   function cancela(){const x=larga();if(!x||!x.modo)return;if(x.tipo==="desce")volta(x.cx);else soltaMenu(x.tipo==="fecha")}
   addEventListener("touchend",e=>{const x=larga();if(x&&!x.modo&&x.fora)return fecharMenu(); // tocou fora do menu
     if(!x||!x.modo)return;e.stopImmediatePropagation(); // o gesto foi nosso: o carrossel que está embaixo não troca junto
-    const a=x.ult[0],b=x.ult[x.ult.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt; // velocidade em px/ms no fim do gesto
+    // velocidade em px/ms no fim do gesto; dedo parado antes de soltar (mais de 30 ms sem mexer) não está puxando: velocidade zero
+    const a=x.ult[0],b=x.ult[x.ult.length-1],dt=Math.max(1,b[0]-a[0]),parado=e.timeStamp-b[0]>30,vx=parado?0:(b[1]-a[1])/dt,vy=parado?0:(b[2]-a[2])/dt;
     if(x.tipo!=="desce"){const v=vx*LADOM,dx=x.dx*LADOM;soltaMenu(x.tipo==="abre"?v<-.35||v<.2&&-dx>x.w*.33:!(v>.35||v>-.2&&dx>x.w*.33));return}
     if(!(x.dy>130&&vy>-.2||vy>.55&&x.dy>28))return volta(x.cx);
     const fim=()=>{fecha(x.j);setTimeout(()=>{if(x.j.isConnected&&vis(x.j)&&vis(x.cx))volta(x.cx);else x.cx.style.transition=x.cx.style.translate=""},60)}; // continuou aberta (perguntou antes de fechar): volta para o lugar
