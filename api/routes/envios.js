@@ -22,7 +22,7 @@ async function conferirEnvio(pool, dados) {
 const RESPOSTAS_CONFERENCIA = ['outro_meme'];
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
-import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
+import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, recusaCaixaAlta } from '../lib/envios.js';
 import { corteXOuNulo, TEMAS_CUIDADO, MAX_MIDIAS, NOME_VERSAO_MAX, ID_MEME, memeOuNulo, tipoVersaoOuNulo, Erro422 } from '../lib/acervo-validacao.js';
 import { originalDe } from '../lib/versoes.js';
 import { xpMemeAdmin, premioTweet } from '../economia/equipe.js';
@@ -186,9 +186,10 @@ function versoesDoNovo(v, principal) {
   const erros = {}, lista = v.map((x, i) => {
     const nome = texto(x?.nome, 2, NOME_VERSAO_MAX), imagem = imagemEnviada(x?.imagem), por = x?.credito_por == null || x.credito_por === '' ? null : texto(x.credito_por, 1, 120);
     if (!nome) erros[`versoes.${i}.nome`] = `de 2 a ${NOME_VERSAO_MAX} caracteres`;
+    else if (recusaCaixaAlta(nome)) erros[`versoes.${i}.nome`] = recusaCaixaAlta(nome);
     if (!imagem) erros[`versoes.${i}.imagem`] = 'envie a imagem de novo';
     if (x?.credito_por && !por) erros[`versoes.${i}.credito_por`] = 'até 120 caracteres';
-    return { imagem, nome: nome && semCapsLock(nome), credito_por: por, largura: ladoOuNulo(x?.largura), altura: ladoOuNulo(x?.altura) };
+    return { imagem, nome, credito_por: por, largura: ladoOuNulo(x?.largura), altura: ladoOuNulo(x?.altura) };
   });
   if (!Object.keys(erros).length && new Set([principal, ...lista.map((x) => x.imagem)]).size !== lista.length + 1) erros.versoes = 'a mesma imagem apareceu duas vezes';
   return Object.keys(erros).length ? { erros } : { lista };
@@ -199,7 +200,7 @@ function validarCampos(b, { versao = false } = {}) {
   const ehImagem = b.tipo === 'imagem';
   if (b.tipo != null && b.tipo !== 'video' && !ehImagem) return { erros: { tipo: 'imagem ou video' } };
   const min = versao ? 2 : 3, max = versao ? NOME_VERSAO_MAX : 200; // nome de versão é curto ("Uno", "Mano")
-  const titulo = texto(b.titulo, min, max) && semCapsLock(texto(b.titulo, min, max));
+  const titulo = texto(b.titulo, min, max);
   const descricao = b.descricao == null || b.descricao === '' ? null : texto(b.descricao, 1, 2000);
   const erros = {};
   let url = null, yt = null, rede = null, imagem = null, credPor = null, credUrl = null;
@@ -223,6 +224,7 @@ function validarCampos(b, { versao = false } = {}) {
   // miniatura do vídeo do X: opcional; nas outras redes a capa vem sozinha e o campo é ignorado
   if (rede && rede.rede === 'x' && b.imagem != null && b.imagem !== '') { imagem = imagemEnviada(b.imagem); if (!imagem) erros.imagem = 'envie a miniatura de novo'; }
   if (!titulo) erros.titulo = `de ${min} a ${max} caracteres`;
+  else if (recusaCaixaAlta(titulo)) erros.titulo = recusaCaixaAlta(titulo);
   if (!Number.isInteger(b.ano) || b.ano < 1990 || b.ano > new Date().getFullYear()) erros.ano = 'ano entre 1990 e o atual';
   // categorias: opcionais. A primeira é a principal; sem nenhuma, o meme fica em "Vídeos"
   let cats = [];

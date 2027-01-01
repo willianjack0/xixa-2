@@ -871,7 +871,7 @@ async function openSubmit(y,de,vde){
      <p class="env-hint" id="sVsh">Remixes desta imagem, até 20. A imagem de cima é sempre a primeira.</p><p class="env-err" id="sVse" role="status"></p></div>
    </fieldset>
    <fieldset class="env-s"><legend><span class="env-n">2</span>O meme</legend>
-    <div class="env-ti" id="sNt"><div class="ti-lin"><label for="sN">Nome do meme / viral ${req}</label></div></div><input id="sN" autocomplete="off" maxlength="200" aria-required="true" aria-describedby="sNe" placeholder="ex.: Luiza que está no Canadá"><p class="env-err" id="sNe"></p><p class="env-dica" id="sNc" aria-live="polite" hidden></p>
+    <div class="env-ti" id="sNt"><div class="ti-lin"><label for="sN">Nome do meme / viral ${req}</label></div></div><input id="sN" autocomplete="off" maxlength="200" aria-required="true" aria-describedby="sNe" placeholder="ex.: Luiza que está no Canadá"><p class="env-err" id="sNe"></p>
     <div class="two"><div><label for="sY">Ano que viralizou ${req}</label><select id="sY" aria-required="true" aria-describedby="sYe"><option value="">Escolha o ano</option>${yrs.map(v=>`<option ${String(v)===ano0?"selected":""}>${v}</option>`).join("")}</select><p class="env-err" id="sYe"></p></div>
      <div><label for="sM">Data que viralizou</label><div class="env-dm"><select id="sDd" aria-label="Dia (opcional)"></select><select id="sM" aria-describedby="sDh sMe"><option value="">Mês</option>${MES_ENV.map((n,i)=>`<option value="${String(i+1).padStart(2,"0")}">${n}</option>`).join("")}</select><span class="env-ano" id="sDa"></span></div>
       <p class="env-hint" id="sDh">Opcional: dia e mês. O ano vem do campo Ano.</p><p class="env-err" id="sMe"></p></div></div>
@@ -889,7 +889,7 @@ async function openSubmit(y,de,vde){
    <div class="env-acts"><button class="btn" id="sGo" type="submit">${nsEhAdmin()?"PUBLICAR NO SITE":"ENVIAR PARA MODERAÇÃO"}</button><button class="btn ghost" type="button" onclick="sairM()">Cancelar</button></div></form>`;
   envCats();envDias();envVersao(vde);await envDonos(de);
   ENV_RX=null;ENV_MINI={id:null,img:null,vez:0,indo:null};CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
-  $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
+  $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});envCapsLiga($("sN"));
   if(window.TituloDica){const d=TituloDica.montar("sN");$("sNt").firstElementChild.append(d.botao);$("sNt").append(d.painel)}
   $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",()=>{envMinSeg();confAgendar()});$("sI").addEventListener("change",()=>envMinSeg(true));$("sK").addEventListener("input",()=>{envErro("sK","");envMinSeg(false,"sK")});$("sK").addEventListener("change",()=>envMinSeg(true,"sK"));
   $("sY").addEventListener("change",()=>{envDias();envErro("sY","");confAgendar()});$("sM").addEventListener("change",envDias);
@@ -951,7 +951,7 @@ function envVsNova(d){const k="sVx"+(++VS_SEQ),li=document.createElement("li"),x
   x.n=li.querySelector("#"+k);x.p=li.querySelector("#"+k+"p");x.e=li.querySelector(".env-err");x.n.oninput=()=>{envVsErro(x,"");if(!ENV_VS.indo&&ENV_VS.L.every(y=>y.n.value.trim().length>1))envVsDiz("")};
   li.querySelector("[data-v=sobe]").onclick=()=>{const L=ENV_VS.L,i=L.indexOf(x);if(i<1)return;L.splice(i,1);L.splice(i-1,0,x);L[i].li.before(li);envVsNumeros();(i>1?li.querySelector("[data-v=sobe]"):x.n).focus()};
   li.querySelector("[data-v=tira]").onclick=()=>{ENV_VS.L.splice(ENV_VS.L.indexOf(x),1);li.remove();envVsNumeros();envVsBotao();envVsDiz("");$("sVsb").focus()};
-  ENV_VS.L.push(x);$("sVsl").append(li);envVsNumeros();return x}
+  ENV_VS.L.push(x);$("sVsl").append(li);envCapsLiga(x.n,"nome");envVsNumeros();return x}
 function envVsErro(x,t){x.e.textContent=t;if(t)x.n.setAttribute("aria-invalid","true");else x.n.removeAttribute("aria-invalid")}
 function envVsNumeros(){ENV_VS.L.forEach((x,i)=>{const n=i+2;x.li.firstChild.textContent=n;const [a,b]=x.li.querySelectorAll("label");a.textContent="Nome da versão "+n;b.textContent="Quem fez a versão "+n;const s=x.li.querySelector("[data-v=sobe]");s.disabled=!i;s.setAttribute("aria-label","Subir a versão "+n);x.li.querySelector("[data-v=tira]").setAttribute("aria-label","Tirar a versão "+n)})}
 // ---- "Enviar meme": o link diz a rede (e o minuto do YouTube), o ano completa a data, categorias em chips ----
@@ -1113,29 +1113,20 @@ function confRender(){const el=$("conf");if(!el)return;const d=CONF&&CONF.dados;
   const n=$("sCfn");if(n)n.addEventListener("input",()=>{CONF.nota=n.value});
   const go=$("sGo");if(go)go.disabled=envTravado()||r==="mesmo"&&confPrecisaResposta()}
 
-// título em CAIXA ALTA: o site corrige sozinho (a mesma regra da API, em api/lib/envios.js)
-const CAPS_MIN=new Set("a o as os e é de da do das dos em na no nas nos num numa um uma com por pra pro pras pros para que se ou à ao aos às".split(" "));
-const CAPS_SIGLAS=new Set("MC DJ TV BBB SBT MTV GTA EUA CEO ONU FIFA CBF UFC PT SP RJ MG BH RS SC PR BA PE CE DF USP ENEM MSN ICQ NBA NFL FBI CIA PS2 PS3 PS4 PS5 XP OK LOL WTF VMA COVID".split(" "));
-function semCapsLock(titulo){const t=String(titulo??""),letras=t.match(/\p{L}/gu)||[],maiusc=letras.filter(c=>/\p{Lu}/u.test(c)).length;
-  if(letras.length<6||maiusc/letras.length<0.8)return t;let ini=true;
-  return t.split(/(\s+)/).map(p=>{if(/^\s*$/.test(p))return p;const n=p.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"");let o;
-    if(CAPS_SIGLAS.has(n.toUpperCase())||n.length>1&&/^X{0,3}(IX|IV|V?I{0,3})$/.test(n))o=p.toUpperCase();
-    else{const b=p.toLocaleLowerCase("pt-BR");o=!ini&&CAPS_MIN.has(n.toLocaleLowerCase("pt-BR"))?b:b.replace(/\p{L}/u,c=>c.toLocaleUpperCase("pt-BR"))}
-    ini=/[.!?:…]["”’)]*$/.test(p);return o}).join("")}
-function envSemCaps(){const el=$("sN"),antes=el.value,depois=semCapsLock(antes),aviso=$("sNc");
-  if(depois!==antes){el.value=depois;aviso.textContent="Tiramos o CAIXA ALTA do título.";aviso.hidden=false;liveCheck()}
-  else if(antes.trim()===""){aviso.hidden=true}}
 // envio de verdade: POST /api/envios (patente Banda larga+); o servidor confere duplicado, campos e limite de abertos
+// título (e nome de versão) em CAIXA ALTA não entra: o aviso com o botão "Corrigir" vem de titulo-caps.js, baixado quando o envio abre
+function envCapsLiga(inp,oque){inp._caps=null;carregarTituloCaps().then(T=>{if(T&&inp.isConnected)inp._caps=T.ligar(inp,{oque})})}
+const envEmCaps=inp=>!!inp._caps&&inp._caps.ruim();
 async function sendSub(){
-  envSemCaps();
   const img=envTipoAtual()==="imagem",url=img?"":$("sU").value.trim(),t=$("sN").value.trim(),y=$("sY").value,d=$("sD").value.trim(),r=redeDoLink(url);
   ["sU","sN","sY","sI","sK","sD","sC","sM","sCu"].forEach(k=>envErro(k,""));
   let erro=null;const marca=(k,m)=>{envErro(k,m);erro=erro||k};
   if(img){if(!ENV_IMG){envImgEstado("Escolha a imagem (arquivo ou link).",true);erro=erro||"sIf"}
     if(ENV_VS.indo){envVsDiz("Espere as imagens das versões terminarem de subir.");erro=erro||"sVsb"}
-    for(const x of ENV_VS.L){const r=x.n.value.trim().length<2;envVsErro(x,r?"Escreva o nome da versão (2 letras ou mais).":"");if(r)erro=erro||x.n.id}
+    for(const x of ENV_VS.L){const r=x.n.value.trim().length<2;envVsErro(x,r?"Escreva o nome da versão (2 letras ou mais).":"");if(r||envEmCaps(x.n))erro=erro||x.n.id}
     const cu=$("sCu").value.trim();if(cu&&!/^https?:\/\/\S+$/i.test(cu))marca("sCu","Link da fonte começa com http.")}
   else if(!url)marca("sU","Cole o link do vídeo.");else if(!r)marca("sU","Use um link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram.");
+  if(envEmCaps($("sN")))erro=erro||"sN";
   if(t.length<3)marca("sN","Escreva o nome do meme (pelo menos 3 letras).");
   if(!y)marca("sY","Escolha o ano em que viralizou.");
   envMinSeg(true);const ini=img?"":inicioTxt();if(ini&&!/^\d{1,3}:\d{2}(:\d{2})?$/.test(ini))marca("sI","Use só números: minutos e segundos.");

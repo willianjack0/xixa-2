@@ -1,6 +1,6 @@
 // Validações e esquemas compartilhados do acervo: memes, cartas, coleções, eras.
 // Reutilizado pelo painel admin (/api/admin/...) e pelas ferramentas do MCP (/mcp).
-import { youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede } from './envios.js';
+import { youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, recusaCaixaAlta } from './envios.js';
 import { categoriaCanonica } from './categorias.js';
 
 export const ID_MEME = /^[a-z0-9-]{1,80}$/;
@@ -137,7 +137,7 @@ export const tipoVersaoOuNulo = (v) => (v === null || v === '' ? null : TIPOS_VE
 export const memeOuNulo = (v) => (v === null || v === '' ? null : typeof v === 'string' && ID_MEME.test(v) ? v : falha('id do meme original'));
 
 export const ESQUEMA_MEME = {
-  titulo: texto(1, 200),
+  titulo: (v) => { const t = texto(1, 200)(v), caps = recusaCaixaAlta(t); if (caps) falha(caps); return t; },
   ano: inteiro(1990, 2100),
   data: dataOuNula,
   categoria: (v) => categoriaCanonica(texto(1, 40)(v)),

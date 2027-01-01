@@ -471,6 +471,7 @@ function notaPesarAuto(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
+  ["titulo-caps","2027-01-01",0,1],
   ["bafo-como","2026-12-31",1,1],
   ["nota-pesar","2026-12-30",0,1,null,1],
   ["menu-app","2027-01-01",0,1],
@@ -679,6 +680,10 @@ function appBarra(){
       const d=document.querySelector("#sub .dd");if(d){if(d.classList.contains("mf"))document.getElementById("sub").classList.add("ma");if(d.getAttribute("aria-expanded")!=="true")d.click();d.scrollIntoView({block:"start"})}return}
     const x=itemMenu(k);x&&x.fn&&x.fn(e,t)});
 }
+// regra do título em CAIXA ALTA (titulo-caps.js): só baixa quando alguém vai escrever um título; sem ela, quem recusa é o servidor
+let _tituloCaps=null;
+function carregarTituloCaps(){if(window.TituloCaps)return Promise.resolve(window.TituloCaps);const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src));
+  return _tituloCaps=_tituloCaps||new Promise(ok=>{const s=document.createElement("script");s.src="/titulo-caps.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");s.onload=()=>ok(window.TituloCaps);s.onerror=()=>{_tituloCaps=null;s.remove();ok(null)};document.head.appendChild(s)})}
 let APP_PRONTO=null;
 function abrirConviteApp(sozinho){
   if(!APP_PRONTO){const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";

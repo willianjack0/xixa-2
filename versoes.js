@@ -32,7 +32,7 @@
     function nova(d){
       const k="vf"+(++seq),li=document.createElement("li"),it={d,li};itens.push(it);
       li.innerHTML=`<img src="/${escapeHtml(d.caminho)}" alt="A sua versão"><div><label for="${k}">Nome da versão <i aria-hidden="true">*</i></label><input id="${k}" maxlength="${MAX_NOME}" autocomplete="off" aria-required="true" aria-describedby="${k}e" placeholder="Curto, só o trocadilho"><p class="vf-e" id="${k}e"></p></div><button type="button" class="vf-x" aria-label="Tirar esta imagem">×</button>`;
-      it.inp=li.querySelector("input");it.er=li.querySelector(".vf-e");it.inp.addEventListener("input",()=>erro(it,""));
+      it.inp=li.querySelector("input");it.er=li.querySelector(".vf-e");it.inp.addEventListener("input",()=>erro(it,""));carregarTituloCaps().then(T=>{if(T&&it.inp.isConnected)it.caps=T.ligar(it.inp,{oque:"nome"})});
       li.querySelector(".vf-x").onclick=()=>{itens.splice(itens.indexOf(it),1);li.remove();pinta();add.focus()};
       ul.append(li);it.inp.focus()}
     const erro=(it,t)=>{it.er.textContent=t;if(t)it.inp.setAttribute("aria-invalid","true");else it.inp.removeAttribute("aria-invalid")};
@@ -43,7 +43,7 @@
     f.addEventListener("submit",async ev=>{ev.preventDefault();if(ocupado)return;ger.textContent="";
       if(!itens.length){ger.textContent="Escolha a imagem da sua versão.";add.focus();return}
       const u=f.querySelector("#vfU"),ue=f.querySelector("#vfUe");ue.textContent="";u.removeAttribute("aria-invalid");
-      let ruim=null;for(const it of itens){const n=it.inp.value.trim();erro(it,n.length<2?"Escreva o nome da versão (2 letras ou mais).":"");if(n.length<2)ruim=ruim||it.inp}
+      let ruim=null;for(const it of itens){const n=it.inp.value.trim();erro(it,n.length<2?"Escreva o nome da versão (2 letras ou mais).":"");if(n.length<2||it.caps&&it.caps.ruim())ruim=ruim||it.inp}
       if(u.value.trim()&&!/^https?:\/\/\S+\.\S+$/i.test(u.value.trim())){ue.textContent="Cole o link completo (começa com https://).";u.setAttribute("aria-invalid","true");ruim=ruim||u}
       if(ruim){ruim.focus();return}
       env.disabled=true;

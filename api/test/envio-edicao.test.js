@@ -3,14 +3,11 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
-import { semCapsLock } from '../lib/envios.js';
+import { recusaCaixaAlta } from '../lib/envios.js';
 
-test('semCapsLock: só corrige título quase todo em maiúscula; mantém siglas e palavrinhas em minúscula', () => {
-  assert.equal(semCapsLock('EITA GIOVANA! O FORNINHO CAIU!'), 'Eita Giovana! O Forninho Caiu!');
-  assert.equal(semCapsLock('MC BIN LADEN - TÁ TRANQUILO, TÁ FAVORÁVEL'), 'MC Bin Laden - Tá Tranquilo, Tá Favorável');
-  assert.equal(semCapsLock('ROCKY II NA SESSÃO DA TARDE'), 'Rocky II na Sessão da Tarde');
-  assert.equal(semCapsLock('TACA-LE PAU NESSE CARRINHO'), 'Taca-le Pau Nesse Carrinho');
-  for (const t of ['BBB 2024: Karol', 'Para Nossa Alegria', 'Cala a boca, GALVÃO', 'OI', 'LOL']) assert.equal(semCapsLock(t), t, t);
+test('título em CAIXA ALTA: a API recusa e já sugere o certo; título normal e sigla passam', () => {
+  assert.match(recusaCaixaAlta('LUIZA QUE ESTÁ NO CANADÁ'), /CAIXA ALTA.*“Luiza que está no Canadá”/);
+  for (const t of ['BBB 2024: Karol', 'Para Nossa Alegria', 'Cala a boca, GALVÃO', 'OI', 'LOL', 'BBB NA MTV']) assert.equal(recusaCaixaAlta(t), null, t);
 });
 
 const skip = semBanco();
@@ -31,11 +28,13 @@ async function pessoa(apelido, { xp = 0, papel = 'usuario' } = {}) {
   return id;
 }
 
-test('enviar com título em CAIXA ALTA: grava corrigido', { skip }, async () => {
+test('enviar com título em CAIXA ALTA: não entra; corrigido, entra', { skip }, async () => {
   await pessoa('autorcaps', { xp: 200 });
-  const r = await s.post('/api/envios', { url: 'https://www.youtube.com/watch?v=CAPSCAPS001', titulo: 'EITA GIOVANA! O FORNINHO CAIU!', ano: 2014 }, como('autorcaps'));
+  const corpo = { url: 'https://www.youtube.com/watch?v=CAPSCAPS001', titulo: 'EITA GIOVANA! O FORNINHO CAIU!', ano: 2014 };
+  const nao = await s.post('/api/envios', corpo, como('autorcaps')); assert.equal(nao.status, 422); assert.match(nao.json.campos.titulo, /“Eita Giovana! O forninho caiu!”/);
+  const r = await s.post('/api/envios', { ...corpo, titulo: 'Eita Giovana! O forninho caiu!' }, como('autorcaps'));
   assert.equal(r.status, 201);
-  assert.equal(r.json.envio.titulo, 'Eita Giovana! O Forninho Caiu!');
+  assert.equal(r.json.envio.titulo, 'Eita Giovana! O forninho caiu!');
 });
 
 test('moderador edita o envio: valida, grava, derruba votos de ajuste, avisa o autor e registra no log', { skip }, async () => {
@@ -49,8 +48,10 @@ test('moderador edita o envio: valida, grava, derruba votos de ajuste, avisa o a
   const ruim = await s.patch(`/api/mod/fila/${id}`, { titulo: 'x', ano: 1800, url: 'https://exemplo.com/a' }, como('modedit'));
   assert.equal(ruim.status, 422); assert.deepEqual(Object.keys(ruim.json.campos).sort(), ['ano', 'titulo', 'url']);
   assert.equal((await s.patch(`/api/mod/fila/${id}`, { status: 'aprovado' }, como('modedit'))).status, 422, 'campo que não se edita');
-  // edição válida: ano novo derruba a data do ano antigo; título em caps é corrigido; categoria e descrição mudam
-  const ok = await s.patch(`/api/mod/fila/${id}`, { titulo: 'PARA NOSSA ALEGRIA', ano: 2013, categoria: 'Música', descricao: 'Os irmãos cantando', inicio: '0:30', fim: '0:50' }, como('modedit'));
+  // edição válida: ano novo derruba a data do ano antigo; título em caps não entra; categoria e descrição mudam
+  const grito = await s.patch(`/api/mod/fila/${id}`, { titulo: 'PARA NOSSA ALEGRIA' }, como('modedit'));
+  assert.equal(grito.status, 422); assert.match(grito.json.campos.titulo, /CAIXA ALTA/);
+  const ok = await s.patch(`/api/mod/fila/${id}`, { titulo: 'Para Nossa Alegria', ano: 2013, categoria: 'Música', descricao: 'Os irmãos cantando', inicio: '0:30', fim: '0:50' }, como('modedit'));
   assert.equal(ok.status, 200, JSON.stringify(ok.json));
   assert.equal(ok.json.envio.titulo, 'Para Nossa Alegria');
   assert.equal(ok.json.envio.ano, 2013); assert.equal(ok.json.envio.data, null); assert.equal(ok.json.envio.categoria, 'Música'); assert.equal(ok.json.envio.inicio, 30); assert.equal(ok.json.envio.fim, 50);

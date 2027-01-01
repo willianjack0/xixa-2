@@ -222,6 +222,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra, cancela
       refs[c.n] = { entrada, erro, ler };
       const info = c.info ? c.info(id) : null;
       const bloco = c.t === "confirma" ? h("div", { class: "campo" }, entrada, dicaEl, erro) : c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes", "fotoNota", "memesNota", "escolha"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
+      if (c.caps) { const caps = window.TituloCaps.ligar(entrada, { oque: c.caps }); refs[c.n].caps = () => caps.ruim() && entrada.value.trim() !== norm(v0); } // o título que já estava assim só incomoda se alguém mexer nele
       if (c.so) ligarDepois.push(() => { const t = refs.tipo.entrada, ver = () => { bloco.hidden = t.value !== c.so; }; t.addEventListener("change", ver); ver(); });
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
@@ -234,6 +235,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra, cancela
         e.preventDefault();
         for (const r of Object.values(refs)) { r.erro.textContent = ""; r.entrada.removeAttribute("aria-invalid"); }
         geral.textContent = "";
+        const gritou = Object.values(refs).find((r) => r.caps && r.caps()); if (gritou) { geral.textContent = "Corrija os campos marcados."; gritou.entrada.focus(); return; }
         const v = {}; for (const c of campos) if (refs[c.n]) v[c.n] = refs[c.n].ler();
         salvarBtn.disabled = true;
         const r = await salvar(v);
@@ -1409,7 +1411,7 @@ function blocoSemelhantes(i, votar) {
 function editarVersao(i) {
   const orig = { titulo: i.titulo, credito_por: i.credito_por || null, credito_url: i.credito_url || null };
   return formulario({ titulo: "Ajustar versão: " + i.titulo, ok: "Salvar ajuste", valores: orig, intro: "Versão de “" + i.versao_de.titulo + "”. Ela continua na fila para votar, e " + (i.autor || "quem enviou") + " recebe um aviso.", extra: "Só pedir ajuste ao autor",
-    campos: [{ n: "titulo", r: "Nome da versão", t: "texto", req: true, max: 40 }, { n: "credito_por", r: "Quem fez (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "credito_url", r: "Link de onde veio (opcional)", t: "texto", nulo: true, max: 500, meia: true }],
+    campos: [{ n: "titulo", r: "Nome da versão", t: "texto", req: true, max: 40, caps: "nome" }, { n: "credito_por", r: "Quem fez (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "credito_url", r: "Link de onde veio (opcional)", t: "texto", nulo: true, max: 500, meia: true }],
     salvar: async (v) => {
       const corpo = {}; for (const k of Object.keys(orig)) if ((v[k] ?? null) !== orig[k]) corpo[k] = v[k];
       return Object.keys(corpo).length ? api("PATCH", "/api/mod/fila/" + encodeURIComponent(i.id), corpo) : { ok: true, data: { semMudanca: true } };
@@ -1429,7 +1431,7 @@ async function editarEnvio(i) {
       : { url: i.url, inicio: i.inicio ? tempoTexto(Number(i.inicio)) : null, fim: i.fim ? tempoTexto(Number(i.fim)) : null, vertical: i.vertical == null ? "" : String(i.vertical), video_corte: i.video_corte || null }) };
   const campos = [
     { t: "secao", r: "O meme" },
-    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, dica: "Título em CAIXA ALTA é corrigido sozinho ao salvar." },
+    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, caps: "título" },
     { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", ops: [["", img ? "Imagens (padrão)" : "Vídeos (padrão)"], ...ops], meia: true },
     { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops },
@@ -1868,7 +1870,7 @@ function camposMeme(criando, tipo) {
   const video = tipo !== "foto";
   return (cats) => [
     { n: "_s1", t: "secao", r: "1. O meme" },
-    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, info: (id) => window.TituloDica.montar(id) },
+    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, caps: "título", info: (id) => window.TituloDica.montar(id) },
     { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", req: true, ops: cats, meia: true },
     { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops: cats, criar: criarCategoria, rotCriar: "Nova categoria",

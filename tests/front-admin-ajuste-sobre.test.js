@@ -145,15 +145,6 @@ test("sobre.html: o texto da página vira o formato do painel e volta igual; a v
   await ctx.close();
 });
 
-test("envio: título em CAIXA ALTA é corrigido ao sair do campo (mesma regra da API)", opts, async () => {
-  const { semCapsLock } = await import(path.join(RAIZ, "api/lib/envios.js"));
-  const html = fs.readFileSync(path.join(RAIZ, "index.html"), "utf8");
-  const ini = html.indexOf("const CAPS_MIN="), fim = html.indexOf("function envSemCaps(){");
-  const frente = new Function(html.slice(ini, fim) + "; return semCapsLock;")();
-  for (const t of ["EITA GIOVANA! O FORNINHO CAIU!", "MC BIN LADEN - TÁ TRANQUILO", "ROCKY II NA SESSÃO DA TARDE", "BBB 2024: Karol", "Para Nossa Alegria", "TACA-LE PAU"])
-    assert.strictEqual(frente(t), semCapsLock(t), t);
-});
-
 test("players: \"Publicado em\" usa a data do meme e, sem ela (ou de outro ano), 1º de janeiro do ano do meme", opts, async () => {
   const js = fs.readFileSync(path.join(RAIZ, "viewer.js"), "utf8");
   const ini = js.indexOf("const dataDoMeme="), fim = js.indexOf("const short=");
