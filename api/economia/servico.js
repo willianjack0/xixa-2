@@ -127,7 +127,7 @@ export const regrasAtividade = (regras) => ({ ...ATIVIDADE_PADRAO, ...(regras.mo
 export async function restanteDoDia(cli, usuarioId, motivo, dia, fuso, max) {
   const { rows: [q] } = await cli.query(
     `SELECT count(*)::int AS n FROM movimentos_moeda
-      WHERE usuario_id = $1 AND motivo = $2 AND to_char(criado_em AT TIME ZONE $3, 'YYYY-MM-DD') = $4`, [usuarioId, motivo, fuso, dia]);
+      WHERE usuario_id = $1 AND motivo = $2 AND criado_em >= ($4::date)::timestamp AT TIME ZONE $3 AND criado_em < ($4::date + 1)::timestamp AT TIME ZONE $3`, [usuarioId, motivo, fuso, dia]);
   return Math.max(0, max - q.n);
 }
 

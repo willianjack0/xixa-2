@@ -51,7 +51,18 @@ const CARTA_ID = /^[a-z0-9_-]{1,60}$/i;
 const MEME_ID = /^[a-z0-9-]{1,80}$/; // mesmo formato do CHECK de memes.id
 export const MAX_DESTAQUE = 5;
 
-const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'meme_favorito', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas', 'figurinhas_destaque', 'trocas_destaque', 'novidades_vistas', 'novidades_desligadas', 'selos_ocultos'];
+const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'meme_favorito', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas', 'figurinhas_destaque', 'trocas_destaque', 'novidades_vistas', 'novidades_desligadas', 'selos_ocultos', 'menu_app'];
+// menu do app: a tela conhece os nomes das opções (common.js) e ignora os que não existem mais; aqui só o formato e o tamanho
+const MENU_ID = /^[a-z]{1,12}$/, MENU_MAX = 30, MENU_BARRA = 4;
+function validarMenuApp(m) {
+  const erro = () => { throw new ErroPerfil(422, 'menu_app inválido', 'menu_app'); };
+  if (m === null) return null; // volta ao padrão
+  if (typeof m !== 'object' || Array.isArray(m) || Object.keys(m).some((k) => !['barra', 'menu', 'fora'].includes(k))) erro();
+  const lista = (l, max) => { if (!Array.isArray(l) || l.length > max || l.some((x) => typeof x !== 'string' || !MENU_ID.test(x)) || new Set(l).size !== l.length) erro(); return l; };
+  const r = { barra: lista(m.barra, MENU_BARRA), menu: lista(m.menu, MENU_MAX), fora: lista(m.fora, MENU_MAX) };
+  if (r.barra.length !== MENU_BARRA || r.barra.includes('send') || r.fora.includes('send')) erro();
+  return r;
+}
 const NOVIDADE_ID = /^[a-z0-9-]{1,40}$/;
 // preferências do player: true/false = escolha da pessoa; null = volta ao padrão do site
 const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
@@ -59,7 +70,7 @@ const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
 /** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). */
 export async function lerPerfil(db, usuarioId) {
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.selos_ocultos, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas, u.figurinhas_destaque, u.trocas_destaque, u.novidades_vistas, u.novidades_desligadas
+    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.selos_ocultos, u.perfil_layout, u.carta_favorita, u.meme_favorito, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas, u.figurinhas_destaque, u.trocas_destaque, u.novidades_vistas, u.novidades_desligadas, u.menu_app
        FROM usuarios u WHERE u.id = $1`, [usuarioId]);
   if (!rows.length) throw new ErroNegocio(401, 'usuário não encontrado');
   const u = rows[0];
@@ -71,6 +82,7 @@ export async function lerPerfil(db, usuarioId) {
     mostrar_trocas: !!u.mostrar_trocas,
     figurinhas_destaque: u.figurinhas_destaque || [], trocas_destaque: u.trocas_destaque || [],
     novidades_vistas: u.novidades_vistas || [], novidades_desligadas: !!u.novidades_desligadas,
+    menu_app: u.menu_app ?? null, // null = menu padrão do app
     selos_ocultos: u.selos_ocultos ?? null // null = ainda não respondeu; [] = quer ver tudo
   };
 }
@@ -135,6 +147,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     if (!Array.isArray(l) || l.length > TEMAS_CUIDADO.length || l.some((x) => !TEMAS_CUIDADO.includes(x))) throw new ErroPerfil(422, 'selos_ocultos deve ser uma lista de selos', 'selos_ocultos');
     novo.selos_ocultos = [...new Set(l)];
   }
+  if ('menu_app' in corpo) novo.menu_app = validarMenuApp(corpo.menu_app);
   for (const k of PREFS_PLAYER) {
     if (!(k in corpo)) continue;
     if (corpo[k] !== null && typeof corpo[k] !== 'boolean') throw new ErroPerfil(422, `${k} deve ser true, false ou null`, k);
@@ -167,6 +180,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
       `UPDATE usuarios SET novidades_vistas = ARRAY(SELECT x FROM unnest(novidades_vistas || ARRAY(SELECT DISTINCT n FROM unnest($2::text[]) n WHERE n <> ALL(novidades_vistas))) WITH ORDINALITY t(x, i) ORDER BY i DESC LIMIT 200) WHERE id = $1`, [u.id, novo.novidades_vistas]);
     if (novo.novidades_desligadas !== undefined) await cli.query('UPDATE usuarios SET novidades_desligadas = $2 WHERE id = $1', [u.id, novo.novidades_desligadas]);
     if (novo.selos_ocultos !== undefined) await cli.query('UPDATE usuarios SET selos_ocultos = $2 WHERE id = $1', [u.id, novo.selos_ocultos]);
+    if (novo.menu_app !== undefined) await cli.query('UPDATE usuarios SET menu_app = $2 WHERE id = $1', [u.id, novo.menu_app && JSON.stringify(novo.menu_app)]);
     if (novo.perfil_layout !== undefined) await cli.query('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [u.id, novo.perfil_layout]);
     if (novo.mostrar_trocas !== undefined) await cli.query('UPDATE usuarios SET mostrar_trocas = $2 WHERE id = $1', [u.id, novo.mostrar_trocas]);
     for (const k of ['figurinhas_destaque', 'trocas_destaque']) {

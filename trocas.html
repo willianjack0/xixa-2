@@ -10,9 +10,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemo"></script>
-<script src="gate.js?v=20261231zzzzzzemo"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="erros-site.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="gate.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="cliente-economia.js?v=20261231zzzzzzemo"></script>
 <title>Trocas de figurinhas · NÃO SALVO</title>
 <meta name="description" content="Troque figurinhas repetidas com outros colecionadores do Não Salvo: mural de ofertas, propostas e limites do dia.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/trocas.html">
@@ -70,19 +70,19 @@
     <button type="button" role="tab" id="tab-minhas" aria-controls="painel" aria-selected="false" data-aba="minhas"><i class="tr-ab-ic" data-ic="send"></i>Minhas <span class="c" id="nMin" hidden></span></button>
   </div>
   <div id="filtros" class="tr-filtros"></div>
-  <section id="painel" role="tabpanel" aria-live="polite" aria-labelledby="tab-mural"><p class="tr-nota" role="status">Carregando as ofertas…</p></section>
+  <section id="painel" role="tabpanel" aria-live="polite" aria-labelledby="tab-mural"><div class="tr-vindo" role="status"><p class="tv-topo"><i class="tv-aura" aria-hidden="true"></i>Carregando as ofertas…</p><div class="tr-lista" aria-hidden="true"><div class="of tv-of"><i></i><i></i><i></i><b><i></i><i></i></b></div><div class="of tv-of"><i></i><i></i><i></i><b><i></i><i></i></b></div><div class="of tv-of"><i></i><i></i><i></i><b><i></i><i></i></b></div><div class="of tv-of"><i></i><i></i><i></i><b><i></i><i></i></b></div></div></div></section>
   <div id="hoje"></div>
   <details class="tr-ajuda" id="ajuda"><summary>Dúvidas sobre as trocas</summary><div class="ai" id="ajudaCorpo"></div></details>
 </main>
 
-<script src="busca-motor.js?v=20261231zzzzzzemo"></script>
-<script src="common.js?v=20261231zzzzzzemo"></script>
-<script src="patentes.js?v=20261231zzzzzzemo"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemo"></script>
-<script src="conquistas.js?v=20261231zzzzzzemo"></script>
-<script src="data.js?v=20261231zzzzzzemo"></script>
-<script src="trocas.js?v=20261231zzzzzzemo"></script>
-<script>
+<script data-cfasync="false" src="busca-motor.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="common.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="patentes.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="sons-pacote.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="conquistas.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="data.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="trocas.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false">
 renderHeader("trocas",{sub:menuSite([{k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"}])});
 setSubOn("trocas");
 renderWallet();
@@ -92,6 +92,7 @@ const T=window.Trocas;
 document.querySelectorAll("main [data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic,e.className));
 $("ajudaCorpo").innerHTML=T.ajudaHTML(false);
 
+const VINDO=$("painel").innerHTML; // esqueleto do "Carregando as ofertas…" (auréola + cartões pulsando), o mesmo do HTML
 let DADOS={mural:[],recebidas:[],minhas:[]},L=null,QTD={},DISP={},RES={},aba="mural",raridade="",carregou=false;
 const num=v=>typeof v==="number"&&isFinite(v);
 
@@ -235,7 +236,7 @@ function erroGeral(e){
   topo();
   $("filtros").innerHTML="";
   $("painel").innerHTML=vazio("Não consegui falar com o servidor.","Nenhuma carta saiu do seu álbum.",`<button type="button" class="tr-bt pri" id="btTentar">Tentar de novo</button>`);
-  $("btTentar").onclick=()=>{$("painel").innerHTML=`<p class="tr-nota" role="status">Carregando as ofertas…</p>`;recarregar()};
+  $("btTentar").onclick=()=>{$("painel").innerHTML=VINDO;recarregar()};
 }
 document.querySelectorAll("#abas [role=tab]").forEach(b=>{
   b.onclick=()=>{aba=b.dataset.aba;desenhar()};
@@ -395,14 +396,20 @@ $("btCriar").onclick=()=>criar();
 
 // ---- início ----
 function onConvidado(){location.replace("index.html")}
-async function onEconomiaPronta(){
-  try{await carregarTudo()}catch(e){return erroGeral(e)}
+// a carga começa logo que a sessão chega (common.js chama onSessaoPronta), sem esperar a visita do dia e a carteira
+let CARGA=null;
+function onSessaoPronta(){CARGA=carregarTudo();CARGA.catch(()=>{})}
+async function onEconomiaPronta(visita){
+  const cedo=CARGA,c=cedo||carregarTudo();CARGA=null;
+  try{await c}catch(e){return erroGeral(e)}
+  // primeira visita do dia: os números saíram antes de ela contar (moedas do login e sequência), então pede de novo só eles
+  if(cedo&&visita&&(visita.primeira_visita_do_dia||visita.login&&visita.login.pago))await Api.trocasLimites({silencioso:true}).then(l=>{L=T.normLimites(l)}).catch(()=>{});
   const q=new URLSearchParams(location.search),dar=q.get("dar");
   if(location.hash==="#minhas")aba="minhas";else if(location.hash==="#montar")aba="montar";else if(location.hash==="#recebidas")aba="recebidas";
   desenhar();
   if(dar&&/^[A-Za-z0-9_-]+-\d+$/.test(dar)){history.replaceState(null,"",location.pathname+location.hash);criar(dar)}
 }
 </script>
-<script src="/nav.js?v=20261231zzzzzzemo"></script>
+<script data-cfasync="false" src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>
 </html>

@@ -38,7 +38,12 @@
 <link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemo">
 <link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemo">
 <script data-cfasync="false">/* as cartas do servidor (nome, imagem, raridade) são pedidas já aqui; até chegarem, as do data.js não aparecem */
-document.documentElement.classList.add("cartas-vindo");window.CARTAS_CEDO=fetch("/api/cartas",{credentials:"same-origin",cache:"no-cache"}).catch(function(){return null});setTimeout(function(){document.documentElement.classList.remove("cartas-vindo")},8000)</script>
+document.documentElement.classList.add("cartas-vindo");window.CARTAS_CEDO=fetch("/api/cartas",{credentials:"same-origin",cache:"no-cache"}).catch(function(){return null});setTimeout(function(){document.documentElement.classList.remove("cartas-vindo")},8000);
+/* quem tem conta: as figurinhas e a lista do Bafo também são pedidas já aqui, junto com a conta (antes iam numa fila, um pedido depois do outro) */
+(function(){var g=false;try{g=localStorage.getItem("ns_convidado")==="1"}catch(e){}if(g)return;
+var pede=function(u){return fetch(u,{credentials:"same-origin",headers:{accept:"application/json"}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})},q=/[?&]bafo(=([^&]*))?(&|$)/.exec(location.search);
+window.ALBUM_CEDO=pede("/api/album");if(!q)return;if(!q[2])window.BAFO_CEDO=pede("/api/bafo");
+var h=document.documentElement;h.classList.add("abre-bafo");setTimeout(function(){h.classList.remove("abre-bafo")},15000)})()</script>
 <script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -284,7 +289,8 @@ const owned=c=>QTD[c.id]||0;
 let RES={};
 const reservada=c=>RES[c.id]||0;
 const disponivel=c=>Math.max(0,owned(c)-1-reservada(c));
-async function carregarAlbum(){const a=await Api.album();QTD={};COLOK={};RES={};(a.colecoes||[]).forEach(k=>{COLOK[k.id]=!!k.completa;(k.cartas||[]).forEach(c=>{QTD[c.id]=c.quantidade;RES[c.id]=Number(c.reservada)||0})})}
+// a primeira vez aproveita o pedido que saiu no começo da página; se ele falhou, pede de novo
+async function carregarAlbum(){const cedo=window.ALBUM_CEDO;window.ALBUM_CEDO=null;const c=cedo&&await cedo,a=c&&Array.isArray(c.colecoes)?c:await Api.album();QTD={};COLOK={};RES={};(a.colecoes||[]).forEach(k=>{COLOK[k.id]=!!k.completa;(k.cartas||[]).forEach(c=>{QTD[c.id]=c.quantidade;RES[c.id]=Number(c.reservada)||0})})}
 // contador do dia na carteira (silencioso: se a API de trocas não responder, a carteira só não mostra a linha)
 let LIM=null;
 async function carregarHojeTr(){
@@ -778,12 +784,15 @@ function onWalletRendered(){renderCols()}
 // convidado não vê o álbum: volta para o início (o início não exige sessão, então não há laço de redirecionamento)
 function onConvidado(){location.replace("index.html")}
 // sessão, visita e carteira prontas (common.js): busca álbum e tipos e desenha
+let ALBUM_PED=null; // o Bafo aberto pelo link já pediu o álbum: a página usa o mesmo pedido
+function escolherAbertura(){if(AL_ABRIU)return;AL_ABRIU=true;const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}try{localStorage.setItem(AL_INI,COLLECTIONS[ci].id)}catch(e){}} // só na abertura: se a conexão cair e voltar, fica onde a pessoa está
 async function onEconomiaPronta(){
-  let albumOk=true;
-  await Promise.all([carregarAlbum().catch(()=>{albumOk=false}),carregarTipos(),carregarHojeTr()]);
+  let albumOk=true;const ped=ALBUM_PED||carregarAlbum();ALBUM_PED=null;
+  await Promise.all([ped.catch(()=>{albumOk=false}),carregarTipos(),carregarHojeTr()]);
   if(!albumOk){ECO.indisponivel=true;avisoEconomiaOff(true)}
-  if(!AL_ABRIU){AL_ABRIU=true;const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}try{localStorage.setItem(AL_INI,COLLECTIONS[ci].id)}catch(e){}} // só na abertura: se a conexão cair e voltar, fica onde a pessoa está
+  escolherAbertura();
   renderAll();
+  if(typeof mesaCarteira==="function")mesaCarteira();
   if(invCount())setTimeout(()=>{bumpFab();const t=$("toast");if(!albumOk||(t&&t.style.display==="block"))return;toast(ECO.pacotes.some(p=>p.tipo==="boas")?"Seu pacote de boas-vindas está esperando!":`Você tem ${invCount()} pacote${invCount()>1?"s":""} para abrir`,3200)},600);
 }
 // enquanto a conta carrega já aparece a coleção em que o álbum vai abrir (a mesma da última vez): antes abria na primeira e trocava em seguida
@@ -811,10 +820,11 @@ async function sincronizarCartas(){
   if(mudou){CARDS.sort((a,b)=>a.ci-b.ci||a.i-b.i);COLLECTIONS.forEach((k,j)=>{if(nCol[j])k.cards=CARDS.filter(c=>c.ci===j)});if(!byId[sel])sel=(CARDS.find(c=>c.ci===ci)||CARDS[0]).id;montarPags()}
   return true;
 }
-sincronizarCartas().then(ok=>{if(ok)renderAll()}).finally(()=>document.documentElement.classList.remove("cartas-vindo"));
+const CARTAS_OK=sincronizarCartas().then(ok=>{if(ok)renderAll()}).catch(()=>{}).finally(()=>document.documentElement.classList.remove("cartas-vindo"));
 </script>
 <script src="album-mesa.js?v=20261231zzzzzzemo"></script>
 <script src="bafo-regras.js?v=20261231zzzzzzemo"></script>
+<script src="bafo-pecas.js?v=20261231zzzzzzemo"></script>
 <script src="album-bafo.js?v=20261231zzzzzzemo"></script>
 <script src="/nav.js?v=20261231zzzzzzemo"></script>
 </body>

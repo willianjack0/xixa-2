@@ -1166,11 +1166,17 @@ html.app-casca :is(.vw,#sgm,#fbm,.nsp-ov,.nsp-bd,.tp-bd,.cg-ov,.modal,dialog){ov
   html.app-casca .hd:is(.puxa,:has(.menu-toggle[aria-expanded="true"])){z-index:62}
   html.app-casca .mn-fundo{display:block;position:fixed;z-index:90;inset:0;background:#061523;opacity:0;visibility:hidden;touch-action:none;transition:opacity .26s ease-out,visibility 0s .36s}
   html.app-casca .header-menu{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;position:fixed;z-index:91;inset:0 0 0 auto;width:calc(min(320px,82vw) + var(--sr));max-height:none;height:100%;box-sizing:border-box;padding:calc(14px + var(--st)) calc(10px + var(--sr)) calc(12px + env(safe-area-inset-bottom,0px)) 10px;border:0;border-radius:22px 0 0 22px;box-shadow:-12px 0 40px #0003;overscroll-behavior:contain;transform:translateX(104%);visibility:hidden;transition:transform .28s cubic-bezier(.22,.8,.24,1),visibility 0s .28s;will-change:transform}
-  html.app-casca .menu-toggle[aria-expanded="true"] ~ .header-menu{display:flex;transform:none;visibility:visible;transition-delay:0s}
+  html.app-casca .menu-toggle[aria-expanded="true"] ~ .header-menu{display:flex;transform:none;visibility:visible;transition-delay:0s;will-change:auto}
   html.app-casca .menu-toggle[aria-expanded="true"] ~ .mn-fundo{opacity:.55;visibility:visible;transition-delay:0s}
   html.app-casca .hd.puxa :is(.header-menu,.mn-fundo){visibility:visible;transition:none}
   html.app-casca .hd .sub{flex:none}html.app-casca .sub>:is(button,a){min-height:50px;font-size:15.5px;gap:14px;border-radius:13px;padding-inline:14px}
-  html.app-casca .header-menu .account-tools{margin-top:auto}html.app-casca .acct-wrap{display:contents}html.app-casca .acct-menu{position:static;order:9;flex:1 1 100%;margin-top:8px;min-width:0;box-shadow:0 0 0 1px var(--line)}
+  /* menu do app: as opções da conta ficam sempre à mostra logo abaixo de "Enviar meme" (sem tocar no gatinho); moedas e gatinho vão para o pé */
+  html.app-casca .header-menu .account-tools{flex:1 0 auto;flex-wrap:wrap;align-content:space-between;margin-top:12px;padding:8px 0 0}html.app-casca .header-menu :is(#acct,.account-actions,.acct-wrap){display:contents}
+  html.app-casca .acct-menu,html.app-casca .acct-menu[hidden]{display:grid;gap:0;position:static;order:-1;flex:1 1 100%;margin:0 0 10px;padding:0;min-width:0;border-radius:0;background:none;box-shadow:none}
+  html.app-casca .account-actions .acct-menu :is(a,button){min-height:44px;gap:14px;padding-inline:14px;border-radius:13px;font-size:15px}html.app-casca .header-menu .sg-acct{margin-left:auto}
+  /* menu personalizado: tudo vira uma lista só, na ordem da pessoa */
+  html.app-casca.menu-meu .acct-menu[hidden],html.menu-meu .sub:not(.ma)>.mf{display:none}html.app-casca.menu-meu .header-menu .account-tools{align-content:end;border-top:0}html.menu-meu .sub>.mf{padding-left:30px}
+  html.menu-meu .sub .mn-mais::after{content:"";width:8px;height:8px;margin:0 4px 4px auto;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;opacity:.7}html.menu-meu .sub.ma .mn-mais::after{rotate:225deg;margin-bottom:-4px}
 }
 @media(prefers-reduced-motion:reduce){html.app-casca :is(.header-menu,.mn-fundo){transition-duration:0s!important;transition-delay:0s!important}}
 /* toque de app: sem o destaque cinza, sem selecionar o texto dos botões sem querer, e o botão afunda na hora. Textos, comentários e campos continuam copiáveis */

@@ -124,3 +124,11 @@ test('duas semanas fora: até 6 telas e a última traz tudo o que não coube; to
     else{await p.locator('.bn-ms [data-mais="todos"]').click();await p.waitForURL('**/?ver=todos');assert.ok(guardadas(p).includes('todos'))}
     assert.deepEqual(p.er,[]);await fim(p)}
 });
+test('31/12: o bafo tem tela própria, que abre sozinha e explica o jogo em 5 telas; no fim leva para jogar; o resto fica para outro dia',async()=>{
+  const p=await abrir({agora:'2026-12-31T15:00:00Z',visita:{ult:'2026-12-31'},conta:{criada:'2026-12-01',ultima_visita:'2026-12-30',avisos:[]},w:390,h:780});const T='#btPop.open';await p.waitForSelector(T,{timeout:12000});assert.equal(await pop(p).count(),0);assert.deepEqual(guardadas(p),['bafo-como'],'só o bafo conta como visto');
+  const L=[];for(let i=0;i<5;i++){L.push(await p.locator('#btPop-t').innerText());assert.ok(await p.evaluate(()=>{const b=document.querySelector('.bt-px').getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth&&b.right<=innerWidth&&b.bottom<=innerHeight}),L[i]);assert.equal(await p.locator('.bt-pts-n .on').count(),1);if(i<4)await p.locator('.bt-px').click()}
+  assert.deepEqual(L.map(x=>x.replace(/\s+/g,' ')),['Chegou o bafo!','Case as repetidas','Segure e solte no dourado','Você bate, o outro bate','Virou, levou!']);await p.locator('.bt-vo').click();assert.match(await p.locator('#btPop-t').innerText(),/Você bate/);await p.locator('.bt-px').click();
+  assert.deepEqual(p.er,[]);await p.locator('.bt-px').click();await p.waitForURL('**/album.html?bafo');await fim(p);
+  // quem voltou depois de dias vê o bafo no meio das outras, com o botão que abre a explicação; na lista também
+  const v=await abrir({agora:'2026-12-31T15:00:00Z',robo:true});await v.locator('.ft-nov').click();await v.waitForSelector('[data-ir="bafo-como"]');assert.match(await v.locator('.nv-i').first().innerText(),/chegou o bafo/i);await v.locator('[data-ir="bafo-como"]').click();await v.waitForSelector(T);await v.keyboard.press('Escape');await v.waitForSelector(T,{state:'hidden'});assert.deepEqual(v.er,[]);await fim(v)
+});

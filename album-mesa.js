@@ -283,6 +283,8 @@
 
   // ---------- ganchos do álbum ----------
   window.mesaAbriu=function(){setFundo(cfg.fundo||"madeira");painel(false);pintaPilha();pintaRep();pintaMonte();pintaBand();if(window.mesaBafo&&!ECO.convidado)mesaBafo.atualiza()};
+  // a carteira chegou com a mesa já aberta (o Bafo abre antes dela): a pilha de pacotes acompanha
+  window.mesaCarteira=function(){if(!M.hidden)pintaPilha()};
   // peças que o bafo usa (album-bafo.js). "ganhou": as figurinhas do bafo caem na bandeja, e as novas esperam para ser coladas, como as do pacote
   window.MesaPeca={fig:figDe,abrir,abas,ligaAbas,fechar:mesaDetFechar,visivel:v=>aberto()&&VIS&&VIS.v===v,aviso(r){RECADO=r;if(!M.hidden)pintaRep()},
     recarrega:()=>carregarAlbum().then(()=>{renderAll();if(!M.hidden)pintaRep()},()=>{}),

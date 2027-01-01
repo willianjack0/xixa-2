@@ -399,3 +399,14 @@ test('linha_imersiva: começa null (versão limpa), salva true/false e volta a n
   r = await PATCH('/api/eu', { linha_imersiva: null }, u);
   assert.equal(r.json.usuario.linha_imersiva, null);
 });
+
+test('menu_app: começa null, guarda a barra e a ordem do menu, volta ao padrão e recusa o que não serve', { skip }, async () => {
+  const { u } = await novoUsuario(), bom = { barra: ['inicio', 'rank', 'wiki', 'perfil'], menu: ['wiki', 'send', 'inicio'], fora: ['rand'] };
+  assert.equal((await GET('/api/eu', u)).json.usuario.menu_app, null);
+  assert.deepEqual((await PATCH('/api/eu', { menu_app: bom }, u)).json.usuario.menu_app, bom);
+  assert.deepEqual((await GET('/api/eu', u)).json.usuario.menu_app, bom);
+  for (const m of ['x', [], {}, { ...bom, barra: ['inicio'] }, { ...bom, barra: ['inicio', 'inicio', 'wiki', 'rank'] }, { ...bom, barra: ['send', 'rank', 'wiki', 'perfil'] }, { ...bom, fora: ['send'] }, { ...bom, menu: ['<b>'] }, { ...bom, menu: Array.from({ length: 31 }, (_, i) => 'a'.repeat(i % 12 + 1) + 'b') }, { ...bom, outro: 1 }])
+    assert.equal((await PATCH('/api/eu', { menu_app: m }, u)).status, 422, JSON.stringify(m));
+  assert.deepEqual((await GET('/api/eu', u)).json.usuario.menu_app, bom);
+  assert.equal((await PATCH('/api/eu', { menu_app: null }, u)).json.usuario.menu_app, null);
+});

@@ -63,7 +63,9 @@ function criarApi(over = {}) {
       st.log.push(`${m} ${p}`);
       if (m !== "GET") st.bodies[`${m} ${p}`] = JSON.parse(req.postData() || "{}");
       if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: null, perfil_layout: "orkut", cadastro_completo: true }, patente: PAT, proxima_patente: null, moedas: 50, xp: 200, csrf: "tok" });
+      if (p === "/api/carteira" && st.atrasoCarteira) await new Promise((r) => setTimeout(r, st.atrasoCarteira));
       if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 50, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 1, total_no_album: 109, quantidade_total: 3, repetidas: 2 } });
+      if (p === "/api/visita" && st.primeiraVisita) { st.limites = st.primeiraVisita; return json(route, 200, { dia: "2026-12-02", primeira_visita_do_dia: true, xp_ganho: 0, pacotes_ganhos: [] }); }
       if (p === "/api/visita") return json(route, 200, { dia: "2026-12-02", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [] });
       if (p === "/api/album") return json(route, 200, album());
       if (p === "/api/cartas") return st.cartas ? json(route, 200, { itens: st.cartas }) : json(route, 404, {});
@@ -114,6 +116,23 @@ async function abrir(pagina, over, vp = { width: 1280, height: 900 }) {
 }
 const semRolagemLateral = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 
+// a tela não espera a visita do dia e a carteira para pedir as ofertas; enquanto isso mostra a auréola e os cartões pulsando
+test("trocas: ofertas pedidas junto com a carteira, com o carregamento animado na tela", opts, async () => {
+  const { ctx, page, api, erros } = await abrir("/trocas.html", { atrasoCarteira: 2500 });
+  await page.waitForFunction(() => document.querySelector("#painel .tr-vindo .tv-aura") && document.querySelectorAll("#painel .tv-of").length === 4);
+  for (let i = 0; i < 40 && !api.st.log.includes("GET /api/trocas"); i++) await page.waitForTimeout(50);
+  assert.ok(api.st.log.includes("GET /api/trocas") && api.st.log.includes("GET /api/trocas/limites") && api.st.log.includes("GET /api/album"), "pediu antes da carteira chegar: " + api.st.log.join(", "));
+  assert.ok(await page.locator("#painel .tr-vindo").isVisible(), "segue carregando até a carteira chegar");
+  await page.waitForSelector("#painel .of:not(.tv-of)", { timeout: 8000 }); assert.strictEqual(await page.locator("#painel .tr-vindo").count(), 0);
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
+test("trocas: na primeira visita do dia os números de hoje já contam o login (são pedidos de novo depois da visita)", opts, async () => {
+  const limites = (total, dias) => ({ ativa: true, trocas: { feitas_hoje: 0, max_por_dia: 3 }, ofertas_abertas: { usadas: 0, max: 5 }, conta_apta: { apta: true, motivos: [] }, moedas_hoje: { total }, sequencia: { dias, proximo_bonus: { em_dias: 2, moedas: 15 } } });
+  const { ctx, page, api, erros } = await abrir("/trocas.html", { limites: limites(0, 4), primeiraVisita: limites(37, 5) });
+  await page.waitForSelector(".of:not(.tv-of)");
+  assert.match(await page.textContent("#hoje"), /37/); assert.strictEqual(api.n("GET /api/trocas/limites"), 2); assert.strictEqual(api.n("GET /api/album"), 1);
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
 test("trocas: contador do dia, mural com Aceitar e aba Recebidas com número", opts, async () => {
   const { ctx, page, erros } = await abrir("/trocas.html");
   await page.waitForSelector(".of");

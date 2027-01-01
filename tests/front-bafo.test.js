@@ -26,6 +26,8 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
   const ctx = await browser.newContext(tela), PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" }, json = (r, s, b) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(b) });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", async (route) => { const q = route.request(), p = new URL(q.url()).pathname, m = q.method(), b = m === "GET" ? null : JSON.parse(q.postData() || "{}");
+    if (st.segura && st.segura.includes(p)) return; // pedido que não volta nunca
+    (st.tudo = st.tudo || []).push(p);
     if (/^\/api\/bafo/.test(p)) { if (st.cai > 0) { st.cai--; return route.abort("internetdisconnected"); } st.log.push([m + " " + p, b]); }
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: { fur: 11, pat: 0, eye: 0, acc: 0, clo: 0, bg: 1 }, perfil_layout: "orkut", cadastro_completo: true, novidades_desligadas: true }, patente: PAT, proxima_patente: null, moedas: 50, xp: 200, csrf: "tok" });
     if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 50, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 9, total_no_album: 109, quantidade_total: 18, repetidas: 9 } });
@@ -54,6 +56,10 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
   return { p, ctx, er, st, J, bate, minhaVez, vai, tx: (s) => p.locator(s).first().innerText(), pedidos: (k) => st.log.filter(([x]) => x.endsWith(k)).map(([, b]) => b), cabe: () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), fecha: async () => { assert.deepStrictEqual(er, []); await ctx.close(); } };
 }
 
+test("abre sem fila: o Bafo aparece antes de a visita e a carteira responderem, com um pedido só da lista e do álbum", opts, async () => {
+  const t = await abrir({ o: { segura: ["/api/visita", "/api/carteira"] } }), { p } = t; await p.waitForSelector("[data-m]"); assert.strictEqual(await p.evaluate(() => ECO.pronto), false); assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains("abre-bafo")), false);
+  for (const u of ["/api/bafo", "/api/album"]) assert.strictEqual(t.st.tudo.filter((x) => x === u).length, 1, u); await p.click("[data-sim]"); await p.waitForSelector(".bo-luz .bo-op:not(.fora)"); await t.fecha();
+});
 test("encarar: as que servem acesas, as outras apagadas; uma batida de cada; placar do servidor e figurinhas na bandeja", opts, async () => {
   const t = await abrir(), { p } = t; await p.waitForSelector("[data-sim]"); assert.match(await t.tx(".bo-ch.viva"), /bia te chamou!/); await p.click("[data-sim]");
   // acesas: 3 Raros + 4 Comuns; apagadas: os 2 Lendários, que explicam por que não servem
@@ -113,4 +119,22 @@ test("cabe em celular pequeno, celular deitado e computador, com teclado e sem a
     assert.ok(await p.evaluate(() => { const r = document.querySelector(".bo-bt").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; }), `${w}x${h}: o botão de bater aparece inteiro`);
     await p.focus(".bo-bt"); await p.keyboard.down("Space"); await p.waitForFunction(() => mesaBafo.J.fase === "bate" && mesaBafo.J.pc > 25); await p.keyboard.up("Space"); await p.waitForFunction(() => !mesaBafo.J || mesaBafo.J.n === 1 || mesaBafo.J.quemJoga === "ele", null, { timeout: 9000 }); assert.strictEqual(t.pedidos("/bater").length, 1); await t.fecha();
   }
+});
+
+test("placar com apelido grande: o grito não leva o nome, e o nome cabe na coluna dele", opts, async () => {
+  const eu = [MEUS[0], MEUS[3], MEUS[4]], mt = R.monte(cartas(eu), cartas(DELA), 5);
+  for (const [w, h] of [[390, 780], [320, 568], [1280, 800]]) for (const quem of ["YorkshireMaconhadoa", "abcdefghijklmnopqrst", "WWWWWWWWWWWWWWWWWWWW", "gato_do_icq_2009"]) {
+    const placar = { id: 7, semente: 5, segundo: false, minhas: cartas(eu), dele: cartas(DELA), jogada: batidas(mt, 5, 3, [9]), jogada_dele: batidas(mt, 5, 3, [0]), quem, gato: GATO, venci: -1 };
+    const t = await abrir({ o: { chamados: [], placares: { 7: placar } }, url: "/album.html?bafo=7", tela: { viewport: { width: w, height: h } } }), { p } = t; await p.waitForSelector(".bo-fimj.fim", { timeout: 15000 });
+    assert.match(await t.tx(".bo-x"), /Você\s+perdeu!/); await p.evaluate(() => Promise.all(document.querySelector(".bo-x").getAnimations().map((a) => a.finished))); /* o grito salta e passa do tamanho antes de assentar */ const m = await p.evaluate(() => { const n = document.querySelector(".bo-nm"), c = n.closest(".bo-lado").getBoundingClientRect(), r = n.getBoundingClientRect(), g = document.querySelector(".bo-x").getBoundingClientRect(), f = document.querySelector(".bo-fimj"); return { tx: n.innerText.replace(/\s+/g, ""), cabe: n.scrollHeight <= n.clientHeight + 2 && n.scrollWidth <= n.clientWidth + 1 || [n.scrollHeight, n.clientHeight, n.scrollWidth, n.clientWidth, n.style.fontSize].join(), coluna: r.left >= c.left - 1 && r.right <= c.right + 1, grito: g.right <= r.left + 6, lado: f.scrollWidth <= f.clientWidth + 1 }; });
+    assert.deepStrictEqual(m, { tx: quem, cabe: true, coluna: true, grito: true, lado: true }, quem + " em " + w); await t.fecha();
+  }
+});
+
+test("a primeira vez no bafo abre a tela que explica; dá para testar ali; depois só pelo “Como se joga”", opts, async () => {
+  const t = await abrir({ o: { chamados: [] } }), { p } = t; await p.waitForSelector("[data-como]"); assert.strictEqual(await p.locator("#btPop.open").count(), 0, "robô não abre sozinho"); await p.evaluate(() => { window.__bafoTela = 1; mesaBafo.abrir(); }); await p.waitForSelector("#btPop.open");
+  assert.ok(await p.evaluate(() => novidadesVistas().has("bafo-como"))); assert.ok(await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 3); return !!e.closest("#btPop"); }), "fica na frente do álbum expandido");
+  await p.click(".bt-px"); await p.click(".bt-px"); const pronto = () => p.waitForFunction(() => BafoTela.T && BafoTela.T.fase === "pronto", null, { timeout: 9000 }), testa = async (d) => { await pronto(); await p.focus(".bt-teste"); await p.keyboard.down("Space"); await p.waitForFunction((d) => BafoTela.T.fase === "bate" && !BafoTela.T.auto && BafoTela.T.pc >= (d ? BafoTela.T.meio - .8 : 20), d, { polling: 4 }); await p.keyboard.up("Space"); await p.waitForFunction(() => BafoTela.T.fase === "cai"); return t.tx(".bt-dz"); };
+  assert.match(await testa(0), /Cedo demais/); assert.match(await testa(1), /virou [123]/); const n = t.st.log.length; await p.click(".bt-px"); await p.click(".bt-px"); assert.match(await t.tx("#btPop-t"), /Virou, levou/); await p.click(".bt-px"); assert.strictEqual(await p.locator("#btPop.open").count(), 0); await p.waitForSelector("[data-m]"); assert.ok(t.st.log.slice(n).every(([k]) => k.startsWith("GET")), "a explicação não joga nada de verdade");
+  await p.evaluate(() => mesaBafo.abrir()); await p.waitForTimeout(400); assert.strictEqual(await p.locator("#btPop.open").count(), 0, "uma vez só"); await p.click("[data-como]"); await p.waitForSelector("#btPop.open"); await p.keyboard.press("ArrowRight"); assert.match(await t.tx("#btPop-t"), /Case as repetidas/); await p.keyboard.press("Escape"); assert.strictEqual(await p.locator("#btPop.open").count(), 0); assert.strictEqual(await p.locator("#mesaDet:not([hidden])").count(), 1, "o painel do bafo continua aberto"); await t.fecha();
 });

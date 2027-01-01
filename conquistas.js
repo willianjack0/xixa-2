@@ -302,8 +302,8 @@
   function marcar(id){VISTAS.add(id);try{Api.conquistasVistas([id],{silencioso:true}).catch(()=>{})}catch(e){}}
   const grande=x=>RAR.indexOf(x.raridade)>=2;
   function tocar(){if(tocando||!FILA.length)return;const x=FILA[0];
-    // no meio de um bafo o aviso taparia o monte: espera a partida acabar
-    if(document.hidden||(window.mesaBafo&&mesaBafo.J)||(grande(x)&&ocupado())){setTimeout(tocar,700);return}
+    // no meio de um bafo (ou na tela que explica o bafo) o aviso taparia o monte: espera acabar
+    if(document.hidden||(window.mesaBafo&&mesaBafo.J)||document.querySelector("#btPop.open")||(grande(x)&&ocupado())){setTimeout(tocar,700);return}
     tocando=true;FILA.shift();(grande(x)?cena:aviso)(x)}
   function proxima(){tocando=false;if(FILA.length)setTimeout(tocar,250)}
 

@@ -1,0 +1,40 @@
+/* "Personalizar menu" do app (app-menu.js) */
+.am-box{max-width:460px}
+.am-box .nsp-bd{display:grid;gap:22px;padding:18px 16px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.am-box section{min-width:0}
+.am-box h3{margin:0 0 2px;font:800 18px/1.2 Rajdhani,Inter,sans-serif;color:var(--txt)}
+.am-box section>p{margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--mut-strong)}
+.am-box :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* a barra, igual à de verdade */
+.am-barra{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 4px;border:1px solid var(--line2);border-radius:16px;background:var(--panel2)}
+.am-barra>*{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;min-height:58px;padding:4px 0;border:0;border-radius:12px;background:none;color:var(--txt);font:600 11.5px/1.15 Inter,sans-serif}
+.am-barra>button{cursor:pointer}.am-barra i{display:grid;place-items:center;width:46px;height:33px;border-radius:99px}.am-barra .ico{width:24px;height:24px}
+.am-barra [aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink);box-shadow:inset 0 0 0 2px var(--brand)}
+.am-fixo{color:var(--brand-ink)}.am-fixo i{border-radius:12px;background:var(--brand-fill);color:var(--on-brand)}
+.am-opc{margin-top:12px}.am-opc p{margin:0 0 8px;font-size:14px;color:var(--txt)}
+.am-opc>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.am-opc button{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;column-gap:9px;min-height:48px;padding:6px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--txt);font:600 14px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}
+.am-opc button .ico{width:20px;height:20px;grid-row:1/3}.am-opc button>span:last-of-type:nth-last-child(1){grid-row:1/3}
+.am-opc small{font:500 11.5px/1.2 Inter,sans-serif;color:var(--mut-strong)}
+
+/* a lista do menu do lado */
+.am-l{list-style:none;margin:0;padding:0;border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--panel)}
+.am-l li{position:relative;display:flex;align-items:center;gap:11px;min-height:50px;padding:0 12px 0 0;background:var(--panel);color:var(--txt);font:600 14.5px/1.2 Inter,sans-serif}
+.am-l li+li{border-top:1px solid var(--line)}
+.am-l li>.ico{flex:none;width:20px;height:20px}.am-l li>span{flex:1;min-width:0}.am-l li>small{font:500 12px Inter,sans-serif;color:var(--mut-strong)}
+.am-l .off>:is(.ico,span){opacity:.55}.am-l .cta>:is(.ico,span){color:var(--brand-ink)}
+.am-l .am-vai{z-index:2;box-shadow:0 8px 22px #0006,0 0 0 2px var(--brand);border-radius:12px}
+.am-pega{flex:none;display:grid;place-items:center;width:46px;height:50px;border:0;background:none;color:var(--mut);cursor:grab;touch-action:none}.am-pega svg{width:22px;height:22px}.am-pega:focus-visible{outline-offset:-4px!important}
+html.app-casca .am-pega:active{scale:1}
+.am-ch{flex:none;position:relative;width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.am-ch::before{content:"";position:absolute;inset:8px 2px;border-radius:99px;background:var(--panel2);box-shadow:inset 0 0 0 2px var(--mut)}
+.am-ch::after{content:"";position:absolute;left:7px;top:13px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:translate .16s}
+.am-ch[aria-checked=true]::before{background:var(--brand-fill);box-shadow:none}.am-ch[aria-checked=true]::after{translate:20px 0;background:#fff}
+.am-fala{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+
+.am-pe{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.am-pe button{flex:1;min-height:48px;border-radius:13px;border:1px solid var(--line2);background:none;color:var(--txt);font:700 14.5px Inter,sans-serif;cursor:pointer}
+.am-pe button:disabled{opacity:.5;cursor:default}.am-pe .am-ok{border:0;background:var(--brand-fill);color:var(--on-brand)}
+@media(max-width:340px){.am-opc>div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.am-ch::after{transition:none}}

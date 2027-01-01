@@ -34,9 +34,16 @@ async function regrasDaTroca(db) {
 }
 
 /** Oferta aberta com prazo vencido vira "expirada" (libera a reserva da carta). Idempotente; roda antes de qualquer leitura/escrita. */
-export async function expirarVencidas(db) {
-  const r = await db.query("UPDATE trocas SET status = 'expirada', decidido_em = now() WHERE status = 'aberta' AND expira_em <= now()");
-  return r.rowCount;
+// Leituras que chegam juntas (a tela de trocas pede mural, recebidas, minhas e limites de uma vez) dividem o mesmo UPDATE,
+// em vez de quatro UPDATEs disputando as mesmas linhas.
+const expirando = new WeakMap();
+export function expirarVencidas(db) {
+  const emCurso = expirando.get(db);
+  if (emCurso) return emCurso;
+  const p = db.query("UPDATE trocas SET status = 'expirada', decidido_em = now() WHERE status = 'aberta' AND expira_em <= now()")
+    .then((r) => r.rowCount).finally(() => expirando.delete(db));
+  expirando.set(db, p);
+  return p;
 }
 
 // ---- apoio ----
@@ -253,13 +260,13 @@ export async function limitesDoDia(pool, usuario, { agora = new Date() } = {}) {
   const [{ rows: [feitas] }, { rows: [abertas] }, { rows: reservas }, { rows: hoje }, inapta, sequencia, voto, comentario] = await Promise.all([
     pool.query(
       `SELECT count(*)::int AS n FROM trocas WHERE status = 'aceita' AND (proponente_id = $1 OR aceito_por = $1)
-          AND to_char(decidido_em AT TIME ZONE $2, 'YYYY-MM-DD') = $3`, [usuario.id, fuso, dia]),
+          AND decidido_em >= ($3::date)::timestamp AT TIME ZONE $2 AND decidido_em < ($3::date + 1)::timestamp AT TIME ZONE $2`, [usuario.id, fuso, dia]),
     pool.query("SELECT count(*)::int AS n FROM trocas WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now()", [usuario.id]),
     pool.query('SELECT carta_id, n FROM cartas_reservadas WHERE usuario_id = $1', [usuario.id]),
     pool.query(
       `SELECT motivo, sum(valor)::int AS total FROM movimentos_moeda
         WHERE usuario_id = $1 AND valor > 0 AND motivo IN ('login_diario', 'streak', 'comentario', 'voto_meme', 'troca')
-          AND to_char(criado_em AT TIME ZONE $2, 'YYYY-MM-DD') = $3 GROUP BY motivo`, [usuario.id, fuso, dia]),
+          AND criado_em >= ($3::date)::timestamp AT TIME ZONE $2 AND criado_em < ($3::date + 1)::timestamp AT TIME ZONE $2 GROUP BY motivo`, [usuario.id, fuso, dia]),
     motivosInaptidao(pool, usuario.id, troca.conta_min_dias),
     sequenciaDeLogin(pool, usuario.id, ativ.streak_tolerancia_dias),
     restanteDoDia(pool, usuario.id, 'voto_meme', dia, fuso, ativ.voto_max_dia),

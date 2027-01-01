@@ -58,11 +58,13 @@ function playerHTML(m,bare){
 const ytLink=m=>`https://www.youtube.com/watch?v=${m.yt}${m.ini?"&t="+m.ini+"s":""}`;
 // vídeos do X (Twitter), Instagram e TikTok: tocam pelo player público de cada rede (sem precisar de conta lá)
 const REDE_NOME={x:"X (Twitter)",instagram:"Instagram",tiktok:"TikTok"};
+// iPhone, iPad e Safari: vídeo dentro de outro site só começa sozinho sem som; o som só liga com um toque no próprio vídeo
+const SAFARI=()=>{const u=navigator.userAgent;return/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&(navigator.maxTouchPoints>1||/Safari/.test(u)&&!/Chrom|Firefox|Edg|OPR/.test(u))};
 function redeEmbed(r){
   let x;
   if(r.tipo==="x"&&(x=/\/status\/(\d+)/.exec(r.url)))return`https://platform.twitter.com/embed/Tweet.html?id=${x[1]}&dnt=true&hideThread=true&hideCard=false&lang=pt&theme=dark`;
   if(r.tipo==="instagram"&&(x=/instagram\.com\/(p|reel|tv)\/([\w-]+)/.exec(r.url)))return`https://www.instagram.com/${x[1]}/${x[2]}/embed/`;
-  if(r.tipo==="tiktok"&&(x=/\/video\/(\d+)/.exec(r.url)))return`https://www.tiktok.com/player/v1/${x[1]}?autoplay=1&loop=1&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`;
+  if(r.tipo==="tiktok"&&(x=/\/video\/(\d+)/.exec(r.url)))return`https://www.tiktok.com/player/v1/${x[1]}?autoplay=1&loop=1&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0${SAFARI()?"&muted=1":""}`;
   return null;
 }
 // recorte de cada rede, em px do player dela num tamanho fixo: w×h é o iframe; vw×vh a área do vídeo, que começa em y.
@@ -214,7 +216,7 @@ function initPlayer(root,m,related,onPick,hooks){
   }
   else if(m.rede){
     // ---- X, Instagram e TikTok: o player da rede dentro da tela da época (os controles são os da própria rede) ----
-    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{},xSair=()=>{},tkOk=false,tkSeek=0;
+    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{},xSair=()=>{},tkOk=false,tkSeek=0,tkAndou=false,tkMudo=m.rede.tipo==="tiktok"&&SAFARI(),tkPede=0,tkVigia=0,tkT=0,tkBaixa=false;
     const tk=(type,value)=>{if(m.rede.tipo==="tiktok"&&ifr)try{ifr.contentWindow.postMessage({type,value,"x-tiktok-player":true},"*")}catch(x){}};
     const fail=msg=>{scr.classList.remove("buffering");scr.classList.add("ytfail","ended");
       $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`};
@@ -249,23 +251,41 @@ function initPlayer(root,m,related,onPick,hooks){
           ifr.style.transform=`translate(${(W-c.w*k)/2}px,${(H-c.vh*k)/2-c.y*k}px) scale(${k})`};
         encaixar();try{ro=new ResizeObserver(encaixar);ro.observe(scr)}catch(x){}}
       else scr.prepend(ifr);
+      // TikTok: se não começou, pede um toque no vídeo (o aviso não segura o toque: ele chega no player) e, sem resposta, oferece o link
+      const dica=x=>{let d=$q(".vp-dica");if(!x){d&&d.remove();return}if(!d){d=document.createElement("div");d.className="vp-dica";d.setAttribute("role","status");scr.append(d)}d.textContent=x};
+      const ligaSom=()=>{if(!tkMudo||!tkPede)return;tkPede=0;dica("");const t0=t;tkMudo=false;tk("unMute");tk("play");
+        // o navegador barrou o som pedido de fora: deixa pausado e já com som, porque o play dado no próprio vídeo ele sempre aceita
+        clearTimeout(tkVigia);tkVigia=setTimeout(()=>{if(ifr&&t<=t0+.3&&!arrastando){tkAndou=false;tkT=t;tk("pause");dica("Toque mais uma vez para tocar com som")}},2000)};
+      const pedeSom=()=>{if(tkMudo&&!muted&&!tkPede){tkPede=1;dica("Toque no vídeo para ligar o som")}};
       // TikTok: o player oficial avisa o tempo e aceita comandos, então a nossa barra avança e volta o vídeo
       if(m.rede.tipo==="tiktok"){
         const onTk=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;let d=ev.data;try{if(typeof d==="string")d=JSON.parse(d)}catch(x){return}
           if(!d||!d["x-tiktok-player"])return;const v=d.value;
           // o próprio TikTok diz que não abriu (apagado, privado ou bloqueado fora do app)
-          if(/error/i.test(d.type)&&!t){avisarRede(m,"player");clearTimeout(timer);return fail("O TikTok não deixou abrir este vídeo aqui.")}
-          if(d.type==="onPlayerReady"){tkOk=true;tk(muted?"mute":"unMute")}
+          if(/error/i.test(d.type)&&!t){
+            // 3002: só o começo automático foi barrado; um toque resolve
+            if(Number(v&&(v.code??v.errorCode)||v)===3002||/autoplay/i.test(JSON.stringify(v||""))){dica("Toque no vídeo para começar");return}
+            avisarRede(m,"player");clearTimeout(timer);return fail("O TikTok não deixou abrir este vídeo aqui.")}
+          if(d.type==="onPlayerReady"){tkOk=true;tk(muted||tkMudo?"mute":"unMute");if(tkMudo)tk("play")}
           else if(d.type==="onCurrentTime"&&v){tkOk=true;const n=Number(v.currentTime),D=Number(v.duration);
             if(D>0){dur=D;root.classList.remove("vp-semtempo");root.classList.add("vp-comtempo")}
-            if(Number.isFinite(n)&&!arrastando&&Date.now()-tkSeek>400){t=n;draw()}}
-          else if(d.type==="onStateChange"){tkOk=true;if(v===1){clearTimeout(timer);scr.classList.remove("buffering","ended");setPlaying(true)}else if(v===2)setPlaying(false)}};
-        addEventListener("message",onTk);xSair=()=>removeEventListener("message",onTk);
+            if(Number.isFinite(n)&&!arrastando&&Date.now()-tkSeek>400){t=n;draw()}
+            if(n>tkT&&!tkAndou){tkAndou=true;clearTimeout(tkVigia);dica("");if(scr.classList.contains("ytfail")){scr.classList.remove("ytfail","ended");setPlaying(true)}pedeSom()}}
+          else if(d.type==="onStateChange"){tkOk=true;tkBaixa=v===3;if(v===1){clearTimeout(timer);scr.classList.remove("buffering","ended");setPlaying(true)}else if(v===2){if(tkPede)ligaSom();else setPlaying(false)}}}; // pausou sem ninguém pedir: foi o toque no vídeo
+        addEventListener("message",onTk);
+        // toque que o player não avisou: o foco foi para dentro dele
+        const foco=()=>setTimeout(()=>{if(ifr&&document.activeElement===ifr)ligaSom()},350);addEventListener("blur",foco);
+        // Android e os outros: começa com som; se em 5 s não andou nem está baixando, recomeça sem som, que nenhum navegador barra
+        ifr.addEventListener("load",()=>{if(tkAndou||!ifr)return;clearTimeout(tkVigia);tkVigia=setTimeout(()=>{if(tkAndou||!ifr||scr.classList.contains("ended"))return;
+          if(!tkMudo){tkMudo=true;if(tkBaixa){tk("mute");tk("play")}else{ifr.src=src+"&muted=1";return}}
+          dica("Toque no vídeo para começar");
+          tkVigia=setTimeout(()=>{if(!tkAndou&&ifr){dica("");fail("O vídeo do TikTok não começou aqui.")}},15000)},5000)});
+        xSair=()=>{clearTimeout(tkVigia);removeEventListener("message",onTk);removeEventListener("blur",foco);dica("")};
       }
       timer=setTimeout(()=>{if(scr.classList.contains("buffering")){avisarRede(m,"nao_abriu");fail(`Não deu para carregar o vídeo do ${REDE_NOME[m.rede.tipo]} aqui.`)}},12000);
     };
     api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}if(tkOk)tk("play")},
-      pause:()=>{if(tkOk){tk("pause");setPlaying(false)}},seek:s=>{if(!tkOk)return;tkSeek=Date.now();t=s;draw();tk("seekTo",s)},mute:v=>tk(v?"mute":"unMute"),volume:()=>{},
+      pause:()=>{if(tkOk){if(tkPede){tkPede=0;const d=$q(".vp-dica");d&&d.remove()}tk("pause");setPlaying(false)}},seek:s=>{if(!tkOk)return;tkSeek=Date.now();t=s;draw();tk("seekTo",s)},mute:v=>{if(!v&&tkMudo){tkPede=1;let d=$q(".vp-dica");if(!d){d=document.createElement("div");d.className="vp-dica";scr.append(d)}d.textContent="Toque no vídeo para ligar o som";return}if(v&&tkPede){tkPede=0;const d=$q(".vp-dica");d&&d.remove()}tk(v?"mute":"unMute")},volume:()=>{},
       stop:()=>{clearTimeout(timer);xSair();if(ro){ro.disconnect();ro=null}if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}if(corte){corte.remove();corte=null}}};
   }
   else if(m.fb){
@@ -378,6 +398,7 @@ const PLAYER_CSS=`
 .vp-screen.rdv .vp-rede{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3;pointer-events:auto}
 .vp-screen.rdv .vp-rcorte{position:absolute;inset:0;overflow:hidden;background:#000;z-index:3;pointer-events:auto}
 .vp-rcorte .vp-rede{inset:auto;left:0;top:0;transform-origin:0 0;max-width:none}
+.vp-dica{position:absolute;z-index:5;left:50%;top:16%;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:99px;background:#000c;color:#fff;font:600 14.5px/1.3 Inter,sans-serif;text-align:center;pointer-events:none}
 .vp-xcorte{opacity:0;transition:opacity .25s}.vp-xcorte.ok{opacity:1}
 .vp-xcorte.inteiro{overflow:auto}.vp-xcorte.inteiro .vp-rede{position:absolute;inset:0;width:100%;height:100%}
 /* TikTok: a barra do tempo fica sempre à mostra e com área de toque maior */

@@ -432,6 +432,8 @@ async function iniciarEconomia(){
     }
     if(!SESSAO)throw {status:0};
     renderSub();
+    // a página já começa a buscar o que é dela (trocas: ofertas, limites e álbum) enquanto a visita do dia e a carteira chegam
+    if(typeof onSessaoPronta==="function")try{onSessaoPronta()}catch(e){}
     let visita=null;
     if(visitaDevida())try{visita=await Api.visita({silencioso:true});visitaFeita()}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
     await atualizarCarteira();
@@ -439,7 +441,7 @@ async function iniciarEconomia(){
     renderWallet();avisoLoginDiario(visita);
     // cadastro_completo=false: abre o criador de gato (pode fechar; reabre no próximo carregamento até salvar)
     if(SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)openSignup();
-    if(typeof onEconomiaPronta==="function")await onEconomiaPronta();
+    if(typeof onEconomiaPronta==="function")await onEconomiaPronta(visita);
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
@@ -469,8 +471,9 @@ function notaPesarAuto(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
-  ["bafo","2026-12-31",1,1],
+  ["bafo-como","2026-12-31",1,1],
   ["nota-pesar","2026-12-30",0,1,null,1],
+  ["menu-app","2027-01-01",0,1],
   ["gatinho-novo","2026-12-28",1,1],["selos","2026-12-28",0,1],["comentar-videos","2026-12-28",0,0],["creditos","2026-12-28",0,0,"creditos"],
   ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
   ["admin-direto","2026-12-27",1,1,null,1],
@@ -515,6 +518,12 @@ function carregarBoasNovas(){if(window.BoasNovas)return Promise.resolve(window.B
   const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
   return NOV_PRONTO=new Promise((ok,erro)=>{const falhou=()=>{NOV_PRONTO=null;erro(new Error("falhou"))},l=document.createElement("link");l.rel="stylesheet";l.href="/boas-novas.css?v="+v;l.onerror=falhou;
     l.onload=()=>{const s=document.createElement("script");s.src="/boas-novas.js?v="+v;s.onload=()=>ok(window.BoasNovas);s.onerror=falhou;document.head.appendChild(s)};document.head.appendChild(l)})}
+// A tela que apresenta e explica o bafo (bafo-tela.js): Boas novas, primeira vez no bafo e "Como se joga"
+let BAFO_TELA=null;
+function abrirBafoTela(){return BAFO_TELA=BAFO_TELA||(async()=>{const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1",
+    poe=(tag,o)=>new Promise((ok,erro)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=()=>erro(new Error("falhou"));document.head.append(e)}),css=f=>[...document.styleSheets].some(x=>(x.href||"").includes("/"+f))?0:poe("link",{rel:"stylesheet",href:`/${f}?v=${v}`});
+    await Promise.all([css("album-bafo.css"),css("bafo-tela.css"),window.BafoPecas||poe("script",{src:"/bafo-pecas.js?v="+v})]);await poe("script",{src:"/bafo-tela.js?v="+v})})().catch(e=>{BAFO_TELA=null;throw e});}
+function verBafoTela(){return abrirBafoTela().then(()=>{BafoTela.abrir();return true}).catch(()=>false)}
 // link "Novidades" do rodapé: a lista com tudo desde 1º de dezembro
 function abrirNovidades(){carregarBoasNovas().then(b=>b.lista()).catch(()=>toast("Não deu para abrir as novidades agora. Tente de novo."))}
 // O que mostrar para esta pessoa agora: { tipo: tour | volta | novas, telas, marcar, dados } ou null
@@ -618,24 +627,57 @@ const APP=(()=>{
   addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
   addEventListener("appinstalled",()=>a.instalou());
   return a})();
-// barra fixa embaixo, só no app: Início, Linha do tempo, Enviar, Álbum e Perfil. Tocar na aba em que a pessoa já está volta ao topo.
+// ---- menu do app do jeito da pessoa (app-menu.js é a tela de mudar; aqui ficam as opções e quem desenha a barra e o menu) ----
+// barra = os 4 atalhos em volta do Enviar; menu = a ordem do menu do lado; fora = o que fica guardado no "Mais". Enviar meme, Personalizar e Sair são fixos.
+const MENU_PAD={barra:["inicio","tl","album","perfil"],menu:["inicio","tl","cat","rand","rank","wiki","album","send","perfil","editar","gato","progresso","envios","trocas","mod"],fora:["trocas"]};
+const MENU_CURTO={tl:"Linha",album:"Álbum",send:"Enviar",cat:"Categorias",rand:"Aleatório",perfil:"Perfil",editar:"Editar",gato:"Gatinho",progresso:"Progresso",envios:"Envios"};
+/** A opção "k" do jeito que esta página abre (no início, Aleatório e Enviar abrem ali mesmo). */
+function itemMenu(k){const daqui=SUB.find(x=>x.k===k&&k!=="inicio");if(daqui)return daqui;
+  const adm=nsEhAdmin();return menuSite().find(x=>x.k===k)||{
+    perfil:{k,ic:"user",label:"Ver o meu perfil",href:"/perfil.html"},editar:{k,ic:"edit",label:"Editar perfil / Selos",href:"/perfil.html#editar"},
+    gato:{k,ic:"cat",label:"Editar gatinho e apelido",fn:()=>openSignup()},progresso:{k,ic:"star",label:"Seu progresso",fn:()=>openTestPanel()},
+    envios:{k,ic:"upload",label:"Meus envios",fn:()=>abrirMeusEnvios()},trocas:{k,ic:"convert",label:"Trocas",href:"/trocas.html"},
+    mod:{k,ic:"moderation",label:adm?"Área Admin":"Moderação",curto:adm?"Admin":"Moderação",href:adm?"/seppzone/":"/seppzone/#moderacao"}}[k]}
+/** Põe em ordem o que veio guardado: opção que saiu do site some, opção nova entra no fim, e a barra fica sempre com quatro. */
+function arrumarMenu(m){const P=MENU_PAD,lista=l=>[...new Set(Array.isArray(l)?l:[])].filter(k=>P.menu.includes(k)),pode=k=>k!=="mod"||nsEhModerador();
+  const barra=lista(m.barra).filter(k=>k!=="send"&&pode(k)),menu=lista(m.menu);
+  for(const k of P.barra)if(barra.length<4&&!barra.includes(k))barra.push(k);
+  return{barra:barra.slice(0,4),menu:[...menu,...P.menu.filter(k=>!menu.includes(k))],fora:lista(m.fora).filter(k=>k!=="send")}}
+/** O menu escolhido pela pessoa, ou null (padrão). Enquanto a conta não chega, vale a cópia deste aparelho: a barra não troca na frente da pessoa. */
+function menuApp(){const u=SESSAO&&SESSAO.usuario,CH="ns_app_menu";let m=null;
+  try{if(u){m=u.menu_app;if(m)localStorage.setItem(CH,JSON.stringify(m));else localStorage.removeItem(CH)}else if(!ECO.pronto&&!ECO.convidado)m=JSON.parse(localStorage.getItem(CH)||"null")}catch(e){if(u)m=u.menu_app}
+  return m&&typeof m==="object"?arrumarMenu(m):null}
+const menuGaveta=()=>APP.casca&&matchMedia("(max-width:1199px)").matches; // o menu do lado; em tela larga o menu fica deitado no topo, sem personalizar
+let _appMenu=null;
+function abrirMenuApp(){
+  if(!APP.casca)return abrirConviteApp();if(!nsLogado())return avisoLogin("personalizar o menu");
+  const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+  _appMenu=_appMenu||new Promise((ok,erro)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="/app-menu.css?v="+v;l.onerror=erro;
+    l.onload=()=>{const s=document.createElement("script");s.src="/app-menu.js?v="+v;s.onload=()=>ok(window.AppMenu);s.onerror=erro;document.head.appendChild(s)};document.head.appendChild(l)}).catch(()=>{_appMenu=null});
+  return _appMenu.then(m=>m?m.abrir():toast("Não deu para abrir agora. Tente de novo."))}
+// barra fixa embaixo, só no app: o Enviar no meio e quatro atalhos (padrão: Início, Linha do tempo, Álbum e Perfil). Tocar na aba em que a pessoa já está volta ao topo.
 function appBarra(){
   if(!APP.casca)return;const u=SESSAO&&SESSAO.usuario,p=location.pathname,CH="ns_app_gato";
   let g=u&&u.avatar_gato;try{if(gatoValido(g))localStorage.setItem(CH,JSON.stringify(g));else if(!u&&!ECO.pronto)g=JSON.parse(localStorage.getItem(CH)||"null")}catch(e){g=null}
   const q=new URLSearchParams(location.search).get("u"),meu=!q||!!u&&q.toLowerCase()===String(u.apelido||"").toLowerCase();
-  const aba=/^\/(index\.html)?$/.test(p)?"inicio":/^\/linha-do-tempo/.test(p)?"tl":/^\/album/.test(p)?"album":/^\/perfil/.test(p)&&meu?"perfil":"";
+  const aba=/^\/(index\.html)?$/.test(p)?"inicio":/^\/linha-do-tempo/.test(p)?"tl":/^\/album/.test(p)?"album":/^\/memepedia/.test(p)?"wiki":/^\/trocas/.test(p)?"trocas":/^\/perfil/.test(p)&&meu?"perfil":"";
   let b=document.getElementById("app-barra");const nova=!b;if(nova){b=document.createElement("nav");b.id="app-barra";b.className="ab";b.setAttribute("aria-label","Atalhos do app")}
-  const rosto=gatoValido(g)?catSVG(g):"",chave=aba+JSON.stringify(rosto&&g);if(b._k===chave)return;b._k=chave;
-  const it=(k,url,txt,ic,rot)=>`<a href="${url}" data-ab="${k}"${k===aba?' class="on" aria-current="page"':""}${rot?` aria-label="${rot}"`:""}><i>${ic}</i><span>${txt}</span></a>`;
-  b.innerHTML=it("inicio","/index.html","Início",icon("home"))+it("tl","/linha-do-tempo.html","Linha",icon("timeline"),"Linha do tempo")+
-    `<button type="button" data-ab="send" class="en" aria-label="Enviar meme"><i>${icon("upload")}</i><span>Enviar</span></button>`+
-    it("album","/album.html","Álbum",icon("album"),"Álbum de figurinhas")+it("perfil","/perfil.html","Perfil",rosto?`<b class="gt">${rosto}</b>`:icon("user"),"Meu perfil");
+  const rosto=gatoValido(g)?catSVG(g):"",quais=(menuApp()||MENU_PAD).barra,chave=aba+quais+nsEhAdmin()+JSON.stringify(rosto&&g);if(b._k===chave)return;b._k=chave;
+  b.innerHTML=[...quais.slice(0,2),"send",...quais.slice(2)].map(k=>{
+    if(k==="send")return`<button type="button" data-ab="send" class="en" aria-label="Enviar meme"><i>${icon("upload")}</i><span>Enviar</span></button>`;
+    const x=itemMenu(k),txt=x.curto||MENU_CURTO[k]||x.label,rot=k==="perfil"?"Meu perfil":txt!==x.label?x.label:"",ic=k==="perfil"&&rosto?`<b class="gt">${rosto}</b>`:icon(x.ic),at=`data-ab="${k}"${k===aba?' class="on" aria-current="page"':""}${rot?` aria-label="${rot}"`:""}`;
+    return x.href&&!x.fn?`<a href="${/^\//.test(x.href)?"":"/"}${x.href}" ${at}><i>${ic}</i><span>${txt}</span></a>`:`<button type="button" ${at}><i>${ic}</i><span>${txt}</span></button>`}).join("");
   if(!nova)return;document.body.append(b);document.documentElement.classList.remove("app-espera");
   b.addEventListener("click",e=>{const t=e.target.closest("[data-ab]");if(!t)return;const k=t.dataset.ab;
     if(k==="send"){if(barrarSemPapel("enviar um meme"))return;if(typeof openSubmit==="function")openSubmit();else abrirEnviarMeme();return}
-    if((k==="album"||k==="perfil")&&barrarSemPapel(k==="album"?"abrir o álbum":"ver o seu perfil")){e.preventDefault();return}
+    if(["album","perfil","editar","gato","progresso","envios","trocas","mod"].includes(k)&&barrarSemPapel(k==="album"?"abrir o álbum":k==="perfil"?"ver o seu perfil":"usar essa opção")){e.preventDefault();return}
     // na lista de memes (/?ver=, /?busca=…) o Início leva para o início de verdade
-    if(t.classList.contains("on")&&!(k==="inicio"&&location.search)){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+    if(t.classList.contains("on")&&!(k==="inicio"&&location.search)){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+    if(t.tagName==="A")return;
+    if(k==="cat"){ // as categorias abrem no menu do lado, que já sabe mostrar a lista
+      const m=document.querySelector(".menu-toggle");if(m&&m.getAttribute("aria-expanded")!=="true")m.click();
+      const d=document.querySelector("#sub .dd");if(d){if(d.classList.contains("mf"))document.getElementById("sub").classList.add("ma");if(d.getAttribute("aria-expanded")!=="true")d.click();d.scrollIntoView({block:"start"})}return}
+    const x=itemMenu(k);x&&x.fn&&x.fn(e,t)});
 }
 let APP_PRONTO=null;
 function abrirConviteApp(sozinho){
@@ -1185,6 +1227,7 @@ function contaSessaoHTML(){
     <button type="button" role="menuitem" onclick="fecharMenuConta();abrirMeusEnvios()">${icon("send")}Meus envios</button>
     ${/* um botão só, conforme a função: admin (que também modera) vê a Área Admin; moderador vê a Moderação */""}
     ${SESSAO.papel==="admin"?`<a role="menuitem" href="/seppzone/">${icon("moderation")}Área Admin</a>`:nsEhModerador()?`<a role="menuitem" href="/seppzone/#moderacao">${icon("moderation")}Moderação</a>`:""}
+    ${APP.casca?`<button type="button" role="menuitem" onclick="fecharMenuConta();abrirMenuApp()">${icon("ajustes")}Personalizar menu</button>`:""}
     <button type="button" role="menuitem" class="acct-sair" onclick="sairDaConta()">${icon("logout")}Sair</button>
   </div></span></div>`;
 }
@@ -1192,6 +1235,7 @@ function contaSessaoHTML(){
 function abrirMenuConta(ev){
   ev&&ev.stopPropagation();
   const m=document.getElementById("acct-menu"),b=document.querySelector(".sg-acct");if(!m||!b)return;
+  if(m.hidden&&menuGaveta()){location.href="perfil.html";return} // menu do app: as opções já estão à mostra, o gatinho leva ao perfil
   const abrir=m.hidden;m.hidden=!abrir;b.setAttribute("aria-expanded",String(abrir));
   if(abrir){const p=m.querySelector("[role=menuitem]");p&&p.focus()}
 }
@@ -1418,6 +1462,7 @@ const ICONS={
  bookmark:'<path d="M6.5 3.5h11v17L12 16l-5.5 4.5v-17Z"/>',
  reblog:'<path d="M4 11V8.5a2 2 0 0 1 2-2h12l-3-3M20 13v2.5a2 2 0 0 1-2 2H6l3 3"/>',
  more:'<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+ ajustes:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
  volume:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
@@ -1522,7 +1567,7 @@ function renderHeader(page,opt={}){
   document.addEventListener("pointerdown",dismissOutside);
   document.addEventListener("focusin",dismissOutside);
   panel.addEventListener("click",event=>{
-    if(event.target.closest("button,a") && !event.target.closest(".dd,.pop-mais,.sg-acct,.wl-i,.wl-tip")){ // o avatar abre o menu da conta e o "i" das moedas abre a explicação: o painel fica aberto
+    if(event.target.closest("button,a") && !event.target.closest(".dd,.mn-mais,.pop-mais,.sg-acct,.wl-i,.wl-tip")){ // o avatar abre o menu da conta e o "i" das moedas abre a explicação: o painel fica aberto
       if(menu.getAttribute("aria-expanded")==="true")menu.focus();
       closeMenu();
     }
@@ -1538,7 +1583,7 @@ function renderHeader(page,opt={}){
     }
     else if(menu.getAttribute("aria-expanded")==="true"){closeMenu();menu.focus()}
   });
-  matchMedia("(max-width: 1199px)").addEventListener("change",()=>{closeMenu();closeSearch()});
+  matchMedia("(max-width: 1199px)").addEventListener("change",()=>{closeMenu();closeSearch();if(APP.casca)renderSub()});
   setTheme(document.documentElement.dataset.theme||"light");
   new ResizeObserver(()=>document.documentElement.style.setProperty("--hdh",hd.offsetHeight+"px")).observe(hd);
 }
@@ -1581,13 +1626,21 @@ function renderSub(items){if(items)SUB=items;
   SUB=SUB.filter(x=>x.k!=="app");if(APP.pode()){const i=SUB.findIndex(x=>x.sp);SUB.splice(i<0?SUB.length:i,0,{k:"app",ic:"phone",label:"Instalar o app",fn:()=>abrirConviteApp()})}
   aplicarGates();const n=document.getElementById("sub");if(!n)return;
   // índice original (data-i) preservado; separador só entre dois itens visíveis
-  const vis=SUB.map(x=>subVisivel(x));
-  const mostrar=SUB.map((x,i)=>x.sp?(SUB.slice(0,i).some((y,j)=>!y.sp&&vis[j])&&SUB.slice(i+1).some((y,j)=>!y.sp&&vis[i+1+j])):vis[i]);
+  const meu=nsLogado()&&menuGaveta()&&menuApp(),L=meu?menuDaPessoa(meu):SUB;document.documentElement.classList.toggle("menu-meu",!!meu);
+  const vis=L.map(x=>subVisivel(x));
+  const mostrar=L.map((x,i)=>x.sp?(L.slice(0,i).some((y,j)=>!y.sp&&vis[j])&&L.slice(i+1).some((y,j)=>!y.sp&&vis[i+1+j])):vis[i]);
   const aberto=n.querySelector("#pop.open"); // a sessão chegou com o menu Categorias aberto: ele continua aberto
-  n.innerHTML=SUB.map((x,i)=>!mostrar[i]?"":x.sp?`<span class="sp"></span>`:x.href?`<a href="${x.href}" class="${x.k===subOn?"on":""} ${x.cta?"cta":""} ${x.cls||""}"${x.k===subOn?' aria-current="page"':""}>${icon(x.ic)}${x.label}</a>`:`<button data-i="${i}" class="${x.k===subOn?"on":""} ${x.cta?"cta":""} ${x.dd?"dd":""}">${icon(x.ic)}${x.label}</button>`).join("");
+  n.innerHTML=L.map((x,i)=>!mostrar[i]?"":x.sp?`<span class="sp"></span>`:x.href?`<a href="${x.href}" class="${x.k===subOn?"on":""} ${x.cta?"cta":""} ${x.cls||""} ${x.f?"mf":""}"${x.k===subOn?' aria-current="page"':""}>${icon(x.ic)}${x.label}</a>`:`<button data-i="${i}" class="${x.k===subOn?"on":""} ${x.cta?"cta":""} ${x.dd?"dd":""} ${x.cls||""} ${x.f?"mf":""}"${x.k==="mais"?` aria-expanded="${n.classList.contains("ma")}"`:""}>${icon(x.ic)}${x.label}</button>`).join("");
   const dd=n.querySelector(".dd");if(dd){dd.setAttribute("aria-expanded",String(!!aberto));if(aberto)dd.after(aberto)}
-  n.querySelectorAll("button[data-i]").forEach(b=>b.onclick=e=>{const x=SUB[+b.dataset.i];x.fn&&x.fn(e,b)});
+  n.querySelectorAll("button[data-i]").forEach(b=>b.onclick=e=>{const x=L[+b.dataset.i];x.fn&&x.fn(e,b)});
 }
+/** O menu do lado na ordem da pessoa: o que é só desta página (Coleções e Loja, no álbum) vem antes; o que ela guardou fica no "Mais". */
+function menuDaPessoa(m){const P=MENU_PAD.menu,inicio=document.body.classList.contains("home")&&!location.search;
+  const um=k=>{const x=itemMenu(k);return k==="mod"&&!nsEhModerador()||k==="inicio"&&inicio?null:x},L=m.menu.filter(k=>!m.fora.includes(k)).map(um).filter(Boolean),F=m.menu.filter(k=>m.fora.includes(k)).map(um).filter(Boolean).map(x=>({...x,f:1}));
+  const daqui=SUB.filter(x=>!x.sp&&!P.includes(x.k)&&x.k!=="site"&&x.k!=="app");
+  return[...daqui,...(daqui.length?[{sp:1}]:[]),...(RETRO.r?[{k:"retro",ic:"star",label:"Minha retrospectiva",fn:()=>abrirRetro()}]:[]),...L,
+    ...(F.length?[{k:"mais",ic:"more",label:"Mais",cls:"mn-mais",fn:(e,b)=>{const on=document.getElementById("sub").classList.toggle("ma");b.setAttribute("aria-expanded",on)}},...F]:[]),
+    {sp:1},{k:"ajustes",ic:"ajustes",label:"Personalizar menu",fn:()=>abrirMenuApp()},{k:"sair",ic:"logout",label:"Sair",fn:()=>sairDaConta()}]}
 function setSubOn(k){subOn=k;renderSub()}
 function openPop(anchor,items){
   const previous=document.getElementById("pop");
